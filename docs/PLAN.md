@@ -1,0 +1,247 @@
+# Execution plan
+
+This plan turns [ARCHITECTURE.md](ARCHITECTURE.md) into an ordered list of milestones. It is written for the agent that implements them. Read it together with `CONTRIBUTING.md`, `docs/DESIGN.md` and the private brief `PRIVATE-NOTES.md` (local only, never committed).
+
+## How to execute
+
+1. **Find the work.** Take the first milestone below whose box is not ticked. Do not start a milestone while an earlier one is open, and do not start a phase while the previous one is unreleased.
+2. **One milestone, one branch.**
+   - Branch from `develop`: `git switch develop && git switch -c feature/<milestone-slug>`.
+   - Commit after every task in the list, once it builds and its tests pass. Use small Conventional Commits, each ending with the attribution footer the session specifies.
+3. **Verify before merging.**
+   - Run `npm run check:all` (from M1 on).
+   - Run the milestone's own acceptance steps and read their output. Do not assume.
+   - For every new test or check, make it fail once on purpose and confirm it does. A check that never failed has not been shown to work.
+4. **Close the milestone.**
+   - Tick its box in this file on the same branch: `docs(plan): complete <milestone>`.
+   - Merge with `git merge --no-ff`, then delete the branch.
+5. **Report to the maintainer in Spanish, briefly:**
+   - what he can try and how;
+   - which commands verified it, and their result;
+   - what is left or uncertain.
+6. **When blocked or deviating:**
+   - Stop after two failed approaches to the same problem.
+   - Add an entry under [Blocked](#blocked) and ask. Do not work around an architecture rule silently.
+   - If the design must change, update `ARCHITECTURE.md` and its decision log in the same branch, and say so in the report.
+7. **Test data:**
+   - The real project used for acceptance tests lives at the path given in `PRIVATE-NOTES.md`. Never modify it. Copy it to a sandbox folder outside the repository (its path is in `PRIVATE-NOTES.md`) and test on the copy.
+   - Nothing from it, and no personal path, ever goes into the repository.
+8. **Spend little.**
+   - Read files with `offset`/`limit` or search them instead of reading them whole.
+   - Do not paste long logs into the conversation; summarise them.
+   - Long builds and test runs go to the background, with one wait for them to finish.
+
+Toolchain facts for the Windows development machine:
+
+- Rust defaults to the `-gnu` host. This repository must build with MSVC through a local override, set in M0.
+- Visual Studio Build Tools 2022 with the C++ workload are installed (MSVC 14.44).
+- Node 26 and npm 11 are installed. pnpm is not, so use npm.
+- Tectonic 0.17 is installed; its location is in `PRIVATE-NOTES.md`.
+
+Pin exact dependency versions through the lockfiles (`Cargo.lock`, `package-lock.json`). Use current stable releases of Tauri 2, Svelte 5, Vite, CodeMirror 6 and pdfjs-dist. Before adding any dependency, check that its licence is compatible with MIT and that it is maintained.
+
+---
+
+## Phase 1: the core loop → release 0.1.0
+
+### [ ] M0 · Toolchain
+
+Branch: none. Local setup only; nothing is committed.
+
+- `rustup toolchain install stable-x86_64-pc-windows-msvc`
+- In the repository: `rustup override set stable-x86_64-pc-windows-msvc`. This is local to the machine and must not be committed. Do not add a `rust-toolchain.toml` that names a Windows triple.
+- Check `git config core.hooksPath`; it must print `.githooks`.
+
+**Acceptance:** `rustc -vV` inside the repository reports `host: x86_64-pc-windows-msvc`, and a throw-away `cargo new` project builds and runs with that toolchain.
+
+### [ ] M1 · Scaffold (`feature/scaffold`)
+
+- Cargo workspace with `crates/tinteiro-core` (lib) and `src-tauri` (Tauri 2 app, identifier `org.tinteiro.app`).
+- Svelte 5 + TypeScript (strict) + Vite frontend, wired to Tauri. Import `src/styles/tokens.css`, add `base.css` (resets, typography, focus ring), and add the pre-paint theme script in `index.html`.
+- Tooling:
+  - `rustfmt.toml`, plus clippy with `-D warnings` in CI;
+  - ESLint (flat config) with the Svelte plugin, Prettier, `svelte-check` and `vitest`;
+  - a `.vscode/extensions.json` with the recommended extensions.
+- npm scripts: `dev`, `build`, `tauri`, `lint`, `format`, `test`, `check:contrast`, `check:bindings`, `check:all`.
+- ts-rs export pipeline into `src/ipc/bindings/`, plus a freshness check that regenerates the bindings and fails if `git diff` is not empty.
+- `.github/workflows/ci.yml`: the quality gates on `windows-latest`, `macos-latest` and `ubuntu-latest`. On Ubuntu, install the WebKitGTK dependencies listed in the Tauri docs.
+- `README.md`: a "Building from source" section.
+
+**Acceptance:**
+
+- `npm run tauri dev` opens a window titled Tinteiro, with the token background and the theme following the OS.
+- `npm run check:all` passes.
+- The CI file parses. Validate it with `actionlint` if available; otherwise say so in the report.
+
+### [ ] M2 · Core: paths, project and scanner (`feature/core-project`)
+
+- `RelPath`, with tests for: absolute input, `..` escaping, `a/../b`, backslashes on Windows, device names (`CON`, `nul.txt`), and Unicode (`1º Cuatri/Año.tex`).
+- `scan` lexer with tests for comments, `\%`, verbatim environments, nested braces, and line and byte positions.
+- `project`: root-document detection (ignoring commented `\documentclass`), file kinds, and a tree listing that skips `.git` and `.tinteiro`.
+- `tests/projects/`: `minimal/`, `multifile/` (with `\input` and subfolders), `bibliography/`, `errors/` (unclosed environment, undefined control sequence, missing file, overfull box), `unicode path/Ñandú/` and `longlines/` (a 25 KB file with 1,500-character lines). All original content.
+
+**Acceptance:** `cargo test -p tinteiro-core` passes, with at least one test per bullet above.
+
+### [ ] M3 · File service (`feature/file-service`)
+
+- `AppError` and `AppState`; `ProjectService` (open, close, projects list in `projects.json`, main file); `FileService` (read with revision, conflict-checked atomic write, create, rename, move, trash).
+- Preserve CRLF line endings. Mark files that are not valid UTF-8 as read-only.
+- Watcher with debouncing, emitting `fs:changed`, and ignoring the app's own writes for 500 ms.
+- Crash journal (`recover_journal`, `discard_journal`).
+- Commands and their `src/ipc/*.ts` facade.
+
+**Acceptance:** integration tests on temporary folders, including a path with spaces and `º`, cover:
+
+- a write with a stale revision returns `conflict`;
+- an atomic write interrupted before the rename leaves the old file intact;
+- the trash leaves no file behind in the folder;
+- an external write produces exactly one `fs:changed` event.
+
+### [ ] M4 · Shell, project list, i18n (`feature/app-shell`)
+
+- Shared UI primitives in `src/ui/`: Button, IconButton, SplitButton, Menu, Dialog, Tooltip, Badge and Icon (Lucide).
+- Credit Lucide in `THIRD_PARTY_NOTICES.md`.
+- i18n:
+  - the `t()` helper and the `en`, `es` and `gl` catalogs;
+  - a parity test;
+  - language from the OS, with an override in settings.
+  - Write natural Galician and Spanish, not literal translations. List any doubtful string in the report so the maintainer can review it.
+- Project list screen, laid out as in [DESIGN.md](DESIGN.md#layout):
+  - open folder (dialog), recent and pinned, search, show in file manager, remove from list;
+  - an empty state that explains what to do.
+- Editor screen shell:
+  - top bar, rail, sidebar, and editor and PDF areas with draggable splitters;
+  - the layout persists per project;
+  - a theme switch (Light, Dark, System) in the menu.
+- File tree:
+  - icons by file kind;
+  - create, rename and move by drag and drop;
+  - send to trash with confirmation;
+  - choose the main file from the context menu.
+
+**Acceptance:**
+
+- Opening `tests/projects/multifile` shows its tree.
+- Every file operation works and is reflected after an external change.
+- Switching the language changes every visible string, with no raw keys showing.
+- Both themes pass a visual check.
+- Report with **one** screenshot per theme, taken at the end.
+
+### [ ] M5 · Editor (`feature/editor`)
+
+- CodeMirror 6 with tabs: one `EditorState` per tab, and a dirty dot on modified tabs.
+- LaTeX highlighting mapped to the `--syntax-*` tokens.
+- Folding for environments and sections.
+- Brace closing, and `\end{x}` inserted automatically after `\begin{x}`.
+- Search and replace, line numbers, soft wrap (on by default), and undo and redo.
+- Autosave after 2 s without typing (a setting can turn it off), plus the journal every second while dirty.
+- External-change banner with *Reload* and *Keep mine*.
+
+**Acceptance:**
+
+- Typing in `tests/projects/longlines` stays under 16 ms per keystroke. Measure it with a performance trace and report the number.
+- Killing the app while a file has unsaved changes and restarting it offers recovery, and recovery restores the text.
+
+### [ ] M6 · Compilation (`feature/compile`)
+
+- `Compiler` trait, `Tectonic` implementation, engine discovery, and a settings field for the engine path.
+- Core: the incremental tectonic diagnostics parser.
+  - Generate its fixtures by running `scripts/regenerate-fixtures` on `tests/projects/`. Commit the outputs with absolute paths scrubbed.
+- `CompileService`:
+  - the state machine and `rerun_pending`;
+  - the process-tree kill (Windows Job Object, Unix process group);
+  - output to the OS cache;
+  - the `compile:*` events.
+- Frontend:
+  - the Recompile split button (spinner while running, Stop while running, last duration);
+  - `Ctrl/Cmd+S` saves all files and compiles, and `Ctrl/Cmd+Enter` compiles;
+  - all of these are registered in the command registry.
+
+**Acceptance:**
+
+- Compiling `tests/projects/errors` yields the expected diagnostics with the right file and line.
+- Cancelling a running compilation leaves no `tectonic` process alive. Check the process list.
+- Compiling a project in a folder with spaces and `º` works.
+
+### [ ] M7 · PDF viewer (`feature/pdf-viewer`)
+
+- pdfjs-dist with its worker; the PDF is loaded from `read_output_pdf` bytes.
+- Virtualised page rendering.
+- Zoom: in, out, presets, fit width and fit page, plus `Ctrl` with the mouse wheel.
+- Page indicator and page navigation.
+- On reload, restore page, offset and zoom with no blank flash.
+- The page stays white in dark mode, with an optional dim setting.
+
+**Acceptance:**
+
+- With a 21-page document scrolled to page 12 at 150 %, editing and recompiling returns to the same place.
+- The swap takes under 300 ms. Measure it and report the number.
+
+### [ ] M8 · Log panel (`feature/log-panel`)
+
+- A logs button with an error badge. The panel replaces the PDF view, with Errors, Warnings and Info tabs and their counts.
+- Each entry shows file, line, message and excerpt. A click opens the file at that line. The raw log is collapsible.
+- Diagnostics also appear as gutter markers in the editor, and are cleared on the next compilation.
+
+**Acceptance (the Phase 1 test from the brief):**
+
+1. In the sandbox copy of the real project, change a word in `seccions/05-m3.tex` and press `Ctrl+S`. The change appears in the PDF on the same page.
+2. Add a `\begin{table}` with no `\end{table}`. A clickable error appears and leads to the right line.
+
+### [ ] M9 · Bundled Tectonic (`feature/bundled-tectonic`)
+
+- `scripts/fetch-tectonic` downloads the official Tectonic release for each target triple into `src-tauri/binaries/`. That folder is ignored by git; the script checks the published checksum.
+- Register it as a sidecar. Discovery prefers a user-configured path, then the sidecar.
+- Before the first compilation that needs the TeX bundle download, the UI warns that a one-time download is coming.
+- Credit Tectonic in `THIRD_PARTY_NOTICES.md`.
+
+**Acceptance:** with `PATH` stripped of TeX tools, the app compiles `tests/projects/minimal` using the sidecar.
+
+### [ ] R0.1 · Release 0.1.0 (`release/0.1.0`)
+
+- Version bump in `Cargo.toml`, `package.json` and `tauri.conf.json`.
+- `CHANGELOG.md`.
+- README: install, build from source, keyboard shortcuts, where settings, cache and history live, and the unsigned-build notes.
+- `.github/workflows/release.yml`.
+- Build the Windows installers locally (`npm run tauri build`). Install the `.exe` on this machine and repeat the M8 acceptance with the installed app.
+- Write the macOS build instructions; they cannot be verified here.
+- Merge into `main`, tag `v0.1.0`, and merge back into `develop`.
+
+---
+
+## Phase 2: daily parity with Overleaf → release 0.2.0
+
+Before starting Phase 2, a planning session reviews this section against what Phase 1 taught, and details its tasks to the same level as Phase 1.
+
+- [ ] **M10 · SyncTeX**: core reader with fixtures, and both directions. A double click on the PDF goes to the source line; the splitter arrow or a shortcut goes to the PDF and highlights the area.
+- [ ] **M11 · Project index and outline**: `index` core module, `IndexService` with per-file updates, and the outline panel following `\input` order.
+- [ ] **M12 · Autocompletion**: commands; `\ref`, `\cref`, `\eqref` and `\label` keys; `\cite` from `.bib` with author, year and title; `\includegraphics` files; `\input` and `\include` files.
+- [ ] **M13 · Project search and replace**: regex, case and whole-word options, preview, replace all with an undo snapshot.
+- [ ] **M14 · Compile modes and latexmk**: draft, halt on first error, auto-compile on idle (on or off); the `Latexmk` engine (pdfLaTeX, XeLaTeX, LuaLaTeX) with the TeX-log parser; recompile from scratch (clears the build folder).
+- [ ] **M15 · Spell check (es, gl, en)**: skip commands, math, citation keys and labels; project dictionary in `.tinteiro/dictionary.txt`. **Stop and ask the maintainer before bundling dictionaries:** check the licences of the Hunspell dictionaries for Galician and Spanish first, and propose download-on-demand if bundling is not allowed.
+- [ ] **M16 · Word count**: total and per section, from the menu.
+- [ ] **M17 · Figure hover preview**: hovering over `\includegraphics{…}` shows the image or the first page of the PDF figure.
+- [ ] **R0.2 · Release 0.2.0**
+
+## Phase 3: history and comfort → release 0.3.0
+
+Detailed by a planning session before it starts, like Phase 2.
+
+- [ ] **M18 · History**:
+  - In a git repository: commits with readable diffs, through the `git` CLI if present.
+  - Otherwise: automatic snapshots in `.tinteiro/history/`, with per-file diffs and restore. The current state is saved before any restore.
+- [ ] **M19 · Compare versions**: source diff between any two versions; PDFs side by side.
+- [ ] **M20 · Templates and new project**: blank, article, report, beamer and CVPR-style. Users can add their own template folders.
+- [ ] **M21 · Export and import**: download PDF, export a zip of the source, and import a zip exported from Overleaf (extract, detect the main file, compile).
+- [ ] **M22 · Comments**: local margin comments in `.tinteiro/comments.json`, anchored to text with resilience to edits, never written into `.tex` files.
+- [ ] **M23 · Command palette and configurable shortcuts**: `Ctrl/Cmd+Shift+P` over the command registry, and a shortcut editor with conflict detection.
+- [ ] **M24 · Find projects on this computer**: scan a chosen folder (bounded depth) for LaTeX projects and add them to the list.
+- [ ] **R0.3 · Release 0.3.0**
+
+## Out of scope unless the maintainer asks
+
+Real-time collaboration, accounts, any cloud service, and a WYSIWYG visual editor.
+
+## Blocked
+
+Nothing yet. Format: date, milestone, what was tried, what is needed.
