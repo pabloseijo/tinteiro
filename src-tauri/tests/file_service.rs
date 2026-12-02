@@ -414,20 +414,27 @@ fn the_crash_journal_keeps_unsaved_text_until_the_file_is_written() {
     fx.put("other.tex", "saved");
     let project = fx.open();
 
+    let read = fx.app.files.read(&project.id, &rel("main.tex")).unwrap();
+
     fx.app
         .journal
-        .write(&project.id, &rel("main.tex"), "unsaved edit")
+        .write(
+            &project.id,
+            &rel("main.tex"),
+            "unsaved edit",
+            Some(&read.revision),
+        )
         .unwrap();
     fx.app
         .journal
-        .write(&project.id, &rel("other.tex"), "another")
+        .write(&project.id, &rel("other.tex"), "another", None)
         .unwrap();
     let entries = fx.app.journal.recover(&project.id).unwrap();
     assert_eq!(entries.len(), 2);
     assert_eq!(entries[0].rel, rel("main.tex"));
     assert_eq!(entries[0].text, "unsaved edit");
+    assert_eq!(entries[0].base_revision.as_ref(), Some(&read.revision));
 
-    let read = fx.app.files.read(&project.id, &rel("main.tex")).unwrap();
     fx.app
         .files
         .write(

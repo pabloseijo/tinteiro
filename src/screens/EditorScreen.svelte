@@ -6,6 +6,7 @@
   import Badge from "../ui/Badge.svelte";
   import IconButton from "../ui/IconButton.svelte";
   import Splitter from "../ui/Splitter.svelte";
+  import EditorPane from "../editor/EditorPane.svelte";
   import FileTree from "./FileTree.svelte";
 
   // Rendered only while a project is open, so the snapshot is always there.
@@ -39,7 +40,7 @@
       bind:this={work}
       style:grid-template-columns="{layout.split}fr 4px {1 - layout.split}fr"
     >
-      <section class="editor">{t("editor.empty")}</section>
+      <EditorPane />
       <Splitter
         label={t("splitter.pdf")}
         onmove={(x) => {
@@ -98,7 +99,7 @@
     background: var(--panel);
   }
 
-  section {
+  .pdf {
     display: grid;
     place-content: center;
     color: var(--text-faint);

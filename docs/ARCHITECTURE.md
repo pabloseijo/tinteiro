@@ -148,7 +148,7 @@ The implementations are `Tectonic`, `Latexmk`, and a `FakeCompiler` used in serv
 - Each file read returns `{ text, revision }`, where the revision is a hash of size and modification time.
 - `write_file(rel, text, expected_revision)` fails with `AppError::Conflict` if the file changed on disk since that revision. The UI then offers *Reload from disk* or *Keep my version*.
 - **Autosave**: after 2 s without typing, dirty buffers are written to the real file with the same atomic write. This is how Overleaf behaves: there is no "unsaved" state to lose. It can be turned off in settings.
-- **Crash journal**: every second while a buffer is dirty, its text goes to `<data>/journal/<project-hash>/<file-hash>.json`, which also records the file's path and the time. The entry is deleted after a successful write. On the next start, leftover entries are offered for recovery.
+- **Crash journal**: every second while a buffer is dirty, its text goes to `<data>/journal/<project-hash>/<file-hash>.json`, which also records the file's path, base revision, and time. The entry is deleted after a successful write. Leftover entries are offered for recovery when the project opens. A mismatched or unknown base revision requires an explicit decision before writing recovered text.
 - The watcher reports external changes as `fs:changed`. An open, clean buffer reloads silently. A dirty buffer shows a banner.
 - Text files are read as UTF-8. Invalid bytes are shown as replacement characters and the file is marked read-only, so a wrong encoding is never written back.
 
@@ -214,7 +214,7 @@ Rust types derive `ts_rs::TS`. `cargo test` exports them to `src/ipc/bindings/`,
 | `cancel_compile` | `id` | — | 1 |
 | `read_output_pdf` | `id` | raw bytes | 1 |
 | `get_settings` / `update_settings` | patch | `Settings` | 1 |
-| `journal_write` | `id, rel, text` | — | 1 |
+| `journal_write` | `id, rel, text, baseRevision?` | — | 1 |
 | `recover_journal` | `id` | `JournalEntry[]` | 1 |
 | `discard_journal` | `id, rel?` (all entries when omitted) | — | 1 |
 | `synctex_forward` | `id, rel, line` | `PdfRect[]` | 2 |
@@ -244,9 +244,10 @@ Rust types derive `ts_rs::TS`. `cargo test` exports them to `src/ipc/bindings/`,
 - **Command registry:** each user action is registered once as `{ id, titleKey, run, defaultKeys, when }`. Shortcuts, menus and the command palette all read the registry, so a shortcut and its menu item cannot drift apart. Configurable shortcuts (phase 3) only override `defaultKeys`.
 - **Editor (CodeMirror 6):**
   - LaTeX highlighting with `StreamLanguage` and the legacy `stex` mode, mapped to the `--syntax-*` tokens.
-  - Folding for `\begin…\end` and sections through a custom `foldService` built on `scan`.
+  - Folding for `\begin…\end` and sections through a custom `foldService` using line ranges from the Rust scanner.
   - Brace auto-closing, and `\end{x}` inserted after `\begin{x}`.
   - Search and replace, and soft wrap on by default.
+  - The app menu can disable the two-second autosave. The crash journal stays active.
   - Lint markers come from compile diagnostics. The autocompletion sources (phase 2) read `ProjectIndex`.
   - One `EditorState` is kept per open tab, so switching tabs preserves undo history and scroll.
 - **PDF viewer (pdfjs-dist):**

@@ -2,6 +2,7 @@
 //! behaviour lives in the services.
 
 pub mod app;
+pub mod editor;
 pub mod files;
 pub mod journal;
 pub mod projects;
