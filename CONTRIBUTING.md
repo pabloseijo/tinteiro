@@ -53,6 +53,10 @@ One logical change per commit. A commit must build and pass the tests on its own
 - Public APIs get doc comments (`///` in Rust, TSDoc in TypeScript). Internal code gets none unless it needs the *why*.
 - A `TODO` must point to an issue.
 
+### Languages
+
+Code, comments, commit messages and documentation are in English. User-facing text is never hard-coded: it lives in the translation catalogs (`gl`, `es`, `en`), with English as the source and fallback. A change that adds a string adds it to all three catalogs.
+
 ### Public repository hygiene
 
 - Never commit personal paths, documents, credentials or other people's projects. Test projects are small and written for this repository.
