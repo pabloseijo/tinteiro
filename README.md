@@ -21,4 +21,18 @@ The interface is available in Galician, Spanish and English. Code, comments and 
 
 ## Development
 
-Requirements and setup instructions will be added with the first runnable version.
+### Requirements
+
+- [Rust](https://rustup.rs) (stable) and Node.js 22 or later.
+- Tauri's platform dependencies: see the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/). On Windows this means the Microsoft C++ Build Tools and WebView2, and the MSVC Rust toolchain (`rustup default stable-x86_64-pc-windows-msvc`).
+
+### Building from source
+
+```sh
+git clone <repository-url>
+cd tinteiro
+git config core.hooksPath .githooks
+npm install
+npm run tauri dev      # run the app with hot reload
+npm run check:all      # format, lint, types, tests and builds; the same gate CI runs
+```

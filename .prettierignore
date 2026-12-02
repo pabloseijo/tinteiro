@@ -1,0 +1,10 @@
+dist/
+node_modules/
+target/
+src-tauri/gen/
+src/ipc/bindings/
+package-lock.json
+Cargo.lock
+LICENSE
+PRIVATE-NOTES.md
+*.md
