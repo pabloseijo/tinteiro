@@ -22,6 +22,10 @@ pub enum ErrorCode {
     /// The file is not valid UTF-8, so writing it back could corrupt it.
     ReadOnly,
     UnknownProject,
+    /// No TeX engine was found on this machine.
+    EngineMissing,
+    /// The project has no main file to compile.
+    NoMainFile,
     Io,
 }
 
@@ -35,6 +39,8 @@ impl ErrorCode {
             Self::InvalidPath => "invalid_path",
             Self::ReadOnly => "read_only",
             Self::UnknownProject => "unknown_project",
+            Self::EngineMissing => "engine_missing",
+            Self::NoMainFile => "no_main_file",
             Self::Io => "io",
         }
     }

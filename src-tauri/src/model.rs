@@ -4,6 +4,7 @@ use std::fs::Metadata;
 use std::time::UNIX_EPOCH;
 
 use serde::{Deserialize, Serialize};
+use tinteiro_core::diagnostics::Diagnostic;
 use tinteiro_core::paths::RelPath;
 use tinteiro_core::project::FileKind;
 use ts_rs::TS;
@@ -104,4 +105,55 @@ pub struct JournalEntry {
     /// Revision the edits were based on. Older entries may have no revision.
     #[serde(default)]
     pub base_revision: Option<Revision>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "lowercase")]
+#[ts(export)]
+pub enum CompileState {
+    Running,
+    Succeeded,
+    Failed,
+    Cancelled,
+}
+
+#[derive(Debug, Clone, Default, Deserialize, TS)]
+#[ts(export)]
+pub struct CompileOptions {
+    /// Path to the engine from the settings; the engine is searched for when it is empty.
+    pub engine_path: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct CompileStateChanged {
+    pub project: String,
+    pub compile: u32,
+    pub state: CompileState,
+    #[ts(type = "number")]
+    pub elapsed_ms: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct CompileDiagnostics {
+    pub project: String,
+    pub compile: u32,
+    pub items: Vec<Diagnostic>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct CompileLog {
+    pub project: String,
+    pub compile: u32,
+    pub chunk: String,
+}
+
+/// What a compilation reports while it runs; the window receives each as its own event.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CompileEvent {
+    State(CompileStateChanged),
+    Diagnostics(CompileDiagnostics),
+    Log(CompileLog),
 }

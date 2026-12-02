@@ -34,9 +34,10 @@ impl Fixture {
         let dirs = AppDirs {
             config: sandbox.path().join("config"),
             data: sandbox.path().join("data"),
+            cache: sandbox.path().join("cache"),
         };
         Self {
-            app: AppState::new(&dirs, sink),
+            app: AppState::new(&dirs, sink, Arc::new(|_| {})),
             _sandbox: sandbox,
             events,
             folder,
@@ -484,8 +485,9 @@ fn a_damaged_project_list_is_set_aside_instead_of_overwritten() {
     let dirs = AppDirs {
         config: config.clone(),
         data: sandbox.path().join("data"),
+        cache: sandbox.path().join("cache"),
     };
-    let app = AppState::new(&dirs, Arc::new(|_| {}));
+    let app = AppState::new(&dirs, Arc::new(|_| {}), Arc::new(|_| {}));
     assert!(app.projects.list().is_empty());
 
     let project = sandbox.path().join("p");
@@ -523,8 +525,9 @@ fn an_unreadable_project_list_is_never_replaced_by_an_empty_one() {
     let dirs = AppDirs {
         config: config.clone(),
         data: sandbox.path().join("data"),
+        cache: sandbox.path().join("cache"),
     };
-    let app = AppState::new(&dirs, Arc::new(|_| {}));
+    let app = AppState::new(&dirs, Arc::new(|_| {}), Arc::new(|_| {}));
     let project = sandbox.path().join("p");
     fs::create_dir_all(&project).unwrap();
 
