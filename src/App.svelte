@@ -8,6 +8,8 @@
   <h1>Tinteiro</h1>
   {#await info then value}
     <p class="version">Version {value.version}</p>
+  {:catch}
+    <p class="version">Version unavailable</p>
   {/await}
 </main>
 
