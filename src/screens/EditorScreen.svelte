@@ -8,7 +8,9 @@
     startCompile,
     stopCompile,
   } from "../state/compile.svelte";
+  import { closePdf, loadPdf, pdf } from "../state/pdf.svelte";
   import { closeProject, session } from "../state/session.svelte";
+  import PdfViewer from "../pdf/PdfViewer.svelte";
   import AppMenu from "../ui/AppMenu.svelte";
   import Badge from "../ui/Badge.svelte";
   import Button from "../ui/Button.svelte";
@@ -19,13 +21,22 @@
 
   // Rendered only while a project is open, so the snapshot is always there.
   const project = $derived(session.project!);
+  const projectId = $derived(project.id);
 
   let body: HTMLElement;
   let work: HTMLElement;
 
-  $effect(() => loadLayout(project.id));
-  $effect(() => saveLayout(project.id));
-  $effect(() => startCompile(project.id));
+  $effect(() => loadLayout(projectId));
+  $effect(() => saveLayout(projectId));
+  $effect(() => startCompile(projectId));
+  $effect(() => {
+    void projectId;
+    return closePdf;
+  });
+  $effect(() => {
+    if (build.state === "succeeded" && build.compile !== null)
+      void loadPdf(projectId, build.compile);
+  });
 
   const running = $derived(build.state === "running");
   const finished = $derived(
@@ -55,7 +66,11 @@
       <Button variant="primary" onclick={recompile}>{t("compile.run")}</Button>
     {/if}
   </header>
-  <div class="body" bind:this={body} style:grid-template-columns="44px {layout.sidebar}px 4px 1fr">
+  <div
+    class="body"
+    bind:this={body}
+    style:grid-template-columns="44px {layout.sidebar}px 4px minmax(0, 1fr)"
+  >
     <nav><IconButton icon="files" label={t("tree.title")} active /></nav>
     <aside><FileTree /></aside>
     <Splitter
@@ -65,7 +80,7 @@
     <div
       class="work"
       bind:this={work}
-      style:grid-template-columns="{layout.split}fr 4px {1 - layout.split}fr"
+      style:grid-template-columns="minmax(0, {layout.split}fr) 4px minmax(0, {1 - layout.split}fr)"
     >
       <EditorPane />
       <Splitter
@@ -76,7 +91,10 @@
         }}
       />
       <section class="pdf">
-        {#if build.diagnostics.length}
+        {#if pdf.current}<PdfViewer />{:else if build.state !== "failed"}<p>
+            {t("pdf.empty")}
+          </p>{/if}
+        {#if build.state === "failed"}
           <ul>
             {#each build.diagnostics as item, index (index)}
               <li class={item.severity}>
@@ -85,8 +103,6 @@
               </li>
             {/each}
           </ul>
-        {:else}
-          <p>{t("pdf.empty")}</p>
         {/if}
       </section>
     </div>
@@ -96,7 +112,7 @@
 <style>
   .screen {
     display: grid;
-    grid-template-rows: 40px 1fr;
+    grid-template-rows: 40px minmax(0, 1fr);
     height: 100vh;
   }
 
@@ -120,6 +136,8 @@
   .body,
   .work {
     display: grid;
+    /* Without a zero minimum, a wide PDF would push the panes out of the window. */
+    grid-template-rows: minmax(0, 1fr);
     min-height: 0;
     min-width: 0;
   }
@@ -140,7 +158,10 @@
   }
 
   .pdf {
-    overflow: auto;
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
     background: var(--panel);
     color: var(--text-faint);
   }
@@ -150,7 +171,12 @@
     text-align: center;
   }
 
+  /* Until the log panel (M8), a failed build's messages cover the PDF, which stays loaded. */
   ul {
+    position: absolute;
+    inset: 0;
+    overflow: auto;
+    background: var(--panel);
     margin: 0;
     padding: 8px 12px;
     list-style: none;

@@ -163,7 +163,7 @@ Idle ──compile──▶ Running ──exit 0, PDF written──▶ Succeeded
 
 - **One compilation per project at a time.** A request while running sets a `rerun_pending` flag and starts once more when the current run ends, so requests never pile up.
 - **Where things go:**
-  - Output goes to `<cache>/tinteiro/builds/<project-hash>/`.
+  - Each run writes to a separate directory under `<cache>/tinteiro/builds/<project-hash>/`.
   - The working directory is the project root, so relative `\input` and `\includegraphics` behave as with the command line.
   - The project folder gets no build files.
 - **Command lines:**
@@ -191,7 +191,7 @@ The installers bundle Tectonic (MIT) as a Tauri sidecar, so the app works on a m
 
 ### PDF delivery
 
-When a compilation succeeds, `read_output_pdf(project)` returns the PDF bytes as a raw IPC response, and the UI passes the `ArrayBuffer` to pdf.js. The viewer never holds the file open, so the next compilation can overwrite it even on Windows.
+When a compilation succeeds, its output is published under that compile ID. `read_output_pdf(project, compile)` reads and closes the file before returning the bytes as a raw IPC response. The UI passes the `ArrayBuffer` to pdf.js. A queued or cancelled run has its own output directory and cannot overwrite the published PDF. The project keeps its latest successful output until another one replaces it or the project closes.
 
 ## IPC contract
 
@@ -212,7 +212,7 @@ Rust types derive `ts_rs::TS`. `cargo test` exports them to `src/ipc/bindings/`,
 | `trash_entry` | `id, rel` | — | 1 |
 | `compile` | `id, options` | `CompileId` | 1 |
 | `cancel_compile` | `id` | — | 1 |
-| `read_output_pdf` | `id` | raw bytes | 1 |
+| `read_output_pdf` | `id, compile` | raw bytes | 1 |
 | `get_settings` / `update_settings` | patch | `Settings` | 1 |
 | `journal_write` | `id, rel, text, baseRevision?` | — | 1 |
 | `recover_journal` | `id` | `JournalEntry[]` | 1 |
@@ -251,7 +251,7 @@ Rust types derive `ts_rs::TS`. `cargo test` exports them to `src/ipc/bindings/`,
   - Lint markers come from compile diagnostics. The autocompletion sources (phase 2) read `ProjectIndex`.
   - One `EditorState` is kept per open tab, so switching tabs preserves undo history and scroll.
 - **PDF viewer (pdfjs-dist):**
-  - Lays out every page with its size first, then renders only the visible pages plus one on each side, found with an `IntersectionObserver`.
+  - Lays out every page with its size first, then renders only the visible pages plus one on each side, found from the scroll offset and the page tops.
   - On reload it records `{ page, offset within page, scale }`, loads the new document, and restores the position before showing the new pages. The old canvas stays on screen until then, so there is no blank flash.
 - **Layout:** the regions and sizes are in [DESIGN.md](DESIGN.md#layout). Splitter positions, collapsed panels and zoom persist per project in settings.
 - **i18n:**

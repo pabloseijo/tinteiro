@@ -178,7 +178,7 @@ Scope kept to what M6 lists. Left out on purpose, until a milestone needs them:
 
 The acceptance checks ran on Windows: `errors` yields `main.tex:4` with "Undefined control sequence" (real Tectonic, `cargo test -- --ignored`), a project under `1º Cuatri/proyecto ñ` compiles, and no `ping` process remained after cancelling the stand-in engine.
 
-### [ ] M7 · PDF viewer (`feature/pdf-viewer`)
+### [x] M7 · PDF viewer (`feature/pdf-viewer`)
 
 - pdfjs-dist with its worker; the PDF is loaded from `read_output_pdf` bytes.
 - Virtualised page rendering.
@@ -191,6 +191,8 @@ The acceptance checks ran on Windows: `errors` yields `main.tex:4` with "Undefin
 
 - With a 21-page document scrolled to page 12 at 150 %, editing and recompiling returns to the same place.
 - The swap takes under 300 ms. Measure it and report the number.
+
+The M7 follow-up in the Windows desktop app kept page 12, 150% zoom, and the same scroll offset after editing and recompiling a 21-page document. The preview update took 131 ms from starting the PDF load to installing the new canvas. Reducing the document to three pages moved the viewport to page 3. The Windows service test reopened the published file with exclusive sharing immediately after the service read completed.
 
 ### [ ] M8 · Log panel (`feature/log-panel`)
 

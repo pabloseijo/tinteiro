@@ -21,3 +21,7 @@ export function onCompileDiagnostics(
 ): Promise<UnlistenFn> {
   return listen<CompileDiagnostics>("compile:diagnostics", (event) => handler(event.payload));
 }
+
+export function readOutputPdf(id: string, compile: number): Promise<ArrayBuffer> {
+  return invoke<ArrayBuffer>("read_output_pdf", { id, compile });
+}

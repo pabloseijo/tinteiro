@@ -4,6 +4,7 @@
 use std::fs;
 use std::path::Path;
 use std::process::Command;
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread::sleep;
 use std::time::{Duration, Instant};
@@ -43,6 +44,7 @@ struct Fixture {
     _sandbox: tempfile::TempDir,
     service: Arc<CompileService>,
     events: Arc<Mutex<Vec<CompileEvent>>>,
+    sessions: Arc<Sessions>,
 }
 
 impl Fixture {
@@ -68,11 +70,13 @@ impl Fixture {
             let events = events.clone();
             Arc::new(move |event| events.lock().unwrap().push(event))
         };
-        let service = CompileService::new(sessions, sandbox.path().join("builds"), sink, fixed);
+        let service =
+            CompileService::new(sessions.clone(), sandbox.path().join("builds"), sink, fixed);
         Self {
             _sandbox: sandbox,
             service,
             events,
+            sessions,
         }
     }
 
@@ -234,7 +238,7 @@ fn tectonic_reports_the_errors_of_the_errors_project() {
 #[ignore = "needs tectonic and, the first time, a network"]
 fn tectonic_compiles_a_project_in_a_folder_with_spaces_and_accents() {
     let fixture = Fixture::new(Some(&project("minimal")), None);
-    fixture
+    let id = fixture
         .service
         .compile("p", CompileOptions::default())
         .unwrap();
@@ -243,4 +247,125 @@ fn tectonic_compiles_a_project_in_a_folder_with_spaces_and_accents() {
         fixture.states(),
         [CompileState::Running, CompileState::Succeeded]
     );
+    assert!(
+        fixture
+            .service
+            .read_pdf("p", id)
+            .unwrap()
+            .starts_with(b"%PDF")
+    );
+}
+
+#[test]
+fn the_pdf_is_missing_until_a_build_leaves_one() {
+    let fixture = Fixture::new(Some(&project("minimal")), None);
+    let error = fixture.service.read_pdf("p", 1).unwrap_err();
+    assert_eq!(error.code, ErrorCode::NotFound);
+}
+
+/// Writes before the child exits, so a held run has a PDF that must remain unpublished.
+struct Writer {
+    runs: AtomicU32,
+    delay: u32,
+}
+
+impl Compiler for Writer {
+    fn command(&self, job: &CompileJob) -> Command {
+        let stem = job.main.file_name().trim_end_matches(".tex");
+        let run = self.runs.fetch_add(1, Ordering::Relaxed) + 1;
+        fs::write(
+            job.out_dir.join(format!("{stem}.pdf")),
+            format!("{}:{run}", job.main),
+        )
+        .unwrap();
+        Waiter(self.delay).command(job)
+    }
+
+    fn parse(&self, _line: &str) -> Option<Diagnostic> {
+        None
+    }
+}
+
+#[test]
+fn changing_the_main_file_does_not_change_the_published_pdf() {
+    let fixture = Fixture::new(
+        Some(&project("minimal")),
+        Some(Arc::new(Writer {
+            runs: AtomicU32::new(0),
+            delay: 0,
+        })),
+    );
+    let id = fixture
+        .service
+        .compile("p", CompileOptions::default())
+        .unwrap();
+    fixture.wait_for_states(2);
+    fixture
+        .sessions
+        .get("p")
+        .unwrap()
+        .set_main_file(Some(RelPath::new("other.tex").unwrap()));
+    assert_eq!(fixture.service.read_pdf("p", id).unwrap(), b"main.tex:1");
+}
+
+#[test]
+fn a_rerun_cannot_replace_the_pdf_until_it_succeeds() {
+    let fixture = Fixture::new(
+        Some(&project("minimal")),
+        Some(Arc::new(Writer {
+            runs: AtomicU32::new(0),
+            delay: 2,
+        })),
+    );
+    let first = fixture
+        .service
+        .compile("p", CompileOptions::default())
+        .unwrap();
+    assert_eq!(
+        fixture
+            .service
+            .compile("p", CompileOptions::default())
+            .unwrap(),
+        first
+    );
+    fixture.wait_for_states(3);
+    assert_eq!(fixture.service.read_pdf("p", first).unwrap(), b"main.tex:1");
+    assert_eq!(
+        fixture.service.read_pdf("p", first + 1).unwrap_err().code,
+        ErrorCode::NotFound
+    );
+    fixture.service.cancel("p");
+    fixture.wait_for_states(4);
+    assert_eq!(fixture.states()[3], CompileState::Cancelled);
+    assert_eq!(fixture.service.read_pdf("p", first).unwrap(), b"main.tex:1");
+}
+
+#[cfg(windows)]
+#[test]
+fn reading_the_pdf_does_not_leave_an_open_handle() {
+    use std::os::windows::fs::OpenOptionsExt;
+
+    let fixture = Fixture::new(
+        Some(&project("minimal")),
+        Some(Arc::new(Writer {
+            runs: AtomicU32::new(0),
+            delay: 0,
+        })),
+    );
+    let id = fixture
+        .service
+        .compile("p", CompileOptions::default())
+        .unwrap();
+    fixture.wait_for_states(2);
+    assert_eq!(fixture.service.read_pdf("p", id).unwrap(), b"main.tex:1");
+    let run = fs::read_dir(fixture._sandbox.path().join("builds/p"))
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap();
+    fs::OpenOptions::new()
+        .read(true)
+        .share_mode(0)
+        .open(run.path().join("main.pdf"))
+        .unwrap();
 }

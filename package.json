@@ -30,7 +30,8 @@
     "@lucide/svelte": "^1.86.0",
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-dialog": "^2.9.0",
-    "@tauri-apps/plugin-opener": "^2.7.3"
+    "@tauri-apps/plugin-opener": "^2.7.3",
+    "pdfjs-dist": "5.7.284"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
