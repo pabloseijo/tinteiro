@@ -73,7 +73,7 @@ Branch: none. Local setup only; nothing is committed.
 - `npm run check:all` passes.
 - The CI file parses. Validate it with `actionlint` if available; otherwise say so in the report.
 
-### [ ] M2 · Core: paths, project and scanner (`feature/core-project`)
+### [x] M2 · Core: paths, project and scanner (`feature/core-project`)
 
 - `RelPath`, with tests for: absolute input, `..` escaping, `a/../b`, backslashes on Windows, device names (`CON`, `nul.txt`), and Unicode (`1º Cuatri/Año.tex`).
 - `scan` lexer with tests for comments, `\%`, verbatim environments, nested braces, and line and byte positions.
