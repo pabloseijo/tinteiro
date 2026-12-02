@@ -33,7 +33,7 @@ impl RelPath {
             return Err(PathError::Empty);
         }
         let unified = input.replace('\\', "/");
-        if unified.starts_with('/') || has_drive_prefix(&unified) {
+        if is_absolute(&unified) {
             return Err(PathError::Absolute);
         }
 
@@ -86,6 +86,10 @@ impl RelPath {
     }
 
     pub fn join(&self, other: &str) -> Result<RelPath, PathError> {
+        // Checked before concatenating: after the join, a leading `/` would look relative.
+        if is_absolute(&other.replace('\\', "/")) {
+            return Err(PathError::Absolute);
+        }
         Self::new(&format!("{}/{}", self.0, other))
     }
 }
@@ -109,6 +113,11 @@ impl<'de> Deserialize<'de> for RelPath {
         let text = String::deserialize(deserializer)?;
         Self::new(&text).map_err(de::Error::custom)
     }
+}
+
+/// Expects `\` already replaced by `/`.
+fn is_absolute(path: &str) -> bool {
+    path.starts_with('/') || has_drive_prefix(path)
 }
 
 fn has_drive_prefix(path: &str) -> bool {
@@ -254,6 +263,14 @@ mod tests {
         let base = RelPath::new("a").unwrap();
         assert_eq!(base.join("b.tex").unwrap().as_str(), "a/b.tex");
         assert_eq!(base.join("../../x").unwrap_err(), PathError::EscapesRoot);
+    }
+
+    #[test]
+    fn join_rejects_absolute_paths_like_new_does() {
+        let base = RelPath::new("a").unwrap();
+        for other in ["/etc/passwd", "\\\\server\\share", "C:x.tex", "c:/x.tex"] {
+            assert_eq!(base.join(other), Err(PathError::Absolute), "{other}");
+        }
     }
 
     #[test]
