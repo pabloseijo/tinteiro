@@ -176,8 +176,9 @@ impl<'a> Lexer<'a> {
         }
         let close = open + self.bytes[open..].iter().position(|&b| b == b'}')?;
         let name = &self.source[open + 1..close];
+        let name = name.trim();
         let valid = !name.is_empty() && !name.contains(['{', '\\', '\n']);
-        valid.then_some((name.trim(), close + 1))
+        valid.then_some((name, close + 1))
     }
 
     fn begin(&mut self, environment: &'a str, start: usize, after: usize) -> usize {
@@ -289,6 +290,19 @@ mod tests {
     #[test]
     fn a_begin_without_a_group_stays_a_plain_command() {
         assert_eq!(kinds("\\begin"), vec![TokenKind::Command("begin")]);
+    }
+
+    #[test]
+    fn a_blank_environment_name_is_not_an_environment() {
+        for source in ["\\begin{}", "\\begin{   }", "\\end{\t}"] {
+            let found = kinds(source);
+            assert!(
+                found
+                    .iter()
+                    .all(|k| !matches!(k, TokenKind::Begin(_) | TokenKind::End(_))),
+                "{source:?} gave {found:?}"
+            );
+        }
     }
 
     #[test]
