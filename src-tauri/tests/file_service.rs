@@ -56,6 +56,13 @@ impl Fixture {
             .unwrap()
     }
 
+    /// Lets the watcher finish reporting what the test set up. macOS replays the creation of
+    /// files made just before watching started, so those events are dropped before the test acts.
+    fn settle(&self) {
+        sleep(Duration::from_millis(1000));
+        self.events.lock().unwrap().clear();
+    }
+
     /// Waits for the watcher to settle, then returns every batch it reported.
     fn events_after_settling(&self, expect_at_least: usize) -> Vec<FsChanged> {
         let deadline = Instant::now() + Duration::from_secs(8);
@@ -192,7 +199,12 @@ fn trashing_removes_the_entry_and_leaves_nothing_behind() {
     fx.app.files.trash(&project.id, &rel("notes.tex")).unwrap();
     fx.app.files.trash(&project.id, &rel("old")).unwrap();
 
-    assert_eq!(names(&fx.folder), ["main.tex"]);
+    // The macOS trash leaves a hidden `.DS_Store` behind, which is not a project file.
+    let visible: Vec<String> = names(&fx.folder)
+        .into_iter()
+        .filter(|name| !name.starts_with('.'))
+        .collect();
+    assert_eq!(visible, ["main.tex"]);
 }
 
 #[test]
@@ -200,7 +212,7 @@ fn an_external_write_produces_exactly_one_event() {
     let fx = Fixture::new();
     fx.put("main.tex", "one");
     fx.open();
-    sleep(Duration::from_millis(300));
+    fx.settle();
 
     fx.put("main.tex", "two, written by another program");
     let events = fx.events_after_settling(1);
@@ -216,7 +228,7 @@ fn the_applications_own_writes_are_not_reported_back() {
     let fx = Fixture::new();
     fx.put("main.tex", "one");
     let project = fx.open();
-    sleep(Duration::from_millis(300));
+    fx.settle();
 
     let read = fx.app.files.read(&project.id, &rel("main.tex")).unwrap();
     fx.app
@@ -232,7 +244,7 @@ fn a_removed_file_is_reported_as_removed() {
     let fx = Fixture::new();
     fx.put("a.tex", "x");
     fx.open();
-    sleep(Duration::from_millis(300));
+    fx.settle();
 
     fs::remove_file(fx.folder.join("a.tex")).unwrap();
     let events = fx.events_after_settling(1);
@@ -250,7 +262,7 @@ fn hidden_files_never_appear_in_the_tree_or_the_events() {
     let project = fx.open();
     assert_eq!(project.tree.len(), 1);
 
-    sleep(Duration::from_millis(300));
+    fx.settle();
     fx.put(".git/HEAD", "ref");
     assert!(fx.events_after_settling(0).is_empty());
 }
