@@ -61,3 +61,7 @@ Code, comments, commit messages and documentation are in English. User-facing te
 
 - Never commit personal paths, documents, credentials or other people's projects. Test projects are small and written for this repository.
 - Dependencies must have licences compatible with this project's licence; check before adding one.
+
+## Repository protection
+
+`.github/rulesets/protect-main-and-develop.json` is the GitHub ruleset that enforces the branching rules on the server. For `main` and `develop` it blocks deletion and force pushes, requires a pull request with resolved conversations, requires the three CI jobs to pass on an up-to-date branch, and allows only merge commits (no squash or rebase), which keeps each feature visible in history. To apply it: Settings, Rules, Rulesets, New ruleset, Import a ruleset.
