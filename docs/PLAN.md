@@ -89,6 +89,7 @@ Branch: none. Local setup only; nothing is committed.
 - Watcher with debouncing, emitting `fs:changed`, and ignoring the app's own writes for 500 ms.
 - Crash journal (`recover_journal`, `discard_journal`).
 - Commands and their `src/ipc/*.ts` facade.
+- When `src-tauri` starts exporting types with ts-rs, extend `scripts/check-bindings.mjs` from `-p tinteiro-core` to the whole workspace, and normalise line endings before comparing.
 
 **Acceptance:** integration tests on temporary folders, including a path with spaces and `º`, cover:
 
