@@ -1,0 +1,73 @@
+/*
+ * Design tokens. Values come from the Catppuccin palette (MIT, see THIRD_PARTY_NOTICES.md):
+ * Latte for the light theme, Mocha for the dark one. Components use the semantic names only.
+ * The theme is chosen by the `data-theme` attribute on <html>, set before first paint.
+ */
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #dce0e8;
+  --panel: #e6e9ef;
+  --editor: #eff1f5;
+  --border: #ccd0da;
+  --border-strong: #bcc0cc;
+
+  --text: #4c4f69;
+  --text-muted: #5c5f77;
+  --text-faint: #8c8fa1;
+
+  --accent: #1e66f5;
+  --on-accent: #ffffff;
+  --link: #1e66f5;
+
+  --error: #d20f39;
+  --warning: #df8e1d;
+  --info: #209fb5;
+  --success: #40a02b;
+
+  --syntax-command: #8839ef;
+  --syntax-environment: #1e66f5;
+  --syntax-math: #e64553;
+  --syntax-reference: #179299;
+  --syntax-punctuation: #7c7f93;
+  --syntax-comment: #8c8fa1;
+  --syntax-error: #d20f39;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #11111b;
+  --panel: #181825;
+  --editor: #1e1e2e;
+  --border: #313244;
+  --border-strong: #45475a;
+
+  --text: #cdd6f4;
+  --text-muted: #a6adc8;
+  --text-faint: #6c7086;
+
+  --accent: #89b4fa;
+  --on-accent: #11111b;
+  --link: #89b4fa;
+
+  --error: #f38ba8;
+  --warning: #f9e2af;
+  --info: #74c7ec;
+  --success: #a6e3a1;
+
+  --syntax-command: #cba6f7;
+  --syntax-environment: #89b4fa;
+  --syntax-math: #fab387;
+  --syntax-reference: #94e2d5;
+  --syntax-punctuation: #9399b2;
+  --syntax-comment: #7f849c;
+  --syntax-error: #f38ba8;
+}
+
+:root {
+  --accent-hover: color-mix(in srgb, var(--accent) 88%, var(--text));
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, var(--editor));
+  --selection: color-mix(in srgb, var(--text-faint) 35%, transparent);
+}
