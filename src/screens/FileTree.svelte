@@ -95,11 +95,18 @@
     menu = { x: event.clientX, y: event.clientY, items };
   }
 
+  /** Dropping on a file means dropping into the folder that holds it. */
+  function dropFolder(entry: TreeEntry): RelPath | null {
+    if (entry.is_dir) return entry.path;
+    return entry.path.includes("/") ? entry.path.slice(0, entry.path.lastIndexOf("/")) : null;
+  }
+
   function drop(event: DragEvent, folder: RelPath | null) {
     event.preventDefault();
     event.stopPropagation();
     over = null;
-    if (dragging && dragging !== folder) moveEntry(dragging, folder);
+    const inside = folder === dragging || folder?.startsWith(`${dragging}/`);
+    if (dragging && !inside) moveEntry(dragging, folder);
     dragging = null;
   }
 
@@ -124,9 +131,12 @@
       style:padding-left="{8 + depth * 14}px"
       draggable="true"
       ondragstart={() => (dragging = entry.path)}
-      ondragend={() => (over = null)}
-      ondragover={entry.is_dir ? (event) => dragOver(event, entry.path) : undefined}
-      ondrop={entry.is_dir ? (event) => drop(event, entry.path) : undefined}
+      ondragend={() => {
+        over = null;
+        dragging = null;
+      }}
+      ondragover={(event) => dragOver(event, dropFolder(entry))}
+      ondrop={(event) => drop(event, dropFolder(entry))}
       onclick={() => select(entry)}
       oncontextmenu={(event) => showMenu(event, entry)}
     >

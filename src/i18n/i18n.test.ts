@@ -33,6 +33,10 @@ describe("pickLocale", () => {
     expect(pickLocale(["fr-FR", "gl-ES", "en-US"], null)).toBe("gl");
   });
 
+  it("ignores names that only exist on every object", () => {
+    expect(pickLocale(["constructor-US"], "toString")).toBe("en");
+  });
+
   it("falls back to English", () => {
     expect(pickLocale(["fr-FR", "de"], null)).toBe("en");
     expect(pickLocale([], "xx")).toBe("en");

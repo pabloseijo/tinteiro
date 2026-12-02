@@ -15,20 +15,32 @@ export const session = $state<{ project: ProjectSnapshot | null; selected: RelPa
 });
 export const expanded = new SvelteSet<RelPath>();
 
+/** Counts opens and closes, so an answer that arrives after a newer one is dropped. */
+let latest = 0;
+
+const has = (entries: TreeEntry[], path: RelPath): boolean =>
+  entries.some((entry) => entry.path === path || (entry.is_dir && has(entry.children, path)));
+
 export async function openProject(path: string): Promise<void> {
+  const mine = ++latest;
   try {
     const opened = await projectsIpc.openProject(path);
+    if (mine !== latest) return;
     if (session.project?.id !== opened.id) {
       expanded.clear();
       session.selected = null;
     }
     session.project = opened;
+    // Renames, moves and outside changes can leave paths that no longer exist.
+    for (const folder of expanded) if (!has(opened.tree, folder)) expanded.delete(folder);
+    if (session.selected && !has(opened.tree, session.selected)) session.selected = null;
   } catch (error) {
     showError(error);
   }
 }
 
 export async function closeProject(): Promise<void> {
+  latest++;
   const project = session.project;
   session.project = null;
   if (project) await projectsIpc.closeProject(project.id).catch(showError);

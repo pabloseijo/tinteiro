@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { layout, setSidebar, setSplit } from "./layout.svelte";
+import { layout, loadLayout, setSidebar, setSplit } from "./layout.svelte";
 
 describe("layout", () => {
+  it("starts a project with no saved layout from the defaults, not from the previous project", () => {
+    setSidebar(400);
+    setSplit(0.7);
+    loadLayout("a project that was never opened");
+    expect(layout.sidebar).toBe(260);
+    expect(layout.split).toBe(0.5);
+  });
+
   it("keeps the sidebar between 180 and 480 pixels", () => {
     setSidebar(10);
     expect(layout.sidebar).toBe(180);

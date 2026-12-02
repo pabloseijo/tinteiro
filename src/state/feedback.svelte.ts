@@ -19,13 +19,22 @@ type Ask =
 /** The question currently on screen, if any. */
 export const dialog = $state<{ ask: Ask | null }>({ ask: null });
 
+/** A new question replaces the one on screen, which is answered as cancelled so its caller continues. */
+function cancelCurrent(): void {
+  const current = dialog.ask;
+  if (current?.kind === "prompt") current.resolve(null);
+  else if (current?.kind === "confirm") current.resolve(false);
+}
+
 export function promptText(title: string, action: string, value = ""): Promise<string | null> {
+  cancelCurrent();
   return new Promise((resolve) => {
     dialog.ask = { kind: "prompt", title, action, value, resolve };
   });
 }
 
 export function confirmAction(title: string, message: string, action: string): Promise<boolean> {
+  cancelCurrent();
   return new Promise((resolve) => {
     dialog.ask = { kind: "confirm", title, message, action, resolve };
   });

@@ -17,10 +17,10 @@ const STORAGE_KEY = "tinteiro.language";
 
 /** The override wins; otherwise the first language of the system that has a catalog. */
 export function pickLocale(preferred: readonly string[], override: string | null): Locale {
-  if (override && override in catalogs) return override as Locale;
+  if (override && Object.hasOwn(catalogs, override)) return override as Locale;
   for (const tag of preferred) {
     const base = tag.toLowerCase().split("-")[0] ?? "";
-    if (base in catalogs) return base as Locale;
+    if (Object.hasOwn(catalogs, base)) return base as Locale;
   }
   return "en";
 }
@@ -34,7 +34,7 @@ export function format(template: string, params: Record<string, string | number>
 function readOverride(): Locale | null {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored && stored in catalogs) return stored as Locale;
+    if (stored && Object.hasOwn(catalogs, stored)) return stored as Locale;
   } catch {
     // Storage can be unavailable; the system language is the safe default.
   }
@@ -69,7 +69,7 @@ export function t(key: Key, params?: Record<string, string | number>): string {
 /** The message for an `AppError` coming from the backend, or a generic one. */
 export function errorText(error: unknown): string {
   const key = (error as { message_key?: unknown } | null)?.message_key;
-  return typeof key === "string" && key in en ? t(key as Key) : t("error.unknown");
+  return typeof key === "string" && Object.hasOwn(en, key) ? t(key as Key) : t("error.unknown");
 }
 
 export { catalogs };
