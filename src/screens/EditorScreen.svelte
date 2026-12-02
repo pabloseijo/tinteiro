@@ -1,9 +1,17 @@
 <script lang="ts">
   import { t } from "../i18n/index.svelte";
   import { layout, loadLayout, saveLayout, setSidebar, setSplit } from "../state/layout.svelte";
+  import {
+    build,
+    compileShortcut,
+    recompile,
+    startCompile,
+    stopCompile,
+  } from "../state/compile.svelte";
   import { closeProject, session } from "../state/session.svelte";
   import AppMenu from "../ui/AppMenu.svelte";
   import Badge from "../ui/Badge.svelte";
+  import Button from "../ui/Button.svelte";
   import IconButton from "../ui/IconButton.svelte";
   import Splitter from "../ui/Splitter.svelte";
   import EditorPane from "../editor/EditorPane.svelte";
@@ -17,7 +25,18 @@
 
   $effect(() => loadLayout(project.id));
   $effect(() => saveLayout(project.id));
+  $effect(() => startCompile(project.id));
+
+  const running = $derived(build.state === "running");
+  const finished = $derived(
+    build.state === "idle" || build.state === "running" ? null : build.state,
+  );
+  const seconds = $derived(
+    build.elapsedMs === null ? "" : `${(build.elapsedMs / 1000).toFixed(1)} s`,
+  );
 </script>
+
+<svelte:window onkeydown={compileShortcut} />
 
 <div class="screen">
   <header>
@@ -27,6 +46,14 @@
       <strong>{project.name}</strong>
       {#if project.main_file}<Badge>{project.main_file}</Badge>{/if}
     </div>
+    {#if finished}
+      <span class="result {build.state}">{t(`compile.${finished}`)} {seconds}</span>
+    {/if}
+    {#if running}
+      <Button onclick={stopCompile}>{t("compile.stop")}</Button>
+    {:else}
+      <Button variant="primary" onclick={recompile}>{t("compile.run")}</Button>
+    {/if}
   </header>
   <div class="body" bind:this={body} style:grid-template-columns="44px {layout.sidebar}px 4px 1fr">
     <nav><IconButton icon="files" label={t("tree.title")} active /></nav>
@@ -48,7 +75,20 @@
           setSplit((x - box.left) / box.width);
         }}
       />
-      <section class="pdf">{t("pdf.empty")}</section>
+      <section class="pdf">
+        {#if build.diagnostics.length}
+          <ul>
+            {#each build.diagnostics as item, index (index)}
+              <li class={item.severity}>
+                {#if item.file}<strong>{item.file}{item.line ? `:${item.line}` : ""}</strong>{/if}
+                {item.message}
+              </li>
+            {/each}
+          </ul>
+        {:else}
+          <p>{t("pdf.empty")}</p>
+        {/if}
+      </section>
     </div>
   </div>
 </div>
@@ -100,12 +140,34 @@
   }
 
   .pdf {
-    display: grid;
-    place-content: center;
+    overflow: auto;
+    background: var(--panel);
     color: var(--text-faint);
   }
 
-  .pdf {
-    background: var(--panel);
+  p {
+    margin: 24px;
+    text-align: center;
+  }
+
+  ul {
+    margin: 0;
+    padding: 8px 12px;
+    list-style: none;
+    color: var(--text);
+  }
+
+  li {
+    padding: 4px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  li.error strong {
+    color: var(--error);
+  }
+
+  .result {
+    color: var(--text-muted);
+    font-size: 12px;
   }
 </style>

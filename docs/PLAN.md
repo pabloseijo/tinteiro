@@ -145,7 +145,7 @@ Branch: none. Local setup only; nothing is committed.
 
 On Windows, the WebView2 trace for 60 keystrokes in `long.tex` measured 0.19 ms median, 0.38 ms at the 95th percentile, and 1.86 ms maximum for keyboard event dispatch. With autosave off, reopening the project after terminating the app offered recovery and restored the journalled text.
 
-### [ ] M6 · Compilation (`feature/compile`)
+### [x] M6 · Compilation (`feature/compile`)
 
 - `Compiler` trait, `Tectonic` implementation, engine discovery, and a settings field for the engine path.
 - Core: the incremental tectonic diagnostics parser.
@@ -165,6 +165,16 @@ On Windows, the WebView2 trace for 60 keystrokes in `long.tex` measured 0.19 ms 
 - Compiling `tests/projects/errors` yields the expected diagnostics with the right file and line.
 - Cancelling a running compilation leaves no `tectonic` process alive. Check the process list.
 - Compiling a project in a folder with spaces and `º` works.
+
+Scope kept to what M6 lists. Left out on purpose, until a milestone needs them:
+
+- The bundled sidecar and the latexmk engine; discovery covers the configured path, `PATH`, `~/bin` and `~/.cargo/bin`.
+- A settings screen for the engine path: the command already takes `engine_path`, and the frontend sends `null`.
+- The command registry and the split button's menu: the shortcuts are one `keydown` handler, and Recompile is a plain button.
+- Cancelling kills the whole process tree at once; Unix gets no `SIGTERM` grace period.
+- Clicking a diagnostic does not jump to its line yet.
+
+The acceptance checks ran on Windows: `errors` yields `main.tex:4` with "Undefined control sequence" (real Tectonic, `cargo test -- --ignored`), a project under `1º Cuatri/proyecto ñ` compiles, and no `ping` process remained after cancelling the stand-in engine.
 
 ### [ ] M7 · PDF viewer (`feature/pdf-viewer`)
 

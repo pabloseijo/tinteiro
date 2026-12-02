@@ -23,17 +23,8 @@
       recovering = false;
     }
   }
-
-  function shortcut(event: KeyboardEvent) {
-    if (!(event.metaKey || event.ctrlKey) || event.altKey || event.key.toLowerCase() !== "s")
-      return;
-    if (!active) return;
-    event.preventDefault();
-    void active.save();
-  }
 </script>
 
-<svelte:window onkeydown={shortcut} />
 <section class="pane" aria-label={t("editor.title")}>
   {#each editor.recovery as entry (entry.rel)}
     <div class="banner">
