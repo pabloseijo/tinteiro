@@ -145,7 +145,7 @@ Branch: none. Local setup only; nothing is committed.
 
 On Windows, the WebView2 trace for 60 keystrokes in `long.tex` measured 0.19 ms median, 0.38 ms at the 95th percentile, and 1.86 ms maximum for keyboard event dispatch. With autosave off, reopening the project after terminating the app offered recovery and restored the journalled text.
 
-A follow-up Windows WebView2 development trace replayed 60 keystrokes in a copy of the same fixture at 75 ms intervals, with soft wrap on and autosave off. Keyboard dispatch took at most 0.41 ms. Chromium Event Timing recorded 25.06 ms median, 31.60 ms at the 95th percentile, and 32.88 ms maximum through the next presentation. This run exceeded the 16 ms target when measured through presentation.
+A follow-up Windows WebView2 development trace replayed 60 keystrokes in a copy of the same fixture at 75 ms intervals, with soft wrap on and autosave off. Keyboard dispatch took at most 0.41 ms. Chromium Event Timing recorded 25.06 ms median, 31.60 ms at the 95th percentile, and 32.88 ms maximum through the next presentation. With bundled frontend assets, a second 60-keystroke run measured at most 0.89 ms for keyboard dispatch, and 24.87 ms median, 32.03 ms at the 95th percentile, and 32.81 ms maximum through presentation. Both runs exceeded the 16 ms target when measured through presentation.
 
 ### [ ] M6 · Compilation (`feature/compile`)
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { EditorState } from "@codemirror/state";
+  import { ChangeSet, EditorState } from "@codemirror/state";
   import { openSearchPanel } from "@codemirror/search";
   import { EditorView } from "@codemirror/view";
   import { onMount } from "svelte";
@@ -50,12 +50,21 @@
     view = current;
     buffer.publishFolds = (lines) => current.dispatch({ effects: setFoldLines.of(lines) });
     buffer.publishReload = () => {
-      const { scrollTop, scrollLeft } = current.scrollDOM;
+      const before = current.state.doc.length;
+      const after = buffer.state.doc.length;
+      const snapshot = current.scrollSnapshot();
+      // Keep the viewport at the same document offset and clamp it if the file became shorter.
+      const offsetMap = ChangeSet.of(
+        {
+          from: Math.min(before, after),
+          to: before,
+          insert: after > before ? buffer.state.doc.slice(before) : "",
+        },
+        before,
+      );
       current.setState(buffer.state);
-      current.requestMeasure({
-        read: () => null,
-        write: () => current.scrollDOM.scrollTo(scrollLeft, scrollTop),
-      });
+      const scroll = snapshot.map(offsetMap);
+      if (scroll) current.dispatch({ effects: scroll });
     };
     current.scrollDOM.scrollTop = buffer.scroll.top;
     current.scrollDOM.scrollLeft = buffer.scroll.left;
