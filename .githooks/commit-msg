@@ -1,0 +1,16 @@
+#!/bin/sh
+# Enforces Conventional Commits on the subject line.
+
+subject=$(head -n 1 "$1")
+
+case "$subject" in
+  Merge\ * | Revert\ *) exit 0 ;;
+esac
+
+pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore)(\([a-z0-9-]+\))?!?: .{1,72}$'
+if ! printf '%s\n' "$subject" | grep -Eq "$pattern"; then
+  echo "error: commit subject does not follow Conventional Commits." >&2
+  echo "Expected: <type>(<scope>): <summary>   e.g. feat(editor): add LaTeX folding" >&2
+  echo "Types: feat fix docs style refactor perf test build ci chore" >&2
+  exit 1
+fi

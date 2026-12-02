@@ -1,0 +1,15 @@
+#!/bin/sh
+# Direct commits to the long-lived branches are not allowed: work happens on
+# feature/*, release/* or hotfix/* branches and reaches them through merges.
+
+git_dir=$(git rev-parse --git-dir)
+[ -f "$git_dir/MERGE_HEAD" ] && exit 0
+
+branch=$(git symbolic-ref --short -q HEAD)
+case "$branch" in
+  main | develop)
+    echo "error: direct commits to '$branch' are not allowed." >&2
+    echo "Create a branch first, e.g. 'git switch -c feature/<name>' (see CONTRIBUTING.md)." >&2
+    exit 1
+    ;;
+esac
