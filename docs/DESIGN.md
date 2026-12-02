@@ -40,7 +40,7 @@ The theme follows the operating system by default. A Light / Dark / System switc
 
 `npm run check:contrast` verifies every text pair against WCAG 2.x and runs in CI.
 
-- Mocha meets AA everywhere.
+- Mocha meets AA for all text except code comments, which are deliberately quieter (4.4:1 in Mocha, 2.8:1 in Latte).
 - Latte's blue reaches 4.34:1 on its base colour. Links therefore carry an underline, and their floor is 4.3:1 in the light theme only.
 - Latte's yellow and green are too light to be read as text. Warning and success colours are used for icons, gutter markers and badge backgrounds; the words next to them use `--text`.
 

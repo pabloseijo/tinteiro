@@ -25,6 +25,8 @@ function contrast(a, b) {
 
 // Latte's own blue reaches 4.34:1 on its base colour. Palette fidelity wins over the
 // 0.16 shortfall, so links keep a 4.3 floor in the light theme and are underlined in the UI.
+// --syntax-comment is not checked on purpose: comments are meant to recede, and Catppuccin's
+// own value gives 2.83:1 in Latte and 4.44:1 in Mocha.
 const pairs = [
   ["text", "editor", 4.5],
   ["text", "panel", 4.5],
