@@ -1,0 +1,124 @@
+//! Compiler messages turned into data. Tectonic prints one message per stderr line, so parsing
+//! is stateless: one line in, at most one diagnostic out.
+
+use serde::Serialize;
+use ts_rs::TS;
+
+use crate::paths::RelPath;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "lowercase")]
+pub enum Severity {
+    Error,
+    Warning,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct Diagnostic {
+    pub severity: Severity,
+    pub file: Option<RelPath>,
+    pub line: Option<u32>,
+    pub message: String,
+}
+
+/// Lines Tectonic prints after the real error, which only repeat it.
+const NOISE: [&str; 3] = [
+    "something bad happened",
+    "the XeTeX engine had an unrecoverable error",
+    "halted on potentially-recoverable error",
+];
+
+/// Parses `error: main.tex:4: Undefined control sequence` and the `warning:` form. Messages
+/// without a `file:line` prefix keep only the text.
+pub fn parse_tectonic_line(line: &str) -> Option<Diagnostic> {
+    let line = line.trim_end();
+    let (severity, rest) = match line.strip_prefix("error: ") {
+        Some(rest) => (Severity::Error, rest),
+        None => (Severity::Warning, line.strip_prefix("warning: ")?),
+    };
+    if NOISE.iter().any(|noise| rest.starts_with(noise)) {
+        return None;
+    }
+    if let Some((file, line, message)) = split_location(rest) {
+        let file = RelPath::new(&file.replace('\\', "/")).ok();
+        if file.is_some() {
+            return Some(Diagnostic {
+                severity,
+                file,
+                line: Some(line),
+                message: message.to_owned(),
+            });
+        }
+    }
+    Some(Diagnostic {
+        severity,
+        file: None,
+        line: None,
+        message: rest.to_owned(),
+    })
+}
+
+/// Splits `path:12: text`. A Windows drive colon (`C:\x.tex:3: text`) is not a separator.
+fn split_location(text: &str) -> Option<(&str, u32, &str)> {
+    let start = if text.as_bytes().get(1) == Some(&b':') {
+        2
+    } else {
+        0
+    };
+    let colon = start + text[start..].find(':')?;
+    let (file, rest) = (&text[..colon], &text[colon + 1..]);
+    let digits = rest.find(|c: char| !c.is_ascii_digit())?;
+    let line = rest[..digits].parse().ok()?;
+    let message = rest[digits..].strip_prefix(": ")?;
+    Some((file, line, message))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reads_an_error_with_its_location() {
+        let found = parse_tectonic_line("error: main.tex:4: Undefined control sequence").unwrap();
+        assert_eq!(found.severity, Severity::Error);
+        assert_eq!(found.file, Some(RelPath::new("main.tex").unwrap()));
+        assert_eq!(found.line, Some(4));
+        assert_eq!(found.message, "Undefined control sequence");
+    }
+
+    #[test]
+    fn reads_a_warning_in_a_subfolder() {
+        let found = parse_tectonic_line("warning: chapters\\one.tex:12: Overfull \\hbox").unwrap();
+        assert_eq!(found.severity, Severity::Warning);
+        assert_eq!(found.file, Some(RelPath::new("chapters/one.tex").unwrap()));
+        assert_eq!(found.line, Some(12));
+    }
+
+    #[test]
+    fn keeps_only_the_text_without_a_location() {
+        let found = parse_tectonic_line("error: no input file given").unwrap();
+        assert_eq!((found.file, found.line), (None, None));
+        assert_eq!(found.message, "no input file given");
+    }
+
+    #[test]
+    fn an_absolute_path_is_not_a_project_file() {
+        let found = parse_tectonic_line("error: C:\\other\\x.tex:3: Bad").unwrap();
+        assert_eq!(found.file, None);
+        assert_eq!(found.line, None);
+    }
+
+    #[test]
+    fn ignores_notes_noise_and_log_text() {
+        for line in [
+            "note: Running TeX ...",
+            "error: something bad happened inside XeTeX; its output follows:",
+            "error: the XeTeX engine had an unrecoverable error",
+            "! Undefined control sequence.",
+            "",
+        ] {
+            assert_eq!(parse_tectonic_line(line), None, "{line:?}");
+        }
+    }
+}
