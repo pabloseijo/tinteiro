@@ -4,6 +4,7 @@
 use std::cell::Cell;
 use std::fs::{self, OpenOptions};
 use std::io;
+use std::path::Path;
 use std::sync::Arc;
 
 use tinteiro_core::paths::RelPath;
@@ -99,8 +100,12 @@ impl FileService {
         // rename leaves a window of microseconds instead of the whole read-and-encode time.
         let raced = Cell::new(false);
         let written =
-            write_atomic_checked(&path, bytes.as_bytes(), |_| match fs::metadata(&path) {
-                Ok(now) if Revision::of(&now) == *expected => Ok(()),
+            write_atomic_checked(&path, bytes.as_bytes(), |temp| match fs::metadata(&path) {
+                Ok(now) if Revision::of(&now) == *expected => {
+                    // Recorded before the rename, so the watcher can never see the new file first.
+                    session.note_own_write(rel, Revision::of(temp));
+                    Ok(())
+                }
                 Ok(_) => {
                     raced.set(true);
                     Err(io::Error::other("the file changed before the rename"))
@@ -116,7 +121,6 @@ impl FileService {
             })?;
 
         let revision = Revision::of(&written);
-        session.note_own_write(rel, revision.clone());
         // A leftover journal entry only offers a recovery that is no longer needed.
         let _ = self.journal.remove_entry(project, rel);
         Ok(revision)
@@ -189,7 +193,8 @@ impl FileService {
         let destination = session.resolve_entry(to)?;
         // Windows and Unix `rename` replace an existing file without asking. The only
         // existing destination allowed is the source itself under another letter case.
-        if fs::symlink_metadata(&destination).is_ok() && !same_entry(&source, &destination) {
+        if fs::symlink_metadata(&destination).is_ok() && !is_case_only_rename(&source, &destination)
+        {
             return Err(AppError::new(
                 ErrorCode::AlreadyExists,
                 format!("`{to}` already exists"),
@@ -223,8 +228,17 @@ impl FileService {
     }
 }
 
-fn same_entry(a: &std::path::Path, b: &std::path::Path) -> bool {
-    matches!((dunce::canonicalize(a), dunce::canonicalize(b)), (Ok(a), Ok(b)) if a == b)
+/// The only existing destination a rename may target is the source itself under another
+/// letter case (`a.tex` to `A.tex` on a case-insensitive disk). Comparing resolved paths alone
+/// would also accept a link and the file it points to, and the rename would destroy one of them.
+fn is_case_only_rename(source: &Path, destination: &Path) -> bool {
+    let lowercase = |path: &Path| {
+        path.file_name()
+            .map(|name| name.to_string_lossy().to_lowercase())
+    };
+    source.parent() == destination.parent()
+        && lowercase(source) == lowercase(destination)
+        && matches!((dunce::canonicalize(source), dunce::canonicalize(destination)), (Ok(a), Ok(b)) if a == b)
 }
 
 fn not_a_file(rel: &RelPath) -> AppError {
@@ -236,4 +250,33 @@ fn conflict(rel: &RelPath) -> AppError {
         ErrorCode::Conflict,
         format!("`{rel}` changed on disk since it was read"),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_the_same_entry_under_another_case_may_be_renamed_onto() {
+        let dir = tempfile::tempdir().unwrap();
+        let real = dir.path().join("real.tex");
+        let other = dir.path().join("other.tex");
+        fs::write(&real, "x").unwrap();
+        fs::write(&other, "y").unwrap();
+        assert!(is_case_only_rename(&real, &real));
+        assert!(!is_case_only_rename(&other, &real));
+        assert!(!is_case_only_rename(&real, &dir.path().join("missing.tex")));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_may_not_be_renamed_onto_the_file_it_points_to() {
+        let dir = tempfile::tempdir().unwrap();
+        let real = dir.path().join("real.tex");
+        let alias = dir.path().join("alias.tex");
+        fs::write(&real, "content").unwrap();
+        std::os::unix::fs::symlink(&real, &alias).unwrap();
+        assert!(!is_case_only_rename(&alias, &real));
+        assert!(!is_case_only_rename(&real, &alias));
+    }
 }

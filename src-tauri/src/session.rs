@@ -116,7 +116,9 @@ impl Session {
             let kind = match std::fs::metadata(path) {
                 Ok(metadata) if self.is_own_write(&rel, &Revision::of(&metadata)) => continue,
                 Ok(_) => ChangeKind::Changed,
-                Err(_) => ChangeKind::Removed,
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => ChangeKind::Removed,
+                // Locked or unreadable for a moment: the file is still there.
+                Err(_) => ChangeKind::Changed,
             };
             if !changes.iter().any(|change| change.rel == rel) {
                 changes.push(FsChange { rel, kind });

@@ -12,7 +12,7 @@ use super::{now_seconds, short_hash};
 use crate::adapters::atomic::write_atomic;
 use crate::error::AppResult;
 use crate::model::JournalEntry;
-use crate::session::Sessions;
+use crate::session::{Sessions, lock};
 
 #[derive(Serialize, Deserialize)]
 struct Stored {
@@ -42,7 +42,9 @@ impl JournalService {
     }
 
     pub fn write(&self, project: &str, rel: &RelPath, text: &str) -> AppResult<()> {
-        self.sessions.get(project)?;
+        let session = self.sessions.get(project)?;
+        // Serialised with file writes, so an entry cannot be recreated after a save removed it.
+        let _guard = lock(&session.write_lock);
         let stored = Stored {
             version: 1,
             entry: JournalEntry {
@@ -78,7 +80,9 @@ impl JournalService {
 
     /// Removes one file's entry, or every entry of the project when `rel` is `None`.
     pub fn discard(&self, project: &str, rel: Option<&RelPath>) -> AppResult<()> {
-        self.sessions.get(project)?;
+        let session = self.sessions.get(project)?;
+        // Serialised with file writes, so an entry cannot be recreated after a save removed it.
+        let _guard = lock(&session.write_lock);
         match rel {
             Some(rel) => self.remove_entry(project, rel),
             None => match fs::remove_dir_all(self.folder(project)) {
@@ -88,6 +92,7 @@ impl JournalService {
         }
     }
 
+    /// The caller holds the project's write lock.
     pub fn remove_entry(&self, project: &str, rel: &RelPath) -> AppResult<()> {
         match fs::remove_file(self.file(project, rel)) {
             Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error.into()),

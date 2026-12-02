@@ -493,3 +493,22 @@ fn the_tree_lists_folders_first_and_classifies_files() {
     assert!(project.tree[0].is_dir);
     assert_eq!(project.tree[0].children[0].path, rel("figures/plot.png"));
 }
+
+#[test]
+fn an_unreadable_project_list_is_never_replaced_by_an_empty_one() {
+    let sandbox = tempfile::tempdir().unwrap();
+    let config = sandbox.path().join("config");
+    // A folder where the file should be: reading it fails with something other than "not found",
+    // the same way a file locked by an antivirus scan does.
+    fs::create_dir_all(config.join("projects.json")).unwrap();
+    let dirs = AppDirs {
+        config: config.clone(),
+        data: sandbox.path().join("data"),
+    };
+    let app = AppState::new(&dirs, Arc::new(|_| {}));
+    let project = sandbox.path().join("p");
+    fs::create_dir_all(&project).unwrap();
+
+    assert!(app.projects.open(project.to_str().unwrap()).is_err());
+    assert!(config.join("projects.json").is_dir());
+}
