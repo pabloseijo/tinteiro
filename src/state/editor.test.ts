@@ -1,9 +1,21 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFile, writeFile } from "../ipc/files";
-import { journalWrite } from "../ipc/journal";
-import { Buffer, editorSettings } from "./editor.svelte";
+import { discardJournal, journalWrite, recoverJournal } from "../ipc/journal";
+import type { JournalEntry } from "../ipc/bindings/JournalEntry";
+import {
+  Buffer,
+  buffers,
+  closeBuffer,
+  editor,
+  editorSettings,
+  recoverBuffer,
+  startEditor,
+  stopEditor,
+} from "./editor.svelte";
+import { dialog } from "./feedback.svelte";
 
 vi.hoisted(() => {
+  vi.stubGlobal("navigator", { languages: ["en"] });
   vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => undefined });
 });
 vi.mock("../ipc/files", () => ({ readFile: vi.fn(), writeFile: vi.fn(), createFile: vi.fn() }));
@@ -84,5 +96,77 @@ describe("editor persistence", () => {
     await buffer.keepMine();
     expect(writeFile).toHaveBeenCalledWith("project", "sub/file.txt", "first edit", "b");
     expect(buffer.dirty).toBe(false);
+  });
+});
+
+describe("project editor", () => {
+  const recovered: JournalEntry = {
+    rel: "sub/file.txt",
+    text: original.text,
+    base_revision: original.revision,
+    saved_at: 1,
+  };
+
+  beforeEach(() => {
+    vi.mocked(recoverJournal).mockResolvedValue([recovered]);
+    startEditor("project");
+  });
+
+  afterEach(async () => {
+    await stopEditor();
+    dialog.ask = null;
+  });
+
+  it("discards a journal entry when its text is already on disk", async () => {
+    vi.mocked(readFile).mockResolvedValue(original);
+    await recoverBuffer(recovered, true);
+
+    expect(discardJournal).toHaveBeenCalledWith("project", recovered.rel);
+    expect(buffers.get(recovered.rel)?.dirty).toBe(false);
+    expect(editor.recovery).toEqual([]);
+  });
+
+  it("keeps the journal when a deleted file had unsaved empty text", async () => {
+    vi.mocked(readFile).mockRejectedValue({ code: "not_found" });
+    await recoverBuffer({ ...recovered, text: "" }, true);
+
+    expect(buffers.get(recovered.rel)?.dirty).toBe(true);
+    expect(buffers.get(recovered.rel)?.conflict).toBeNull();
+    expect(discardJournal).not.toHaveBeenCalled();
+  });
+
+  it("cancels the save dialog when the project closes", async () => {
+    type(" edit");
+    buffers.set(buffer.path, buffer);
+    editor.active = buffer.path;
+    const pending = closeBuffer(buffer);
+    const ask = dialog.ask;
+    if (ask?.kind !== "confirm") throw new Error("Expected a save confirmation");
+
+    await stopEditor();
+    expect(dialog.ask).toBeNull();
+    ask.resolve(true);
+    await pending;
+
+    expect(editor.active).toBeNull();
+    expect(writeFile).not.toHaveBeenCalled();
+    expect(journalWrite).toHaveBeenCalledWith("project", buffer.path, "first edit", "a");
+  });
+
+  it("ignores a save confirmation for a tab that has since been replaced", async () => {
+    type(" edit");
+    buffers.set(buffer.path, buffer);
+    const pending = closeBuffer(buffer);
+    const replacement = new Buffer("project", buffer.path, original);
+    buffers.set(buffer.path, replacement);
+    buffer.dispose();
+    const ask = dialog.ask;
+    if (ask?.kind !== "confirm") throw new Error("Expected a save confirmation");
+    ask.resolve(true);
+    await pending;
+
+    expect(editor.active).toBeNull();
+    expect(buffers.get(buffer.path)).toBe(replacement);
+    expect(writeFile).not.toHaveBeenCalled();
   });
 });

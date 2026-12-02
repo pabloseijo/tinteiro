@@ -49,7 +49,14 @@
     });
     view = current;
     buffer.publishFolds = (lines) => current.dispatch({ effects: setFoldLines.of(lines) });
-    buffer.publishReload = () => current.setState(buffer.state);
+    buffer.publishReload = () => {
+      const { scrollTop, scrollLeft } = current.scrollDOM;
+      current.setState(buffer.state);
+      current.requestMeasure({
+        read: () => null,
+        write: () => current.scrollDOM.scrollTo(scrollLeft, scrollTop),
+      });
+    };
     current.scrollDOM.scrollTop = buffer.scroll.top;
     current.scrollDOM.scrollLeft = buffer.scroll.left;
     current.focus();
