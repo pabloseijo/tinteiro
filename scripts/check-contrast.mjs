@@ -7,7 +7,9 @@ const css = readFileSync(new URL("../src/styles/tokens.css", import.meta.url), "
 function readTheme(name) {
   const block = css.match(new RegExp(`\\[data-theme="${name}"\\]\\s*\\{([^}]*)\\}`))?.[1];
   if (!block) throw new Error(`theme "${name}" not found in tokens.css`);
-  return Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{6})/g)].map((m) => [m[1], m[2]]));
+  return Object.fromEntries(
+    [...block.matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{6})/g)].map((m) => [m[1], m[2]]),
+  );
 }
 
 function luminance(hex) {
