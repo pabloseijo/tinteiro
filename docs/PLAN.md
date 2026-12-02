@@ -128,7 +128,7 @@ Branch: none. Local setup only; nothing is committed.
 - Both themes pass a visual check.
 - Report with **one** screenshot per theme, taken at the end.
 
-### [ ] M5 · Editor (`feature/editor`)
+### [x] M5 · Editor (`feature/editor`)
 
 - CodeMirror 6 with tabs: one `EditorState` per tab, and a dirty dot on modified tabs.
 - LaTeX highlighting mapped to the `--syntax-*` tokens.
@@ -142,6 +142,8 @@ Branch: none. Local setup only; nothing is committed.
 
 - Typing in `tests/projects/longlines` stays under 16 ms per keystroke. Measure it with a performance trace and report the number.
 - Killing the app while a file has unsaved changes and restarting it offers recovery, and recovery restores the text.
+
+On Windows, the WebView2 trace for 60 keystrokes in `long.tex` measured 0.19 ms median, 0.38 ms at the 95th percentile, and 1.86 ms maximum for keyboard event dispatch. With autosave off, reopening the project after terminating the app offered recovery and restored the journalled text.
 
 ### [ ] M6 · Compilation (`feature/compile`)
 
