@@ -2,3 +2,4 @@
 //! depends on the user interface, so every module can be tested with plain data.
 
 pub mod info;
+pub mod paths;
