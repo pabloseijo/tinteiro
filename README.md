@@ -1,4 +1,4 @@
-# Atelier
+# Tinteiro
 
 A fast, local LaTeX editor for the desktop. Open a project folder, edit on the left, see the PDF on the right, recompile with one click. No account, no cloud, no compile-time limit.
 
