@@ -101,4 +101,7 @@ pub struct JournalEntry {
     /// Seconds since the Unix epoch.
     #[ts(type = "number")]
     pub saved_at: u64,
+    /// Revision the edits were based on. Older entries may have no revision.
+    #[serde(default)]
+    pub base_revision: Option<Revision>,
 }

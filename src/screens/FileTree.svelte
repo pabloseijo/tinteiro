@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { RelPath } from "../ipc/bindings/RelPath";
   import type { TreeEntry } from "../ipc/bindings/TreeEntry";
+  import { openBuffer } from "../state/editor.svelte";
   import { t } from "../i18n/index.svelte";
   import {
     expanded,
@@ -62,7 +63,10 @@
 
   function select(entry: TreeEntry) {
     session.selected = entry.path;
-    if (!entry.is_dir) return;
+    if (!entry.is_dir) {
+      void openBuffer(entry);
+      return;
+    }
     if (expanded.has(entry.path)) expanded.delete(entry.path);
     else expanded.add(entry.path);
   }

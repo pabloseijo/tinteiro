@@ -2,7 +2,7 @@ use tauri::State;
 use tinteiro_core::paths::RelPath;
 
 use crate::error::AppResult;
-use crate::model::JournalEntry;
+use crate::model::{JournalEntry, Revision};
 use crate::state::AppState;
 
 #[tauri::command]
@@ -11,8 +11,11 @@ pub async fn journal_write(
     id: String,
     rel: RelPath,
     text: String,
+    base_revision: Option<Revision>,
 ) -> AppResult<()> {
-    state.journal.write(&id, &rel, &text)
+    state
+        .journal
+        .write(&id, &rel, &text, base_revision.as_ref())
 }
 
 #[tauri::command]

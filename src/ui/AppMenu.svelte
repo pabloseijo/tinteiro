@@ -1,5 +1,6 @@
 <script lang="ts">
   import { LANGUAGES, language, setLanguage, t } from "../i18n/index.svelte";
+  import { editorSettings, toggleAutosave } from "../state/editor.svelte";
   import { readThemeSetting, setTheme, type ThemeSetting } from "../state/theme";
   import IconButton from "./IconButton.svelte";
   import Menu, { below, type MenuItem } from "./Menu.svelte";
@@ -17,6 +18,8 @@
           checked: current === setting,
           onclick: () => setTheme(setting),
         })),
+        "separator",
+        { label: t("editor.autosave"), checked: editorSettings.autosave, onclick: toggleAutosave },
         "separator",
         {
           label: `${t("menu.language")}: ${t("language.auto")}`,

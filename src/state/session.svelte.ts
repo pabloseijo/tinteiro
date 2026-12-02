@@ -6,6 +6,7 @@ import * as files from "../ipc/files";
 import * as projectsIpc from "../ipc/projects";
 import { t } from "../i18n/index.svelte";
 import { confirmAction, promptText, showError } from "./feedback.svelte";
+import { closeForFileOperation, startEditor, stopEditor } from "./editor.svelte";
 import { refreshProjects } from "./projects.svelte";
 
 /** The open project, its folders that are expanded, and the selected entry. */
@@ -27,6 +28,7 @@ export async function openProject(path: string): Promise<void> {
     const opened = await projectsIpc.openProject(path);
     if (mine !== latest) return;
     if (session.project?.id !== opened.id) {
+      startEditor(opened.id);
       expanded.clear();
       session.selected = null;
     }
@@ -40,6 +42,7 @@ export async function openProject(path: string): Promise<void> {
 }
 
 export async function closeProject(): Promise<void> {
+  if (!(await stopEditor())) return;
   latest++;
   const project = session.project;
   session.project = null;
@@ -89,7 +92,7 @@ export const newFolder = (parent: RelPath | null) => create(parent, "folder");
 
 export async function renameEntry(entry: TreeEntry): Promise<void> {
   const name = await promptText(t("dialog.rename"), t("dialog.rename"), entry.name);
-  if (!name || name === entry.name) return;
+  if (!name || name === entry.name || !closeForFileOperation(entry.path)) return;
   await run(async (id) => {
     const renamed = await files.renameEntry(id, entry.path, name);
     if (session.selected === entry.path) session.selected = renamed.path;
@@ -102,7 +105,7 @@ export async function trashEntry(entry: TreeEntry): Promise<void> {
     t("dialog.trash.message", { name: entry.name }),
     t("tree.trash"),
   );
-  if (!confirmed) return;
+  if (!confirmed || !closeForFileOperation(entry.path)) return;
   await run(async (id) => {
     await files.trashEntry(id, entry.path);
     if (session.selected === entry.path) session.selected = null;
@@ -110,6 +113,6 @@ export async function trashEntry(entry: TreeEntry): Promise<void> {
 }
 
 export const moveEntry = (rel: RelPath, parent: RelPath | null) =>
-  run((id) => files.moveEntry(id, rel, parent));
+  closeForFileOperation(rel) && run((id) => files.moveEntry(id, rel, parent));
 
 export const setMainFile = (rel: RelPath) => run((id) => projectsIpc.setMainFile(id, rel));

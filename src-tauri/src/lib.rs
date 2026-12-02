@@ -39,6 +39,7 @@ pub fn run() {
             commands::projects::forget_project,
             commands::projects::pin_project,
             commands::projects::set_main_file,
+            commands::editor::latex_folds,
             commands::files::read_file,
             commands::files::read_binary,
             commands::files::write_file,

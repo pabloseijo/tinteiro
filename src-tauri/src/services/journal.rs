@@ -11,7 +11,7 @@ use tinteiro_core::paths::RelPath;
 use super::{now_seconds, short_hash};
 use crate::adapters::atomic::write_atomic;
 use crate::error::AppResult;
-use crate::model::JournalEntry;
+use crate::model::{JournalEntry, Revision};
 use crate::session::{Sessions, lock};
 
 #[derive(Serialize, Deserialize)]
@@ -41,7 +41,13 @@ impl JournalService {
             .join(format!("{}.json", short_hash(rel.as_str())))
     }
 
-    pub fn write(&self, project: &str, rel: &RelPath, text: &str) -> AppResult<()> {
+    pub fn write(
+        &self,
+        project: &str,
+        rel: &RelPath,
+        text: &str,
+        base_revision: Option<&Revision>,
+    ) -> AppResult<()> {
         let session = self.sessions.get(project)?;
         // Serialised with file writes, so an entry cannot be recreated after a save removed it.
         let _guard = lock(&session.write_lock);
@@ -51,6 +57,7 @@ impl JournalService {
                 rel: rel.clone(),
                 text: text.to_owned(),
                 saved_at: now_seconds(),
+                base_revision: base_revision.cloned(),
             },
         };
         let path = self.file(project, rel);
