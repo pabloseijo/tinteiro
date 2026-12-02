@@ -1,6 +1,6 @@
 # Architecture
 
-Atelier is a desktop app made of a Rust core and a thin web-based interface, packaged with Tauri 2. All work that touches the disk, spawns processes or parses text happens in Rust. The interface only renders state and sends intent.
+Tinteiro is a desktop app made of a Rust core and a thin web-based interface, packaged with Tauri 2. All work that touches the disk, spawns processes or parses text happens in Rust. The interface only renders state and sends intent.
 
 ## Stack
 
@@ -26,12 +26,12 @@ The framework choice matters little for speed here: the editor and the PDF viewe
 │ commands → services → ports (traits) ← adapters: fs, process, watcher, config │
 └──────────────────────────────────────┬───────────────────────────────────────┘
                                        │ plain data
-┌──────────────────────────── crates/atelier-core (pure) ──────────────────────┐
+┌──────────────────────────── crates/tinteiro-core (pure) ──────────────────────┐
 │ project model · log parser · BibTeX parser · label index · SyncTeX reader     │
 └───────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **`atelier-core`** has no I/O and no Tauri dependency. Everything in it is a function from text to data, so it is tested against real fixtures and can be benchmarked on its own.
+- **`tinteiro-core`** has no I/O and no Tauri dependency. Everything in it is a function from text to data, so it is tested against real fixtures and can be benchmarked on its own.
 - **`src-tauri`** wires the core to the outside world. Services depend on traits (`Compiler`, `FileStore`, `SettingsStore`); adapters implement them.
 - **Frontend** talks to Rust only through the typed `ipc` facade, never by calling Tauri directly from components.
 
@@ -54,9 +54,9 @@ The framework choice matters little for speed here: the editor and the PDF viewe
 ## Repository layout
 
 ```
-atelier/
+tinteiro/
 ├── Cargo.toml                 workspace
-├── crates/atelier-core/       pure logic and its tests
+├── crates/tinteiro-core/       pure logic and its tests
 │   ├── src/{project,log,bib,labels,synctex}/
 │   └── tests/fixtures/        real engine outputs, small and original
 ├── src-tauri/
