@@ -120,19 +120,8 @@ impl Session {
                 // Locked or unreadable for a moment: the file is still there.
                 Err(_) => ChangeKind::Changed,
             };
-            if !changes.iter().any(|change| change.rel == rel) {
-                changes.push(FsChange { rel, kind });
-            }
+            changes.push(FsChange { rel, kind });
         }
-        // A folder is reported as touched whenever something inside it changes. The inner
-        // change is the useful one, so a folder is kept only when nothing below it is listed.
-        let listed: Vec<RelPath> = changes.iter().map(|change| change.rel.clone()).collect();
-        changes.retain(|change| {
-            let prefix = format!("{}/", change.rel);
-            !listed
-                .iter()
-                .any(|other| other.as_str().starts_with(&prefix))
-        });
         changes
     }
 }
