@@ -1,11 +1,12 @@
 <script lang="ts">
   import { tick, untrack } from "svelte";
-  import type { PDFPageProxy, RenderTask } from "pdfjs-dist";
+  import type { RenderTask } from "pdfjs-dist";
   import { t } from "../i18n/index.svelte";
+  import { showError } from "../state/feedback.svelte";
   import { layout, setZoom } from "../state/layout.svelte";
   import { pdf } from "../state/pdf.svelte";
   import IconButton from "../ui/IconButton.svelte";
-  import { capture, PAGE_GAP, restore, scaleFor, stack, visible, type Position } from "./position";
+  import { capture, restore, scaleFor, stack, visible, type Position } from "./position";
 
   const PRESETS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
 
@@ -13,15 +14,15 @@
   let boxWidth = $state(0);
   let boxHeight = $state(0);
   let scrollTop = $state(0);
-  let generation = $state(0);
-  let pages = $state.raw<PDFPageProxy[]>([]);
-  let sizes = $state.raw<{ width: number; height: number }[]>([]);
+  let restoring = $state(false);
   let elements: HTMLElement[] = [];
-  /** Where the reader is, kept up to date so any change of layout can put them back. */
   let anchor: Position = { page: 0, offset: 0 };
+  let measured: number | undefined;
   const drawing: ({ key: string; task: RenderTask; done: Promise<void> } | undefined)[] = [];
   const drawn: (string | undefined)[] = [];
 
+  const pages = $derived(pdf.current?.pages ?? []);
+  const sizes = $derived(pages.map((page) => page.getViewport({ scale: 1 })));
   const scale = $derived(
     sizes[0] ? scaleFor(layout.zoom, sizes[0], { width: boxWidth, height: boxHeight }) : 1,
   );
@@ -29,37 +30,38 @@
   const tops = $derived(stack(heights));
   const current = $derived(sizes.length ? capture(tops, heights, scrollTop).page + 1 : 0);
 
-  // A new document: read its page sizes, keep the old canvases on screen, and draw over them.
+  // The DOM must adopt the new geometry before reading back the browser's clamped scroll position.
   $effect(() => {
-    const doc = pdf.doc;
-    if (!doc) return;
-    const started = performance.now();
-    void (async () => {
-      const loaded = await Promise.all(
-        Array.from({ length: doc.numPages }, (_, index) => doc.getPage(index + 1)),
-      );
-      if (doc !== pdf.doc) return;
-      generation++;
-      pages = loaded;
-      sizes = loaded.map((page) => {
-        const [x0 = 0, y0 = 0, x1 = 0, y1 = 0] = page.view;
-        return { width: x1 - x0, height: y1 - y0 };
-      });
-      await tick();
-      await show();
-      performance.measure("pdf-swap", { start: started });
-    })();
-  });
-
-  // Whatever changes the page sizes (a new document, zoom, a resize) keeps the reader in place.
-  $effect(() => {
-    void [tops, heights];
-    void tick().then(() => (box.scrollTop = restore(tops, heights, anchor)));
+    const newTops = tops;
+    const newHeights = heights;
+    if (!boxHeight || !newTops.length) return;
+    restoring = true;
+    let active = true;
+    void tick().then(() => {
+      if (!active) return;
+      box.scrollTop = restore(newTops, newHeights, anchor);
+      recordScroll();
+      restoring = false;
+    });
+    return () => (active = false);
   });
 
   $effect(() => {
-    void [tops, generation, scrollTop, boxHeight];
-    void show();
+    const preview = pdf.current;
+    if (!preview || restoring || scale <= 0 || !boxHeight) return;
+    const range = visible(tops, heights, scrollTop, scrollTop + boxHeight);
+    const key = renderKey();
+    const jobs = untrack(() => show(range, key));
+    if (measured === preview.compile) return;
+
+    const first = capture(tops, heights, scrollTop).page;
+    let active = true;
+    void jobs.then(() => {
+      if (!active || drawn[first] !== key || measured === preview.compile) return;
+      measured = preview.compile;
+      performance.measure("pdf-swap", { start: preview.started });
+    });
+    return () => (active = false);
   });
 
   $effect(() => {
@@ -69,59 +71,79 @@
       zoomBy(event.deltaY < 0 ? 1.1 : 1 / 1.1);
     };
     box.addEventListener("wheel", wheel, { passive: false });
-    return () => box.removeEventListener("wheel", wheel);
+    return () => {
+      box.removeEventListener("wheel", wheel);
+      for (let index = 0; index < drawing.length; index++) free(index);
+    };
   });
 
   function zoomBy(factor: number): void {
     setZoom(scale * factor);
   }
 
-  /** Draws the pages near the viewport and frees the rest. */
-  function show(): Promise<unknown> {
-    return untrack(() => {
-      const range = visible(tops, heights, scrollTop, scrollTop + boxHeight);
-      const jobs: Promise<void>[] = [];
-      for (let index = 0; index < pages.length; index++) {
-        if (range && index >= range[0] && index <= range[1]) jobs.push(draw(index));
-        else free(index);
-      }
-      return Promise.all(jobs);
-    });
+  function renderKey(): string {
+    return `${pdf.current?.compile}:${scale}`;
+  }
+
+  /** Draws the pages near the viewport and frees the rest, including any removed pages. */
+  function show(range: [number, number] | null, key: string): Promise<void[]> {
+    const jobs: Promise<void>[] = [];
+    for (let index = 0; index < Math.max(pages.length, drawing.length, drawn.length); index++) {
+      if (range && index >= range[0] && index <= range[1]) jobs.push(draw(index, key));
+      else free(index);
+    }
+    drawing.length = drawn.length = pages.length;
+    return Promise.all(jobs);
+  }
+
+  function cancelDraw(index: number): void {
+    const task = drawing[index]?.task;
+    drawing[index] = undefined;
+    task?.cancel();
   }
 
   function free(index: number): void {
-    drawing[index]?.task.cancel();
-    drawing[index] = drawn[index] = undefined;
+    cancelDraw(index);
+    drawn[index] = undefined;
     elements[index]?.replaceChildren();
   }
 
-  function draw(index: number): Promise<void> {
-    const key = `${generation}:${scale}`;
-    const page = pages[index];
-    if (!page || drawn[index] === key) return Promise.resolve();
+  function draw(index: number, key: string): Promise<void> {
     const running = drawing[index];
     if (running?.key === key) return running.done;
-    running?.task.cancel();
-    const ratio = window.devicePixelRatio || 1;
-    const viewport = page.getViewport({ scale: scale * ratio });
+    if (running) cancelDraw(index);
+    const page = pages[index];
+    if (!page || drawn[index] === key) return Promise.resolve();
+
+    const viewport = page.getViewport({ scale: scale * (window.devicePixelRatio || 1) });
     const canvas = document.createElement("canvas");
-    canvas.width = Math.floor(viewport.width);
-    canvas.height = Math.floor(viewport.height);
+    canvas.width = Math.max(1, Math.floor(viewport.width));
+    canvas.height = Math.max(1, Math.floor(viewport.height));
     const task = page.render({ canvas, viewport });
     const done = task.promise.then(
       () => {
-        // The old canvas stays until this one is ready, so the page never goes blank.
+        if (drawing[index]?.task !== task) return;
+        drawing[index] = undefined;
+        if (key !== renderKey()) return;
+        // The old canvas stays until its replacement is ready.
         elements[index]?.replaceChildren(canvas);
         drawn[index] = key;
-        drawing[index] = undefined;
       },
-      () => undefined, // Cancelled by a newer draw or by freeing the page.
+      (error: unknown) => {
+        if (drawing[index]?.task !== task) return;
+        drawing[index] = undefined;
+        if (key === renderKey()) showError(error);
+      },
     );
     drawing[index] = { key, task, done };
     return done;
   }
 
   function onscroll(): void {
+    if (!restoring) recordScroll();
+  }
+
+  function recordScroll(): void {
     scrollTop = box.scrollTop;
     anchor = capture(tops, heights, scrollTop);
   }
@@ -129,8 +151,9 @@
   function goTo(event: Event): void {
     const input = event.currentTarget as HTMLInputElement;
     const page = Math.min(sizes.length, Math.max(1, Math.round(Number(input.value)) || current));
-    box.scrollTop = (tops[page - 1] ?? 0) - PAGE_GAP;
-    input.value = String(page);
+    box.scrollTop = Math.ceil(tops[page - 1] ?? 0);
+    recordScroll();
+    input.value = String(current);
   }
 
   function choose(event: Event): void {

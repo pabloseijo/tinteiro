@@ -11,6 +11,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use command_group::{CommandGroup, GroupChild};
+use tempfile::TempDir;
 use tinteiro_core::paths::RelPath;
 
 use crate::engines::{CompileJob, Compiler, Tectonic, discover};
@@ -39,7 +40,13 @@ struct Run {
     lines: Receiver<String>,
     child: Arc<Mutex<GroupChild>>,
     cancelled: Arc<AtomicBool>,
+    output: Arc<Output>,
+}
+
+struct Output {
+    id: u32,
     pdf: PathBuf,
+    _dir: TempDir,
 }
 
 pub struct CompileService {
@@ -50,6 +57,7 @@ pub struct CompileService {
     fixed: Option<Arc<dyn Compiler>>,
     next_id: AtomicU32,
     slots: Mutex<HashMap<String, Slot>>,
+    published: Mutex<HashMap<String, Arc<Output>>>,
 }
 
 impl CompileService {
@@ -66,6 +74,7 @@ impl CompileService {
             fixed,
             next_id: AtomicU32::new(1),
             slots: Mutex::new(HashMap::new()),
+            published: Mutex::new(HashMap::new()),
         })
     }
 
@@ -89,8 +98,12 @@ impl CompileService {
                 Arc::new(Tectonic { exe })
             }
         };
-        let out_dir = self.builds.join(project);
-        std::fs::create_dir_all(&out_dir)?;
+        let project_builds = self.builds.join(project);
+        std::fs::create_dir_all(&project_builds)?;
+        let dir = tempfile::Builder::new()
+            .prefix("run-")
+            .tempdir_in(&project_builds)?;
+        let out_dir = dir.path().to_path_buf();
         let pdf = pdf_path(&out_dir, &main);
         let mut command = compiler.command(&CompileJob {
             main,
@@ -131,7 +144,7 @@ impl CompileService {
             lines,
             child,
             cancelled,
-            pdf,
+            output: Arc::new(Output { id, pdf, _dir: dir }),
         };
         let service = self.clone();
         std::thread::spawn(move || {
@@ -146,14 +159,23 @@ impl CompileService {
         Ok(id)
     }
 
-    /// The bytes of the last PDF built for the project. The file is read and closed at once, so
-    /// the next compilation can replace it on Windows.
-    pub fn read_pdf(&self, project: &str) -> AppResult<Vec<u8>> {
-        let main =
-            self.sessions.get(project)?.main_file().ok_or_else(|| {
-                AppError::new(ErrorCode::NoMainFile, "the project has no main file")
+    /// Reads the published output for this compilation. A newer run writes to a separate directory.
+    pub fn read_pdf(&self, project: &str, compile: u32) -> AppResult<Vec<u8>> {
+        self.sessions.get(project)?;
+        let output = lock(&self.published)
+            .get(project)
+            .filter(|output| output.id == compile)
+            .cloned()
+            .ok_or_else(|| {
+                AppError::new(ErrorCode::NotFound, "no PDF published for this compilation")
             })?;
-        Ok(std::fs::read(pdf_path(&self.builds.join(project), &main))?)
+        Ok(std::fs::read(&output.pdf)?)
+    }
+
+    /// Stops compilation and releases its published output.
+    pub fn close(&self, project: &str) {
+        self.cancel(project);
+        lock(&self.published).remove(project);
     }
 
     /// Kills the engine and everything it started. A repeat that was waiting is not started.
@@ -220,12 +242,18 @@ impl CompileService {
                 Err(_) => break false,
             }
         };
-        let end = if run.cancelled.load(Ordering::SeqCst) {
-            CompileState::Cancelled
-        } else if exited_ok && run.pdf.is_file() {
-            CompileState::Succeeded
-        } else {
-            CompileState::Failed
+        let end = {
+            // Serialize publication with cancellation. Readers take their own reference so a
+            // replacement can retire this directory even while its PDF is being read.
+            let _slots = lock(&self.slots);
+            if run.cancelled.load(Ordering::SeqCst) {
+                CompileState::Cancelled
+            } else if exited_ok && run.output.pdf.is_file() {
+                lock(&self.published).insert(run.project.clone(), run.output.clone());
+                CompileState::Succeeded
+            } else {
+                CompileState::Failed
+            }
         };
         announce(end);
         end

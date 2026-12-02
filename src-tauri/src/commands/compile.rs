@@ -21,6 +21,10 @@ pub async fn cancel_compile(state: State<'_, AppState>, id: String) -> AppResult
 }
 
 #[tauri::command]
-pub async fn read_output_pdf(state: State<'_, AppState>, id: String) -> AppResult<Response> {
-    state.compile.read_pdf(&id).map(Response::new)
+pub async fn read_output_pdf(
+    state: State<'_, AppState>,
+    id: String,
+    compile: u32,
+) -> AppResult<Response> {
+    state.compile.read_pdf(&id, compile).map(Response::new)
 }

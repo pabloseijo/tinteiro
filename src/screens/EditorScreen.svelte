@@ -21,16 +21,21 @@
 
   // Rendered only while a project is open, so the snapshot is always there.
   const project = $derived(session.project!);
+  const projectId = $derived(project.id);
 
   let body: HTMLElement;
   let work: HTMLElement;
 
-  $effect(() => loadLayout(project.id));
-  $effect(() => saveLayout(project.id));
-  $effect(() => startCompile(project.id));
-  $effect(() => closePdf);
+  $effect(() => loadLayout(projectId));
+  $effect(() => saveLayout(projectId));
+  $effect(() => startCompile(projectId));
   $effect(() => {
-    if (build.state === "succeeded") void loadPdf(project.id);
+    void projectId;
+    return closePdf;
+  });
+  $effect(() => {
+    if (build.state === "succeeded" && build.compile !== null)
+      void loadPdf(projectId, build.compile);
   });
 
   const running = $derived(build.state === "running");
@@ -86,7 +91,9 @@
         }}
       />
       <section class="pdf">
-        {#if pdf.doc}<PdfViewer />{:else if build.state !== "failed"}<p>{t("pdf.empty")}</p>{/if}
+        {#if pdf.current}<PdfViewer />{:else if build.state !== "failed"}<p>
+            {t("pdf.empty")}
+          </p>{/if}
         {#if build.state === "failed"}
           <ul>
             {#each build.diagnostics as item, index (index)}

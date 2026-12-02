@@ -192,6 +192,8 @@ The acceptance checks ran on Windows: `errors` yields `main.tex:4` with "Undefin
 - With a 21-page document scrolled to page 12 at 150 %, editing and recompiling returns to the same place.
 - The swap takes under 300 ms. Measure it and report the number.
 
+The M7 follow-up in the Windows desktop app kept page 12, 150% zoom, and the same scroll offset after editing and recompiling a 21-page document. The preview update took 131 ms from starting the PDF load to installing the new canvas. Reducing the document to three pages moved the viewport to page 3. The Windows service test reopened the published file with exclusive sharing immediately after the service read completed.
+
 ### [ ] M8 · Log panel (`feature/log-panel`)
 
 - A logs button with an error badge. The panel replaces the PDF view, with Errors, Warnings and Info tabs and their counts.

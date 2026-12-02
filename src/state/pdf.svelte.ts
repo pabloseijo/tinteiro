@@ -1,32 +1,64 @@
-import { getDocument, GlobalWorkerOptions, type PDFDocumentProxy } from "pdfjs-dist";
+import type { PDFDocumentLoadingTask, PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { readOutputPdf } from "../ipc/compile";
 import { showError } from "./feedback.svelte";
 
-GlobalWorkerOptions.workerSrc = workerUrl;
+type Preview = {
+  compile: number;
+  started: number;
+  doc: PDFDocumentProxy;
+  pages: PDFPageProxy[];
+};
 
-// The document is a class instance, which `$state` leaves alone, so only the assignment is tracked.
-export const pdf = $state<{ doc: PDFDocumentProxy | null }>({ doc: null });
+export const pdf = $state<{ current: Preview | null }>({ current: null });
 
 let latest = 0;
+let loading: PDFDocumentLoadingTask | undefined;
 
-/** Loads the PDF the last compilation built. A load that a newer one overtakes is dropped. */
-export async function loadPdf(project: string): Promise<void> {
+function destroy(resource: { destroy(): Promise<void> } | undefined): void {
+  if (resource) void resource.destroy().catch(console.error);
+}
+
+function cancelLoading(): void {
+  const task = loading;
+  loading = undefined;
+  destroy(task);
+}
+
+/** Publishes a document only after its page geometry is ready. */
+export async function loadPdf(project: string, compile: number): Promise<void> {
+  const started = performance.now();
   const ticket = ++latest;
+  cancelLoading();
   try {
-    const bytes = await readOutputPdf(project);
-    const doc = await getDocument({ data: new Uint8Array(bytes) }).promise;
-    if (ticket !== latest) return void doc.destroy();
-    const old = pdf.doc;
-    pdf.doc = doc;
-    void old?.destroy();
+    const bytes = await readOutputPdf(project, compile);
+    if (ticket !== latest) return;
+    const { getDocument, GlobalWorkerOptions } = await import("pdfjs-dist");
+    if (ticket !== latest) return;
+    GlobalWorkerOptions.workerSrc = workerUrl;
+    const task = getDocument({ data: new Uint8Array(bytes) });
+    loading = task;
+    const doc = await task.promise;
+    if (ticket !== latest) return;
+    const pages = await Promise.all(
+      Array.from({ length: doc.numPages }, (_, index) => doc.getPage(index + 1)),
+    );
+    if (ticket !== latest) return;
+    loading = undefined;
+    const old = pdf.current;
+    pdf.current = { compile, started, doc, pages };
+    destroy(old?.doc);
   } catch (error) {
-    if (ticket === latest) showError(error);
+    if (ticket !== latest) return;
+    cancelLoading();
+    showError(error);
   }
 }
 
 export function closePdf(): void {
   latest++;
-  void pdf.doc?.destroy();
-  pdf.doc = null;
+  cancelLoading();
+  const old = pdf.current;
+  pdf.current = null;
+  destroy(old?.doc);
 }
