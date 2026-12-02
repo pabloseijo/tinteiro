@@ -243,4 +243,25 @@ fn tectonic_compiles_a_project_in_a_folder_with_spaces_and_accents() {
         fixture.states(),
         [CompileState::Running, CompileState::Succeeded]
     );
+    assert!(fixture.service.read_pdf("p").unwrap().starts_with(b"%PDF"));
+}
+
+#[test]
+fn the_pdf_is_missing_until_a_build_leaves_one() {
+    let fixture = Fixture::new(Some(&project("minimal")), None);
+    let error = fixture.service.read_pdf("p").unwrap_err();
+    assert_eq!(error.code, ErrorCode::NotFound);
+}
+
+#[test]
+fn reading_the_pdf_leaves_it_free_to_be_replaced() {
+    let fixture = Fixture::new(Some(&project("minimal")), None);
+    let pdf = fixture._sandbox.path().join("builds/p/main.pdf");
+    fs::create_dir_all(pdf.parent().unwrap()).unwrap();
+    fs::write(&pdf, b"old").unwrap();
+    assert_eq!(fixture.service.read_pdf("p").unwrap(), b"old");
+    // On Windows this fails if the read left the file open.
+    fs::remove_file(&pdf).unwrap();
+    fs::write(&pdf, b"new").unwrap();
+    assert_eq!(fixture.service.read_pdf("p").unwrap(), b"new");
 }

@@ -54,6 +54,7 @@ pub fn run() {
             commands::projects::set_main_file,
             commands::compile::compile,
             commands::compile::cancel_compile,
+            commands::compile::read_output_pdf,
             commands::editor::latex_folds,
             commands::files::read_file,
             commands::files::read_binary,

@@ -11,6 +11,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use command_group::{CommandGroup, GroupChild};
+use tinteiro_core::paths::RelPath;
 
 use crate::engines::{CompileJob, Compiler, Tectonic, discover};
 use crate::error::{AppError, AppResult, ErrorCode};
@@ -90,7 +91,7 @@ impl CompileService {
         };
         let out_dir = self.builds.join(project);
         std::fs::create_dir_all(&out_dir)?;
-        let pdf = out_dir.join(format!("{}.pdf", main.file_name().trim_end_matches(".tex")));
+        let pdf = pdf_path(&out_dir, &main);
         let mut command = compiler.command(&CompileJob {
             main,
             root: session.root.clone(),
@@ -143,6 +144,16 @@ impl CompileService {
             }
         });
         Ok(id)
+    }
+
+    /// The bytes of the last PDF built for the project. The file is read and closed at once, so
+    /// the next compilation can replace it on Windows.
+    pub fn read_pdf(&self, project: &str) -> AppResult<Vec<u8>> {
+        let main =
+            self.sessions.get(project)?.main_file().ok_or_else(|| {
+                AppError::new(ErrorCode::NoMainFile, "the project has no main file")
+            })?;
+        Ok(std::fs::read(pdf_path(&self.builds.join(project), &main))?)
     }
 
     /// Kills the engine and everything it started. A repeat that was waiting is not started.
@@ -219,6 +230,10 @@ impl CompileService {
         announce(end);
         end
     }
+}
+
+fn pdf_path(out_dir: &std::path::Path, main: &RelPath) -> PathBuf {
+    out_dir.join(format!("{}.pdf", main.file_name().trim_end_matches(".tex")))
 }
 
 fn read_lines(source: impl Read + Send + 'static, lines: Sender<String>) {

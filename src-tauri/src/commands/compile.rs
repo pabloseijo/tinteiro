@@ -1,4 +1,5 @@
 use tauri::State;
+use tauri::ipc::Response;
 
 use crate::error::AppResult;
 use crate::model::CompileOptions;
@@ -17,4 +18,9 @@ pub async fn compile(
 pub async fn cancel_compile(state: State<'_, AppState>, id: String) -> AppResult<()> {
     state.compile.cancel(&id);
     Ok(())
+}
+
+#[tauri::command]
+pub async fn read_output_pdf(state: State<'_, AppState>, id: String) -> AppResult<Response> {
+    state.compile.read_pdf(&id).map(Response::new)
 }
