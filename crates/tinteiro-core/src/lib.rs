@@ -5,3 +5,4 @@ pub mod info;
 pub mod paths;
 pub mod project;
 pub mod scan;
+pub mod text;
