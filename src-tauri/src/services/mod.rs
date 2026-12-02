@@ -1,0 +1,21 @@
+pub mod files;
+pub mod journal;
+pub mod projects;
+pub mod store;
+
+use sha2::{Digest, Sha256};
+
+/// A short, stable name for a path or project, safe to use as a file name.
+pub fn short_hash(input: &str) -> String {
+    Sha256::digest(input.as_bytes())
+        .iter()
+        .take(8)
+        .map(|byte| format!("{byte:02x}"))
+        .collect()
+}
+
+pub fn now_seconds() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_secs())
+}

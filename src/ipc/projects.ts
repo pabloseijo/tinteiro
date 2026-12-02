@@ -1,0 +1,28 @@
+import { invoke } from "@tauri-apps/api/core";
+import type { ProjectSnapshot } from "./bindings/ProjectSnapshot";
+import type { ProjectSummary } from "./bindings/ProjectSummary";
+import type { RelPath } from "./bindings/RelPath";
+
+export function listProjects(): Promise<ProjectSummary[]> {
+  return invoke("list_projects");
+}
+
+export function openProject(path: string): Promise<ProjectSnapshot> {
+  return invoke("open_project", { path });
+}
+
+export function closeProject(id: string): Promise<void> {
+  return invoke("close_project", { id });
+}
+
+export function forgetProject(path: string): Promise<void> {
+  return invoke("forget_project", { path });
+}
+
+export function pinProject(path: string, pinned: boolean): Promise<void> {
+  return invoke("pin_project", { path, pinned });
+}
+
+export function setMainFile(id: string, rel: RelPath): Promise<void> {
+  return invoke("set_main_file", { id, rel });
+}

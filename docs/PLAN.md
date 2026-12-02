@@ -82,7 +82,7 @@ Branch: none. Local setup only; nothing is committed.
 
 **Acceptance:** `cargo test -p tinteiro-core` passes, with at least one test per bullet above.
 
-### [ ] M3 · File service (`feature/file-service`)
+### [x] M3 · File service (`feature/file-service`)
 
 - `AppError` and `AppState`; `ProjectService` (open, close, projects list in `projects.json`, main file); `FileService` (read with revision, conflict-checked atomic write, create, rename, move, trash).
 - Preserve CRLF line endings. Mark files that are not valid UTF-8 as read-only.

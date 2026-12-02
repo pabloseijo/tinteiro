@@ -11,13 +11,15 @@ const committed = join(root, "src", "ipc", "bindings");
 const generated = mkdtempSync(join(tmpdir(), "tinteiro-bindings-"));
 
 try {
-  const run = spawnSync("cargo", ["test", "-p", "tinteiro-core", "--quiet"], {
+  const run = spawnSync("cargo", ["test", "--workspace", "--quiet"], {
     cwd: root,
     env: { ...process.env, TS_RS_EXPORT_DIR: generated },
     stdio: "inherit",
   });
   if (run.status !== 0) throw new Error("cargo test failed while generating the bindings");
 
+  // Git may check the files out with CRLF on Windows; the content is what matters.
+  const read = (file) => readFileSync(file, "utf8").replace(/\r\n/g, "\n");
   const names = (dir) => readdirSync(dir).sort();
   const expected = names(generated);
   const actual = names(committed);
@@ -25,9 +27,7 @@ try {
 
   for (const name of expected) {
     if (!actual.includes(name)) problems.push(`missing from the repository: ${name}`);
-    else if (
-      readFileSync(join(generated, name), "utf8") !== readFileSync(join(committed, name), "utf8")
-    )
+    else if (read(join(generated, name)) !== read(join(committed, name)))
       problems.push(`out of date: ${name}`);
   }
   for (const name of actual) {
@@ -36,7 +36,7 @@ try {
 
   if (problems.length > 0) {
     console.error(problems.join("\n"));
-    console.error("Run `cargo test -p tinteiro-core` and commit src/ipc/bindings/.");
+    console.error("Run `cargo test --workspace` and commit src/ipc/bindings/.");
     process.exit(1);
   }
   console.log("TypeScript bindings are up to date.");
