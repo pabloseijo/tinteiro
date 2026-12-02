@@ -10,7 +10,7 @@ import type { TreeEntry } from "../ipc/bindings/TreeEntry";
 import { latexFolds } from "../ipc/editor";
 import { createFile, readFile, writeFile } from "../ipc/files";
 import { discardJournal, journalWrite, recoverJournal } from "../ipc/journal";
-import { confirmAction, showError } from "./feedback.svelte";
+import { cancelDialog, confirmAction, showError } from "./feedback.svelte";
 
 const autosaveKey = "tinteiro.autosave";
 function readAutosave(): boolean {
@@ -48,7 +48,7 @@ export class Buffer {
   conflict: FileContent | null | undefined = $state.raw(undefined);
   scroll = { left: 0, top: 0 };
   publishFolds?: (lines: [number, number][]) => void;
-  private saved: Text;
+  private saved: Text | null;
   private revision: string | null;
   private journalled: Text | null = null;
   private queue = Promise.resolve();
@@ -65,7 +65,7 @@ export class Buffer {
   ) {
     this.readOnly = disk?.read_only ?? false;
     this.state = createEditorState(disk?.text ?? "", isLatex(path), this.readOnly);
-    this.saved = this.state.doc;
+    this.saved = disk ? this.state.doc : null;
     this.revision = disk?.revision ?? null;
     this.journalTimer = setInterval(() => {
       if (this.journalPending || !this.dirty || this.journalled === this.state.doc) return;
@@ -83,7 +83,7 @@ export class Buffer {
     const changed = state.doc !== this.state.doc;
     this.state = state;
     if (!changed) return;
-    this.dirty = !this.saved.eq(state.doc);
+    this.dirty = !this.saved?.eq(state.doc);
     this.scheduleSave();
     this.scheduleFolds();
     if (!this.dirty) void this.run(() => this.clearJournal());
@@ -255,7 +255,8 @@ export class Buffer {
   }
 
   markRecoveryConflict(disk: FileContent | null, baseRevision: string | null): void {
-    if (this.dirty && (!disk || disk.revision !== baseRevision || disk.read_only)) {
+    if (!disk || (this.dirty && (disk.revision !== baseRevision || disk.read_only))) {
+      this.dirty = true;
       this.revision = baseRevision;
       this.conflict = disk;
       this.scheduleSave();
@@ -342,7 +343,7 @@ function removeBuffer(buffer: Buffer): void {
 }
 
 export async function closeBuffer(buffer: Buffer): Promise<void> {
-  if (buffer.locked) return;
+  if (buffer.locked || buffers.get(buffer.path) !== buffer) return;
   if (buffer.dirty) {
     const confirmed = await confirmAction(
       t("editor.close"),
@@ -351,8 +352,9 @@ export async function closeBuffer(buffer: Buffer): Promise<void> {
       }),
       t("editor.save"),
     );
-    if (!confirmed) return;
+    if (!confirmed || buffer.locked || buffers.get(buffer.path) !== buffer) return;
     await buffer.save();
+    if (buffer.locked || buffers.get(buffer.path) !== buffer) return;
     if (buffer.dirty) {
       selectBuffer(buffer);
       return;
@@ -389,6 +391,7 @@ export function stopEditor(): Promise<boolean> {
         }
         return false;
       }
+      cancelDialog();
       ++generation;
       for (const buffer of buffers.values()) buffer.dispose();
       buffers.clear();
@@ -408,16 +411,23 @@ export function filesChanged(event: FsChanged): void {
 }
 
 export async function recoverBuffer(entry: JournalEntry, restore: boolean): Promise<void> {
-  if (!project) return;
+  if (!project || closing) return;
   const id = project;
   const mine = generation;
   try {
     if (restore) {
       const disk = await readDisk(id, entry.rel);
-      if (mine !== generation) return;
+      if (mine !== generation || closing) return;
+      const alreadySaved = disk?.text === entry.text;
+      if (alreadySaved) {
+        await discardJournal(id, entry.rel);
+        if (mine !== generation || closing) return;
+      }
       const buffer = new Buffer(id, entry.rel, disk);
-      buffer.restore(entry);
-      buffer.markRecoveryConflict(disk, entry.base_revision);
+      if (!alreadySaved) {
+        buffer.restore(entry);
+        buffer.markRecoveryConflict(disk, entry.base_revision);
+      }
       buffers.set(entry.rel, buffer);
       selectBuffer(buffer);
     } else {
