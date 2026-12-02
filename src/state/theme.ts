@@ -25,6 +25,17 @@ export function applyTheme(setting: ThemeSetting): void {
   document.documentElement.dataset.theme = resolveTheme(setting, systemPrefersDark);
 }
 
+/** Applies the setting and remembers it for the next start. */
+export function setTheme(setting: ThemeSetting): void {
+  try {
+    if (setting === "system") localStorage.removeItem(STORAGE_KEY);
+    else localStorage.setItem(STORAGE_KEY, setting);
+  } catch {
+    // The choice still applies until the window closes.
+  }
+  applyTheme(setting);
+}
+
 /** Keeps the window in step with the operating system while the setting is "system". */
 export function followSystemTheme(): void {
   window.matchMedia(DARK_QUERY).addEventListener("change", () => applyTheme(readThemeSetting()));

@@ -1,0 +1,66 @@
+<script lang="ts" module>
+  import {
+    BookOpen,
+    Check,
+    ChevronDown,
+    ChevronRight,
+    File,
+    FilePlus,
+    FileText,
+    Files,
+    Folder,
+    FolderOpen,
+    FolderPlus,
+    FolderSearch,
+    House,
+    Image,
+    Menu,
+    Monitor,
+    Moon,
+    Palette,
+    Pencil,
+    Pin,
+    PinOff,
+    Star,
+    Sun,
+    Trash2,
+    X,
+  } from "@lucide/svelte";
+
+  const icons = {
+    book: BookOpen,
+    check: Check,
+    chevronDown: ChevronDown,
+    chevronRight: ChevronRight,
+    file: File,
+    filePlus: FilePlus,
+    fileText: FileText,
+    files: Files,
+    folder: Folder,
+    folderOpen: FolderOpen,
+    folderPlus: FolderPlus,
+    folderSearch: FolderSearch,
+    home: House,
+    image: Image,
+    menu: Menu,
+    monitor: Monitor,
+    moon: Moon,
+    palette: Palette,
+    pencil: Pencil,
+    pin: Pin,
+    pinOff: PinOff,
+    star: Star,
+    sun: Sun,
+    trash: Trash2,
+    x: X,
+  };
+
+  export type IconName = keyof typeof icons;
+</script>
+
+<script lang="ts">
+  let { name, size = 16 }: { name: IconName; size?: number } = $props();
+  const Glyph = $derived(icons[name]);
+</script>
+
+<Glyph {size} strokeWidth={1.5} aria-hidden="true" />

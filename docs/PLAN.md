@@ -98,7 +98,7 @@ Branch: none. Local setup only; nothing is committed.
 - the trash leaves no file behind in the folder;
 - an external write produces exactly one `fs:changed` event.
 
-### [ ] M4 · Shell, project list, i18n (`feature/app-shell`)
+### [x] M4 · Shell, project list, i18n (`feature/app-shell`)
 
 - Shared UI primitives in `src/ui/`: Button, IconButton, SplitButton, Menu, Dialog, Tooltip, Badge and Icon (Lucide).
 - Credit Lucide in `THIRD_PARTY_NOTICES.md`.
