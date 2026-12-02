@@ -178,7 +178,7 @@ Scope kept to what M6 lists. Left out on purpose, until a milestone needs them:
 
 The acceptance checks ran on Windows: `errors` yields `main.tex:4` with "Undefined control sequence" (real Tectonic, `cargo test -- --ignored`), a project under `1º Cuatri/proyecto ñ` compiles, and no `ping` process remained after cancelling the stand-in engine.
 
-### [ ] M7 · PDF viewer (`feature/pdf-viewer`)
+### [x] M7 · PDF viewer (`feature/pdf-viewer`)
 
 - pdfjs-dist with its worker; the PDF is loaded from `read_output_pdf` bytes.
 - Virtualised page rendering.

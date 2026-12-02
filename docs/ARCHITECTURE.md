@@ -251,7 +251,7 @@ Rust types derive `ts_rs::TS`. `cargo test` exports them to `src/ipc/bindings/`,
   - Lint markers come from compile diagnostics. The autocompletion sources (phase 2) read `ProjectIndex`.
   - One `EditorState` is kept per open tab, so switching tabs preserves undo history and scroll.
 - **PDF viewer (pdfjs-dist):**
-  - Lays out every page with its size first, then renders only the visible pages plus one on each side, found with an `IntersectionObserver`.
+  - Lays out every page with its size first, then renders only the visible pages plus one on each side, found from the scroll offset and the page tops.
   - On reload it records `{ page, offset within page, scale }`, loads the new document, and restores the position before showing the new pages. The old canvas stays on screen until then, so there is no blank flash.
 - **Layout:** the regions and sizes are in [DESIGN.md](DESIGN.md#layout). Splitter positions, collapsed panels and zoom persist per project in settings.
 - **i18n:**
