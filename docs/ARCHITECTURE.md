@@ -148,7 +148,7 @@ The implementations are `Tectonic`, `Latexmk`, and a `FakeCompiler` used in serv
 - Each file read returns `{ text, revision }`, where the revision is a hash of size and modification time.
 - `write_file(rel, text, expected_revision)` fails with `AppError::Conflict` if the file changed on disk since that revision. The UI then offers *Reload from disk* or *Keep my version*.
 - **Autosave**: after 2 s without typing, dirty buffers are written to the real file with the same atomic write. This is how Overleaf behaves: there is no "unsaved" state to lose. It can be turned off in settings.
-- **Crash journal**: every second while a buffer is dirty, its text goes to `<data>/journal/<project-hash>/<file-hash>.txt`. The entry is deleted after a successful write. On the next start, leftover entries are offered for recovery.
+- **Crash journal**: every second while a buffer is dirty, its text goes to `<data>/journal/<project-hash>/<file-hash>.json`, which also records the file's path and the time. The entry is deleted after a successful write. On the next start, leftover entries are offered for recovery.
 - The watcher reports external changes as `fs:changed`. An open, clean buffer reloads silently. A dirty buffer shows a banner.
 - Text files are read as UTF-8. Invalid bytes are shown as replacement characters and the file is marked read-only, so a wrong encoding is never written back.
 
@@ -206,12 +206,17 @@ Rust types derive `ts_rs::TS`. `cargo test` exports them to `src/ipc/bindings/`,
 | `read_file` | `id, rel` | `FileContent { text, revision, read_only }` | 1 |
 | `read_binary` | `id, rel` | raw bytes | 1 |
 | `write_file` | `id, rel, text, expected_revision` | `Revision` | 1 |
-| `create_file` / `create_dir` / `rename_entry` / `move_entry` / `trash_entry` | `id, rel, …` | `TreeEntry` | 1 |
+| `create_file` / `create_dir` | `id, rel` | `TreeEntry` | 1 |
+| `rename_entry` | `id, rel, new_name` | `TreeEntry` | 1 |
+| `move_entry` | `id, rel, new_parent` (`null` is the project root) | `TreeEntry` | 1 |
+| `trash_entry` | `id, rel` | — | 1 |
 | `compile` | `id, options` | `CompileId` | 1 |
 | `cancel_compile` | `id` | — | 1 |
 | `read_output_pdf` | `id` | raw bytes | 1 |
 | `get_settings` / `update_settings` | patch | `Settings` | 1 |
-| `recover_journal` / `discard_journal` | `id` | entries | 1 |
+| `journal_write` | `id, rel, text` | — | 1 |
+| `recover_journal` | `id` | `JournalEntry[]` | 1 |
+| `discard_journal` | `id, rel?` (all entries when omitted) | — | 1 |
 | `synctex_forward` | `id, rel, line` | `PdfRect[]` | 2 |
 | `synctex_inverse` | `id, page, x, y` | `SourcePos?` | 2 |
 | `get_index` | `id` | `ProjectIndex` | 2 |
@@ -309,3 +314,5 @@ Rust types derive `ts_rs::TS`. `cargo test` exports them to `src/ipc/bindings/`,
 | Bundled Tectonic | Works on any machine with no TeX installed | Require the user to install a TeX distribution |
 | Catppuccin palette | Established, editor-oriented, matched light and dark flavours, MIT | A custom palette |
 | Recompile in the PDF toolbar | It is where Overleaf users look for it | The top bar |
+| Revision is size and modification time, checked twice | Cheap, and the second check right before the rename shrinks the race window to microseconds. The revision is read before the bytes, so a race can only cause a spurious conflict | A content hash: reads and hashes the whole file on every write |
+| Own writes ignored by revision, not by time alone | The watcher drops an event only if the file still has the revision the app wrote within the last 500 ms, so another program's edit in that window is still reported | A plain 500 ms mute per file |
