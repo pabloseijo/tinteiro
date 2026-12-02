@@ -2,6 +2,7 @@
 
 pub mod adapters;
 pub mod commands;
+pub mod engines;
 pub mod error;
 pub mod model;
 pub mod services;
@@ -13,6 +14,7 @@ use std::sync::Arc;
 
 use tauri::{Emitter, Manager};
 
+use crate::model::CompileEvent;
 use crate::state::{AppDirs, AppState};
 
 pub fn run() {
@@ -23,12 +25,23 @@ pub fn run() {
             let dirs = AppDirs {
                 config: app.path().app_config_dir()?,
                 data: app.path().app_data_dir()?,
+                cache: app.path().app_cache_dir()?,
             };
             let window = app.handle().clone();
             let sink = Arc::new(move |event| {
                 let _ = window.emit("fs:changed", event);
             });
-            app.manage(AppState::new(&dirs, sink));
+            let window = app.handle().clone();
+            let compile_sink = Arc::new(move |event| {
+                let _ = match event {
+                    CompileEvent::State(payload) => window.emit("compile:state", payload),
+                    CompileEvent::Diagnostics(payload) => {
+                        window.emit("compile:diagnostics", payload)
+                    }
+                    CompileEvent::Log(payload) => window.emit("compile:log", payload),
+                };
+            });
+            app.manage(AppState::new(&dirs, sink, compile_sink));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -39,6 +52,8 @@ pub fn run() {
             commands::projects::forget_project,
             commands::projects::pin_project,
             commands::projects::set_main_file,
+            commands::compile::compile,
+            commands::compile::cancel_compile,
             commands::editor::latex_folds,
             commands::files::read_file,
             commands::files::read_binary,

@@ -9,6 +9,7 @@ import {
   editor,
   editorSettings,
   recoverBuffer,
+  saveAll,
   startEditor,
   stopEditor,
 } from "./editor.svelte";
@@ -96,6 +97,17 @@ describe("editor persistence", () => {
     await buffer.keepMine();
     expect(writeFile).toHaveBeenCalledWith("project", "sub/file.txt", "first edit", "b");
     expect(buffer.dirty).toBe(false);
+  });
+
+  it("does not report everything saved while a buffer is in conflict", async () => {
+    vi.mocked(readFile).mockResolvedValue(external);
+    vi.mocked(writeFile).mockResolvedValue("saved");
+    buffers.set("sub/file.txt", buffer);
+    type(" edit");
+    await buffer.changed();
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(await saveAll()).toBe(false);
+    buffers.clear();
   });
 });
 

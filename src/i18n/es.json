@@ -32,7 +32,7 @@
   "tree.main": "Archivo principal",
   "tree.empty": "Esta carpeta está vacía.",
   "editor.empty": "Elige un archivo para verlo aquí.",
-  "pdf.empty": "El PDF aparecerá aquí.",
+  "pdf.empty": "El PDF aparecerá aquí. La primera compilación descarga los archivos de apoyo de TeX, así que necesita conexión a internet.",
   "dialog.name": "Nombre",
   "dialog.cancel": "Cancelar",
   "dialog.create": "Crear",
@@ -92,5 +92,13 @@
   "cm.unfoldLine": "Desplegar línea",
   "cm.foldedLines": "Líneas plegadas",
   "cm.unfoldedLines": "Líneas desplegadas",
-  "cm.to": "a"
+  "cm.to": "a",
+  "compile.run": "Recompilar",
+  "compile.stop": "Detener",
+  "compile.succeeded": "Compilado",
+  "compile.failed": "Con errores",
+  "compile.unsaved": "Algunos archivos no se han podido guardar, así que no se ha compilado. Resuélvelo e inténtalo de nuevo.",
+  "compile.cancelled": "Cancelado",
+  "error.engine_missing": "No se ha encontrado ningún motor TeX. Instala Tectonic e inténtalo de nuevo.",
+  "error.no_main_file": "Elige un archivo principal antes de compilar."
 }

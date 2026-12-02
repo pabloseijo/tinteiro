@@ -32,7 +32,7 @@
   "tree.main": "Main file",
   "tree.empty": "This folder is empty.",
   "editor.empty": "Select a file to see it here.",
-  "pdf.empty": "The PDF will appear here.",
+  "pdf.empty": "The PDF will appear here. The first compilation downloads the TeX support files, so it needs a network connection.",
   "dialog.name": "Name",
   "dialog.cancel": "Cancel",
   "dialog.create": "Create",
@@ -92,5 +92,13 @@
   "cm.unfoldLine": "Unfold line",
   "cm.foldedLines": "Folded lines",
   "cm.unfoldedLines": "Unfolded lines",
-  "cm.to": "to"
+  "cm.to": "to",
+  "compile.run": "Recompile",
+  "compile.stop": "Stop",
+  "compile.succeeded": "Compiled",
+  "compile.failed": "Failed",
+  "compile.unsaved": "Some files could not be saved, so nothing was compiled. Resolve them and try again.",
+  "compile.cancelled": "Cancelled",
+  "error.engine_missing": "No TeX engine was found. Install Tectonic and try again.",
+  "error.no_main_file": "Choose a main file before compiling."
 }
