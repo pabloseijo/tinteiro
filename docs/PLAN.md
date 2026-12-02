@@ -44,7 +44,7 @@ Pin exact dependency versions through the lockfiles (`Cargo.lock`, `package-lock
 
 ## Phase 1: the core loop → release 0.1.0
 
-### [ ] M0 · Toolchain
+### [x] M0 · Toolchain
 
 Branch: none. Local setup only; nothing is committed.
 
@@ -54,7 +54,7 @@ Branch: none. Local setup only; nothing is committed.
 
 **Acceptance:** `rustc -vV` inside the repository reports `host: x86_64-pc-windows-msvc`, and a throw-away `cargo new` project builds and runs with that toolchain.
 
-### [ ] M1 · Scaffold (`feature/scaffold`)
+### [x] M1 · Scaffold (`feature/scaffold`)
 
 - Cargo workspace with `crates/tinteiro-core` (lib) and `src-tauri` (Tauri 2 app, identifier `org.tinteiro.app`).
 - Svelte 5 + TypeScript (strict) + Vite frontend, wired to Tauri. Import `src/styles/tokens.css`, add `base.css` (resets, typography, focus ring), and add the pre-paint theme script in `index.html`.
