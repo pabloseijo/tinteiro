@@ -4,6 +4,7 @@
     Check,
     ChevronDown,
     ChevronRight,
+    Contrast,
     File,
     FilePlus,
     FileText,
@@ -27,6 +28,8 @@
     Sun,
     Trash2,
     X,
+    ZoomIn,
+    ZoomOut,
   } from "@lucide/svelte";
 
   const icons = {
@@ -34,6 +37,7 @@
     check: Check,
     chevronDown: ChevronDown,
     chevronRight: ChevronRight,
+    contrast: Contrast,
     file: File,
     filePlus: FilePlus,
     fileText: FileText,
@@ -57,6 +61,8 @@
     sun: Sun,
     trash: Trash2,
     x: X,
+    zoomIn: ZoomIn,
+    zoomOut: ZoomOut,
   };
 
   export type IconName = keyof typeof icons;
