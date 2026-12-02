@@ -134,11 +134,11 @@ impl CompileService {
         };
         let service = self.clone();
         std::thread::spawn(move || {
-            let state = service.watch(&run);
+            service.watch(&run);
             let rerun = lock(&service.slots)
                 .remove(&run.project)
-                .is_some_and(|slot| slot.rerun);
-            if rerun && state != CompileState::Cancelled {
+                .is_some_and(|slot| slot.rerun && !slot.cancelled.load(Ordering::SeqCst));
+            if rerun {
                 let _ = service.compile(&run.project, options);
             }
         });
@@ -149,7 +149,11 @@ impl CompileService {
     pub fn cancel(&self, project: &str) {
         if let Some(slot) = lock(&self.slots).get_mut(project) {
             slot.cancelled.store(true, Ordering::SeqCst);
-            let _ = lock(&slot.child).kill();
+            // A process that already exited was reaped; killing its group could hit a reused id.
+            let mut child = lock(&slot.child);
+            if matches!(child.try_wait(), Ok(None)) {
+                let _ = child.kill();
+            }
         }
     }
 

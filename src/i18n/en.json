@@ -97,6 +97,7 @@
   "compile.stop": "Stop",
   "compile.succeeded": "Compiled",
   "compile.failed": "Failed",
+  "compile.unsaved": "Some files could not be saved, so nothing was compiled. Resolve them and try again.",
   "compile.cancelled": "Cancelled",
   "error.engine_missing": "No TeX engine was found. Install Tectonic and try again.",
   "error.no_main_file": "Choose a main file before compiling."

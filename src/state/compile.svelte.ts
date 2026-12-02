@@ -1,6 +1,7 @@
 import type { Diagnostic } from "../ipc/bindings/Diagnostic";
 import type { CompileState } from "../ipc/bindings/CompileState";
 import * as compileIpc from "../ipc/compile";
+import { t } from "../i18n/index.svelte";
 import { saveAll } from "./editor.svelte";
 import { showError } from "./feedback.svelte";
 
@@ -40,7 +41,10 @@ export function startCompile(id: string): () => void {
 export async function recompile(): Promise<void> {
   if (!project) return;
   try {
-    await saveAll();
+    if (!(await saveAll())) {
+      showError(new Error(t("compile.unsaved")));
+      return;
+    }
     await compileIpc.compile(project, { engine_path: null });
   } catch (error) {
     showError(error);
@@ -59,7 +63,7 @@ export async function stopCompile(): Promise<void> {
 /** `Ctrl/Cmd+S` saves everything and compiles; `Ctrl/Cmd+Enter` compiles. */
 export function compileShortcut(event: KeyboardEvent): void {
   if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
-  if (event.key !== "s" && event.key !== "Enter") return;
+  if (event.key.toLowerCase() !== "s" && event.key !== "Enter") return;
   event.preventDefault();
   void recompile();
 }

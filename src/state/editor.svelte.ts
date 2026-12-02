@@ -341,9 +341,10 @@ function removeBuffer(buffer: Buffer): void {
   if (editor.active === buffer.path) editor.active = paths[index + 1] ?? paths[index - 1] ?? null;
 }
 
-/** Writes every modified file; the ones that could not be saved stay modified. */
-export async function saveAll(): Promise<void> {
+/** Writes every modified file. False when some stayed modified (a conflict, a failed write). */
+export async function saveAll(): Promise<boolean> {
   await Promise.all([...buffers.values()].map((buffer) => buffer.save()));
+  return [...buffers.values()].every((buffer) => !buffer.dirty);
 }
 
 export async function closeBuffer(buffer: Buffer): Promise<void> {

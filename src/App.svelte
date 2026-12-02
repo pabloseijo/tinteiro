@@ -4,6 +4,7 @@
   import { onFsChanged } from "./ipc/files";
   import EditorScreen from "./screens/EditorScreen.svelte";
   import ProjectList from "./screens/ProjectList.svelte";
+  import { stopCompile } from "./state/compile.svelte";
   import { filesChanged, stopEditor } from "./state/editor.svelte";
   import { refreshProjects } from "./state/projects.svelte";
   import { reloadTree, session } from "./state/session.svelte";
@@ -16,6 +17,7 @@
     });
     const stopClose = getCurrentWindow().onCloseRequested(async (event) => {
       if (!(await stopEditor())) event.preventDefault();
+      else await stopCompile();
     });
     return () => {
       void stop.then((unlisten) => unlisten());

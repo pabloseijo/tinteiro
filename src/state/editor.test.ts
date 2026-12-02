@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFile, writeFile } from "../ipc/files";
 import { journalWrite } from "../ipc/journal";
-import { Buffer, editorSettings } from "./editor.svelte";
+import { Buffer, buffers, editorSettings, saveAll } from "./editor.svelte";
 
 vi.hoisted(() => {
   vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => undefined });
@@ -84,5 +84,16 @@ describe("editor persistence", () => {
     await buffer.keepMine();
     expect(writeFile).toHaveBeenCalledWith("project", "sub/file.txt", "first edit", "b");
     expect(buffer.dirty).toBe(false);
+  });
+
+  it("does not report everything saved while a buffer is in conflict", async () => {
+    vi.mocked(readFile).mockResolvedValue(external);
+    vi.mocked(writeFile).mockResolvedValue("saved");
+    buffers.set("sub/file.txt", buffer);
+    type(" edit");
+    await buffer.changed();
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(await saveAll()).toBe(false);
+    buffers.clear();
   });
 });
