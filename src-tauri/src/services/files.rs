@@ -1,0 +1,239 @@
+//! Reading, writing and reorganising the files of an open project. Every path arrives as a
+//! `RelPath` and is resolved against the project root, so nothing outside it can be touched.
+
+use std::cell::Cell;
+use std::fs::{self, OpenOptions};
+use std::io;
+use std::sync::Arc;
+
+use tinteiro_core::paths::RelPath;
+use tinteiro_core::text::{LineEnding, to_lf};
+
+use super::journal::JournalService;
+use super::store::ProjectStore;
+use crate::adapters::atomic::write_atomic_checked;
+use crate::adapters::trash::move_to_trash;
+use crate::error::{AppError, AppResult, ErrorCode};
+use crate::model::{FileContent, Revision, TreeEntry};
+use crate::session::{Session, Sessions, lock};
+use crate::tree;
+
+pub struct FileService {
+    sessions: Arc<Sessions>,
+    store: Arc<ProjectStore>,
+    journal: Arc<JournalService>,
+}
+
+impl FileService {
+    pub fn new(
+        sessions: Arc<Sessions>,
+        store: Arc<ProjectStore>,
+        journal: Arc<JournalService>,
+    ) -> Self {
+        Self {
+            sessions,
+            store,
+            journal,
+        }
+    }
+
+    pub fn read(&self, project: &str, rel: &RelPath) -> AppResult<FileContent> {
+        let session = self.sessions.get(project)?;
+        let path = session.resolve_existing(rel)?;
+        let metadata = fs::metadata(&path)?;
+        if !metadata.is_file() {
+            return Err(not_a_file(rel));
+        }
+        // The revision is taken before the bytes. If the file changes in between, the caller
+        // holds a revision older than its text, and its next write is rejected as a conflict
+        // instead of silently overwriting the newer content.
+        let revision = Revision::of(&metadata);
+        let bytes = fs::read(&path)?;
+        let (text, read_only) = match String::from_utf8(bytes) {
+            Ok(text) => (text, false),
+            Err(invalid) => (
+                String::from_utf8_lossy(invalid.as_bytes()).into_owned(),
+                true,
+            ),
+        };
+        Ok(FileContent {
+            text: to_lf(&text),
+            revision,
+            read_only,
+        })
+    }
+
+    pub fn read_binary(&self, project: &str, rel: &RelPath) -> AppResult<Vec<u8>> {
+        let session = self.sessions.get(project)?;
+        Ok(fs::read(session.resolve_existing(rel)?)?)
+    }
+
+    /// Replaces the file with `text` if it is still at `expected`. The file keeps the line
+    /// endings it had, and is replaced atomically.
+    pub fn write(
+        &self,
+        project: &str,
+        rel: &RelPath,
+        text: &str,
+        expected: &Revision,
+    ) -> AppResult<Revision> {
+        let session = self.sessions.get(project)?;
+        let _guard = lock(&session.write_lock);
+        let path = session.resolve_existing(rel)?;
+        let metadata = fs::metadata(&path)?;
+        if !metadata.is_file() {
+            return Err(not_a_file(rel));
+        }
+        if Revision::of(&metadata) != *expected {
+            return Err(conflict(rel));
+        }
+        let current = String::from_utf8(fs::read(&path)?).map_err(|_| {
+            AppError::new(
+                ErrorCode::ReadOnly,
+                format!("`{rel}` is not valid UTF-8 and would be damaged by writing it"),
+            )
+        })?;
+        let bytes = LineEnding::detect(&current).apply(&to_lf(text));
+
+        // The check above and the rename are not one step. Checking again right before the
+        // rename leaves a window of microseconds instead of the whole read-and-encode time.
+        let raced = Cell::new(false);
+        let written =
+            write_atomic_checked(&path, bytes.as_bytes(), |_| match fs::metadata(&path) {
+                Ok(now) if Revision::of(&now) == *expected => Ok(()),
+                Ok(_) => {
+                    raced.set(true);
+                    Err(io::Error::other("the file changed before the rename"))
+                }
+                Err(error) => Err(error),
+            })
+            .map_err(|error| {
+                if raced.get() {
+                    conflict(rel)
+                } else {
+                    error.into()
+                }
+            })?;
+
+        let revision = Revision::of(&written);
+        session.note_own_write(rel, revision.clone());
+        // A leftover journal entry only offers a recovery that is no longer needed.
+        let _ = self.journal.remove_entry(project, rel);
+        Ok(revision)
+    }
+
+    pub fn create_file(&self, project: &str, rel: &RelPath) -> AppResult<TreeEntry> {
+        let session = self.sessions.get(project)?;
+        let _guard = lock(&session.write_lock);
+        let path = session.resolve_entry(rel)?;
+        OpenOptions::new().write(true).create_new(true).open(path)?;
+        Ok(tree::entry_at(&session.root, rel)?)
+    }
+
+    pub fn create_dir(&self, project: &str, rel: &RelPath) -> AppResult<TreeEntry> {
+        let session = self.sessions.get(project)?;
+        let _guard = lock(&session.write_lock);
+        fs::create_dir(session.resolve_entry(rel)?)?;
+        Ok(tree::entry_at(&session.root, rel)?)
+    }
+
+    pub fn rename(&self, project: &str, rel: &RelPath, new_name: &str) -> AppResult<TreeEntry> {
+        if new_name.contains(['/', '\\']) {
+            return Err(AppError::new(
+                ErrorCode::InvalidPath,
+                "a name cannot contain a path separator",
+            ));
+        }
+        let target = match rel.parent() {
+            Some(parent) => parent.join(new_name)?,
+            None => RelPath::new(new_name)?,
+        };
+        self.relocate(project, rel, &target)
+    }
+
+    /// Moves `rel` into `new_parent`, or into the project root when it is `None`.
+    pub fn move_entry(
+        &self,
+        project: &str,
+        rel: &RelPath,
+        new_parent: Option<&RelPath>,
+    ) -> AppResult<TreeEntry> {
+        let target = match new_parent {
+            Some(parent) => parent.join(rel.file_name())?,
+            None => RelPath::new(rel.file_name())?,
+        };
+        self.relocate(project, rel, &target)
+    }
+
+    pub fn trash(&self, project: &str, rel: &RelPath) -> AppResult<()> {
+        let session = self.sessions.get(project)?;
+        let _guard = lock(&session.write_lock);
+        let path = session.resolve_entry(rel)?;
+        fs::symlink_metadata(&path)?;
+        move_to_trash(&path)?;
+        self.follow_main_file(&session, rel, None);
+        Ok(())
+    }
+
+    fn relocate(&self, project: &str, from: &RelPath, to: &RelPath) -> AppResult<TreeEntry> {
+        let session = self.sessions.get(project)?;
+        let _guard = lock(&session.write_lock);
+        if to.as_str().starts_with(&format!("{from}/")) {
+            return Err(AppError::new(
+                ErrorCode::InvalidPath,
+                format!("`{from}` cannot be moved into itself"),
+            ));
+        }
+        let source = session.resolve_entry(from)?;
+        fs::symlink_metadata(&source)?;
+        let destination = session.resolve_entry(to)?;
+        // Windows and Unix `rename` replace an existing file without asking. The only
+        // existing destination allowed is the source itself under another letter case.
+        if fs::symlink_metadata(&destination).is_ok() && !same_entry(&source, &destination) {
+            return Err(AppError::new(
+                ErrorCode::AlreadyExists,
+                format!("`{to}` already exists"),
+            ));
+        }
+        fs::rename(&source, &destination)?;
+        self.follow_main_file(&session, from, Some(to));
+        Ok(tree::entry_at(&session.root, to)?)
+    }
+
+    /// Keeps the main file pointing at the same document after it, or a folder above it, is
+    /// renamed, moved or trashed.
+    fn follow_main_file(&self, session: &Session, from: &RelPath, to: Option<&RelPath>) {
+        let Some(main) = session.main_file() else {
+            return;
+        };
+        let new_main = if main == *from {
+            to.cloned()
+        } else if let Some(inside) = main.as_str().strip_prefix(&format!("{from}/")) {
+            to.and_then(|to| to.join(inside).ok())
+        } else {
+            return;
+        };
+        session.set_main_file(new_main.clone());
+        // The list is rebuilt by detection on the next open if this write fails.
+        let _ = self
+            .store
+            .update(&session.root.to_string_lossy(), |stored| {
+                stored.main_file = new_main.map(|main| main.as_str().to_owned());
+            });
+    }
+}
+
+fn same_entry(a: &std::path::Path, b: &std::path::Path) -> bool {
+    matches!((dunce::canonicalize(a), dunce::canonicalize(b)), (Ok(a), Ok(b)) if a == b)
+}
+
+fn not_a_file(rel: &RelPath) -> AppError {
+    AppError::new(ErrorCode::InvalidPath, format!("`{rel}` is not a file"))
+}
+
+fn conflict(rel: &RelPath) -> AppError {
+    AppError::new(
+        ErrorCode::Conflict,
+        format!("`{rel}` changed on disk since it was read"),
+    )
+}

@@ -1,0 +1,495 @@
+//! Integration tests for the project and file services, on real temporary folders. Every
+//! project lives under a path with spaces and non-ASCII characters on purpose.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use std::thread::sleep;
+use std::time::{Duration, Instant};
+
+use tempfile::TempDir;
+use tinteiro_app::error::ErrorCode;
+use tinteiro_app::model::{ChangeKind, FsChanged, ProjectSnapshot};
+use tinteiro_app::services::projects::EventSink;
+use tinteiro_app::state::{AppDirs, AppState};
+use tinteiro_core::paths::RelPath;
+
+struct Fixture {
+    _sandbox: TempDir,
+    app: AppState,
+    events: Arc<Mutex<Vec<FsChanged>>>,
+    folder: PathBuf,
+}
+
+impl Fixture {
+    fn new() -> Self {
+        let sandbox = tempfile::tempdir().unwrap();
+        let folder = sandbox.path().join("1º Cuatri").join("Mi proyecto Ñandú");
+        fs::create_dir_all(&folder).unwrap();
+        let events = Arc::new(Mutex::new(Vec::new()));
+        let sink: EventSink = {
+            let events = events.clone();
+            Arc::new(move |event| events.lock().unwrap().push(event))
+        };
+        let dirs = AppDirs {
+            config: sandbox.path().join("config"),
+            data: sandbox.path().join("data"),
+        };
+        Self {
+            app: AppState::new(&dirs, sink),
+            _sandbox: sandbox,
+            events,
+            folder,
+        }
+    }
+
+    fn put(&self, name: &str, content: impl AsRef<[u8]>) {
+        let path = self.folder.join(name);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, content).unwrap();
+    }
+
+    fn open(&self) -> ProjectSnapshot {
+        self.app
+            .projects
+            .open(self.folder.to_str().unwrap())
+            .unwrap()
+    }
+
+    /// Waits for the watcher to settle, then returns every batch it reported.
+    fn events_after_settling(&self, expect_at_least: usize) -> Vec<FsChanged> {
+        let deadline = Instant::now() + Duration::from_secs(8);
+        while self.events.lock().unwrap().len() < expect_at_least && Instant::now() < deadline {
+            sleep(Duration::from_millis(50));
+        }
+        // Long enough for a duplicate batch to show up if the debouncer let one through.
+        sleep(Duration::from_millis(900));
+        self.events.lock().unwrap().clone()
+    }
+}
+
+fn rel(path: &str) -> RelPath {
+    RelPath::new(path).unwrap()
+}
+
+fn names(dir: &Path) -> Vec<String> {
+    let mut names: Vec<String> = fs::read_dir(dir)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+        .collect();
+    names.sort();
+    names
+}
+
+#[test]
+fn a_write_with_a_stale_revision_is_a_conflict_and_changes_nothing() {
+    let fx = Fixture::new();
+    fx.put("main.tex", "\\documentclass{article}\nold\n");
+    let project = fx.open();
+    let read = fx.app.files.read(&project.id, &rel("main.tex")).unwrap();
+
+    // Someone else saves the file after we read it.
+    sleep(Duration::from_millis(20));
+    fx.put("main.tex", "changed elsewhere, and longer");
+
+    let error = fx
+        .app
+        .files
+        .write(&project.id, &rel("main.tex"), "my edit", &read.revision)
+        .unwrap_err();
+    assert_eq!(error.code, ErrorCode::Conflict);
+    assert_eq!(
+        fs::read_to_string(fx.folder.join("main.tex")).unwrap(),
+        "changed elsewhere, and longer"
+    );
+}
+
+#[test]
+fn a_write_with_the_current_revision_succeeds_and_returns_the_new_one() {
+    let fx = Fixture::new();
+    fx.put("main.tex", "one");
+    let project = fx.open();
+    let first = fx.app.files.read(&project.id, &rel("main.tex")).unwrap();
+
+    let revision = fx
+        .app
+        .files
+        .write(&project.id, &rel("main.tex"), "two", &first.revision)
+        .unwrap();
+    assert_eq!(
+        fs::read_to_string(fx.folder.join("main.tex")).unwrap(),
+        "two"
+    );
+    assert_eq!(
+        fx.app
+            .files
+            .read(&project.id, &rel("main.tex"))
+            .unwrap()
+            .revision,
+        revision
+    );
+    // The returned revision is usable straight away, so consecutive autosaves do not conflict.
+    fx.app
+        .files
+        .write(&project.id, &rel("main.tex"), "three", &revision)
+        .unwrap();
+}
+
+#[test]
+fn crlf_files_keep_their_line_endings() {
+    let fx = Fixture::new();
+    fx.put("crlf.tex", "a\r\nb\r\n");
+    fx.put("lf.tex", "a\nb\n");
+    let project = fx.open();
+
+    let crlf = fx.app.files.read(&project.id, &rel("crlf.tex")).unwrap();
+    assert_eq!(crlf.text, "a\nb\n");
+    fx.app
+        .files
+        .write(&project.id, &rel("crlf.tex"), "a\nb\nc\n", &crlf.revision)
+        .unwrap();
+    assert_eq!(
+        fs::read(fx.folder.join("crlf.tex")).unwrap(),
+        b"a\r\nb\r\nc\r\n"
+    );
+
+    let lf = fx.app.files.read(&project.id, &rel("lf.tex")).unwrap();
+    fx.app
+        .files
+        .write(&project.id, &rel("lf.tex"), "a\nb\nc\n", &lf.revision)
+        .unwrap();
+    assert_eq!(fs::read(fx.folder.join("lf.tex")).unwrap(), b"a\nb\nc\n");
+}
+
+#[test]
+fn a_file_that_is_not_utf8_is_read_only_and_never_overwritten() {
+    let fx = Fixture::new();
+    let latin1 = b"caf\xe9 \xf1and\xfa".to_vec();
+    fx.put("latin1.tex", &latin1);
+    let project = fx.open();
+
+    let read = fx.app.files.read(&project.id, &rel("latin1.tex")).unwrap();
+    assert!(read.read_only);
+    assert!(read.text.contains('\u{fffd}'));
+
+    let error = fx
+        .app
+        .files
+        .write(&project.id, &rel("latin1.tex"), &read.text, &read.revision)
+        .unwrap_err();
+    assert_eq!(error.code, ErrorCode::ReadOnly);
+    assert_eq!(fs::read(fx.folder.join("latin1.tex")).unwrap(), latin1);
+}
+
+#[test]
+fn trashing_removes_the_entry_and_leaves_nothing_behind() {
+    let fx = Fixture::new();
+    fx.put("main.tex", "\\documentclass{article}");
+    fx.put("notes.tex", "scratch");
+    fx.put("old/chapter.tex", "old");
+    let project = fx.open();
+
+    fx.app.files.trash(&project.id, &rel("notes.tex")).unwrap();
+    fx.app.files.trash(&project.id, &rel("old")).unwrap();
+
+    assert_eq!(names(&fx.folder), ["main.tex"]);
+}
+
+#[test]
+fn an_external_write_produces_exactly_one_event() {
+    let fx = Fixture::new();
+    fx.put("main.tex", "one");
+    fx.open();
+    sleep(Duration::from_millis(300));
+
+    fx.put("main.tex", "two, written by another program");
+    let events = fx.events_after_settling(1);
+
+    assert_eq!(events.len(), 1, "{events:?}");
+    assert_eq!(events[0].changes.len(), 1);
+    assert_eq!(events[0].changes[0].rel, rel("main.tex"));
+    assert_eq!(events[0].changes[0].kind, ChangeKind::Changed);
+}
+
+#[test]
+fn the_applications_own_writes_are_not_reported_back() {
+    let fx = Fixture::new();
+    fx.put("main.tex", "one");
+    let project = fx.open();
+    sleep(Duration::from_millis(300));
+
+    let read = fx.app.files.read(&project.id, &rel("main.tex")).unwrap();
+    fx.app
+        .files
+        .write(&project.id, &rel("main.tex"), "two", &read.revision)
+        .unwrap();
+
+    assert!(fx.events_after_settling(0).is_empty());
+}
+
+#[test]
+fn a_removed_file_is_reported_as_removed() {
+    let fx = Fixture::new();
+    fx.put("a.tex", "x");
+    fx.open();
+    sleep(Duration::from_millis(300));
+
+    fs::remove_file(fx.folder.join("a.tex")).unwrap();
+    let events = fx.events_after_settling(1);
+
+    assert_eq!(events.len(), 1, "{events:?}");
+    assert_eq!(events[0].changes[0].kind, ChangeKind::Removed);
+}
+
+#[test]
+fn hidden_files_never_appear_in_the_tree_or_the_events() {
+    let fx = Fixture::new();
+    fx.put("main.tex", "x");
+    fx.put(".git/config", "x");
+    fx.put(".tinteiro/dictionary.txt", "x");
+    let project = fx.open();
+    assert_eq!(project.tree.len(), 1);
+
+    sleep(Duration::from_millis(300));
+    fx.put(".git/HEAD", "ref");
+    assert!(fx.events_after_settling(0).is_empty());
+}
+
+#[test]
+fn a_new_file_cannot_replace_an_existing_one() {
+    let fx = Fixture::new();
+    fx.put("a.tex", "keep me");
+    let project = fx.open();
+
+    let error = fx
+        .app
+        .files
+        .create_file(&project.id, &rel("a.tex"))
+        .unwrap_err();
+    assert_eq!(error.code, ErrorCode::AlreadyExists);
+    assert_eq!(
+        fs::read_to_string(fx.folder.join("a.tex")).unwrap(),
+        "keep me"
+    );
+
+    let created = fx
+        .app
+        .files
+        .create_file(&project.id, &rel("b.tex"))
+        .unwrap();
+    assert_eq!(created.path, rel("b.tex"));
+    fx.app
+        .files
+        .create_dir(&project.id, &rel("sections"))
+        .unwrap();
+    fx.app
+        .files
+        .create_file(&project.id, &rel("sections/intro.tex"))
+        .unwrap();
+    assert!(fx.folder.join("sections/intro.tex").is_file());
+}
+
+#[test]
+fn renaming_and_moving_never_overwrite_and_never_leave_the_project() {
+    let fx = Fixture::new();
+    fx.put("a.tex", "a");
+    fx.put("b.tex", "b");
+    fx.put("dir/inner.tex", "inner");
+    let project = fx.open();
+
+    let error = fx
+        .app
+        .files
+        .rename(&project.id, &rel("a.tex"), "b.tex")
+        .unwrap_err();
+    assert_eq!(error.code, ErrorCode::AlreadyExists);
+    assert_eq!(fs::read_to_string(fx.folder.join("b.tex")).unwrap(), "b");
+
+    let error = fx
+        .app
+        .files
+        .rename(&project.id, &rel("a.tex"), "x/y.tex")
+        .unwrap_err();
+    assert_eq!(error.code, ErrorCode::InvalidPath);
+
+    let error = fx
+        .app
+        .files
+        .move_entry(&project.id, &rel("dir"), Some(&rel("dir")))
+        .unwrap_err();
+    assert_eq!(error.code, ErrorCode::InvalidPath);
+
+    let moved = fx
+        .app
+        .files
+        .move_entry(&project.id, &rel("a.tex"), Some(&rel("dir")))
+        .unwrap();
+    assert_eq!(moved.path, rel("dir/a.tex"));
+    let back = fx
+        .app
+        .files
+        .move_entry(&project.id, &rel("dir/a.tex"), None)
+        .unwrap();
+    assert_eq!(back.path, rel("a.tex"));
+
+    let renamed = fx
+        .app
+        .files
+        .rename(&project.id, &rel("dir"), "chapters")
+        .unwrap();
+    assert_eq!(renamed.children[0].path, rel("chapters/inner.tex"));
+}
+
+#[test]
+fn the_main_file_follows_a_rename_and_survives_a_restart() {
+    let fx = Fixture::new();
+    fx.put("main.tex", "\\documentclass{article}");
+    fx.put("other.tex", "\\documentclass{article}");
+    let project = fx.open();
+    assert_eq!(project.main_file, Some(rel("main.tex")));
+
+    fx.app
+        .projects
+        .set_main_file(&project.id, &rel("other.tex"))
+        .unwrap();
+    fx.app
+        .files
+        .rename(&project.id, &rel("other.tex"), "thesis.tex")
+        .unwrap();
+    fx.app.projects.close(&project.id);
+
+    let reopened = fx.open();
+    assert_eq!(reopened.main_file, Some(rel("thesis.tex")));
+
+    let error = fx
+        .app
+        .projects
+        .set_main_file(&project.id, &rel("missing.tex"))
+        .unwrap_err();
+    assert_eq!(error.code, ErrorCode::NotFound);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_link_that_leaves_the_project_is_refused() {
+    let fx = Fixture::new();
+    let outside = fx.folder.parent().unwrap().join("secret.tex");
+    fs::write(&outside, "private").unwrap();
+    std::os::unix::fs::symlink(&outside, fx.folder.join("link.tex")).unwrap();
+    fx.put("main.tex", "x");
+    let project = fx.open();
+
+    let error = fx
+        .app
+        .files
+        .read(&project.id, &rel("link.tex"))
+        .unwrap_err();
+    assert_eq!(error.code, ErrorCode::OutsideProject);
+    assert_eq!(fs::read_to_string(&outside).unwrap(), "private");
+}
+
+#[test]
+fn an_unknown_project_is_an_error_not_a_panic() {
+    let fx = Fixture::new();
+    let error = fx.app.files.read("nope", &rel("a.tex")).unwrap_err();
+    assert_eq!(error.code, ErrorCode::UnknownProject);
+}
+
+#[test]
+fn the_crash_journal_keeps_unsaved_text_until_the_file_is_written() {
+    let fx = Fixture::new();
+    fx.put("main.tex", "saved");
+    fx.put("other.tex", "saved");
+    let project = fx.open();
+
+    fx.app
+        .journal
+        .write(&project.id, &rel("main.tex"), "unsaved edit")
+        .unwrap();
+    fx.app
+        .journal
+        .write(&project.id, &rel("other.tex"), "another")
+        .unwrap();
+    let entries = fx.app.journal.recover(&project.id).unwrap();
+    assert_eq!(entries.len(), 2);
+    assert_eq!(entries[0].rel, rel("main.tex"));
+    assert_eq!(entries[0].text, "unsaved edit");
+
+    let read = fx.app.files.read(&project.id, &rel("main.tex")).unwrap();
+    fx.app
+        .files
+        .write(
+            &project.id,
+            &rel("main.tex"),
+            "unsaved edit",
+            &read.revision,
+        )
+        .unwrap();
+    let entries = fx.app.journal.recover(&project.id).unwrap();
+    assert_eq!(entries.len(), 1);
+    assert_eq!(entries[0].rel, rel("other.tex"));
+
+    fx.app.journal.discard(&project.id, None).unwrap();
+    assert!(fx.app.journal.recover(&project.id).unwrap().is_empty());
+}
+
+#[test]
+fn the_project_list_orders_pins_first_and_forgets_on_request() {
+    let fx = Fixture::new();
+    fx.put("main.tex", "\\documentclass{article}");
+    let first = fx.open();
+    let other = fx.folder.parent().unwrap().join("Otro proyecto");
+    fs::create_dir_all(&other).unwrap();
+    fx.app.projects.open(other.to_str().unwrap()).unwrap();
+
+    let list = fx.app.projects.list();
+    assert_eq!(list.len(), 2);
+    assert!(list.iter().all(|project| project.exists));
+
+    fx.app.projects.pin(&first.root, true).unwrap();
+    let list = fx.app.projects.list();
+    assert_eq!(list[0].path, first.root);
+    assert!(list[0].pinned);
+    assert_eq!(list[0].main_file, Some(rel("main.tex")));
+
+    fx.app.projects.forget(&first.root).unwrap();
+    assert_eq!(fx.app.projects.list().len(), 1);
+}
+
+#[test]
+fn a_damaged_project_list_is_set_aside_instead_of_overwritten() {
+    let sandbox = tempfile::tempdir().unwrap();
+    let config = sandbox.path().join("config");
+    fs::create_dir_all(&config).unwrap();
+    fs::write(config.join("projects.json"), "{ this is not json").unwrap();
+    let dirs = AppDirs {
+        config: config.clone(),
+        data: sandbox.path().join("data"),
+    };
+    let app = AppState::new(&dirs, Arc::new(|_| {}));
+    assert!(app.projects.list().is_empty());
+
+    let project = sandbox.path().join("p");
+    fs::create_dir_all(&project).unwrap();
+    app.projects.open(project.to_str().unwrap()).unwrap();
+
+    assert_eq!(
+        fs::read_to_string(config.join("projects.json.bak")).unwrap(),
+        "{ this is not json"
+    );
+    assert_eq!(app.projects.list().len(), 1);
+}
+
+#[test]
+fn the_tree_lists_folders_first_and_classifies_files() {
+    let fx = Fixture::new();
+    fx.put("zeta.tex", "x");
+    fx.put("Alpha.bib", "x");
+    fx.put("figures/plot.png", "x");
+    let project = fx.open();
+
+    let order: Vec<&str> = project.tree.iter().map(|e| e.name.as_str()).collect();
+    assert_eq!(order, ["figures", "Alpha.bib", "zeta.tex"]);
+    assert!(project.tree[0].is_dir);
+    assert_eq!(project.tree[0].children[0].path, rel("figures/plot.png"));
+}
