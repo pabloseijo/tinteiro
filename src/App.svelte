@@ -1,35 +1,28 @@
 <script lang="ts">
-  import { getAppInfo } from "./ipc/app";
+  import { onMount } from "svelte";
+  import { onFsChanged } from "./ipc/files";
+  import EditorScreen from "./screens/EditorScreen.svelte";
+  import ProjectList from "./screens/ProjectList.svelte";
+  import { refreshProjects } from "./state/projects.svelte";
+  import { reloadTree, session } from "./state/session.svelte";
+  import Feedback from "./ui/Feedback.svelte";
 
-  const info = getAppInfo();
+  onMount(() => {
+    const stop = onFsChanged((event) => {
+      if (event.project === session.project?.id) reloadTree();
+    });
+    return () => void stop.then((unlisten) => unlisten());
+  });
+
+  // The list is stale after a project was opened or closed, so it reloads when it comes back.
+  $effect(() => {
+    if (!session.project) refreshProjects();
+  });
 </script>
 
-<main>
-  <h1>Tinteiro</h1>
-  {#await info then value}
-    <p class="version">Version {value.version}</p>
-  {:catch}
-    <p class="version">Version unavailable</p>
-  {/await}
-</main>
-
-<style>
-  main {
-    display: grid;
-    place-content: center;
-    height: 100vh;
-    gap: 4px;
-    text-align: center;
-  }
-
-  h1 {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 600;
-  }
-
-  .version {
-    margin: 0;
-    color: var(--text-muted);
-  }
-</style>
+{#if session.project}
+  <EditorScreen />
+{:else}
+  <ProjectList />
+{/if}
+<Feedback />
