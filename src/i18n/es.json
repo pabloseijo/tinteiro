@@ -1,4 +1,11 @@
 {
+  "help.docs": "Documentación",
+  "help.offline": "Primer proyecto · sin conexión",
+  "help.create": "Crea una carpeta y guarda el ejemplo de abajo como main.tex.",
+  "help.open": "Elige Abrir carpeta en Tinteiro y selecciona esa carpeta.",
+  "help.compile": "Selecciona main.tex y pulsa Recompilar para ver el PDF junto al código.",
+  "help.download": "La primera compilación puede necesitar internet para descargar recursos de TeX. Compila el proyecto antes de desconectarte.",
+  "help.openFailed": "No se pudo abrir la documentación en el navegador.",
   "projects.open": "Abrir carpeta",
   "projects.search": "Buscar proyectos",
   "projects.filter.all": "Todos los proyectos",

@@ -1,0 +1,51 @@
+:root {
+  --ifm-color-primary: #2355b5;
+  --ifm-color-primary-dark: #204da3;
+  --ifm-color-primary-darker: #1e499a;
+  --ifm-color-primary-darkest: #193c7f;
+  --ifm-color-primary-light: #275fc9;
+  --ifm-color-primary-lighter: #2a66d7;
+  --ifm-color-primary-lightest: #3a73dd;
+  --ifm-background-color: #f8f9fd;
+  --ifm-font-color-base: #27324a;
+  --ifm-navbar-background-color: #fff;
+  --ifm-heading-letter-spacing: -0.025em;
+  --ifm-font-family-base: "Segoe UI", system-ui, sans-serif;
+  --ifm-code-font-size: 95%;
+}
+
+[data-theme="dark"] {
+  --ifm-color-primary: #9cbcff;
+  --ifm-color-primary-dark: #79a4ff;
+  --ifm-color-primary-darker: #6899ff;
+  --ifm-color-primary-darkest: #3374ff;
+  --ifm-color-primary-light: #b7cfff;
+  --ifm-color-primary-lighter: #c9daff;
+  --ifm-color-primary-lightest: #edf3ff;
+  --ifm-background-color: #161827;
+  --ifm-navbar-background-color: #1e2032;
+  --ifm-font-color-base: #dce5fb;
+}
+
+.markdown {
+  --ifm-h1-font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.7;
+}
+
+.markdown p > a,
+.markdown li > a {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+.navbar__logo {
+  height: 1.65rem;
+}
+
+.menu__link {
+  font-size: 0.95rem;
+}
+
+.table-of-contents {
+  font-size: 0.875rem;
+}
