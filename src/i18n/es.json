@@ -1,4 +1,7 @@
 {
+  "sync.toPdf": "Mostrar el código en el PDF (Ctrl/⌘+Alt+J)",
+  "sync.toSource": "Ir al código desde el centro de la vista del PDF",
+  "sync.noMatch": "No hay una ubicación de origen asociada en esta compilación.",
   "help.docs": "Documentación",
   "help.offline": "Primer proyecto · sin conexión",
   "help.create": "Crea una carpeta y guarda el ejemplo de abajo como main.tex.",

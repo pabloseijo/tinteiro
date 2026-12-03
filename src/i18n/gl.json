@@ -1,4 +1,7 @@
 {
+  "sync.toPdf": "Amosar o código no PDF (Ctrl/⌘+Alt+J)",
+  "sync.toSource": "Ir ao código desde o centro da vista do PDF",
+  "sync.noMatch": "Non hai unha localización de orixe asociada nesta compilación.",
   "help.docs": "Documentación",
   "help.offline": "Primeiro proxecto · sen conexión",
   "help.create": "Crea un cartafol e garda o exemplo de abaixo como main.tex.",

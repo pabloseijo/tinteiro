@@ -1,5 +1,6 @@
 <script lang="ts">
   import { t } from "../i18n/index.svelte";
+  import { synctexForward, synctexInverse } from "../ipc/compile";
   import { layout, loadLayout, saveLayout, setSidebar, setSplit } from "../state/layout.svelte";
   import {
     build,
@@ -8,6 +9,8 @@
     startCompile,
     stopCompile,
   } from "../state/compile.svelte";
+  import { buffers, editor, openSource } from "../state/editor.svelte";
+  import { showError } from "../state/feedback.svelte";
   import { closePdf, loadPdf, pdf } from "../state/pdf.svelte";
   import { closeProject, session } from "../state/session.svelte";
   import LogPanel from "../compile/LogPanel.svelte";
@@ -26,6 +29,8 @@
 
   let body: HTMLElement;
   let work: HTMLElement;
+  let viewer = $state<PdfViewer>();
+  let jumpRequest = 0;
   let logChoice = $state<boolean | null>(null);
   const logsOpen = $derived(logChoice ?? build.state === "failed");
   const errors = $derived(build.diagnostics.filter(({ severity }) => severity === "error").length);
@@ -53,9 +58,66 @@
   const seconds = $derived(
     build.elapsedMs === null ? "" : `${(build.elapsedMs / 1000).toFixed(1)} s`,
   );
+
+  function stillCurrent(id: string, compile: number, request: number): boolean {
+    return (
+      session.project?.id === id && pdf.current?.compile === compile && request === jumpRequest
+    );
+  }
+
+  async function goToPdf(): Promise<void> {
+    const id = projectId;
+    const compile = pdf.current?.compile;
+    const file = editor.active;
+    const state = file && buffers.get(file)?.state;
+    if (compile === undefined || !file || !state) return;
+    const request = ++jumpRequest;
+    const line = state.doc.lineAt(state.selection.main.head).number;
+    try {
+      const areas = await synctexForward(id, compile, file, line);
+      if (!stillCurrent(id, compile, request) || editor.active !== file) return;
+      if (!areas.length) {
+        showError({ message_key: "sync.noMatch" });
+        return;
+      }
+      logChoice = false;
+      viewer?.jumpTo(areas, compile);
+    } catch (error) {
+      if (stillCurrent(id, compile, request)) showError(error);
+    }
+  }
+
+  async function goToSource(page: number, x: number, y: number): Promise<void> {
+    const id = projectId;
+    const compile = pdf.current?.compile;
+    if (compile === undefined) return;
+    const request = ++jumpRequest;
+    try {
+      const source = await synctexInverse(id, compile, page, x, y);
+      if (!stillCurrent(id, compile, request)) return;
+      if (source) await openSource(source.file, source.line);
+      else showError({ message_key: "sync.noMatch" });
+    } catch (error) {
+      if (stillCurrent(id, compile, request)) showError(error);
+    }
+  }
+
+  function shortcuts(event: KeyboardEvent): void {
+    if (
+      (event.ctrlKey || event.metaKey) &&
+      event.altKey &&
+      !event.shiftKey &&
+      event.code === "KeyJ"
+    ) {
+      event.preventDefault();
+      void goToPdf();
+    } else {
+      compileShortcut(event);
+    }
+  }
 </script>
 
-<svelte:window onkeydown={compileShortcut} />
+<svelte:window onkeydown={shortcuts} />
 
 <div class="screen">
   <header>
@@ -104,16 +166,32 @@
       style:grid-template-columns="minmax(0, {layout.split}fr) 4px minmax(0, {1 - layout.split}fr)"
     >
       <EditorPane />
-      <Splitter
-        label={t("splitter.pdf")}
-        onmove={(x) => {
-          const box = work.getBoundingClientRect();
-          setSplit((x - box.left) / box.width);
-        }}
-      />
+      <div class="pdf-divider">
+        <Splitter
+          label={t("splitter.pdf")}
+          onmove={(x) => {
+            const box = work.getBoundingClientRect();
+            setSplit((x - box.left) / box.width);
+          }}
+        />
+        {#if pdf.current && !logsOpen}
+          <div class="sync-actions">
+            {#if editor.active}
+              <IconButton icon="chevronRight" label={t("sync.toPdf")} onclick={goToPdf} />
+            {/if}
+            <IconButton
+              icon="chevronLeft"
+              label={t("sync.toSource")}
+              onclick={() => viewer?.sourceAtCenter()}
+            />
+          </div>
+        {/if}
+      </div>
       <section class="pdf">
         <div class="preview" class:covered={logsOpen} inert={logsOpen}>
-          {#if pdf.current}<PdfViewer />{:else}<p>{t("pdf.empty")}</p>{/if}
+          {#if pdf.current}<PdfViewer bind:this={viewer} onsource={goToSource} />{:else}<p>
+              {t("pdf.empty")}
+            </p>{/if}
         </div>
         {#if logsOpen}
           <div class="log-panel"><LogPanel /></div>
@@ -178,6 +256,23 @@
     overflow: hidden;
     background: var(--panel);
     color: var(--text-faint);
+  }
+
+  .pdf-divider {
+    position: relative;
+    display: flex;
+    z-index: 1;
+  }
+
+  .sync-actions {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: grid;
+    background: var(--panel);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
   }
 
   p {

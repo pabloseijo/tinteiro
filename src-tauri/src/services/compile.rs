@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use std::process::Stdio;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use command_group::{CommandGroup, GroupChild};
@@ -15,6 +15,7 @@ use tempfile::TempDir;
 use tinteiro_core::diagnostics::{Diagnostic, environment_origin, has_unclosed_environment};
 use tinteiro_core::paths::RelPath;
 use tinteiro_core::project::{FileKind, classify};
+use tinteiro_core::synctex::{PdfRect, SourcePos, SyncTex};
 
 use crate::engines::{CompileJob, Compiler, Tectonic, discover};
 use crate::error::{AppError, AppResult, ErrorCode};
@@ -50,7 +51,27 @@ struct Run {
 struct Output {
     id: u32,
     pdf: PathBuf,
+    synctex: OnceLock<Option<SyncTex>>,
     _dir: TempDir,
+}
+
+impl Output {
+    fn sync_map(&self, session: &Session) -> Option<&SyncTex> {
+        self.synctex
+            .get_or_init(|| {
+                let gzip = std::fs::File::open(self.pdf.with_extension("synctex.gz"));
+                let (file, compressed) = match gzip {
+                    Ok(file) => (file, true),
+                    Err(error) if error.kind() == std::io::ErrorKind::NotFound => (
+                        std::fs::File::open(self.pdf.with_extension("synctex")).ok()?,
+                        false,
+                    ),
+                    Err(_) => return None,
+                };
+                SyncTex::read(file, compressed, |name| sync_source(session, name)).ok()
+            })
+            .as_ref()
+    }
 }
 
 pub struct CompileService {
@@ -149,7 +170,12 @@ impl CompileService {
             lines,
             child,
             cancelled,
-            output: Arc::new(Output { id, pdf, _dir: dir }),
+            output: Arc::new(Output {
+                id,
+                pdf,
+                synctex: OnceLock::new(),
+                _dir: dir,
+            }),
         };
         let service = self.clone();
         std::thread::spawn(move || {
@@ -167,14 +193,56 @@ impl CompileService {
     /// Reads the published output for this compilation. A newer run writes to a separate directory.
     pub fn read_pdf(&self, project: &str, compile: u32) -> AppResult<Vec<u8>> {
         self.sessions.get(project)?;
-        let output = lock(&self.published)
+        let output = self.output(project, compile).ok_or_else(|| {
+            AppError::new(ErrorCode::NotFound, "no PDF published for this compilation")
+        })?;
+        Ok(std::fs::read(&output.pdf)?)
+    }
+
+    fn output(&self, project: &str, compile: u32) -> Option<Arc<Output>> {
+        lock(&self.published)
             .get(project)
             .filter(|output| output.id == compile)
             .cloned()
-            .ok_or_else(|| {
-                AppError::new(ErrorCode::NotFound, "no PDF published for this compilation")
-            })?;
-        Ok(std::fs::read(&output.pdf)?)
+    }
+
+    pub fn synctex_forward(
+        &self,
+        project: &str,
+        compile: u32,
+        file: &RelPath,
+        line: u32,
+    ) -> Vec<PdfRect> {
+        let Ok(session) = self.sessions.get(project) else {
+            return Vec::new();
+        };
+        let Some(output) = self.output(project, compile) else {
+            return Vec::new();
+        };
+        let Some(file) = sync_source(&session, file.as_str()) else {
+            return Vec::new();
+        };
+        output
+            .sync_map(&session)
+            .map_or_else(Vec::new, |map| map.forward(&file, line))
+    }
+
+    pub fn synctex_inverse(
+        &self,
+        project: &str,
+        compile: u32,
+        page: u32,
+        x: f64,
+        y: f64,
+    ) -> Option<SourcePos> {
+        let session = self.sessions.get(project).ok()?;
+        let output = self.output(project, compile)?;
+        let source = output.sync_map(&session)?.inverse(page, x, y)?;
+        session
+            .resolve_existing(&source.file)
+            .ok()?
+            .is_file()
+            .then_some(source)
     }
 
     /// Stops compilation and releases its published output.
@@ -266,6 +334,18 @@ impl CompileService {
         announce(end);
         end
     }
+}
+
+fn sync_source(session: &Session, name: &str) -> Option<RelPath> {
+    if name.is_empty() {
+        return None;
+    }
+    let path = dunce::canonicalize(session.root.join(name)).ok()?;
+    let file = RelPath::new(path.strip_prefix(&session.root).ok()?.to_str()?).ok()?;
+    (classify(&file) == FileKind::Tex
+        && !tinteiro_core::project::is_ignored(&file)
+        && path.is_file())
+    .then_some(file)
 }
 
 fn read_source(session: &Session, rel: &RelPath) -> Option<String> {
