@@ -17,7 +17,7 @@
   let boxHeight = $state(0);
   let scrollTop = $state(0);
   let restoring = $state(false);
-  let elements: HTMLElement[] = [];
+  let elements = $state<(HTMLElement | undefined)[]>([]);
   let anchor: Position = { page: 0, offset: 0 };
   let measured: number | undefined;
   let highlight = $state<{ compile: number; regions: PdfRect[] }>();
