@@ -2,4 +2,4 @@
 import type { RelPath } from "./RelPath";
 import type { Severity } from "./Severity";
 
-export type Diagnostic = { severity: Severity, file: RelPath | null, line: number | null, message: string, };
+export type Diagnostic = { severity: Severity, file: RelPath | null, line: number | null, message: string, excerpt: string | null, };

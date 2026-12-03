@@ -369,3 +369,38 @@ fn reading_the_pdf_does_not_leave_an_open_handle() {
         .open(run.path().join("main.pdf"))
         .unwrap();
 }
+
+#[test]
+#[ignore = "needs tectonic and, the first time, a network"]
+fn an_unclosed_table_links_to_the_included_source_and_excerpt() {
+    let fixture = Fixture::new(None, None);
+    let session = fixture.sessions.get("p").unwrap();
+    fs::write(
+        session.root.join("main.tex"),
+        "\\documentclass{article}\n\\begin{document}\n\\input{part}\n\\end{document}\n",
+    )
+    .unwrap();
+    fs::write(
+        session.root.join("part.tex"),
+        "Text.\n\\begin{table}\nTest.\n",
+    )
+    .unwrap();
+    session.set_main_file(Some(RelPath::new("main.tex").unwrap()));
+
+    fixture
+        .service
+        .compile("p", CompileOptions::default())
+        .unwrap();
+    fixture.wait_for_states(2);
+    assert_eq!(fixture.states()[1], CompileState::Failed);
+    assert!(
+        fixture.diagnostics().iter().any(|item| {
+            item.severity == Severity::Error
+                && item.file == RelPath::new("part.tex").ok()
+                && item.line == Some(2)
+                && item.excerpt.as_deref() == Some(r"\begin{table}")
+        }),
+        "{:?}",
+        fixture.diagnostics()
+    );
+}

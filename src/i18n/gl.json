@@ -107,5 +107,13 @@
   "compile.unsaved": "Algúns ficheiros non se puideron gardar, así que non se compilou. Resólveo e téntao de novo.",
   "compile.cancelled": "Cancelado",
   "error.engine_missing": "Non se atopou ningún motor TeX. Instala Tectonic e téntao de novo.",
-  "error.no_main_file": "Escolle un ficheiro principal antes de compilar."
+  "error.no_main_file": "Escolle un ficheiro principal antes de compilar.",
+  "compile.logs": "Rexistro",
+  "compile.errorCount": "{count} erros",
+  "compile.errors": "Erros",
+  "compile.warnings": "Avisos",
+  "compile.info": "Información",
+  "compile.emptyDiagnostics": "Non hai mensaxes nesta categoría.",
+  "compile.rawLog": "Rexistro completo",
+  "compile.emptyLog": "Aínda non hai saída de compilación."
 }
