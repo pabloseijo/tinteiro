@@ -43,42 +43,46 @@
   } satisfies Record<string, Key>;
 
   onMount(() => {
+    const mounted = buffer;
     const current = new EditorView({
-      state: buffer.state,
+      state: mounted.state,
       parent: host,
       dispatchTransactions(transactions, target) {
         target.update(transactions);
-        buffer.update(target.state);
+        mounted.update(target.state);
       },
     });
     view = current;
-    buffer.publishFolds = (lines) => current.dispatch({ effects: setFoldLines.of(lines) });
-    buffer.publishReload = () => {
+    mounted.publishFolds = (lines) => current.dispatch({ effects: setFoldLines.of(lines) });
+    mounted.publishReload = () => {
       const before = current.state.doc.length;
-      const after = buffer.state.doc.length;
+      const after = mounted.state.doc.length;
       const snapshot = current.scrollSnapshot();
       // Keep the viewport at the same document offset and clamp it if the file became shorter.
       const offsetMap = ChangeSet.of(
         {
           from: Math.min(before, after),
           to: before,
-          insert: after > before ? buffer.state.doc.slice(before) : "",
+          insert: after > before ? mounted.state.doc.slice(before) : "",
         },
         before,
       );
-      current.setState(buffer.state);
-      refreshMarkers(current);
+      current.setState(mounted.state);
+      refreshMarkers(
+        current,
+        build.diagnostics.filter(({ file }) => file === mounted.path),
+      );
       const scroll = snapshot.map(offsetMap);
       if (scroll) current.dispatch({ effects: scroll });
     };
-    current.scrollDOM.scrollTop = buffer.scroll.top;
-    current.scrollDOM.scrollLeft = buffer.scroll.left;
+    current.scrollDOM.scrollTop = mounted.scroll.top;
+    current.scrollDOM.scrollLeft = mounted.scroll.left;
     current.focus();
     return () => {
-      buffer.publishFolds = undefined;
-      buffer.publishReload = undefined;
-      buffer.scroll.top = current.scrollDOM.scrollTop;
-      buffer.scroll.left = current.scrollDOM.scrollLeft;
+      mounted.publishFolds = undefined;
+      mounted.publishReload = undefined;
+      mounted.scroll.top = current.scrollDOM.scrollTop;
+      mounted.scroll.left = current.scrollDOM.scrollLeft;
       current.destroy();
     };
   });
@@ -104,10 +108,7 @@
     if (target) untrack(() => refreshMarkers(target, diagnostics));
   });
 
-  function refreshMarkers(
-    target: EditorView,
-    diagnostics = build.diagnostics.filter(({ file }) => file === buffer.path),
-  ) {
+  function refreshMarkers(target: EditorView, diagnostics: typeof build.diagnostics) {
     target.dispatch({ effects: setCompileMarkers.of(markersFor(target.state.doc, diagnostics)) });
   }
 
