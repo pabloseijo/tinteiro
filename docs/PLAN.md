@@ -230,7 +230,7 @@ Verified on Windows x64 with the NSIS bundle and only `System32` on `PATH`. The 
 
 The production build was exercised at 1440 px and 390 px, including sidebar sections, search in English, Spanish and Galician, and the compiler errors deep link. The Windows app opened the bundled guide in all three languages with the WebView offline. CI checks the three generated entry pages and search indexes before deploying the portal to GitHub Pages.
 
-### [ ] R0.1 · Release 0.1.0 (`release/0.1.0`)
+### [x] R0.1 · Release 0.1.0 (`release/0.1.0`)
 
 - Version bump in `Cargo.toml`, `package.json` and `tauri.conf.json`.
 - `CHANGELOG.md`.
@@ -239,6 +239,8 @@ The production build was exercised at 1440 px and 390 px, including sidebar sect
 - Build the Windows installers locally (`npm run bundle`). Install the `.exe` on this machine and repeat the M8 acceptance with the installed app.
 - Write the macOS build instructions; they cannot be verified here.
 - Merge into `main`, tag `v0.1.0`, and merge back into `develop`.
+
+The Windows x64 release build produced NSIS and MSI installers. The installed NSIS build ran its bundled Tectonic on a sandbox copy of the acceptance project. Saving with Ctrl+S updated the PDF on the same page. An unclosed table produced a diagnostic that opened the correct line, and the next successful build cleared the error badge and gutter marker. macOS build instructions are in the README. The release workflow publishes the Windows installers and their SHA-256 checksums.
 
 ---
 

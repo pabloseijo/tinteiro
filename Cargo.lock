@@ -3843,7 +3843,7 @@ dependencies = [
 
 [[package]]
 name = "tinteiro"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "command-group",
  "dunce",
@@ -3865,7 +3865,7 @@ dependencies = [
 
 [[package]]
 name = "tinteiro-core"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",
