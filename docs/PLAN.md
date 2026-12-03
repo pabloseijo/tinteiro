@@ -207,18 +207,20 @@ The M7 follow-up in the Windows desktop app kept page 12, 150% zoom, and the sam
 
 Verified in the Windows desktop app with a sandbox copy of the real project. Saving a word edit with Ctrl+S updated the PDF on the same page. An unclosed table produced a clickable diagnostic with the opening line, its source excerpt, and an editor gutter marker. The next successful compile cleared the old marker and error badge. A real Tectonic regression test also covered a table opened in an included file and reported at the end of the main file.
 
-### [ ] M9 · Bundled Tectonic (`feature/bundled-tectonic`)
+### [x] M9 · Bundled Tectonic (`feature/bundled-tectonic`)
 
-- `scripts/fetch-tectonic` downloads the official Tectonic release for each target triple into `src-tauri/binaries/`. That folder is ignored by git; the script checks the published checksum.
-- Register it as a sidecar. Discovery prefers a user-configured path, then the sidecar.
+- `scripts/fetch-tectonic.mjs` downloads the official Tectonic release for each supported target triple into `src-tauri/binaries/`. That folder is ignored by git; the script checks the published checksum.
+- Register it as a sidecar in the installer configuration used by `npm run bundle`. Discovery prefers a user-configured path, then the sidecar and normal engine search. Development builds support an installed engine.
 - Before the first compilation that needs the TeX bundle download, the UI warns that a one-time download is coming.
 - Credit Tectonic in `THIRD_PARTY_NOTICES.md`.
 
 **Acceptance:** with `PATH` stripped of TeX tools, the app compiles `tests/projects/minimal` using the sidecar.
 
+Verified on Windows x64 with the NSIS bundle and only `System32` on `PATH`. The packaged app compiled the minimal project twice and rendered its PDF. Cancelling the first-use prompt left the project uncompiled, and accepting it suppressed the prompt on the next compilation.
+
 ### [ ] M9D · Public documentation and in-app Help (`feature/docs-portal`)
 
-- Build a Docusaurus portal in a separate `website/` package. Publish its static output to GitHub Pages from released source. Check the build and broken links on pull requests, then verify the public URL and deep links after deployment.
+- Build a Docusaurus portal in a separate `website/` package. Publish its static output to GitHub Pages from released source. Check the build and broken links on pull requests, then verify the public URL and deep links after deployment. [Docusaurus deployment guide](https://docusaurus.io/docs/deployment).
 - Provide collapsible navigation, an on-page contents list, site search, previous/next links, and Light, Dark and System themes. Use Tinteiro's own identity and keep chapters readable on a phone. Keep search in the static site and test that it finds topics in the supported languages.
 - Organise the first edition around installation and first project, writing in LaTeX, projects and files, compilation and logs, PDF navigation, bibliography basics, offline use, and troubleshooting. Cover formatting, figures, tables, symbols and accessible PDF preparation with original examples. Add release notes and links to report an issue and get help.
 - Use English as the source with Spanish and Galician entry pages and first-run guides. Add or translate the corresponding guide when a feature ships. Keep version snapshots linked to release tags when user instructions differ between versions.

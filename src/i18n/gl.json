@@ -115,5 +115,8 @@
   "compile.info": "Información",
   "compile.emptyDiagnostics": "Non hai mensaxes nesta categoría.",
   "compile.rawLog": "Rexistro completo",
-  "compile.emptyLog": "Aínda non hai saída de compilación."
+  "compile.emptyLog": "Aínda non hai saída de compilación.",
+  "compile.bundleTitle": "Preparar LaTeX",
+  "compile.bundleMessage": "Pode que Tectonic necesite descargar os ficheiros de apoio de TeX a primeira vez. As compilacións posteriores poderán usar a copia local.",
+  "compile.bundleContinue": "Continuar e compilar"
 }

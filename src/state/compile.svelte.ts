@@ -3,7 +3,7 @@ import type { CompileState } from "../ipc/bindings/CompileState";
 import * as compileIpc from "../ipc/compile";
 import { t } from "../i18n/index.svelte";
 import { saveAll } from "./editor.svelte";
-import { showError } from "./feedback.svelte";
+import { confirmAction, showError } from "./feedback.svelte";
 
 export const build = $state<{
   state: CompileState | "idle";
@@ -14,6 +14,36 @@ export const build = $state<{
 }>({ state: "idle", compile: null, elapsedMs: null, diagnostics: [], rawLog: "" });
 
 let project: string | null = null;
+const setupKey = "tinteiro.tectonic-setup-confirmed";
+let setupConfirmed = false;
+let setupOpen = false;
+
+async function confirmFirstBuild(): Promise<boolean> {
+  if (setupConfirmed) return true;
+  try {
+    if (localStorage.getItem(setupKey) === "true") return true;
+  } catch {
+    // The setup choice can still be kept for this window.
+  }
+  setupOpen = true;
+  try {
+    setupConfirmed = await confirmAction(
+      t("compile.bundleTitle"),
+      t("compile.bundleMessage"),
+      t("compile.bundleContinue"),
+    );
+    if (setupConfirmed) {
+      try {
+        localStorage.setItem(setupKey, "true");
+      } catch {
+        // The confirmation still applies to this window.
+      }
+    }
+    return setupConfirmed;
+  } finally {
+    setupOpen = false;
+  }
+}
 
 /** Follows the compilations of one project; returns the function that stops following. */
 export function startCompile(id: string): () => void {
@@ -52,13 +82,15 @@ export function startCompile(id: string): () => void {
 
 /** Saves every open file, then compiles, so the PDF matches what is on screen. */
 export async function recompile(): Promise<void> {
-  if (!project) return;
+  const id = project;
+  if (!id || setupOpen) return;
   try {
+    if (!(await confirmFirstBuild()) || project !== id) return;
     if (!(await saveAll())) {
       showError(new Error(t("compile.unsaved")));
       return;
     }
-    await compileIpc.compile(project, { engine_path: null });
+    if (project === id) await compileIpc.compile(id, { engine_path: null });
   } catch (error) {
     showError(error);
   }
