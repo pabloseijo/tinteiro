@@ -248,11 +248,13 @@ The Windows x64 release build produced NSIS and MSI installers. The installed NS
 
 Phase 1 established a per-compilation PDF and output directory, a project sandbox, and click-through diagnostics. Phase 2 reuses these in the editor and keeps the app's local workflow. It starts with navigation, then adds a project index before features that consume the index. Packages and engines used by the compiler remain separate from searchable source files.
 
-### [ ] M10 · SyncTeX (`feature/synctex`)
+### [x] M10 · SyncTeX (`feature/synctex`)
 
 - Read the Tectonic SyncTeX output for the compilation shown by the PDF preview. Cache the map with that compilation and accept source paths inside the project only.
 - Reuse CodeMirror's source jump for double clicks on the PDF and the reverse splitter action. Use the forward splitter action or Ctrl/Cmd+Alt+J to highlight the source line on the PDF while keeping the zoom.
 - Acceptance: compile a multi-file project, jump from an included paragraph to its second PDF page at 150% zoom, then double-click a different paragraph to open the corresponding source line. Verify a missing mapping and a recompile leave usable editor and preview state. Cover decoding, geometry and input filtering with a real engine fixture and a small format check.
+
+Verified in the Windows desktop app with a real two-page Tectonic compilation. Both splitter actions, the shortcut, and a double click located the included source or its PDF text at 150%. The viewer held its position on recompile, accepted the new map, and rejected the previous compilation ID. An unused source file reported that no match was available.
 
 ### Remaining Phase 2 milestones
 - [ ] **M11 · Project index and outline**: `index` core module, `IndexService` with per-file updates, and the outline panel following `\input` order.
