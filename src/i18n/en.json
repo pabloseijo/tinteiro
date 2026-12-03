@@ -1,4 +1,11 @@
 {
+  "help.docs": "Documentation",
+  "help.offline": "First project · offline",
+  "help.create": "Create a folder and save the example below as main.tex.",
+  "help.open": "Choose Open folder in Tinteiro and select that folder.",
+  "help.compile": "Select main.tex and choose Recompile to see the PDF beside the source.",
+  "help.download": "The first compilation may need an internet connection to download TeX resources. Compile the project while connected before working on it offline.",
+  "help.openFailed": "Could not open the documentation in your browser.",
   "projects.open": "Open folder",
   "projects.search": "Search projects",
   "projects.filter.all": "All projects",

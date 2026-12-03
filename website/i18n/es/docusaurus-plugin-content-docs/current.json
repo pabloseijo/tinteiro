@@ -1,0 +1,14 @@
+{
+  "sidebar.guide.category.Getting started": {
+    "message": "Primeros pasos"
+  },
+  "sidebar.guide.category.Writing in LaTeX": {
+    "message": "Escritura en LaTeX"
+  },
+  "sidebar.guide.category.Compilation and PDF": {
+    "message": "Compilación y PDF"
+  },
+  "sidebar.guide.category.Support": {
+    "message": "Ayuda"
+  }
+}

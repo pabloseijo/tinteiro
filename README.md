@@ -13,7 +13,7 @@ A fast, local LaTeX editor for the desktop. Open a project folder, edit on the l
 
 ## Languages
 
-The interface is available in Galician, Spanish and English. Code, comments and documentation are written in English.
+The interface and the [user guide](https://pabloseijo.github.io/tinteiro/) are available in Galician, Spanish and English. Tinteiro's menu also includes a short offline guide for your first project. Code, comments and developer documentation are written in English.
 
 ## License
 

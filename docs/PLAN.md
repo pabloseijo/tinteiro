@@ -218,15 +218,17 @@ Verified in the Windows desktop app with a sandbox copy of the real project. Sav
 
 Verified on Windows x64 with the NSIS bundle and only `System32` on `PATH`. The packaged app compiled the minimal project twice and rendered its PDF. Cancelling the first-use prompt left the project uncompiled, and accepting it suppressed the prompt on the next compilation.
 
-### [ ] M9D · Public documentation and in-app Help (`feature/docs-portal`)
+### [x] M9D · Public documentation and in-app Help (`feature/docs-portal`)
 
-- Build a Docusaurus portal in a separate `website/` package. Publish its static output to GitHub Pages from released source. Check the build and broken links on pull requests, then verify the public URL and deep links after deployment. [Docusaurus deployment guide](https://docusaurus.io/docs/deployment).
+- Build a Docusaurus portal in a separate `website/` package. Publish its static output to GitHub Pages from `develop` before the first release. Check the build and broken links on pull requests, then verify the public URL and deep links after deployment. [Docusaurus deployment guide](https://docusaurus.io/docs/deployment).
 - Provide collapsible navigation, an on-page contents list, site search, previous/next links, and Light, Dark and System themes. Use Tinteiro's own identity and keep chapters readable on a phone. Keep search in the static site and test that it finds topics in the supported languages.
 - Organise the first edition around installation and first project, why use LaTeX, writing in LaTeX, projects and files, compilation and logs, PDF navigation, bibliography basics, offline use, and troubleshooting. Cover formatting, figures, tables, symbols and accessible PDF preparation with original examples. Add release notes, page feedback and links to report an issue and get help.
 - Use English as the source with Spanish and Galician entry pages and first-run guides. Add or translate the corresponding guide when a feature ships. Keep version snapshots linked to release tags when user instructions differ between versions.
 - Add an in-app Help menu entry for the public portal and a short offline first-project guide. The public site contains documentation and synthetic examples. Publish only the website output, with explicit content paths.
 
 **Acceptance:** starting in the desktop app, open Help, find the page on compiler errors through search, expand its parent section, and follow a link directly to the relevant heading. Verify narrow and desktop viewports and all three entry languages. The offline guide opens with the network disconnected.
+
+The production build was exercised at 1440 px and 390 px, including sidebar sections, search in English, Spanish and Galician, and the compiler errors deep link. The Windows app opened the bundled guide in all three languages with the WebView offline. CI checks the three generated entry pages and search indexes before deploying the portal to GitHub Pages.
 
 ### [ ] R0.1 · Release 0.1.0 (`release/0.1.0`)
 

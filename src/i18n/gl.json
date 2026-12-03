@@ -1,4 +1,11 @@
 {
+  "help.docs": "Documentación",
+  "help.offline": "Primeiro proxecto · sen conexión",
+  "help.create": "Crea un cartafol e garda o exemplo de abaixo como main.tex.",
+  "help.open": "Escolle Abrir cartafol en Tinteiro e selecciona ese cartafol.",
+  "help.compile": "Selecciona main.tex e preme Recompilar para ver o PDF xunto ao código.",
+  "help.download": "A primeira compilación pode precisar internet para descargar recursos de TeX. Compila o proxecto antes de desconectarte.",
+  "help.openFailed": "Non se puido abrir a documentación no navegador.",
   "projects.open": "Abrir cartafol",
   "projects.search": "Buscar proxectos",
   "projects.filter.all": "Todos os proxectos",

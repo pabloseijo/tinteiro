@@ -12,6 +12,8 @@ export default tseslint.config(
       "src-tauri/gen/",
       "src/ipc/bindings/",
       "public/",
+      "website/.docusaurus/",
+      "website/build/",
     ],
   },
   js.configs.recommended,

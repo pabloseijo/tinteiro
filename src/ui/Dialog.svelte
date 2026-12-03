@@ -14,7 +14,7 @@
   $effect(() => element.showModal());
 </script>
 
-<dialog bind:this={element} {onclose}>
+<dialog bind:this={element} {onclose} aria-label={title}>
   <h2>{title}</h2>
   {@render children()}
   <div class="actions">{@render actions()}</div>
