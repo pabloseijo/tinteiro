@@ -1,0 +1,9 @@
+//! Tauri commands. Each one deserialises its arguments, calls one service method and returns;
+//! behaviour lives in the services.
+
+pub mod app;
+pub mod compile;
+pub mod editor;
+pub mod files;
+pub mod journal;
+pub mod projects;

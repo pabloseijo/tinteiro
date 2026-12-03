@@ -1,0 +1,166 @@
+<script lang="ts">
+  import { ChangeSet, EditorState } from "@codemirror/state";
+  import { foldedRanges, unfoldEffect } from "@codemirror/language";
+  import { openSearchPanel } from "@codemirror/search";
+  import { EditorView } from "@codemirror/view";
+  import { onMount, untrack } from "svelte";
+  import { t, type Key } from "../i18n/index.svelte";
+  import { build } from "../state/compile.svelte";
+  import type { Buffer } from "../state/editor.svelte";
+  import { editing, editingExtensions, phrases, setFoldLines } from "./setup";
+
+  import { markersFor, setCompileMarkers } from "./compileGutter";
+
+  let { buffer }: { buffer: Buffer } = $props();
+  let host: HTMLDivElement;
+  let view = $state.raw<EditorView>();
+
+  const labels = {
+    Find: "cm.find",
+    Replace: "cm.replaceInput",
+    next: "cm.next",
+    previous: "cm.previous",
+    all: "cm.all",
+    "match case": "cm.matchCase",
+    regexp: "cm.regexp",
+    "by word": "cm.byWord",
+    replace: "cm.replace",
+    "replace all": "cm.replaceAll",
+    close: "cm.close",
+    "Go to line": "cm.goto",
+    go: "cm.go",
+    "current match": "cm.current",
+    "on line": "cm.onLine",
+    "replaced $ matches": "cm.replaced",
+    "replaced match on line $": "cm.replacedOnLine",
+    "folded code": "cm.folded",
+    unfold: "cm.unfold",
+    "Fold line": "cm.foldLine",
+    "Unfold line": "cm.unfoldLine",
+    "Folded lines": "cm.foldedLines",
+    "Unfolded lines": "cm.unfoldedLines",
+    to: "cm.to",
+  } satisfies Record<string, Key>;
+
+  onMount(() => {
+    const mounted = buffer;
+    const current = new EditorView({
+      state: mounted.state,
+      parent: host,
+      dispatchTransactions(transactions, target) {
+        target.update(transactions);
+        mounted.update(target.state);
+      },
+    });
+    view = current;
+    mounted.publishFolds = (lines) => current.dispatch({ effects: setFoldLines.of(lines) });
+    mounted.publishReload = () => {
+      const before = current.state.doc.length;
+      const after = mounted.state.doc.length;
+      const snapshot = current.scrollSnapshot();
+      // Keep the viewport at the same document offset and clamp it if the file became shorter.
+      const offsetMap = ChangeSet.of(
+        {
+          from: Math.min(before, after),
+          to: before,
+          insert: after > before ? mounted.state.doc.slice(before) : "",
+        },
+        before,
+      );
+      current.setState(mounted.state);
+      refreshMarkers(
+        current,
+        build.diagnostics.filter(({ file }) => file === mounted.path),
+      );
+      const scroll = snapshot.map(offsetMap);
+      if (scroll) current.dispatch({ effects: scroll });
+    };
+    current.scrollDOM.scrollTop = mounted.scroll.top;
+    current.scrollDOM.scrollLeft = mounted.scroll.left;
+    current.focus();
+    return () => {
+      mounted.publishFolds = undefined;
+      mounted.publishReload = undefined;
+      mounted.scroll.top = current.scrollDOM.scrollTop;
+      mounted.scroll.left = current.scrollDOM.scrollLeft;
+      current.destroy();
+    };
+  });
+
+  $effect(() => {
+    view?.dispatch({
+      effects: editing.reconfigure(editingExtensions(buffer.readOnly || buffer.locked)),
+    });
+  });
+
+  $effect(() => {
+    const messages = Object.fromEntries(
+      Object.entries(labels).map(([name, key]) => [name, t(key)]),
+    );
+    view?.dispatch({
+      effects: phrases.reconfigure(EditorState.phrases.of(messages)),
+    });
+  });
+
+  $effect(() => {
+    const diagnostics = build.diagnostics.filter(({ file }) => file === buffer.path);
+    const target = view;
+    if (target) untrack(() => refreshMarkers(target, diagnostics));
+  });
+
+  function refreshMarkers(target: EditorView, diagnostics: typeof build.diagnostics) {
+    target.dispatch({ effects: setCompileMarkers.of(markersFor(target.state.doc, diagnostics)) });
+  }
+
+  $effect(() => {
+    const target = view;
+    const requested = buffer.jumpLine;
+    if (!target || requested === null) return;
+    buffer.jumpLine = null;
+    untrack(() => {
+      const line = target.state.doc.line(Math.min(target.state.doc.lines, Math.max(1, requested)));
+      const unfold: { from: number; to: number }[] = [];
+      foldedRanges(target.state).between(line.from, line.to, (from, to) => {
+        unfold.push({ from, to });
+      });
+      target.dispatch({
+        selection: { anchor: line.from },
+        effects: [
+          ...unfold.map((range) => unfoldEffect.of(range)),
+          EditorView.scrollIntoView(line.from, { y: "center" }),
+        ],
+      });
+      target.focus();
+    });
+  });
+
+  export function search(): void {
+    if (view) openSearchPanel(view);
+  }
+</script>
+
+<div class="host" bind:this={host}></div>
+
+<style>
+  :global(.cm-compile-gutter .compile-marker) {
+    display: inline-block;
+    min-width: 13px;
+    text-align: center;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  :global(.cm-compile-gutter .compile-marker.error) {
+    color: var(--error);
+  }
+
+  :global(.cm-compile-gutter .compile-marker.warning) {
+    color: var(--warning);
+  }
+
+  .host {
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+  }
+</style>

@@ -1,0 +1,134 @@
+{
+  "theme.ErrorPageContent.title": {
+    "message": "A páxina fallou."
+  },
+  "theme.ErrorPageContent.tryAgain": {
+    "message": "Tentar de novo"
+  },
+  "theme.BackToTopButton.buttonAriaLabel": {
+    "message": "Volver arriba"
+  },
+  "theme.colorToggle.ariaLabel.mode.system": {
+    "message": "tema do sistema"
+  },
+  "theme.colorToggle.ariaLabel.mode.light": {
+    "message": "tema claro"
+  },
+  "theme.colorToggle.ariaLabel.mode.dark": {
+    "message": "tema escuro"
+  },
+  "theme.colorToggle.ariaLabel": {
+    "message": "Cambiar o tema (agora {mode})"
+  },
+  "theme.docs.breadcrumbs.navAriaLabel": {
+    "message": "Ruta de navegación"
+  },
+  "theme.docs.breadcrumbs.home": {
+    "message": "Inicio"
+  },
+  "theme.docs.paginator.navAriaLabel": {
+    "message": "Páxinas da guía"
+  },
+  "theme.docs.paginator.previous": {
+    "message": "Anterior"
+  },
+  "theme.docs.paginator.next": {
+    "message": "Seguinte"
+  },
+  "theme.common.editThisPage": {
+    "message": "Editar esta páxina"
+  },
+  "theme.common.headingLinkTitle": {
+    "message": "Ligazón directa a {heading}"
+  },
+  "theme.common.skipToMainContent": {
+    "message": "Saltar ao contido"
+  },
+  "theme.NotFound.title": {
+    "message": "Páxina non atopada"
+  },
+  "theme.NotFound.p1": {
+    "message": "Non atopamos a páxina solicitada."
+  },
+  "theme.NotFound.p2": {
+    "message": "Se chegaches desde unha ligazón, avisa a quen a publicou."
+  },
+  "theme.DocSidebarItem.expandCategoryAriaLabel": {
+    "message": "Despregar «{label}»"
+  },
+  "theme.DocSidebarItem.collapseCategoryAriaLabel": {
+    "message": "Pregar «{label}»"
+  },
+  "theme.IconExternalLink.ariaLabel": {
+    "message": "(abre nunha lapela nova)"
+  },
+  "theme.NavBar.navAriaLabel": {
+    "message": "Navegación principal"
+  },
+  "theme.navbar.mobileLanguageDropdown.label": {
+    "message": "Linguas"
+  },
+  "theme.TOCCollapsible.toggleButtonLabel": {
+    "message": "Nesta páxina"
+  },
+  "theme.CodeBlock.copy": {
+    "message": "Copiar"
+  },
+  "theme.CodeBlock.copied": {
+    "message": "Copiado"
+  },
+  "theme.CodeBlock.copyButtonAriaLabel": {
+    "message": "Copiar código ao portapapeis"
+  },
+  "theme.CodeBlock.wordWrapToggle": {
+    "message": "Cambiar axuste de liña"
+  },
+  "theme.docs.sidebar.navAriaLabel": {
+    "message": "Índice da guía"
+  },
+  "theme.docs.sidebar.closeSidebarButtonAriaLabel": {
+    "message": "Pechar navegación"
+  },
+  "theme.docs.sidebar.toggleSidebarButtonAriaLabel": {
+    "message": "Amosar ou agochar a navegación"
+  },
+  "theme.navbar.mobileSidebarSecondaryMenu.backButtonLabel": {
+    "message": "Volver ao menú principal"
+  },
+  "theme.navbar.mobileDropdown.collapseButton.expandAriaLabel": {
+    "message": "Despregar o menú"
+  },
+  "theme.navbar.mobileDropdown.collapseButton.collapseAriaLabel": {
+    "message": "Pregar o menú"
+  },
+  "theme.SearchBar.noResultsText": {
+    "message": "Sen resultados"
+  },
+  "theme.SearchBar.seeAllOutsideContext": {
+    "message": "Ver todos os resultados fóra de «{context}»"
+  },
+  "theme.SearchBar.searchInContext": {
+    "message": "Ver todos os resultados en «{context}»"
+  },
+  "theme.SearchBar.seeAll": {
+    "message": "Ver todos os resultados"
+  },
+  "theme.SearchBar.label": {
+    "message": "Buscar"
+  },
+  "theme.SearchPage.existingResultsTitle": {
+    "message": "Resultados para «{query}»"
+  },
+  "theme.SearchPage.emptyResultsTitle": {
+    "message": "Buscar na documentación"
+  },
+  "theme.SearchPage.searchContext.everywhere": {
+    "message": "En toda a guía"
+  },
+  "theme.SearchPage.documentsFound.plurals": {
+    "message": "1 documento atopado|{count} documentos atopados"
+  },
+  "theme.SearchPage.noResultsText": {
+    "message": "Non se atoparon documentos"
+  }
+}

@@ -1,0 +1,12 @@
+dist/
+node_modules/
+target/
+website/.docusaurus/
+website/build/
+src-tauri/gen/
+src/ipc/bindings/
+package-lock.json
+Cargo.lock
+LICENSE
+PRIVATE-NOTES.md
+*.md
