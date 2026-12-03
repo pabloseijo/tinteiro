@@ -175,7 +175,7 @@ Idle ──compile──▶ Running ──exit 0, PDF written──▶ Succeeded
 - **Compile modes:**
   - **Draft** writes a wrapper `<build>/tinteiro-draft.tex` containing `\PassOptionsToPackage{draft}{graphicx}\input{<main>}`. It compiles the wrapper and renames the outputs back to the main job name.
   - **Halt on first error** adds `-halt-on-error` to latexmk. Tectonic already stops on errors.
-- **Streaming:** diagnostics are batched every 50 ms into `compile:diagnostics` events, and the raw log into `compile:log` events.
+- **Streaming:** diagnostics are batched every 50 ms into `compile:diagnostics` events, and the raw log into `compile:log` events. The log panel groups errors, warnings and engine notes. Located diagnostics include the source line when available. If LaTeX reports a mismatched environment, the service uses its opener when the source identifies it unambiguously.
 - **Cancel:** the engine's whole process tree is killed, and the state becomes `Cancelled`.
 
 ### Engines

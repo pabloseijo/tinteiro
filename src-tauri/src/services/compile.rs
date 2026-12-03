@@ -12,14 +12,17 @@ use std::time::{Duration, Instant};
 
 use command_group::{CommandGroup, GroupChild};
 use tempfile::TempDir;
+use tinteiro_core::diagnostics::{Diagnostic, environment_origin, has_unclosed_environment};
 use tinteiro_core::paths::RelPath;
+use tinteiro_core::project::{FileKind, classify};
 
 use crate::engines::{CompileJob, Compiler, Tectonic, discover};
 use crate::error::{AppError, AppResult, ErrorCode};
 use crate::model::{
     CompileDiagnostics, CompileEvent, CompileLog, CompileOptions, CompileState, CompileStateChanged,
 };
-use crate::session::{Sessions, lock};
+use crate::session::{Session, Sessions, lock};
+use crate::tree;
 
 pub type CompileSink = Arc<dyn Fn(CompileEvent) + Send + Sync>;
 
@@ -34,6 +37,7 @@ struct Slot {
 
 /// What `watch` needs to follow one running compilation.
 struct Run {
+    session: Arc<Session>,
     project: String,
     id: u32,
     compiler: Arc<dyn Compiler>,
@@ -138,6 +142,7 @@ impl CompileService {
         drop(slots);
 
         let run = Run {
+            session,
             project: project.to_owned(),
             id,
             compiler,
@@ -222,7 +227,10 @@ impl CompileService {
         loop {
             match run.lines.recv_timeout(BATCH) {
                 Ok(line) => {
-                    items.extend(run.compiler.parse(&line));
+                    if let Some(mut item) = run.compiler.parse(&line) {
+                        attach_source(&run.session, &mut item);
+                        items.push(item);
+                    }
                     log.push_str(&line);
                 }
                 Err(RecvTimeoutError::Timeout) => {}
@@ -257,6 +265,43 @@ impl CompileService {
         };
         announce(end);
         end
+    }
+}
+
+fn read_source(session: &Session, rel: &RelPath) -> Option<String> {
+    let path = session.resolve_existing(rel).ok()?;
+    std::fs::read_to_string(path).ok()
+}
+
+fn attach_source(session: &Session, item: &mut Diagnostic) {
+    if let Some((environment, line)) = environment_origin(&item.message) {
+        // LaTeX reports the closer's file. The opener can be in an included source file.
+        let reported = item.file.as_ref().and_then(|file| {
+            let source = read_source(session, file)?;
+            has_unclosed_environment(&source, environment, line).then(|| file.clone())
+        });
+        let origin = reported.or_else(|| {
+            let tree = tree::list(&session.root).ok()?;
+            let mut candidates = tree::files(&tree).into_iter().filter(|file| {
+                classify(file) == FileKind::Tex
+                    && read_source(session, file)
+                        .is_some_and(|text| has_unclosed_environment(&text, environment, line))
+            });
+            let one = candidates.next()?;
+            // If several source files fit, retain the compiler's location.
+            candidates.next().is_none().then_some(one)
+        });
+        if let Some(file) = origin {
+            item.file = Some(file);
+            item.line = Some(line);
+        }
+    }
+
+    if let (Some(file), Some(line)) = (&item.file, item.line) {
+        item.excerpt = line.checked_sub(1).and_then(|index| {
+            let source = read_source(session, file)?;
+            source.lines().nth(index as usize).map(str::to_owned)
+        });
     }
 }
 

@@ -5,12 +5,14 @@ use serde::Serialize;
 use ts_rs::TS;
 
 use crate::paths::RelPath;
+use crate::scan::{TokenKind, scan};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "lowercase")]
 pub enum Severity {
     Error,
     Warning,
+    Info,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
@@ -20,6 +22,7 @@ pub struct Diagnostic {
     pub file: Option<RelPath>,
     pub line: Option<u32>,
     pub message: String,
+    pub excerpt: Option<String>,
 }
 
 /// Lines Tectonic prints after the real error, which only repeat it.
@@ -35,7 +38,10 @@ pub fn parse_tectonic_line(line: &str) -> Option<Diagnostic> {
     let line = line.trim_end();
     let (severity, rest) = match line.strip_prefix("error: ") {
         Some(rest) => (Severity::Error, rest),
-        None => (Severity::Warning, line.strip_prefix("warning: ")?),
+        None => match line.strip_prefix("warning: ") {
+            Some(rest) => (Severity::Warning, rest),
+            None => (Severity::Info, line.strip_prefix("note: ")?),
+        },
     };
     if NOISE.iter().any(|noise| rest.starts_with(noise)) {
         return None;
@@ -48,6 +54,7 @@ pub fn parse_tectonic_line(line: &str) -> Option<Diagnostic> {
                 file,
                 line: Some(line),
                 message: message.to_owned(),
+                excerpt: None,
             });
         }
     }
@@ -56,7 +63,36 @@ pub fn parse_tectonic_line(line: &str) -> Option<Diagnostic> {
         file: None,
         line: None,
         message: rest.to_owned(),
+        excerpt: None,
     })
+}
+
+/// Extracts the opening line identified by LaTeX in an environment mismatch.
+pub fn environment_origin(message: &str) -> Option<(&str, u32)> {
+    let details = message.strip_prefix(r"LaTeX Error: \begin{")?;
+    let (environment, tail) = details.split_once("} on input line ")?;
+    let (line, _) = tail.split_once(r" ended by \end{")?;
+    Some((environment, line.parse().ok()?))
+}
+
+/// Checks whether this file contains the specified opening with no matching closing command.
+pub fn has_unclosed_environment(source: &str, environment: &str, line: u32) -> bool {
+    let mut depth = 0;
+    for token in scan(source) {
+        match token.kind {
+            TokenKind::Begin(name) if name == environment && (token.line == line || depth > 0) => {
+                depth += 1;
+            }
+            TokenKind::End(name) if name == environment && depth > 0 => {
+                depth -= 1;
+                if depth == 0 {
+                    return false;
+                }
+            }
+            _ => {}
+        }
+    }
+    depth > 0
 }
 
 /// Splits `path:12: text`. A Windows drive colon (`C:\x.tex:3: text`) is not a separator.
@@ -110,9 +146,15 @@ mod tests {
     }
 
     #[test]
-    fn ignores_notes_noise_and_log_text() {
+    fn parses_engine_notes_as_info() {
+        let found = parse_tectonic_line("note: Running TeX ...").unwrap();
+        assert_eq!(found.severity, Severity::Info);
+        assert_eq!(found.message, "Running TeX ...");
+    }
+
+    #[test]
+    fn ignores_noise_and_log_text() {
         for line in [
-            "note: Running TeX ...",
             "error: something bad happened inside XeTeX; its output follows:",
             "error: the XeTeX engine had an unrecoverable error",
             "! Undefined control sequence.",

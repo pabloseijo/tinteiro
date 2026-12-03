@@ -1,11 +1,15 @@
 <script lang="ts">
   import { ChangeSet, EditorState } from "@codemirror/state";
+  import { foldedRanges, unfoldEffect } from "@codemirror/language";
   import { openSearchPanel } from "@codemirror/search";
   import { EditorView } from "@codemirror/view";
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { t, type Key } from "../i18n/index.svelte";
+  import { build } from "../state/compile.svelte";
   import type { Buffer } from "../state/editor.svelte";
   import { editing, editingExtensions, phrases, setFoldLines } from "./setup";
+
+  import { markersFor, setCompileMarkers } from "./compileGutter";
 
   let { buffer }: { buffer: Buffer } = $props();
   let host: HTMLDivElement;
@@ -39,41 +43,46 @@
   } satisfies Record<string, Key>;
 
   onMount(() => {
+    const mounted = buffer;
     const current = new EditorView({
-      state: buffer.state,
+      state: mounted.state,
       parent: host,
       dispatchTransactions(transactions, target) {
         target.update(transactions);
-        buffer.update(target.state);
+        mounted.update(target.state);
       },
     });
     view = current;
-    buffer.publishFolds = (lines) => current.dispatch({ effects: setFoldLines.of(lines) });
-    buffer.publishReload = () => {
+    mounted.publishFolds = (lines) => current.dispatch({ effects: setFoldLines.of(lines) });
+    mounted.publishReload = () => {
       const before = current.state.doc.length;
-      const after = buffer.state.doc.length;
+      const after = mounted.state.doc.length;
       const snapshot = current.scrollSnapshot();
       // Keep the viewport at the same document offset and clamp it if the file became shorter.
       const offsetMap = ChangeSet.of(
         {
           from: Math.min(before, after),
           to: before,
-          insert: after > before ? buffer.state.doc.slice(before) : "",
+          insert: after > before ? mounted.state.doc.slice(before) : "",
         },
         before,
       );
-      current.setState(buffer.state);
+      current.setState(mounted.state);
+      refreshMarkers(
+        current,
+        build.diagnostics.filter(({ file }) => file === mounted.path),
+      );
       const scroll = snapshot.map(offsetMap);
       if (scroll) current.dispatch({ effects: scroll });
     };
-    current.scrollDOM.scrollTop = buffer.scroll.top;
-    current.scrollDOM.scrollLeft = buffer.scroll.left;
+    current.scrollDOM.scrollTop = mounted.scroll.top;
+    current.scrollDOM.scrollLeft = mounted.scroll.left;
     current.focus();
     return () => {
-      buffer.publishFolds = undefined;
-      buffer.publishReload = undefined;
-      buffer.scroll.top = current.scrollDOM.scrollTop;
-      buffer.scroll.left = current.scrollDOM.scrollLeft;
+      mounted.publishFolds = undefined;
+      mounted.publishReload = undefined;
+      mounted.scroll.top = current.scrollDOM.scrollTop;
+      mounted.scroll.left = current.scrollDOM.scrollLeft;
       current.destroy();
     };
   });
@@ -93,6 +102,38 @@
     });
   });
 
+  $effect(() => {
+    const diagnostics = build.diagnostics.filter(({ file }) => file === buffer.path);
+    const target = view;
+    if (target) untrack(() => refreshMarkers(target, diagnostics));
+  });
+
+  function refreshMarkers(target: EditorView, diagnostics: typeof build.diagnostics) {
+    target.dispatch({ effects: setCompileMarkers.of(markersFor(target.state.doc, diagnostics)) });
+  }
+
+  $effect(() => {
+    const target = view;
+    const requested = buffer.jumpLine;
+    if (!target || requested === null) return;
+    buffer.jumpLine = null;
+    untrack(() => {
+      const line = target.state.doc.line(Math.min(target.state.doc.lines, Math.max(1, requested)));
+      const unfold: { from: number; to: number }[] = [];
+      foldedRanges(target.state).between(line.from, line.to, (from, to) => {
+        unfold.push({ from, to });
+      });
+      target.dispatch({
+        selection: { anchor: line.from },
+        effects: [
+          ...unfold.map((range) => unfoldEffect.of(range)),
+          EditorView.scrollIntoView(line.from, { y: "center" }),
+        ],
+      });
+      target.focus();
+    });
+  });
+
   export function search(): void {
     if (view) openSearchPanel(view);
   }
@@ -101,6 +142,22 @@
 <div class="host" bind:this={host}></div>
 
 <style>
+  :global(.cm-compile-gutter .compile-marker) {
+    display: inline-block;
+    min-width: 13px;
+    text-align: center;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  :global(.cm-compile-gutter .compile-marker.error) {
+    color: var(--error);
+  }
+
+  :global(.cm-compile-gutter .compile-marker.warning) {
+    color: var(--warning);
+  }
+
   .host {
     height: 100%;
     min-width: 0;

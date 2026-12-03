@@ -194,7 +194,7 @@ The acceptance checks ran on Windows: `errors` yields `main.tex:4` with "Undefin
 
 The M7 follow-up in the Windows desktop app kept page 12, 150% zoom, and the same scroll offset after editing and recompiling a 21-page document. The preview update took 131 ms from starting the PDF load to installing the new canvas. Reducing the document to three pages moved the viewport to page 3. The Windows service test reopened the published file with exclusive sharing immediately after the service read completed.
 
-### [ ] M8 · Log panel (`feature/log-panel`)
+### [x] M8 · Log panel (`feature/log-panel`)
 
 - A logs button with an error badge. The panel replaces the PDF view, with Errors, Warnings and Info tabs and their counts.
 - Each entry shows file, line, message and excerpt. A click opens the file at that line. The raw log is collapsible.
@@ -204,6 +204,8 @@ The M7 follow-up in the Windows desktop app kept page 12, 150% zoom, and the sam
 
 1. In the sandbox copy of the real project, change a word in `seccions/05-m3.tex` and press `Ctrl+S`. The change appears in the PDF on the same page.
 2. Add a `\begin{table}` with no `\end{table}`. A clickable error appears and leads to the right line.
+
+Verified in the Windows desktop app with a sandbox copy of the real project. Saving a word edit with Ctrl+S updated the PDF on the same page. An unclosed table produced a clickable diagnostic with the opening line, its source excerpt, and an editor gutter marker. The next successful compile cleared the old marker and error badge. A real Tectonic regression test also covered a table opened in an included file and reported at the end of the main file.
 
 ### [ ] M9 · Bundled Tectonic (`feature/bundled-tectonic`)
 

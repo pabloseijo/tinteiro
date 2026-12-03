@@ -40,6 +40,7 @@ const isLatex = (path: RelPath) => /\.(tex|sty|cls|bib|bst|ltx)$/i.test(path);
 
 /** One open file, with its history, selection and scroll independent of its view. */
 export class Buffer {
+  jumpLine = $state<number | null>(null);
   state: EditorState;
   publishReload?: () => void;
   dirty = $state(false);
@@ -309,23 +310,40 @@ export function startEditor(id: string): void {
     .catch(showError);
 }
 
-export async function openBuffer(entry: TreeEntry): Promise<void> {
-  if (closing || !project || entry.is_dir || entry.kind === "image" || entry.kind === "pdf") return;
+export function openBuffer(entry: TreeEntry): Promise<boolean> {
+  if (entry.is_dir || entry.kind === "image" || entry.kind === "pdf") {
+    return Promise.resolve(false);
+  }
+  return openSource(entry.path);
+}
+
+/** Opens a source file and optionally jumps to a one-based diagnostic line. */
+export async function openSource(path: RelPath, line: number | null = null): Promise<boolean> {
+  if (closing || !project) return false;
   const id = project;
   const mine = generation;
   const intent = ++selection;
   await ready;
-  if (closing || mine !== generation || editor.recovery.some(({ rel }) => rel === entry.path))
-    return;
+  if (closing || mine !== generation || editor.recovery.some(({ rel }) => rel === path))
+    return false;
   try {
-    if (!buffers.has(entry.path)) {
-      const disk = await readFile(id, entry.path);
-      if (mine !== generation) return;
-      if (!buffers.has(entry.path)) buffers.set(entry.path, new Buffer(id, entry.path, disk));
+    let buffer = buffers.get(path);
+    if (!buffer) {
+      const disk = await readFile(id, path);
+      if (closing || mine !== generation) return false;
+      buffer = buffers.get(path);
+      if (!buffer) {
+        buffer = new Buffer(id, path, disk);
+        buffers.set(path, buffer);
+      }
     }
-    if (intent === selection) editor.active = entry.path;
+    if (intent !== selection) return false;
+    editor.active = path;
+    buffer.jumpLine = line;
+    return true;
   } catch (error) {
     showError(error);
+    return false;
   }
 }
 

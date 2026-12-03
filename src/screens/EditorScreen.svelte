@@ -10,6 +10,7 @@
   } from "../state/compile.svelte";
   import { closePdf, loadPdf, pdf } from "../state/pdf.svelte";
   import { closeProject, session } from "../state/session.svelte";
+  import LogPanel from "../compile/LogPanel.svelte";
   import PdfViewer from "../pdf/PdfViewer.svelte";
   import AppMenu from "../ui/AppMenu.svelte";
   import Badge from "../ui/Badge.svelte";
@@ -25,6 +26,9 @@
 
   let body: HTMLElement;
   let work: HTMLElement;
+  let logChoice = $state<boolean | null>(null);
+  const logsOpen = $derived(logChoice ?? build.state === "failed");
+  const errors = $derived(build.diagnostics.filter(({ severity }) => severity === "error").length);
 
   $effect(() => loadLayout(projectId));
   $effect(() => saveLayout(projectId));
@@ -36,6 +40,10 @@
   $effect(() => {
     if (build.state === "succeeded" && build.compile !== null)
       void loadPdf(projectId, build.compile);
+  });
+
+  $effect(() => {
+    if (build.state === "running") logChoice = null;
   });
 
   const running = $derived(build.state === "running");
@@ -60,6 +68,19 @@
     {#if finished}
       <span class="result {build.state}">{t(`compile.${finished}`)} {seconds}</span>
     {/if}
+    <button
+      type="button"
+      class="logs"
+      aria-pressed={logsOpen}
+      onclick={() => (logChoice = !logsOpen)}
+    >
+      {t("compile.logs")}
+      {#if errors}
+        <span class="error-badge" aria-label={t("compile.errorCount", { count: errors })}>
+          {errors}
+        </span>
+      {/if}
+    </button>
     {#if running}
       <Button onclick={stopCompile}>{t("compile.stop")}</Button>
     {:else}
@@ -91,18 +112,11 @@
         }}
       />
       <section class="pdf">
-        {#if pdf.current}<PdfViewer />{:else if build.state !== "failed"}<p>
-            {t("pdf.empty")}
-          </p>{/if}
-        {#if build.state === "failed"}
-          <ul>
-            {#each build.diagnostics as item, index (index)}
-              <li class={item.severity}>
-                {#if item.file}<strong>{item.file}{item.line ? `:${item.line}` : ""}</strong>{/if}
-                {item.message}
-              </li>
-            {/each}
-          </ul>
+        <div class="preview" class:covered={logsOpen} inert={logsOpen}>
+          {#if pdf.current}<PdfViewer />{:else}<p>{t("pdf.empty")}</p>{/if}
+        </div>
+        {#if logsOpen}
+          <div class="log-panel"><LogPanel /></div>
         {/if}
       </section>
     </div>
@@ -171,25 +185,42 @@
     text-align: center;
   }
 
-  /* Until the log panel (M8), a failed build's messages cover the PDF, which stays loaded. */
-  ul {
+  .preview {
+    height: 100%;
+  }
+  .covered {
+    visibility: hidden;
+  }
+
+  .log-panel {
     position: absolute;
     inset: 0;
-    overflow: auto;
-    background: var(--panel);
-    margin: 0;
-    padding: 8px 12px;
-    list-style: none;
+  }
+
+  .logs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    background: var(--editor);
     color: var(--text);
+    font: inherit;
+    cursor: pointer;
   }
 
-  li {
-    padding: 4px 0;
-    border-bottom: 1px solid var(--border);
+  .logs[aria-pressed="true"] {
+    background: var(--accent-soft);
   }
-
-  li.error strong {
+  .error-badge {
+    border-radius: 999px;
+    padding: 0 5px;
     color: var(--error);
+    background: color-mix(in srgb, var(--error) 14%, var(--editor));
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
   }
 
   .result {

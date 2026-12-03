@@ -10,18 +10,28 @@ export const build = $state<{
   compile: number | null;
   elapsedMs: number | null;
   diagnostics: Diagnostic[];
-}>({ state: "idle", compile: null, elapsedMs: null, diagnostics: [] });
+  rawLog: string;
+}>({ state: "idle", compile: null, elapsedMs: null, diagnostics: [], rawLog: "" });
 
 let project: string | null = null;
 
 /** Follows the compilations of one project; returns the function that stops following. */
 export function startCompile(id: string): () => void {
   project = id;
-  Object.assign(build, { state: "idle", compile: null, elapsedMs: null, diagnostics: [] });
+  Object.assign(build, {
+    state: "idle",
+    compile: null,
+    elapsedMs: null,
+    diagnostics: [],
+    rawLog: "",
+  });
   const stops = [
     compileIpc.onCompileState((event) => {
       if (event.project !== project) return;
-      if (event.state === "running") build.diagnostics = [];
+      if (event.state === "running") {
+        build.diagnostics = [];
+        build.rawLog = "";
+      }
       Object.assign(build, { state: event.state, compile: event.compile });
       build.elapsedMs = event.state === "running" ? null : event.elapsed_ms;
     }),
@@ -29,6 +39,9 @@ export function startCompile(id: string): () => void {
       if (event.project === project && event.compile === build.compile) {
         build.diagnostics.push(...event.items);
       }
+    }),
+    compileIpc.onCompileLog((event) => {
+      if (event.project === project && event.compile === build.compile) build.rawLog += event.chunk;
     }),
   ];
   return () => {

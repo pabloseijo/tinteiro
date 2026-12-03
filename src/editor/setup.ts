@@ -20,6 +20,8 @@ import {
 } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
 
+import { compileGutter } from "./compileGutter";
+
 type FoldLines = [number, number][];
 export const setFoldLines = StateEffect.define<FoldLines>();
 const folds = StateField.define({
@@ -169,6 +171,7 @@ export function createEditorState(text: string, tex: boolean, readOnly: boolean)
     extensions: [
       theme,
       history(),
+      compileGutter,
       lineNumbers(),
       highlightActiveLineGutter(),
       drawSelection(),

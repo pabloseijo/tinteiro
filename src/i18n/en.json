@@ -107,5 +107,13 @@
   "compile.unsaved": "Some files could not be saved, so nothing was compiled. Resolve them and try again.",
   "compile.cancelled": "Cancelled",
   "error.engine_missing": "No TeX engine was found. Install Tectonic and try again.",
-  "error.no_main_file": "Choose a main file before compiling."
+  "error.no_main_file": "Choose a main file before compiling.",
+  "compile.logs": "Logs",
+  "compile.errorCount": "{count} errors",
+  "compile.errors": "Errors",
+  "compile.warnings": "Warnings",
+  "compile.info": "Info",
+  "compile.emptyDiagnostics": "No messages in this category.",
+  "compile.rawLog": "Raw log",
+  "compile.emptyLog": "No log output yet."
 }
