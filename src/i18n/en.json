@@ -115,5 +115,8 @@
   "compile.info": "Info",
   "compile.emptyDiagnostics": "No messages in this category.",
   "compile.rawLog": "Raw log",
-  "compile.emptyLog": "No log output yet."
+  "compile.emptyLog": "No log output yet.",
+  "compile.bundleTitle": "Set up LaTeX",
+  "compile.bundleMessage": "Tectonic may need to download its TeX support files on first use. Later builds can reuse the local cache.",
+  "compile.bundleContinue": "Continue and compile"
 }

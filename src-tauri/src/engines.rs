@@ -37,24 +37,34 @@ impl Compiler for Tectonic {
     }
 }
 
-/// The configured path if it is a file, else `tectonic` on `PATH`, else `~/bin` and `~/.cargo/bin`.
+/// The configured binary, then the bundled sidecar, then an installed Tectonic.
 pub fn discover(configured: Option<&str>) -> Option<PathBuf> {
-    let name = if cfg!(windows) {
-        "tectonic.exe"
-    } else {
-        "tectonic"
-    };
-    if let Some(path) = configured.filter(|path| !path.is_empty()) {
-        return PathBuf::from(path).is_file().then(|| PathBuf::from(path));
-    }
+    let binary = |name| format!("{name}{}", std::env::consts::EXE_SUFFIX);
+    let bundled = std::env::current_exe()
+        .ok()
+        .map(|path| path.with_file_name(binary("tinteiro-tectonic")));
     let path = std::env::var_os("PATH").unwrap_or_default();
     let home = std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" })
         .map(PathBuf::from)
         .unwrap_or_default();
-    std::env::split_paths(&path)
+    let installed = std::env::split_paths(&path)
         .chain([home.join("bin"), home.join(".cargo").join("bin")])
-        .map(|folder| folder.join(name))
-        .find(|candidate| candidate.is_file())
+        .map(|folder| folder.join(binary("tectonic")));
+    discover_from(configured, bundled, installed)
+}
+
+fn discover_from(
+    configured: Option<&str>,
+    bundled: Option<PathBuf>,
+    installed: impl IntoIterator<Item = PathBuf>,
+) -> Option<PathBuf> {
+    if let Some(path) = configured.filter(|path| !path.is_empty()) {
+        return PathBuf::from(path).is_file().then(|| PathBuf::from(path));
+    }
+    bundled
+        .into_iter()
+        .chain(installed)
+        .find(|path| path.is_file())
 }
 
 #[cfg(test)]
@@ -64,6 +74,22 @@ mod tests {
     #[test]
     fn a_configured_path_that_is_not_a_file_is_not_replaced_by_a_search() {
         assert_eq!(discover(Some("/definitely/not/here/tectonic")), None);
+    }
+
+    #[test]
+    fn prefers_a_configured_engine_then_the_bundled_sidecar() {
+        let temp = tempfile::tempdir().unwrap();
+        let bundled = temp.path().join("bundled");
+        let installed = temp.path().join("installed");
+        let configured = temp.path().join("configured");
+        for path in [&bundled, &installed, &configured] {
+            std::fs::write(path, "").unwrap();
+        }
+        let find = |path| discover_from(path, Some(bundled.clone()), [installed.clone()]);
+        assert_eq!(find(configured.to_str()), Some(configured.clone()));
+        assert_eq!(find(None), Some(bundled.clone()));
+        std::fs::remove_file(&bundled).unwrap();
+        assert_eq!(find(None), Some(installed.clone()));
     }
 
     #[test]

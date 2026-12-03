@@ -2,7 +2,7 @@
 
 A fast, local LaTeX editor for the desktop. Open a project folder, edit on the left, see the PDF on the right, recompile with one click. No account, no cloud, no compile-time limit.
 
-> **Status: pre-alpha.** You can open local projects and edit LaTeX files in tabs with autosave and crash recovery. Compilation and PDF preview are planned. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and [CONTRIBUTING.md](CONTRIBUTING.md) for how the project is developed.
+> **Status: pre-alpha.** You can open local projects and edit LaTeX files in tabs with autosave and crash recovery. Compilation, PDF preview and clickable compiler diagnostics are available. See the [roadmap](docs/PLAN.md) for upcoming milestones. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and [CONTRIBUTING.md](CONTRIBUTING.md) for how the project is developed.
 
 ## Goals
 
@@ -35,4 +35,5 @@ git config core.hooksPath .githooks
 npm install
 npm run tauri dev      # run the app with hot reload
 npm run check:all      # format, lint, types, tests and builds; the same gate CI runs
+npm run bundle        # fetch and verify Tectonic, then build the installers
 ```

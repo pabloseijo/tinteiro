@@ -207,14 +207,26 @@ The M7 follow-up in the Windows desktop app kept page 12, 150% zoom, and the sam
 
 Verified in the Windows desktop app with a sandbox copy of the real project. Saving a word edit with Ctrl+S updated the PDF on the same page. An unclosed table produced a clickable diagnostic with the opening line, its source excerpt, and an editor gutter marker. The next successful compile cleared the old marker and error badge. A real Tectonic regression test also covered a table opened in an included file and reported at the end of the main file.
 
-### [ ] M9 · Bundled Tectonic (`feature/bundled-tectonic`)
+### [x] M9 · Bundled Tectonic (`feature/bundled-tectonic`)
 
-- `scripts/fetch-tectonic` downloads the official Tectonic release for each target triple into `src-tauri/binaries/`. That folder is ignored by git; the script checks the published checksum.
-- Register it as a sidecar. Discovery prefers a user-configured path, then the sidecar.
+- `scripts/fetch-tectonic.mjs` downloads the official Tectonic release for each supported target triple into `src-tauri/binaries/`. That folder is ignored by git; the script checks the published checksum.
+- Register it as a sidecar in the installer configuration used by `npm run bundle`. Discovery prefers a user-configured path, then the sidecar and normal engine search. Development builds support an installed engine.
 - Before the first compilation that needs the TeX bundle download, the UI warns that a one-time download is coming.
 - Credit Tectonic in `THIRD_PARTY_NOTICES.md`.
 
 **Acceptance:** with `PATH` stripped of TeX tools, the app compiles `tests/projects/minimal` using the sidecar.
+
+Verified on Windows x64 with the NSIS bundle and only `System32` on `PATH`. The packaged app compiled the minimal project twice and rendered its PDF. Cancelling the first-use prompt left the project uncompiled, and accepting it suppressed the prompt on the next compilation.
+
+### [ ] M9D · Public documentation and in-app Help (`feature/docs-portal`)
+
+- Build a Docusaurus portal in a separate `website/` package. Publish its static output to GitHub Pages from released source. Check the build and broken links on pull requests, then verify the public URL and deep links after deployment. [Docusaurus deployment guide](https://docusaurus.io/docs/deployment).
+- Provide collapsible navigation, an on-page contents list, site search, previous/next links, and Light, Dark and System themes. Use Tinteiro's own identity and keep chapters readable on a phone. Keep search in the static site and test that it finds topics in the supported languages.
+- Organise the first edition around installation and first project, why use LaTeX, writing in LaTeX, projects and files, compilation and logs, PDF navigation, bibliography basics, offline use, and troubleshooting. Cover formatting, figures, tables, symbols and accessible PDF preparation with original examples. Add release notes, page feedback and links to report an issue and get help.
+- Use English as the source with Spanish and Galician entry pages and first-run guides. Add or translate the corresponding guide when a feature ships. Keep version snapshots linked to release tags when user instructions differ between versions.
+- Add an in-app Help menu entry for the public portal and a short offline first-project guide. The public site contains documentation and synthetic examples. Publish only the website output, with explicit content paths.
+
+**Acceptance:** starting in the desktop app, open Help, find the page on compiler errors through search, expand its parent section, and follow a link directly to the relevant heading. Verify narrow and desktop viewports and all three entry languages. The offline guide opens with the network disconnected.
 
 ### [ ] R0.1 · Release 0.1.0 (`release/0.1.0`)
 
@@ -222,7 +234,7 @@ Verified in the Windows desktop app with a sandbox copy of the real project. Sav
 - `CHANGELOG.md`.
 - README: install, build from source, keyboard shortcuts, where settings, cache and history live, and the unsigned-build notes.
 - `.github/workflows/release.yml`.
-- Build the Windows installers locally (`npm run tauri build`). Install the `.exe` on this machine and repeat the M8 acceptance with the installed app.
+- Build the Windows installers locally (`npm run bundle`). Install the `.exe` on this machine and repeat the M8 acceptance with the installed app.
 - Write the macOS build instructions; they cannot be verified here.
 - Merge into `main`, tag `v0.1.0`, and merge back into `develop`.
 
@@ -240,6 +252,7 @@ Before starting Phase 2, a planning session reviews this section against what Ph
 - [ ] **M15 · Spell check (es, gl, en)**: skip commands, math, citation keys and labels; project dictionary in `.tinteiro/dictionary.txt`. **Stop and ask the maintainer before bundling dictionaries:** check the licences of the Hunspell dictionaries for Galician and Spanish first, and propose download-on-demand if bundling is not allowed.
 - [ ] **M16 · Word count**: total and per section, from the menu.
 - [ ] **M17 · Figure hover preview**: hovering over `\includegraphics{…}` shows the image or the first page of the PDF figure.
+- [ ] **M17A · Writing tools**: insert images, tables and symbols from source-preserving commands with snippets and preview. Add editor navigation and accessible-PDF recipes to the portal. Exercise the examples against the supported engines.
 - [ ] **R0.2 · Release 0.2.0**
 
 ## Phase 3: history and comfort → release 0.3.0
@@ -257,9 +270,33 @@ Detailed by a planning session before it starts, like Phase 2.
 - [ ] **M24 · Find projects on this computer**: scan a chosen folder (bounded depth) for LaTeX projects and add them to the list.
 - [ ] **R0.3 · Release 0.3.0**
 
-## Out of scope unless the maintainer asks
+## Phase 4: local workspace and reference library → release 0.4.0
 
-Real-time collaboration, accounts, any cloud service, and a WYSIWYG visual editor.
+- [ ] **M25 · Workspace**: All projects, pinned and recent, Archive, and tags with creation and filtering. Search by title and tag, sort by title or last change, show location and last modification, and show more results in long lists. Support selection and bulk archive, tagging and export. Show the owner or origin when known to distinguish locally owned projects and incoming copies. Add per-project duplication, source and PDF download, and context actions. Build on M20, M21 and M24.
+- [ ] **M26 · Trash and restore**: show Projects and References separately with counts and empty states. Restore records and managed files, distinguish removal from the project list from deleting external folders, and confirm permanent deletion. Offer an explicit retention setting and document the 30-day policy where enabled.
+- [ ] **M27 · Reference library**: searchable local references shared across projects, with Add, refresh and settings. Import and export BibTeX, allow looking up author, year, title and citation key, and insert a citation from the editor with the necessary bibliography entry. Add a Zotero connection after the local import workflow, starting with export-based refresh. Test duplicate keys and preserve project bibliographies when a library item is edited or removed.
+- [ ] **M28 · Preferences and help**: consolidate language, Light/Dark/System, editor and engine preferences in a local settings screen. Add context links to the portal for library, templates, archive and trash. Expand the template catalogue with preview, original examples and local imports.
+- [ ] **R0.4 · Release 0.4.0**
+
+## Phase 5: optional connected and visual workflows
+
+These follow the local release. Each starts with a product decision, an architecture update and its own acceptance criteria.
+
+- [ ] **M29 · Sharing and collaboration design**: incoming links, Shared with you, invites, groups or organizations, permissions and optional sync. Define local offline behaviour, merge conflicts and hosting before live collaboration. Consider self-hosted and institutional installations in that design.
+- [ ] **M30 · Account and organization design**: account settings, sign-in/out, affiliation and managed accounts, security, personal-data handling and deletion. Billing, plans and upgrades, sales contact, and institutional programmes depend on an explicit hosting and business decision.
+- [ ] **M31 · Visual editing design**: evaluate an optional visual editor for ordinary text, figures, tables and symbols. Prove that switching between source and visual editing preserves custom LaTeX and provides a recoverable fallback before committing to a broad WYSIWYG implementation.
+- [ ] **M32 · Documentation questions**: evaluate an optional question box that answers from published guides, cites the relevant sections and directs readers to support when the docs do not cover the question.
+
+## Screen-reference coverage
+
+| Reference area | Tinteiro delivery |
+| --- | --- |
+| All projects, search, columns, selection, tags, archive, creation and row actions | M4, M20–M21 and M25 |
+| Workspace, incoming/shared projects, library, Zotero and separate trash counts | M25–M27 locally, M29 for connected sharing |
+| Account settings, affiliation, theme, subscriptions and sign-out | M28 for local settings and themes, M30 for account and business decisions |
+| Help menu, documentation, learning guides, why LaTeX, blog, page feedback, Ask and support links | M9D, with release notes and original learning content, and M32 for questions |
+| Documentation sidebar, search, quick start, writing tools, history, offline help, troubleshooting and accessible PDFs | M9D, M16–M19 and M28 |
+| Source and Visual Editor, plain text to PDF, templates and accessible scientific writing | M5–M8, M17A, M20–M21 and M31 |
 
 ## Blocked
 
