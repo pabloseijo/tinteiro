@@ -11,7 +11,7 @@ const committed = join(root, "src", "ipc", "bindings");
 const generated = mkdtempSync(join(tmpdir(), "tinteiro-bindings-"));
 
 try {
-  const run = spawnSync("cargo", ["test", "--workspace", "--quiet"], {
+  const run = spawnSync("cargo", ["test", "--workspace", "--lib", "--quiet", "export_bindings_"], {
     cwd: root,
     env: { ...process.env, TS_RS_EXPORT_DIR: generated },
     stdio: "inherit",

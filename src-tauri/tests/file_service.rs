@@ -255,17 +255,34 @@ fn a_removed_file_is_reported_as_removed() {
 }
 
 #[test]
-fn hidden_files_never_appear_in_the_tree_or_the_events() {
+fn hidden_files_never_appear_in_the_tree() {
     let fx = Fixture::new();
     fx.put("main.tex", "x");
     fx.put(".git/config", "x");
     fx.put(".tinteiro/dictionary.txt", "x");
     let project = fx.open();
     assert_eq!(project.tree.len(), 1);
+}
 
+#[test]
+fn hidden_file_changes_are_not_reported() {
+    let fx = Fixture::new();
+    // macOS may replay pre-watch writes, so this fixture only starts with hidden files.
+    fx.put(".git/config", "x");
+    fx.open();
     fx.settle();
     fx.put(".git/HEAD", "ref");
-    assert!(fx.events_after_settling(0).is_empty());
+    fx.put("visible.tex", "watched");
+    let events = fx.events_after_settling(1);
+    let files: Vec<_> = events
+        .iter()
+        .flat_map(|event| event.changes.iter())
+        .map(|change| change.rel.as_str())
+        .collect();
+    assert!(
+        !files.is_empty() && files.iter().all(|file| *file == "visible.tex"),
+        "{events:?}"
+    );
 }
 
 #[test]
