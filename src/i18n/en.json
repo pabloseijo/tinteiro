@@ -1,4 +1,7 @@
 {
+  "sync.toPdf": "Show source in PDF (Ctrl/⌘+Alt+J)",
+  "sync.toSource": "Go to source from the centre of the PDF viewport",
+  "sync.noMatch": "No matching source location in this compilation.",
   "help.docs": "Documentation",
   "help.offline": "First project · offline",
   "help.create": "Create a folder and save the example below as main.tex.",

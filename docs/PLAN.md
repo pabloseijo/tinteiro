@@ -246,9 +246,15 @@ The Windows x64 release build produced NSIS and MSI installers. The installed NS
 
 ## Phase 2: daily parity with Overleaf → release 0.2.0
 
-Before starting Phase 2, a planning session reviews this section against what Phase 1 taught, and details its tasks to the same level as Phase 1.
+Phase 1 established a per-compilation PDF and output directory, a project sandbox, and click-through diagnostics. Phase 2 reuses these in the editor and keeps the app's local workflow. It starts with navigation, then adds a project index before features that consume the index. Packages and engines used by the compiler remain separate from searchable source files.
 
-- [ ] **M10 · SyncTeX**: core reader with fixtures, and both directions. A double click on the PDF goes to the source line; the splitter arrow or a shortcut goes to the PDF and highlights the area.
+### [ ] M10 · SyncTeX (`feature/synctex`)
+
+- Read the Tectonic SyncTeX output for the compilation shown by the PDF preview. Cache the map with that compilation and accept source paths inside the project only.
+- Reuse CodeMirror's source jump for double clicks on the PDF and the reverse splitter action. Use the forward splitter action or Ctrl/Cmd+Alt+J to highlight the source line on the PDF while keeping the zoom.
+- Acceptance: compile a multi-file project, jump from an included paragraph to its second PDF page at 150% zoom, then double-click a different paragraph to open the corresponding source line. Verify a missing mapping and a recompile leave usable editor and preview state. Cover decoding, geometry and input filtering with a real engine fixture and a small format check.
+
+### Remaining Phase 2 milestones
 - [ ] **M11 · Project index and outline**: `index` core module, `IndexService` with per-file updates, and the outline panel following `\input` order.
 - [ ] **M12 · Autocompletion**: commands; `\ref`, `\cref`, `\eqref` and `\label` keys; `\cite` from `.bib` with author, year and title; `\includegraphics` files; `\input` and `\include` files.
 - [ ] **M13 · Project search and replace**: regex, case and whole-word options, preview, replace all with an undo snapshot.
@@ -258,6 +264,8 @@ Before starting Phase 2, a planning session reviews this section against what Ph
 - [ ] **M17 · Figure hover preview**: hovering over `\includegraphics{…}` shows the image or the first page of the PDF figure.
 - [ ] **M17A · Writing tools**: insert images, tables and symbols from source-preserving commands with snippets and preview. Add editor navigation and accessible-PDF recipes to the portal. Exercise the examples against the supported engines.
 - [ ] **R0.2 · Release 0.2.0**
+
+Acceptance for the remaining milestones follows the normal project workflow. M11 updates the outline after editing an included file. M12 reflects edited citation keys, labels and image paths. M13 previews regex replacements and restores all touched files from one snapshot. M14 exercises each installed engine and keeps the last PDF after a failed or cancelled run. M15 checks the three dictionaries while skipping commands and math. M16 checks whole-document and per-section counts against a fixture. M17 moves from an image path to its visible preview. M17A inserts compilable snippets at the selection and preserves surrounding LaTeX. R0.2 repeats the installed-app smoke test and updates the portal.
 
 ## Phase 3: history and comfort → release 0.3.0
 
