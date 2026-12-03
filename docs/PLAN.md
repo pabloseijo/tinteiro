@@ -222,7 +222,7 @@ Verified on Windows x64 with the NSIS bundle and only `System32` on `PATH`. The 
 
 - Build a Docusaurus portal in a separate `website/` package. Publish its static output to GitHub Pages from released source. Check the build and broken links on pull requests, then verify the public URL and deep links after deployment. [Docusaurus deployment guide](https://docusaurus.io/docs/deployment).
 - Provide collapsible navigation, an on-page contents list, site search, previous/next links, and Light, Dark and System themes. Use Tinteiro's own identity and keep chapters readable on a phone. Keep search in the static site and test that it finds topics in the supported languages.
-- Organise the first edition around installation and first project, writing in LaTeX, projects and files, compilation and logs, PDF navigation, bibliography basics, offline use, and troubleshooting. Cover formatting, figures, tables, symbols and accessible PDF preparation with original examples. Add release notes and links to report an issue and get help.
+- Organise the first edition around installation and first project, why use LaTeX, writing in LaTeX, projects and files, compilation and logs, PDF navigation, bibliography basics, offline use, and troubleshooting. Cover formatting, figures, tables, symbols and accessible PDF preparation with original examples. Add release notes, page feedback and links to report an issue and get help.
 - Use English as the source with Spanish and Galician entry pages and first-run guides. Add or translate the corresponding guide when a feature ships. Keep version snapshots linked to release tags when user instructions differ between versions.
 - Add an in-app Help menu entry for the public portal and a short offline first-project guide. The public site contains documentation and synthetic examples. Publish only the website output, with explicit content paths.
 
@@ -272,7 +272,7 @@ Detailed by a planning session before it starts, like Phase 2.
 
 ## Phase 4: local workspace and reference library → release 0.4.0
 
-- [ ] **M25 · Workspace**: All projects, pinned and recent, Archive, and tags with creation and filtering. Search by title and tag, sort by title or last change, show location and last modification, and support selection and bulk archive, tagging and export. Distinguish locally owned projects and incoming copies using provenance metadata when it exists. Add per-project duplication, source and PDF download, and context actions. Build on M20, M21 and M24.
+- [ ] **M25 · Workspace**: All projects, pinned and recent, Archive, and tags with creation and filtering. Search by title and tag, sort by title or last change, show location and last modification, and show more results in long lists. Support selection and bulk archive, tagging and export. Show the owner or origin when known to distinguish locally owned projects and incoming copies. Add per-project duplication, source and PDF download, and context actions. Build on M20, M21 and M24.
 - [ ] **M26 · Trash and restore**: show Projects and References separately with counts and empty states. Restore records and managed files, distinguish removal from the project list from deleting external folders, and confirm permanent deletion. Offer an explicit retention setting and document the 30-day policy where enabled.
 - [ ] **M27 · Reference library**: searchable local references shared across projects, with Add, refresh and settings. Import and export BibTeX, allow looking up author, year, title and citation key, and insert a citation from the editor with the necessary bibliography entry. Add a Zotero connection after the local import workflow, starting with export-based refresh. Test duplicate keys and preserve project bibliographies when a library item is edited or removed.
 - [ ] **M28 · Preferences and help**: consolidate language, Light/Dark/System, editor and engine preferences in a local settings screen. Add context links to the portal for library, templates, archive and trash. Expand the template catalogue with preview, original examples and local imports.
@@ -285,6 +285,7 @@ These follow the local release. Each starts with a product decision, an architec
 - [ ] **M29 · Sharing and collaboration design**: incoming links, Shared with you, invites, groups or organizations, permissions and optional sync. Define local offline behaviour, merge conflicts and hosting before live collaboration. Consider self-hosted and institutional installations in that design.
 - [ ] **M30 · Account and organization design**: account settings, sign-in/out, affiliation and managed accounts, security, personal-data handling and deletion. Billing, plans and upgrades, sales contact, and institutional programmes depend on an explicit hosting and business decision.
 - [ ] **M31 · Visual editing design**: evaluate an optional visual editor for ordinary text, figures, tables and symbols. Prove that switching between source and visual editing preserves custom LaTeX and provides a recoverable fallback before committing to a broad WYSIWYG implementation.
+- [ ] **M32 · Documentation questions**: evaluate an optional question box that answers from published guides, cites the relevant sections and directs readers to support when the docs do not cover the question.
 
 ## Screen-reference coverage
 
@@ -293,7 +294,7 @@ These follow the local release. Each starts with a product decision, an architec
 | All projects, search, columns, selection, tags, archive, creation and row actions | M4, M20–M21 and M25 |
 | Workspace, incoming/shared projects, library, Zotero and separate trash counts | M25–M27 locally, M29 for connected sharing |
 | Account settings, affiliation, theme, subscriptions and sign-out | M28 for local settings and themes, M30 for account and business decisions |
-| Help menu, documentation, learning guides, why LaTeX, blog and support links | M9D, with release notes and original learning content |
+| Help menu, documentation, learning guides, why LaTeX, blog, page feedback, Ask and support links | M9D, with release notes and original learning content, and M32 for questions |
 | Documentation sidebar, search, quick start, writing tools, history, offline help, troubleshooting and accessible PDFs | M9D, M16–M19 and M28 |
 | Source and Visual Editor, plain text to PDF, templates and accessible scientific writing | M5–M8, M17A, M20–M21 and M31 |
 
