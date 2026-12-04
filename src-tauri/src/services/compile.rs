@@ -376,7 +376,7 @@ impl CompileService {
         let (mut log, mut items) = (String::new(), Vec::new());
         let mut errors = false;
         let mut flushed = Instant::now();
-        let flush = |log: &mut String, items: &mut Vec<_>| {
+        let flush = |log: &mut String, items: &mut Vec<_>, last: bool| {
             if !current() {
                 log.clear();
                 items.clear();
@@ -389,7 +389,7 @@ impl CompileService {
                     chunk: std::mem::take(log),
                 }));
             }
-            if !items.is_empty() {
+            if !items.is_empty() && (last || !run.compiler.buffers_diagnostics()) {
                 (self.sink)(CompileEvent::Diagnostics(CompileDiagnostics {
                     project: run.project.clone(),
                     compile: run.id,
@@ -400,6 +400,12 @@ impl CompileService {
         loop {
             match run.lines.recv_timeout(BATCH) {
                 Ok(line) => {
+                    // latexmk can recover from a failed pass, for example by creating an
+                    // output subfolder for a nested \include. Report the final pass only.
+                    if run.compiler.starts_pass(&line) {
+                        items.clear();
+                        errors = false;
+                    }
                     if let Some(mut item) = run.compiler.parse_at(&line, &run.session.root) {
                         errors |= item.severity == Severity::Error;
                         attach_source(&run.session, &mut item);
@@ -411,11 +417,11 @@ impl CompileService {
                 Err(RecvTimeoutError::Disconnected) => break,
             }
             if flushed.elapsed() >= BATCH {
-                flush(&mut log, &mut items);
+                flush(&mut log, &mut items, false);
                 flushed = Instant::now();
             }
         }
-        flush(&mut log, &mut items);
+        flush(&mut log, &mut items, true);
         // Polling, not `wait`: `cancel` needs the lock to kill a process that closed its pipes.
         let exited_ok = loop {
             match lock(&run.child).try_wait() {
