@@ -1,0 +1,423 @@
+//! Project version history: reads commits through `git` when the project is in a repository,
+//! or stores content-addressed snapshots under `<project>/.tinteiro/history/` otherwise.
+
+use std::collections::BTreeMap;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::sync::Arc;
+
+use sha2::{Digest, Sha256};
+use tinteiro_core::history::{
+    FileDiff, HistorySource, HistoryVersion, MANIFEST_VERSION, SnapshotManifest, SnapshotRecord,
+    changed_files, line_diff,
+};
+use tinteiro_core::paths::RelPath;
+use tinteiro_core::project::is_ignored;
+
+use super::now_seconds;
+use crate::adapters::atomic::write_atomic;
+use crate::error::{AppError, AppResult, ErrorCode};
+use crate::model::Revision;
+use crate::session::{Session, Sessions, lock};
+
+/// Files larger than this are omitted from local snapshots so binaries do not bloat `.tinteiro/`.
+const MAX_SNAPSHOT_BYTES: u64 = 5 * 1024 * 1024;
+const GIT_LOG_LIMIT: &str = "50";
+
+pub struct HistoryService {
+    sessions: Arc<Sessions>,
+}
+
+impl HistoryService {
+    pub fn new(sessions: Arc<Sessions>) -> Self {
+        Self { sessions }
+    }
+
+    pub fn list(&self, project: &str) -> AppResult<Vec<HistoryVersion>> {
+        let session = self.sessions.get(project)?;
+        if is_git_repo(&session.root) {
+            git_list(&session.root)
+        } else {
+            snapshot_list(&session.root)
+        }
+    }
+
+    /// Saves a snapshot in non-git projects. Returns `None` in git projects or when nothing changed.
+    pub fn snapshot(&self, project: &str, summary: &str) -> AppResult<Option<HistoryVersion>> {
+        let session = self.sessions.get(project)?;
+        if is_git_repo(&session.root) {
+            return Ok(None);
+        }
+        let _guard = lock(&session.write_lock);
+        let label = if summary.trim().is_empty() {
+            "Snapshot"
+        } else {
+            summary.trim()
+        };
+        Ok(take_snapshot_locked(&session.root, label)?.map(record_to_version))
+    }
+
+    pub fn diff(&self, project: &str, version_id: &str) -> AppResult<Vec<FileDiff>> {
+        let session = self.sessions.get(project)?;
+        if is_git_repo(&session.root) {
+            git_diff(&session.root, version_id)
+        } else {
+            snapshot_diff(&session.root, version_id)
+        }
+    }
+
+    /// Restores `rel` from `version_id`, writing atomically inside the project. In snapshot mode,
+    /// the current state is saved as a snapshot first so nothing is ever lost.
+    pub fn restore(&self, project: &str, version_id: &str, rel: &RelPath) -> AppResult<()> {
+        let session = self.sessions.get(project)?;
+        let _guard = lock(&session.write_lock);
+        let bytes = if is_git_repo(&session.root) {
+            git_read_file(&session.root, version_id, rel)?
+        } else {
+            let bytes = snapshot_read_file(&session.root, version_id, rel)?;
+            let _ = take_snapshot_locked(&session.root, "Before restore")?;
+            bytes
+        };
+        write_restored(&session, rel, &bytes)
+    }
+}
+
+fn write_restored(session: &Session, rel: &RelPath, bytes: &[u8]) -> AppResult<()> {
+    if let Some(parent) = rel.parent() {
+        let mut cursor = session.root.clone();
+        for component in parent.components() {
+            cursor.push(component);
+            if cursor.exists() {
+                let resolved = dunce::canonicalize(&cursor)?;
+                if !resolved.starts_with(&session.root) {
+                    return Err(AppError::new(
+                        ErrorCode::OutsideProject,
+                        format!("`{rel}` resolves outside the project folder"),
+                    ));
+                }
+            } else {
+                fs::create_dir(&cursor)?;
+            }
+        }
+    }
+    let target = session.resolve_entry(rel)?;
+    let written = write_atomic(&target, bytes)?;
+    session.note_own_write(rel, Revision::of(&written));
+    Ok(())
+}
+
+fn record_to_version(record: SnapshotRecord) -> HistoryVersion {
+    HistoryVersion {
+        id: record.id,
+        timestamp: record.timestamp,
+        summary: record.summary,
+        source: HistorySource::Snapshots,
+    }
+}
+
+fn history_dir(root: &Path) -> PathBuf {
+    root.join(".tinteiro").join("history")
+}
+
+fn manifest_path(root: &Path) -> PathBuf {
+    history_dir(root).join("manifest.json")
+}
+
+fn blobs_dir(root: &Path) -> PathBuf {
+    history_dir(root).join("blobs")
+}
+
+fn read_manifest(root: &Path) -> AppResult<SnapshotManifest> {
+    let path = manifest_path(root);
+    match fs::read(&path) {
+        Ok(bytes) => serde_json::from_slice(&bytes)
+            .map_err(|error| AppError::new(ErrorCode::Io, error.to_string())),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            Ok(SnapshotManifest::default())
+        }
+        Err(error) => Err(error.into()),
+    }
+}
+
+fn write_manifest(root: &Path, manifest: &SnapshotManifest) -> AppResult<()> {
+    fs::create_dir_all(history_dir(root))?;
+    let bytes = serde_json::to_vec_pretty(manifest).map_err(std::io::Error::other)?;
+    write_atomic(&manifest_path(root), &bytes)?;
+    Ok(())
+}
+
+fn sha256_hex(bytes: &[u8]) -> String {
+    Sha256::digest(bytes)
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect()
+}
+
+fn collect_snapshot_files(
+    root: &Path,
+    dir: &Path,
+    prefix: Option<&RelPath>,
+    out: &mut BTreeMap<RelPath, String>,
+) -> AppResult<()> {
+    let blobs = blobs_dir(root);
+    for entry in fs::read_dir(dir)? {
+        let entry = entry?;
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if name.starts_with('.') {
+            continue;
+        }
+        let Ok(rel) = prefix.map_or_else(|| RelPath::new(&name), |parent| parent.join(&name))
+        else {
+            continue;
+        };
+        if is_ignored(&rel) {
+            continue;
+        }
+        let path = entry.path();
+        let file_type = entry.file_type()?;
+        if file_type.is_symlink() {
+            let Ok(canonical) = dunce::canonicalize(&path) else {
+                continue;
+            };
+            if !canonical.starts_with(root) || canonical.is_dir() {
+                continue;
+            }
+        }
+        let Ok(metadata) = fs::metadata(&path) else {
+            continue;
+        };
+        if metadata.is_dir() {
+            collect_snapshot_files(root, &path, Some(&rel), out)?;
+        } else if metadata.is_file() && metadata.len() <= MAX_SNAPSHOT_BYTES {
+            let bytes = fs::read(&path)?;
+            let digest = sha256_hex(&bytes);
+            let blob = blobs.join(&digest);
+            if !blob.exists() {
+                fs::create_dir_all(&blobs)?;
+                write_atomic(&blob, &bytes)?;
+            }
+            out.insert(rel, digest);
+        }
+    }
+    Ok(())
+}
+
+fn take_snapshot_locked(root: &Path, summary: &str) -> AppResult<Option<SnapshotRecord>> {
+    let mut files = BTreeMap::new();
+    collect_snapshot_files(root, root, None, &mut files)?;
+    let mut manifest = read_manifest(root)?;
+    if manifest
+        .snapshots
+        .last()
+        .is_some_and(|last| last.files == files)
+    {
+        return Ok(None);
+    }
+    let timestamp = now_seconds();
+    let record = SnapshotRecord {
+        id: format!("s-{timestamp}-{}", manifest.snapshots.len() + 1),
+        timestamp,
+        summary: summary.to_owned(),
+        files,
+    };
+    manifest.version = MANIFEST_VERSION;
+    manifest.snapshots.push(record.clone());
+    write_manifest(root, &manifest)?;
+    Ok(Some(record))
+}
+
+fn snapshot_list(root: &Path) -> AppResult<Vec<HistoryVersion>> {
+    let manifest = read_manifest(root)?;
+    Ok(manifest
+        .snapshots
+        .into_iter()
+        .rev()
+        .map(record_to_version)
+        .collect())
+}
+
+fn read_blob_text(root: &Path, hash: Option<&String>) -> Option<String> {
+    let hash = hash?;
+    let bytes = fs::read(blobs_dir(root).join(hash)).ok()?;
+    String::from_utf8(bytes).ok()
+}
+
+fn snapshot_diff(root: &Path, version_id: &str) -> AppResult<Vec<FileDiff>> {
+    let manifest = read_manifest(root)?;
+    let index = manifest
+        .snapshots
+        .iter()
+        .position(|record| record.id == version_id)
+        .ok_or_else(|| {
+            AppError::new(ErrorCode::NotFound, format!("unknown snapshot `{version_id}`"))
+        })?;
+    let empty = BTreeMap::new();
+    let previous = index
+        .checked_sub(1)
+        .map_or(&empty, |i| &manifest.snapshots[i].files);
+    let current = &manifest.snapshots[index].files;
+    let diffs = changed_files(previous, current)
+        .into_iter()
+        .map(|path| {
+            let old = read_blob_text(root, previous.get(&path));
+            let new = read_blob_text(root, current.get(&path));
+            line_diff(path, old.as_deref(), new.as_deref())
+        })
+        .collect();
+    Ok(diffs)
+}
+
+fn snapshot_read_file(root: &Path, version_id: &str, rel: &RelPath) -> AppResult<Vec<u8>> {
+    let manifest = read_manifest(root)?;
+    let record = manifest
+        .snapshots
+        .iter()
+        .find(|record| record.id == version_id)
+        .ok_or_else(|| {
+            AppError::new(ErrorCode::NotFound, format!("unknown snapshot `{version_id}`"))
+        })?;
+    let hash = record.files.get(rel).ok_or_else(|| {
+        AppError::new(
+            ErrorCode::NotFound,
+            format!("`{rel}` is not in snapshot `{version_id}`"),
+        )
+    })?;
+    Ok(fs::read(blobs_dir(root).join(hash))?)
+}
+
+fn run_git(root: &Path, args: &[&str]) -> std::io::Result<std::process::Output> {
+    Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(["-c", "core.quotepath=false"])
+        .args(args)
+        .stdin(Stdio::null())
+        .output()
+}
+
+fn is_git_repo(root: &Path) -> bool {
+    run_git(root, &["rev-parse", "--is-inside-work-tree"])
+        .is_ok_and(|out| out.status.success() && out.stdout.trim_ascii() == b"true")
+}
+
+fn git_prefix(root: &Path) -> String {
+    run_git(root, &["rev-parse", "--show-prefix"])
+        .ok()
+        .filter(|out| out.status.success())
+        .map(|out| String::from_utf8_lossy(&out.stdout).trim().to_owned())
+        .unwrap_or_default()
+}
+
+fn valid_git_id(id: &str) -> AppResult<()> {
+    let ok = (4..=64).contains(&id.len()) && id.bytes().all(|b| b.is_ascii_hexdigit());
+    if ok {
+        Ok(())
+    } else {
+        Err(AppError::new(
+            ErrorCode::InvalidPath,
+            format!("`{id}` is not a valid commit id"),
+        ))
+    }
+}
+
+fn git_list(root: &Path) -> AppResult<Vec<HistoryVersion>> {
+    let output = run_git(
+        root,
+        &[
+            "log",
+            "-n",
+            GIT_LOG_LIMIT,
+            "--format=%H%x1f%ct%x1f%s",
+            "--",
+            ".",
+        ],
+    )?;
+    if !output.status.success() {
+        return Ok(Vec::new());
+    }
+    let text = String::from_utf8_lossy(&output.stdout);
+    let versions = text
+        .lines()
+        .filter_map(|line| {
+            let mut parts = line.splitn(3, '\x1f');
+            let id = parts.next()?.to_owned();
+            let timestamp = parts.next()?.parse::<u64>().ok()?;
+            let summary = parts.next()?.to_owned();
+            Some(HistoryVersion {
+                id,
+                timestamp,
+                summary,
+                source: HistorySource::Git,
+            })
+        })
+        .collect();
+    Ok(versions)
+}
+
+fn git_show_bytes(root: &Path, spec: &str) -> Option<Vec<u8>> {
+    let output = run_git(root, &["show", spec]).ok()?;
+    output.status.success().then_some(output.stdout)
+}
+
+fn git_diff(root: &Path, version_id: &str) -> AppResult<Vec<FileDiff>> {
+    valid_git_id(version_id)?;
+    let prefix = git_prefix(root);
+    let parent = run_git(root, &["rev-parse", "--verify", &format!("{version_id}^")])
+        .ok()
+        .filter(|out| out.status.success())
+        .map(|out| String::from_utf8_lossy(&out.stdout).trim().to_owned());
+
+    let output = run_git(
+        root,
+        &[
+            "diff-tree",
+            "--no-commit-id",
+            "--name-only",
+            "-r",
+            "--root",
+            "-z",
+            version_id,
+            "--",
+            ".",
+        ],
+    )?;
+    if !output.status.success() {
+        return Err(AppError::new(
+            ErrorCode::NotFound,
+            format!("unknown commit `{version_id}`"),
+        ));
+    }
+
+    let mut diffs = Vec::new();
+    for raw in output.stdout.split(|&b| b == 0).filter(|s| !s.is_empty()) {
+        let git_path = String::from_utf8_lossy(raw);
+        let relative = git_path.strip_prefix(&prefix).unwrap_or(&git_path);
+        let Ok(rel) = RelPath::new(relative) else {
+            continue;
+        };
+        if is_ignored(&rel) {
+            continue;
+        }
+        let old = parent
+            .as_deref()
+            .and_then(|p| git_show_bytes(root, &format!("{p}:{git_path}")))
+            .and_then(|b| String::from_utf8(b).ok());
+        let new = git_show_bytes(root, &format!("{version_id}:{git_path}"))
+            .and_then(|b| String::from_utf8(b).ok());
+        diffs.push(line_diff(rel, old.as_deref(), new.as_deref()));
+    }
+    Ok(diffs)
+}
+
+fn git_read_file(root: &Path, version_id: &str, rel: &RelPath) -> AppResult<Vec<u8>> {
+    valid_git_id(version_id)?;
+    let prefix = git_prefix(root);
+    let spec = format!("{version_id}:{prefix}{}", rel.as_str());
+    git_show_bytes(root, &spec).ok_or_else(|| {
+        AppError::new(
+            ErrorCode::NotFound,
+            format!("`{rel}` is not in commit `{version_id}`"),
+        )
+    })
+}

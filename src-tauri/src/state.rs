@@ -5,6 +5,7 @@ use std::sync::Arc;
 
 use crate::services::compile::{CompileService, CompileSink};
 use crate::services::files::FileService;
+use crate::services::history::HistoryService;
 use crate::services::journal::JournalService;
 use crate::services::projects::{EventSink, ProjectService};
 use crate::services::spelling::SpellService;
@@ -26,6 +27,7 @@ pub struct AppState {
     pub journal: Arc<JournalService>,
     pub compile: Arc<CompileService>,
     pub spell: SpellService,
+    pub history: HistoryService,
 }
 
 impl AppState {
@@ -49,6 +51,7 @@ impl AppState {
                 dirs.dictionaries.clone(),
                 sessions.clone(),
             ),
+            history: HistoryService::new(sessions.clone()),
             files: FileService::new(sessions, store, journal.clone()),
             journal,
         }
