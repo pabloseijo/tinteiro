@@ -18,3 +18,15 @@ export function historyDiff(id: string, versionId: string): Promise<FileDiff[]> 
 export function historyRestore(id: string, versionId: string, rel: RelPath): Promise<void> {
   return invoke("history_restore", { id, versionId, rel });
 }
+
+export function historyCompare(
+  id: string,
+  fromVersion: string,
+  toVersion: string | null,
+): Promise<FileDiff[]> {
+  return invoke("history_compare", { id, fromVersion, toVersion });
+}
+
+export function historyCompilePdf(id: string, versionId: string): Promise<ArrayBuffer> {
+  return invoke<ArrayBuffer>("history_compile_pdf", { id, versionId });
+}

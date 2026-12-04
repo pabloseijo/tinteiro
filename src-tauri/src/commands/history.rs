@@ -1,4 +1,5 @@
 use tauri::State;
+use tauri::ipc::Response;
 use tinteiro_core::history::{FileDiff, HistoryVersion};
 use tinteiro_core::paths::RelPath;
 
@@ -39,4 +40,28 @@ pub async fn history_restore(
     rel: RelPath,
 ) -> AppResult<()> {
     state.history.restore(&id, &version_id, &rel)
+}
+
+#[tauri::command]
+pub async fn history_compare(
+    state: State<'_, AppState>,
+    id: String,
+    from_version: String,
+    to_version: Option<String>,
+) -> AppResult<Vec<FileDiff>> {
+    state
+        .history
+        .compare(&id, &from_version, to_version.as_deref())
+}
+
+#[tauri::command]
+pub async fn history_compile_pdf(
+    state: State<'_, AppState>,
+    id: String,
+    version_id: String,
+) -> AppResult<Response> {
+    state
+        .history
+        .compile_pdf(&id, &version_id)
+        .map(Response::new)
 }
