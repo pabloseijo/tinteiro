@@ -74,7 +74,7 @@ pub struct FileIndex {
 impl FileIndex {
     pub fn parse(source: &str) -> Self {
         let tokens = scan(source);
-        // The preamble is not counted: words start after `egin{document}` when the file has one.
+        // The preamble is not counted: words start after `\begin{document}` when the file has one.
         let body = tokens
             .iter()
             .find(|token| token.kind == TokenKind::Begin("document"))
