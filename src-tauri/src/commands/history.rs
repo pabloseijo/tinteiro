@@ -6,7 +6,10 @@ use crate::error::AppResult;
 use crate::state::AppState;
 
 #[tauri::command]
-pub async fn history_list(state: State<'_, AppState>, id: String) -> AppResult<Vec<HistoryVersion>> {
+pub async fn history_list(
+    state: State<'_, AppState>,
+    id: String,
+) -> AppResult<Vec<HistoryVersion>> {
     state.history.list(&id)
 }
 

@@ -177,5 +177,16 @@
   "compile.bundleContinue": "Continuar e compilar",
   "words.title": "Reconto de palabras",
   "words.total": "{count} palabras no documento, sen o preámbulo, as ordes, as fórmulas, as referencias nin os comentarios. Cada sección conta o seu propio texto, non o das súas subseccións.",
-  "words.before": "Antes da primeira sección"
+  "words.before": "Antes da primeira sección",
+  "history.title": "Historial",
+  "history.snapshot": "Gardar instantánea",
+  "history.save": "Gardar",
+  "history.refresh": "Actualizar historial",
+  "history.loading": "Cargando historial…",
+  "history.empty": "Aínda non hai versións rexistradas.",
+  "history.noChanges": "Sen cambios de texto nesta versión.",
+  "history.binaryOrEmpty": "Ficheiro binario ou baleiro.",
+  "history.restore": "Restaurar",
+  "history.restoreTitle": "Restaurar ficheiro",
+  "history.restoreMessage": "Queres restaurar «{path}» a esta versión? O estado actual gardarase antes."
 }

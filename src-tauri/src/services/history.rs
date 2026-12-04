@@ -250,7 +250,10 @@ fn snapshot_diff(root: &Path, version_id: &str) -> AppResult<Vec<FileDiff>> {
         .iter()
         .position(|record| record.id == version_id)
         .ok_or_else(|| {
-            AppError::new(ErrorCode::NotFound, format!("unknown snapshot `{version_id}`"))
+            AppError::new(
+                ErrorCode::NotFound,
+                format!("unknown snapshot `{version_id}`"),
+            )
         })?;
     let empty = BTreeMap::new();
     let previous = index
@@ -275,7 +278,10 @@ fn snapshot_read_file(root: &Path, version_id: &str, rel: &RelPath) -> AppResult
         .iter()
         .find(|record| record.id == version_id)
         .ok_or_else(|| {
-            AppError::new(ErrorCode::NotFound, format!("unknown snapshot `{version_id}`"))
+            AppError::new(
+                ErrorCode::NotFound,
+                format!("unknown snapshot `{version_id}`"),
+            )
         })?;
     let hash = record.files.get(rel).ok_or_else(|| {
         AppError::new(

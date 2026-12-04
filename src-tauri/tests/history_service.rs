@@ -79,18 +79,24 @@ fn snapshots_diff_and_save_current_state_before_restore() {
     let diffs = fx.service.diff("p", &second.id).unwrap();
     assert_eq!(diffs.len(), 1);
     assert_eq!(diffs[0].path, rel("main.tex"));
-    assert!(diffs[0]
-        .lines
-        .iter()
-        .any(|l| l.kind == DiffLineKind::Removed && l.text == "version one"));
-    assert!(diffs[0]
-        .lines
-        .iter()
-        .any(|l| l.kind == DiffLineKind::Added && l.text == "version two"));
+    assert!(
+        diffs[0]
+            .lines
+            .iter()
+            .any(|l| l.kind == DiffLineKind::Removed && l.text == "version one")
+    );
+    assert!(
+        diffs[0]
+            .lines
+            .iter()
+            .any(|l| l.kind == DiffLineKind::Added && l.text == "version two")
+    );
 
     // Modify again without snapshotting; restoring `first` must save this state first.
     fx.write("main.tex", "line 1\nversion three\n");
-    fx.service.restore("p", &first.id, &rel("main.tex")).unwrap();
+    fx.service
+        .restore("p", &first.id, &rel("main.tex"))
+        .unwrap();
     assert_eq!(fx.read("main.tex"), "line 1\nversion one\n");
 
     let after = fx.service.list("p").unwrap();
@@ -127,14 +133,18 @@ fn git_mode_lists_commits_diffs_and_restores_files() {
 
     let diffs = fx.service.diff("p", &versions[0].id).unwrap();
     assert_eq!(diffs.len(), 1);
-    assert!(diffs[0]
-        .lines
-        .iter()
-        .any(|l| l.kind == DiffLineKind::Removed && l.text == "first commit"));
-    assert!(diffs[0]
-        .lines
-        .iter()
-        .any(|l| l.kind == DiffLineKind::Added && l.text == "second commit"));
+    assert!(
+        diffs[0]
+            .lines
+            .iter()
+            .any(|l| l.kind == DiffLineKind::Removed && l.text == "first commit")
+    );
+    assert!(
+        diffs[0]
+            .lines
+            .iter()
+            .any(|l| l.kind == DiffLineKind::Added && l.text == "second commit")
+    );
 
     fx.service
         .restore("p", &versions[1].id, &rel("main.tex"))

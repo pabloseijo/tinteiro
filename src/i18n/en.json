@@ -177,5 +177,16 @@
   "compile.bundleContinue": "Continue and compile",
   "words.title": "Word count",
   "words.total": "{count} words in the document, without the preamble, commands, math, references or comments. Each section counts its own text, not its subsections.",
-  "words.before": "Before the first section"
+  "words.before": "Before the first section",
+  "history.title": "History",
+  "history.snapshot": "Save snapshot",
+  "history.save": "Save",
+  "history.refresh": "Refresh history",
+  "history.loading": "Loading history…",
+  "history.empty": "No versions recorded yet.",
+  "history.noChanges": "No text changes in this version.",
+  "history.binaryOrEmpty": "Binary or empty file.",
+  "history.restore": "Restore",
+  "history.restoreTitle": "Restore file",
+  "history.restoreMessage": "Restore “{path}” to this version? The current state will be saved first."
 }
