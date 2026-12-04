@@ -21,4 +21,11 @@ describe("figure preview", () => {
     expect(resolveFigure("./photo.jpg", graphics)).toBe("photo.jpg");
     expect(resolveFigure("missing", graphics)).toBeNull();
   });
+
+  it("previews only formats the webview can draw", () => {
+    const graphics = ["logo.SVG", "scan.tif", "old.eps"];
+    expect(resolveFigure("logo.SVG", graphics)).toBe("logo.SVG");
+    expect(resolveFigure("scan.tif", graphics)).toBeNull();
+    expect(resolveFigure("old.eps", graphics)).toBeNull();
+  });
 });

@@ -5,7 +5,17 @@ import { projectIndex } from "../state/index.svelte";
 
 const command = /\\includegraphics\s*(?:\[[^\]]*\]\s*)?\{([^}]*)\}/g;
 const extensions = ["", ".pdf", ".png", ".jpg", ".jpeg"];
-const types: Record<string, string> = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg" };
+// Formats the webview can draw; EPS and TIFF figures get no preview.
+const types: Record<string, string> = {
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  gif: "image/gif",
+  webp: "image/webp",
+  bmp: "image/bmp",
+  svg: "image/svg+xml",
+};
+const extensionOf = (path: string) => path.slice(path.lastIndexOf(".") + 1).toLowerCase();
 const WIDTH = 320;
 
 /** The path written in the `\includegraphics` that covers `offset` in this line, if any. */
@@ -22,12 +32,14 @@ export function figureAt(line: string, offset: number): string | null {
 export function resolveFigure(name: string, graphics: string[]): string | null {
   const path = name.replace(/^\.\//, "");
   const known = new Set(graphics);
-  return extensions.map((ext) => path + ext).find((candidate) => known.has(candidate)) ?? null;
+  const found = extensions.map((ext) => path + ext).find((candidate) => known.has(candidate));
+  const ext = found && extensionOf(found);
+  return ext && (ext === "pdf" || ext in types) ? found : null;
 }
 
 async function render(project: string, path: string): Promise<HTMLElement> {
   const bytes = await readBinary(project, path);
-  const ext = path.slice(path.lastIndexOf(".") + 1).toLowerCase();
+  const ext = extensionOf(path);
   if (ext !== "pdf") {
     const image = document.createElement("img");
     const url = URL.createObjectURL(new Blob([bytes], { type: types[ext] }));
