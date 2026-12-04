@@ -3,7 +3,6 @@
 use std::fs;
 use std::io;
 use std::path::PathBuf;
-use std::sync::LazyLock;
 
 use regex::{Regex, RegexBuilder};
 use serde::{Deserialize, Serialize};
@@ -19,7 +18,6 @@ use crate::session::{Session, lock};
 use crate::tree;
 
 const DISPLAY_LIMIT: usize = 200;
-static WORD: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\w").unwrap());
 
 #[derive(Debug, Deserialize, TS)]
 #[ts(export)]
@@ -85,11 +83,14 @@ impl ProjectSearch {
         if query.query.is_empty() {
             return Ok(result);
         }
-        let pattern = if query.regex {
+        let mut pattern = if query.regex {
             query.query.clone()
         } else {
             regex::escape(&query.query)
         };
+        if query.whole_word {
+            pattern = format!(r"\b{{start-half}}(?:{pattern})\b{{end-half}}");
+        }
         let regex = RegexBuilder::new(&pattern)
             .case_insensitive(!query.case_sensitive)
             .multi_line(true)
@@ -208,10 +209,6 @@ impl ProjectSearch {
     }
 }
 
-fn word(ch: char) -> bool {
-    WORD.is_match(ch.encode_utf8(&mut [0; 4]))
-}
-
 fn clip(text: &str, limit: usize) -> String {
     let mut chars = text.chars();
     let mut shortened: String = chars.by_ref().take(limit).collect();
@@ -229,28 +226,25 @@ fn scan(
     result: &mut SearchPreview,
 ) -> Option<String> {
     let mut after = query.replacement.as_ref().map(|_| String::new());
-    let ending = LineEnding::detect(text);
+    let template = query
+        .replacement
+        .as_ref()
+        .map(|value| LineEnding::detect(text).apply(&to_lf(value)));
     let mut cursor = 0;
     let mut last_match = 0;
     let mut line = 1u32;
     for captures in regex.captures_iter(text) {
         let matched = captures.get(0).expect("group zero always exists");
         let (start, end) = (matched.start(), matched.end());
-        if query.whole_word
-            && (text[..start].chars().next_back().is_some_and(word)
-                || text[end..].chars().next().is_some_and(word))
-        {
-            continue;
-        }
         result.total += 1;
-        let replacement = query.replacement.as_ref().map(|template| {
+        let replacement = template.as_ref().map(|template| {
             let mut value = String::new();
             if query.regex {
                 captures.expand(template, &mut value);
             } else {
                 value.push_str(template);
             }
-            ending.apply(&to_lf(&value))
+            value
         });
         if let (Some(output), Some(value)) = (&mut after, &replacement) {
             output.push_str(&text[cursor..start]);

@@ -101,6 +101,49 @@ fn replacement(query: &str, replacement: &str) -> SearchQuery {
 }
 
 #[test]
+fn whole_word_matching_can_choose_a_longer_alternative() {
+    let fx = Fixture::new();
+    fx.put("main.tex", "cats bobcat cat");
+    let project = fx.open();
+    let preview = fx
+        .app
+        .files
+        .preview_search(&project.id, &replacement("cat|cats", "dog"))
+        .unwrap();
+    assert_eq!(preview.total, 2);
+    fx.app
+        .files
+        .apply_search(&project.id, Some(preview.id), &[])
+        .unwrap();
+    assert_eq!(
+        fs::read(fx.folder.join("main.tex")).unwrap(),
+        b"dog bobcat dog"
+    );
+}
+
+#[test]
+fn a_regex_capture_preserves_the_original_mixed_line_endings() {
+    let fx = Fixture::new();
+    let source = b"alpha\r\nbeta\r\ngamma\ndelta\r\n";
+    fx.put("main.tex", source);
+    let project = fx.open();
+    let preview = fx
+        .app
+        .files
+        .preview_search(&project.id, &replacement(r"(gamma\ndelta)", "$1"))
+        .unwrap();
+    assert_eq!((preview.total, preview.changes), (1, 0));
+    assert!(
+        fx.app
+            .files
+            .apply_search(&project.id, Some(preview.id), &[])
+            .unwrap()
+            .is_empty()
+    );
+    assert_eq!(fs::read(fx.folder.join("main.tex")).unwrap(), source);
+}
+
+#[test]
 fn project_search_previews_regex_groups_and_restores_exact_bytes_in_one_undo() {
     let fx = Fixture::new();
     fx.put("main.tex", "Note 12\r\nnotebook 5\nNOTE 34\r\nñnote 45\n");
