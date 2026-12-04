@@ -185,6 +185,12 @@
 <div class="host" bind:this={host}></div>
 
 <style>
+  :global(.cm-figure-preview) {
+    display: block;
+    padding: 4px;
+    background: #fff;
+  }
+
   :global(.cm-misspelling) {
     text-decoration: underline wavy var(--error);
     text-underline-offset: 3px;

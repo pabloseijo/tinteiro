@@ -174,5 +174,8 @@
   "compile.emptyLog": "Aínda non hai saída de compilación.",
   "compile.bundleTitle": "Preparar LaTeX",
   "compile.bundleMessage": "Pode que Tectonic necesite descargar os ficheiros de apoio de TeX a primeira vez. As compilacións posteriores poderán usar a copia local.",
-  "compile.bundleContinue": "Continuar e compilar"
+  "compile.bundleContinue": "Continuar e compilar",
+  "words.title": "Reconto de palabras",
+  "words.total": "{count} palabras no documento, sen o preámbulo, as ordes, as fórmulas, as referencias nin os comentarios. Cada sección conta o seu propio texto, non o das súas subseccións.",
+  "words.before": "Antes da primeira sección"
 }
