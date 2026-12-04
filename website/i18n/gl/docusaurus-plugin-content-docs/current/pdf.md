@@ -14,4 +14,16 @@ Fai dobre clic nun parágrafo do PDF para abrir o seu ficheiro de orixe, aínda 
 
 ## Preparar un PDF accesible
 
-Usa títulos de sección, pés e textos de ligazón descritivos. Explica as figuras importantes no texto. Se a túa entrega require un PDF etiquetado, comproba o motor TeX e a clase de documento escollidos. Despois verifica as etiquetas e a orde de lectura do PDF exportado.
+Usa títulos de sección, pés e textos de ligazón descritivos. Explica as figuras importantes no texto e dálle a cada imaxe un texto alternativo breve coa clave `alt`:
+
+```latex
+\includegraphics[width=.6\linewidth, alt={Gráfico de barras: as vendas duplicáronse de 2024 a 2025}]{figures/sales.png}
+```
+
+Se a túa entrega require un PDF etiquetado, engade esta liña antes de `\documentclass` e compila con LuaLaTeX mediante latexmk, con TeX Live 2025 ou posterior:
+
+```latex
+\DocumentMetadata{lang=gl, pdfstandard=ua-2, tagging=on}
+```
+
+O motor Tectonic incluído usa un LaTeX anterior que non recoñece `\DocumentMetadata`, así que se detén nesa liña. Non todos os paquetes e clases de documento admiten aínda o etiquetado. Verifica as etiquetas e a orde de lectura do PDF exportado cun validador de accesibilidade. A vista de Tinteiro amosa o resultado, pero non comproba a súa accesibilidade.

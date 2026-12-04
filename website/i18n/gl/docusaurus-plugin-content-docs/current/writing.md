@@ -23,6 +23,24 @@ B & 18 \\
 \end{tabular}
 ```
 
+Nas versións de desenvolvemento posteriores á 0.1.0, **Inserir**, na barra do editor dun ficheiro LaTeX, escríbeos por ti no cursor:
+
+- **Táboa** engade un contorno `table` cun `tabular` de dúas columnas, un pé e unha etiqueta.
+- **Figura** amosa as imaxes e os PDF do proxecto e engade un contorno `figure` co que escollas. Se o ficheiro ten un preámbulo sen `graphicx`, engade `\usepackage{graphicx}`.
+- **Símbolo** engade unha orde como `\alpha` ou `\leq`, dentro de `$…$` agás que o cursor xa estea en modo matemático.
+
+O texto seleccionado pasa a ser o pé. Os contornos van en liñas propias e o resto do ficheiro queda como estaba. Preme **Tab** para pasar do pé á etiqueta e ás celas da táboa.
+
+## Moverse polo código
+
+- **Ctrl+F** busca e substitúe no ficheiro aberto, e **Ctrl+Alt+G** vai a unha liña.
+- **Ctrl+Shift+[** prega a sección ou o contorno do cursor, e **Ctrl+Shift+]** despregao.
+- O **esquema do documento**, baixo a árbore de ficheiros, abre o ficheiro dun título na súa liña; consulta [Proxectos](projects.md).
+- Os erros de compilación márcanse xunto á súa liña. Preme un erro no rexistro para abrilo; consulta [Compilar](compile.md#compiler-errors).
+- Para ir do código ao PDF e volver, consulta [Vista previa do PDF](pdf.md).
+
+En macOS, usa **⌘** en vez de **Ctrl**; para pregar, **⌘⌥[** e **⌘⌥]**.
+
 ## Completar ordes e referencias do proxecto
 
 As compilacións de desenvolvemento posteriores á 0.1.0 suxiren ordes LaTeX ao escribir. Preme **Ctrl+Espazo** para abrir as suxestións, usa as frechas para escoller unha e **Intro** para inserila. Dentro de `\ref{…}`, `\cref{…}`, `\eqref{…}` e `\label{…}` suxírense etiquetas do proxecto. `\cite{…}` ofrece chaves dos ficheiros `.bib`, co autor e o ano xunto a cada chave e o título na suxestión escollida. `\includegraphics{…}` suxire imaxes e PDF. `\input{…}` e `\include{…}` suxiren rutas de ficheiros fonte.
