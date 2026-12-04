@@ -201,5 +201,8 @@
   "projects.folderName": "Folder name (optional if choosing an empty folder)",
   "projects.folderNameHint": "my-paper",
   "projects.chooseLocation": "Choose a destination folder",
-  "projects.browse": "Browse…"
+  "projects.browse": "Browse…",
+  "archive.downloadPdf": "Download PDF",
+  "archive.exportZip": "Export source (.zip)",
+  "archive.importZip": "Import .zip"
 }

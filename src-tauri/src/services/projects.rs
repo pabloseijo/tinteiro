@@ -107,6 +107,10 @@ impl ProjectService {
         self.sessions.remove(id);
     }
 
+    pub fn root(&self, id: &str) -> AppResult<std::path::PathBuf> {
+        Ok(self.sessions.get(id)?.root.clone())
+    }
+
     pub fn get_index(
         &self,
         id: &str,

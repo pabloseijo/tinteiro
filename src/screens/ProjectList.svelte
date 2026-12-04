@@ -3,7 +3,7 @@
   import { revealItemInDir } from "@tauri-apps/plugin-opener";
   import { language, t } from "../i18n/index.svelte";
   import type { TemplateInfo } from "../ipc/bindings/TemplateInfo";
-  import { createFromTemplate, listTemplates } from "../ipc/projects";
+  import { createFromTemplate, importZip, listTemplates } from "../ipc/projects";
   import { showError } from "../state/feedback.svelte";
   import {
     type Filter,
@@ -62,6 +62,21 @@
     if (folder) await openProject(folder);
   }
 
+  async function importZipProject() {
+    try {
+      const archive = await open({
+        filters: [{ name: "ZIP", extensions: ["zip"] }],
+      });
+      if (!archive || Array.isArray(archive)) return;
+      const dest = await open({ directory: true });
+      if (!dest || Array.isArray(dest)) return;
+      const snapshot = await importZip(archive, dest);
+      await openProject(snapshot.root);
+    } catch (error) {
+      showError(error);
+    }
+  }
+
   const reveal = (path: string) => revealItemInDir(path).catch(showError);
   const day = (seconds: number) =>
     seconds ? new Date(seconds * 1000).toLocaleDateString(language.current) : "";
@@ -75,6 +90,7 @@
     <nav>
       <Button variant="primary" onclick={openNewDialog}>{t("projects.new")}</Button>
       <Button onclick={chooseFolder}>{t("projects.open")}</Button>
+      <Button onclick={importZipProject}>{t("archive.importZip")}</Button>
       {#each filters as filter (filter)}
         <button
           type="button"

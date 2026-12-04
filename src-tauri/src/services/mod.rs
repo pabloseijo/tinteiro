@@ -1,3 +1,4 @@
+pub mod archive;
 pub mod compile;
 pub mod files;
 pub mod history;
