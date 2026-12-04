@@ -2,6 +2,8 @@
   import { open } from "@tauri-apps/plugin-dialog";
   import { revealItemInDir } from "@tauri-apps/plugin-opener";
   import { language, t } from "../i18n/index.svelte";
+  import type { TemplateInfo } from "../ipc/bindings/TemplateInfo";
+  import { createFromTemplate, listTemplates } from "../ipc/projects";
   import { showError } from "../state/feedback.svelte";
   import {
     type Filter,
@@ -14,9 +16,46 @@
   import AppMenu from "../ui/AppMenu.svelte";
   import Badge from "../ui/Badge.svelte";
   import Button from "../ui/Button.svelte";
+  import Dialog from "../ui/Dialog.svelte";
   import IconButton from "../ui/IconButton.svelte";
 
   const filters: Filter[] = ["all", "recent", "pinned"];
+  let newOpen = $state(false);
+  let templates = $state<TemplateInfo[]>([]);
+  let templateId = $state("article");
+  let projectName = $state("");
+  let parentFolder = $state("");
+
+  async function openNewDialog() {
+    try {
+      templates = await listTemplates();
+      templateId = templates[0]?.id ?? "blank";
+      projectName = "";
+      parentFolder = "";
+      newOpen = true;
+    } catch (error) {
+      showError(error);
+    }
+  }
+
+  async function chooseParent() {
+    const folder = await open({ directory: true });
+    if (folder) parentFolder = folder;
+  }
+
+  async function createProject() {
+    const trimmed = projectName.trim();
+    if (!parentFolder) return;
+    const sep = parentFolder.includes("\\") ? "\\" : "/";
+    const dest = trimmed ? `${parentFolder.replace(/[\\/]+$/, "")}${sep}${trimmed}` : parentFolder;
+    try {
+      const snapshot = await createFromTemplate(templateId, dest);
+      newOpen = false;
+      await openProject(snapshot.root);
+    } catch (error) {
+      showError(error);
+    }
+  }
 
   async function chooseFolder() {
     const folder = await open({ directory: true });
@@ -34,7 +73,8 @@
   </header>
   <div class="body">
     <nav>
-      <Button variant="primary" onclick={chooseFolder}>{t("projects.open")}</Button>
+      <Button variant="primary" onclick={openNewDialog}>{t("projects.new")}</Button>
+      <Button onclick={chooseFolder}>{t("projects.open")}</Button>
       {#each filters as filter (filter)}
         <button
           type="button"
@@ -114,6 +154,35 @@
     </main>
   </div>
 </div>
+
+{#if newOpen}
+  <Dialog title={t("projects.newTitle")} onclose={() => (newOpen = false)}>
+    <div class="new-form">
+      <label>
+        {t("projects.template")}
+        <select bind:value={templateId}>
+          {#each templates as item (item.id)}
+            <option value={item.id}>{item.name}</option>
+          {/each}
+        </select>
+      </label>
+      <label>
+        {t("projects.folderName")}
+        <input bind:value={projectName} placeholder={t("projects.folderNameHint")} />
+      </label>
+      <div class="loc">
+        <span class="muted">{parentFolder || t("projects.chooseLocation")}</span>
+        <Button onclick={chooseParent}>{t("projects.browse")}</Button>
+      </div>
+    </div>
+    {#snippet actions()}
+      <Button onclick={() => (newOpen = false)}>{t("dialog.cancel")}</Button>
+      <Button variant="primary" disabled={!parentFolder} onclick={createProject}>
+        {t("dialog.create")}
+      </Button>
+    {/snippet}
+  </Dialog>
+{/if}
 
 <style>
   .screen {
@@ -241,5 +310,35 @@
     margin: 0 0 8px;
     color: var(--text);
     font-size: 16px;
+  }
+
+  .new-form {
+    display: grid;
+    gap: 10px;
+  }
+
+  .new-form label {
+    display: grid;
+    gap: 4px;
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  .new-form select,
+  .new-form input {
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    background: var(--editor);
+    color: var(--text);
+    font: inherit;
+  }
+
+  .loc {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
   }
 </style>

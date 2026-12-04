@@ -10,6 +10,7 @@ use crate::services::journal::JournalService;
 use crate::services::projects::{EventSink, ProjectService};
 use crate::services::spelling::SpellService;
 use crate::services::store::ProjectStore;
+use crate::services::templates::TemplateService;
 use crate::session::Sessions;
 
 /// Folders the application owns, resolved by the platform.
@@ -28,6 +29,7 @@ pub struct AppState {
     pub compile: Arc<CompileService>,
     pub spell: SpellService,
     pub history: HistoryService,
+    pub templates: TemplateService,
 }
 
 impl AppState {
@@ -52,6 +54,7 @@ impl AppState {
                 sessions.clone(),
             ),
             history: HistoryService::new(sessions.clone(), dirs.cache.join("builds")),
+            templates: TemplateService::new(dirs.config.join("templates")),
             files: FileService::new(sessions, store, journal.clone()),
             journal,
         }

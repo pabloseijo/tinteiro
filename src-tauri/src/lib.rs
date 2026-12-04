@@ -54,6 +54,8 @@ pub fn run() {
             commands::projects::pin_project,
             commands::projects::set_main_file,
             commands::projects::get_index,
+            commands::projects::list_templates,
+            commands::projects::create_from_template,
             commands::compile::compile,
             commands::compile::cancel_compile,
             commands::compile::read_output_pdf,

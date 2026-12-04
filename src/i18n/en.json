@@ -194,5 +194,12 @@
   "history.compareWorking": "Working copy",
   "history.comparePdf": "Compare PDFs",
   "history.comparePdfTitle": "Side-by-side PDF comparison",
-  "history.currentPdf": "Current PDF"
+  "history.currentPdf": "Current PDF",
+  "projects.new": "New project",
+  "projects.newTitle": "New project from template",
+  "projects.template": "Template",
+  "projects.folderName": "Folder name (optional if choosing an empty folder)",
+  "projects.folderNameHint": "my-paper",
+  "projects.chooseLocation": "Choose a destination folder",
+  "projects.browse": "Browse…"
 }

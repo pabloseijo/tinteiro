@@ -7,6 +7,7 @@ pub mod projects;
 pub mod search;
 pub mod spelling;
 pub mod store;
+pub mod templates;
 
 use sha2::{Digest, Sha256};
 

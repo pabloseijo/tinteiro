@@ -194,5 +194,12 @@
   "history.compareWorking": "Copia de trabajo",
   "history.comparePdf": "Comparar PDFs",
   "history.comparePdfTitle": "Comparación de PDF lado a lado",
-  "history.currentPdf": "PDF actual"
+  "history.currentPdf": "PDF actual",
+  "projects.new": "Nuevo proyecto",
+  "projects.newTitle": "Nuevo proyecto desde plantilla",
+  "projects.template": "Plantilla",
+  "projects.folderName": "Nombre de carpeta (opcional si eliges una carpeta vacía)",
+  "projects.folderNameHint": "mi-articulo",
+  "projects.chooseLocation": "Elige una carpeta de destino",
+  "projects.browse": "Examinar…"
 }
