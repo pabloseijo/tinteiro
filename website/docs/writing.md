@@ -37,8 +37,8 @@ Turn on **Replace**, enter the new text and select **Preview**. In regular expre
 
 ## Spell checking
 
-In a LaTeX file, open **Spelling** in the editor toolbar and choose English, Spanish or Galician. Use **Import dictionary** to select a UTF-8 Hunspell `.aff` file with its matching `.dic` file in the same folder. The imported dictionary works offline. Your language choice is saved per project.
+In a LaTeX file, open **Spelling** in the editor toolbar and choose English, Spanish or Galician. The installers include the three dictionaries, which work offline. To use another dictionary for a language, choose **Import dictionary** and select a UTF-8 Hunspell `.aff` file with its matching `.dic` file in the same folder; it replaces the included one. Your language choice is saved per project.
 
 Move over an underlined word to see suggested replacements or add it to `.tinteiro/dictionary.txt`. This word list belongs to the project. The checker skips LaTeX commands, math, citation keys, labels, comments and verbatim text.
 
-Example dictionary sources are [SCOWL English](https://github.com/LibreOffice/dictionaries/blob/79195b017e6d70151337856c59e7d13d311d6630/en/README_en_US.txt), [RLA-ES Spanish](https://github.com/LibreOffice/dictionaries/blob/79195b017e6d70151337856c59e7d13d311d6630/es/LICENSE.md) and [Proxecto Trasno Galician](https://github.com/LibreOffice/dictionaries/blob/79195b017e6d70151337856c59e7d13d311d6630/gl/README).
+The included dictionaries are [SCOWL English](https://github.com/LibreOffice/dictionaries/blob/79195b017e6d70151337856c59e7d13d311d6630/en/README_en_US.txt), [RLA-ES Spanish](https://github.com/LibreOffice/dictionaries/blob/79195b017e6d70151337856c59e7d13d311d6630/es/LICENSE.md) and [Proxecto Trasno Galician](https://github.com/LibreOffice/dictionaries/blob/79195b017e6d70151337856c59e7d13d311d6630/gl/README).

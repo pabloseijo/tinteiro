@@ -16,6 +16,8 @@ pub struct AppDirs {
     pub config: PathBuf,
     pub data: PathBuf,
     pub cache: PathBuf,
+    /// Hunspell dictionaries shipped with the installers; missing in development builds.
+    pub dictionaries: PathBuf,
 }
 
 pub struct AppState {
@@ -42,7 +44,11 @@ impl AppState {
                 None,
             ),
             projects: ProjectService::new(sessions.clone(), store.clone(), sink),
-            spell: SpellService::new(dirs.data.join("spelling"), sessions.clone()),
+            spell: SpellService::new(
+                dirs.data.join("spelling"),
+                dirs.dictionaries.clone(),
+                sessions.clone(),
+            ),
             files: FileService::new(sessions, store, journal.clone()),
             journal,
         }

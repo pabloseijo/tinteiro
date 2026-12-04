@@ -37,6 +37,7 @@ impl Fixture {
             config: sandbox.path().join("config"),
             data: sandbox.path().join("data"),
             cache: sandbox.path().join("cache"),
+            dictionaries: sandbox.path().join("dictionaries"),
         };
         Self {
             app: AppState::new(&dirs, sink, Arc::new(|_| {})),
@@ -89,6 +90,38 @@ fn names(dir: &Path) -> Vec<String> {
         .collect();
     names.sort();
     names
+}
+
+#[test]
+fn a_bundled_dictionary_works_until_an_import_replaces_it() {
+    let fx = Fixture::new();
+    let bundled = fx
+        .folder
+        .parent()
+        .unwrap()
+        .parent()
+        .unwrap()
+        .join("dictionaries");
+    fs::create_dir_all(&bundled).unwrap();
+    fs::write(bundled.join("es_ES.aff"), "SET UTF-8\n").unwrap();
+    fs::write(bundled.join("es_ES.dic"), "1\nhola\n").unwrap();
+    assert!(fx.app.spell.installed(SpellLanguage::Es));
+    assert!(!fx.app.spell.installed(SpellLanguage::Gl));
+    let project = fx.open();
+    let check = |text| {
+        fx.app
+            .spell
+            .check(&project.id, SpellLanguage::Es, text)
+            .unwrap()
+    };
+    assert_eq!(check("hola mundo").len(), 1);
+
+    let outside = tempfile::tempdir().unwrap();
+    let aff = outside.path().join("mine.aff");
+    fs::write(&aff, "SET UTF-8\n").unwrap();
+    fs::write(aff.with_extension("dic"), "2\nhola\nmundo\n").unwrap();
+    fx.app.spell.import(SpellLanguage::Es, &aff).unwrap();
+    assert!(check("hola mundo").is_empty());
 }
 
 #[test]
@@ -835,6 +868,7 @@ fn a_damaged_project_list_is_set_aside_instead_of_overwritten() {
         config: config.clone(),
         data: sandbox.path().join("data"),
         cache: sandbox.path().join("cache"),
+        dictionaries: sandbox.path().join("dictionaries"),
     };
     let app = AppState::new(&dirs, Arc::new(|_| {}), Arc::new(|_| {}));
     assert!(app.projects.list().is_empty());
@@ -875,6 +909,7 @@ fn an_unreadable_project_list_is_never_replaced_by_an_empty_one() {
         config: config.clone(),
         data: sandbox.path().join("data"),
         cache: sandbox.path().join("cache"),
+        dictionaries: sandbox.path().join("dictionaries"),
     };
     let app = AppState::new(&dirs, Arc::new(|_| {}), Arc::new(|_| {}));
     let project = sandbox.path().join("p");

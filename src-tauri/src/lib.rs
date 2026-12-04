@@ -26,6 +26,7 @@ pub fn run() {
                 config: app.path().app_config_dir()?,
                 data: app.path().app_data_dir()?,
                 cache: app.path().app_cache_dir()?,
+                dictionaries: app.path().resource_dir()?.join("dictionaries"),
             };
             let window = app.handle().clone();
             let sink = Arc::new(move |event| {

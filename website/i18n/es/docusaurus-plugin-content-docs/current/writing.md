@@ -37,8 +37,8 @@ Activa **Sustituir**, introduce el nuevo texto y selecciona **Vista previa**. Co
 
 ## Corrección ortográfica
 
-Abre **Ortografía** en la barra del editor de LaTeX y elige español, gallego o inglés. Pulsa **Importar diccionario** y selecciona un archivo Hunspell `.aff` en UTF-8 que tenga su `.dic` correspondiente en la misma carpeta. El diccionario importado funciona sin conexión. Cada proyecto recuerda el idioma elegido.
+Abre **Ortografía** en la barra del editor de LaTeX y elige español, gallego o inglés. Los instaladores incluyen los tres diccionarios, que funcionan sin conexión. Para usar otro diccionario en un idioma, pulsa **Importar diccionario** y selecciona un archivo Hunspell `.aff` en UTF-8 con su `.dic` en la misma carpeta; sustituye al incluido. Cada proyecto recuerda el idioma elegido.
 
 Pasa el puntero por una palabra subrayada para ver sugerencias o añadirla a `.tinteiro/dictionary.txt`. Esa lista pertenece al proyecto. El corrector omite las órdenes LaTeX, las fórmulas, las claves de cita, las etiquetas, los comentarios y el texto literal.
 
-Puedes consultar los diccionarios de [RLA-ES para español](https://github.com/LibreOffice/dictionaries/blob/79195b017e6d70151337856c59e7d13d311d6630/es/LICENSE.md), [Proxecto Trasno para gallego](https://github.com/LibreOffice/dictionaries/blob/79195b017e6d70151337856c59e7d13d311d6630/gl/README) y [SCOWL para inglés](https://github.com/LibreOffice/dictionaries/blob/79195b017e6d70151337856c59e7d13d311d6630/en/README_en_US.txt).
+Los diccionarios incluidos son los de [RLA-ES para español](https://github.com/LibreOffice/dictionaries/blob/79195b017e6d70151337856c59e7d13d311d6630/es/LICENSE.md), [Proxecto Trasno para gallego](https://github.com/LibreOffice/dictionaries/blob/79195b017e6d70151337856c59e7d13d311d6630/gl/README) y [SCOWL para inglés](https://github.com/LibreOffice/dictionaries/blob/79195b017e6d70151337856c59e7d13d311d6630/en/README_en_US.txt).

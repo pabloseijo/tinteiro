@@ -50,21 +50,31 @@ struct HunspellFiles {
 
 pub struct SpellService {
     directory: PathBuf,
+    bundled: PathBuf,
     sessions: Arc<Sessions>,
     dictionaries: Mutex<HashMap<SpellLanguage, Arc<Dictionary>>>,
 }
 
 impl SpellService {
-    pub fn new(directory: PathBuf, sessions: Arc<Sessions>) -> Self {
+    pub fn new(directory: PathBuf, bundled: PathBuf, sessions: Arc<Sessions>) -> Self {
         Self {
             directory,
+            bundled,
             sessions,
             dictionaries: Mutex::default(),
         }
     }
 
     pub fn installed(&self, language: SpellLanguage) -> bool {
-        self.directory.join(language.filename()).is_file()
+        self.directory.join(language.filename()).is_file() || self.bundled_aff(language).is_file()
+    }
+
+    fn bundled_aff(&self, language: SpellLanguage) -> PathBuf {
+        self.bundled.join(match language {
+            SpellLanguage::En => "en_US.aff",
+            SpellLanguage::Es => "es_ES.aff",
+            SpellLanguage::Gl => "gl_ES.aff",
+        })
     }
 
     pub fn import(&self, language: SpellLanguage, aff: &Path) -> AppResult<()> {
@@ -95,13 +105,22 @@ impl SpellService {
         if let Some(dict) = cache.get(&language) {
             return Ok(Some(dict.clone()));
         }
-        let raw = match fs::read(self.directory.join(language.filename())) {
-            Ok(raw) => raw,
-            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
+        // An imported dictionary replaces the bundled one for its language.
+        let files = match fs::read(self.directory.join(language.filename())) {
+            Ok(raw) => serde_json::from_slice(&raw)
+                .map_err(|error| invalid_dictionary(error.to_string()))?,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {
+                let aff = self.bundled_aff(language);
+                if !aff.is_file() {
+                    return Ok(None);
+                }
+                HunspellFiles {
+                    aff: read_import(&aff)?,
+                    dic: read_import(&aff.with_extension("dic"))?,
+                }
+            }
             Err(error) => return Err(error.into()),
         };
-        let files =
-            serde_json::from_slice(&raw).map_err(|error| invalid_dictionary(error.to_string()))?;
         let parsed = parse(&files)?;
         cache.insert(language, parsed.clone());
         Ok(Some(parsed))
