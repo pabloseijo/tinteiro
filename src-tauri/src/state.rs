@@ -7,6 +7,7 @@ use crate::services::compile::{CompileService, CompileSink};
 use crate::services::files::FileService;
 use crate::services::journal::JournalService;
 use crate::services::projects::{EventSink, ProjectService};
+use crate::services::spelling::SpellService;
 use crate::services::store::ProjectStore;
 use crate::session::Sessions;
 
@@ -22,6 +23,7 @@ pub struct AppState {
     pub files: FileService,
     pub journal: Arc<JournalService>,
     pub compile: Arc<CompileService>,
+    pub spell: SpellService,
 }
 
 impl AppState {
@@ -40,6 +42,7 @@ impl AppState {
                 None,
             ),
             projects: ProjectService::new(sessions.clone(), store.clone(), sink),
+            spell: SpellService::new(dirs.data.join("spelling"), sessions.clone()),
             files: FileService::new(sessions, store, journal.clone()),
             journal,
         }

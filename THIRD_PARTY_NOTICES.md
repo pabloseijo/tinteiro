@@ -1,5 +1,9 @@
 # Third-party notices
 
+## Spellbook and Unicode text
+
+The spell checker uses [Spellbook 0.4.2](https://crates.io/crates/spellbook/0.4.2), available in source under the [Mozilla Public License, version 2.0](https://www.mozilla.org/MPL/2.0/). Word boundaries use [unicode-segmentation](https://crates.io/crates/unicode-segmentation), and canonical Unicode forms use [unicode-normalization](https://crates.io/crates/unicode-normalization). Both Unicode crates offer the MIT and Apache 2.0 licences.
+
 ## Catppuccin
 
 The colour values of the Latte and Mocha flavours in `src/styles/tokens.css` come from the Catppuccin palette, <https://github.com/catppuccin/palette>.

@@ -12,6 +12,7 @@ use tinteiro_app::error::ErrorCode;
 use tinteiro_app::model::{ChangeKind, FsChanged, ProjectSnapshot};
 use tinteiro_app::services::projects::EventSink;
 use tinteiro_app::services::search::SearchQuery;
+use tinteiro_app::services::spelling::SpellLanguage;
 use tinteiro_app::state::{AppDirs, AppState};
 use tinteiro_core::paths::RelPath;
 
@@ -88,6 +89,83 @@ fn names(dir: &Path) -> Vec<String> {
         .collect();
     names.sort();
     names
+}
+
+#[test]
+fn spelling_import_and_custom_words_survive_reopening_the_project() {
+    let fx = Fixture::new();
+    let outside = tempfile::tempdir().unwrap();
+    let aff = outside.path().join("english.aff");
+    fs::write(&aff, "SET UTF-8\nTRY etaoinshrdlucmfwypvbgkjqxz\n").unwrap();
+    fs::write(aff.with_extension("dic"), "2\nhello\nworld\n").unwrap();
+    fx.app.spell.import(SpellLanguage::En, &aff).unwrap();
+    assert!(fx.app.spell.installed(SpellLanguage::En));
+    assert!(!fx.app.spell.installed(SpellLanguage::Gl));
+    let project = fx.open();
+    let words = "😀 Hello helo \\cite{hhg} $ss$ world";
+    let found = fx
+        .app
+        .spell
+        .check(&project.id, SpellLanguage::En, words)
+        .unwrap();
+    assert_eq!(found.len(), 1);
+    assert_eq!((found[0].from, found[0].to), (9, 13));
+    assert!(
+        fx.app
+            .spell
+            .suggest(SpellLanguage::En, "helo")
+            .unwrap()
+            .contains(&"hello".to_owned())
+    );
+    fx.put(".tinteiro/dictionary.txt", "existing");
+    fx.app.spell.add_word(&project.id, "Helo").unwrap();
+    fx.app.spell.add_word(&project.id, "helo").unwrap();
+    assert_eq!(
+        fs::read_to_string(fx.folder.join(".tinteiro/dictionary.txt")).unwrap(),
+        "existing\nhelo\n"
+    );
+    fx.app.projects.close(&project.id);
+    let reopened = fx.open();
+    assert!(
+        fx.app
+            .spell
+            .check(&reopened.id, SpellLanguage::En, words)
+            .unwrap()
+            .is_empty()
+    );
+    fs::remove_file(aff.with_extension("dic")).unwrap();
+    assert!(fx.app.spell.import(SpellLanguage::En, &aff).is_err());
+    assert!(
+        fx.app
+            .spell
+            .check(&reopened.id, SpellLanguage::En, words)
+            .unwrap()
+            .is_empty()
+    );
+}
+
+#[test]
+#[ignore = "needs local Hunspell dictionaries named en_US, es_ES and gl_ES"]
+fn imported_english_spanish_and_galician_dictionaries_check_real_words() {
+    let fx = Fixture::new();
+    let project = fx.open();
+    let dir = PathBuf::from(std::env::var_os("TINTEIRO_TEST_DICTIONARIES").unwrap());
+    for (language, name, word) in [
+        (SpellLanguage::En, "en_US", "language"),
+        (SpellLanguage::Es, "es_ES", "corazón"),
+        (SpellLanguage::Gl, "gl_ES", "galego"),
+    ] {
+        fx.app
+            .spell
+            .import(language, &dir.join(format!("{name}.aff")))
+            .unwrap();
+        let text = format!(
+            "{word} zqxzqxzz \\label{{otherbadword}} \\cite{{thisisanotherkey}} $mathbadword$"
+        );
+        let found = fx.app.spell.check(&project.id, language, &text).unwrap();
+        assert_eq!(found.len(), 1, "{name} {found:?}");
+        assert_eq!(found[0].from as usize, word.encode_utf16().count() + 1);
+    }
 }
 
 fn replacement(query: &str, replacement: &str) -> SearchQuery {
