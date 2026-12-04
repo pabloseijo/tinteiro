@@ -62,6 +62,8 @@ pub fn run() {
             commands::files::read_file,
             commands::files::read_binary,
             commands::files::write_file,
+            commands::files::preview_project_search,
+            commands::files::apply_project_search,
             commands::files::create_file,
             commands::files::create_dir,
             commands::files::rename_entry,

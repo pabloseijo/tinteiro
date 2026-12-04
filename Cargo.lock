@@ -3895,6 +3895,7 @@ dependencies = [
  "dunce",
  "notify",
  "notify-debouncer-mini",
+ "regex",
  "serde",
  "serde_json",
  "sha2",

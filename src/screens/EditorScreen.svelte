@@ -29,6 +29,7 @@
   import EditorPane from "../editor/EditorPane.svelte";
   import FileTree from "./FileTree.svelte";
   import ProjectOutline from "./ProjectOutline.svelte";
+  import ProjectSearch from "./ProjectSearch.svelte";
 
   // Rendered only while a project is open, so the snapshot is always there.
   const project = $derived(session.project!);
@@ -38,6 +39,8 @@
   let body: HTMLElement;
   let work: HTMLElement;
   let viewer = $state<PdfViewer>();
+  let search = $state<ProjectSearch>();
+  let searchOpen = $state(false);
   let jumpRequest = 0;
   let logChoice = $state<boolean | null>(null);
   const logsOpen = $derived(logChoice ?? build.state === "failed");
@@ -118,6 +121,17 @@
   function shortcuts(event: KeyboardEvent): void {
     if (
       (event.ctrlKey || event.metaKey) &&
+      event.shiftKey &&
+      !event.altKey &&
+      event.code === "KeyF"
+    ) {
+      event.preventDefault();
+      searchOpen = true;
+      search?.focus();
+      return;
+    }
+    if (
+      (event.ctrlKey || event.metaKey) &&
       event.altKey &&
       !event.shiftKey &&
       event.code === "KeyJ"
@@ -167,12 +181,32 @@
     bind:this={body}
     style:grid-template-columns="44px {layout.sidebar}px 4px minmax(0, 1fr)"
   >
-    <nav><IconButton icon="files" label={t("tree.title")} active /></nav>
+    <nav>
+      <IconButton
+        icon="files"
+        label={t("tree.title")}
+        active={!searchOpen}
+        onclick={() => (searchOpen = false)}
+      />
+      <IconButton
+        icon="search"
+        label={t("projectSearch.title")}
+        active={searchOpen}
+        onclick={() => (searchOpen = !searchOpen)}
+      />
+    </nav>
     <aside>
-      <FileTree />
-      {#key projectId}
-        <ProjectOutline outline={projectIndex(projectId)?.data?.outline} />
-      {/key}
+      <div class="sidebar" class:shown={!searchOpen}>
+        <FileTree />
+        {#key projectId}
+          <ProjectOutline outline={projectIndex(projectId)?.data?.outline} />
+        {/key}
+      </div>
+      <div class="sidebar" class:shown={searchOpen}>
+        {#key projectId}
+          <ProjectSearch project={projectId} visible={searchOpen} bind:this={search} />
+        {/key}
+      </div>
     </aside>
     <Splitter
       label={t("splitter.sidebar")}
@@ -265,6 +299,18 @@
     flex-direction: column;
     min-height: 0;
     background: var(--panel);
+  }
+
+  .sidebar {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+  }
+
+  .sidebar.shown {
+    display: flex;
   }
 
   .pdf {
