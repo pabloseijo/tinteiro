@@ -322,13 +322,14 @@ Phase 2 completed daily writing parity (SyncTeX, project index, outline, autocom
 - **Acceptance:** compare two versions of a multi-file project (source diff and side-by-side PDFs) and confirm the project folder stays clean and unmodified.
 - _Done: added `history_compare` (snapshot and git modes, two versions or vs working tree) and `history_compile_pdf` (isolated temp build dir under `<cache>/builds/`), plus the compare selector and `ComparePdfDialog.svelte` side-by-side viewer in `HistoryPanel.svelte`. Verified with `history_service` integration tests and `npm run check:all`._
 
-### [ ] M20 · Templates and new project (`feature/templates`)
+### [x] M20 · Templates and new project (`feature/templates`)
 
 - Built-in minimal original templates (`blank`, `article`, `report`, `beamer`, `cvpr`-style), all MIT-clean and verified to compile with bundled Tectonic.
 - User template folders under `<config>/tinteiro/templates/` listed alongside built-in templates.
 - IPC `create_from_template(template_id, destination_dir)`: creates into a new or empty folder only (refusing non-empty destinations to prevent overwrites), adds the project to `projects.json` and returns `ProjectSnapshot`.
 - Frontend: **New project** flow in the project list screen (blank or from template).
 - **Acceptance:** create a project from each built-in template and from a custom user template folder in a temp directory, open it, and compile it cleanly with Tectonic.
+- _Done: added `TemplateService` with 5 built-in templates (`blank`, `article`, `report`, `beamer`, `cvpr`) and user template discovery under `<config>/templates/`, non-empty destination guard, `list_templates`/`create_from_template` IPC, and the New project dialog in `ProjectList.svelte`. Verified with `templates.rs` integration tests and `npm run check:all`._
 
 ### [ ] M21 · Export and import (`feature/export-import`)
 
