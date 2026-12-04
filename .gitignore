@@ -17,4 +17,5 @@ Thumbs.db
 .env*
 PRIVATE-NOTES.md
 src-tauri/binaries/
+src-tauri/dictionaries/
 website/.docusaurus/

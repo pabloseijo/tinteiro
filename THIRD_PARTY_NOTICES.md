@@ -1,5 +1,17 @@
 # Third-party notices
 
+## Spellbook and Unicode text
+
+The spell checker uses [Spellbook 0.4.2](https://crates.io/crates/spellbook/0.4.2), available in source under the [Mozilla Public License, version 2.0](https://www.mozilla.org/MPL/2.0/). Word boundaries use [unicode-segmentation](https://crates.io/crates/unicode-segmentation), and canonical Unicode forms use [unicode-normalization](https://crates.io/crates/unicode-normalization). Both Unicode crates offer the MIT and Apache 2.0 licences.
+
+## Hunspell dictionaries
+
+The installers include Hunspell dictionaries from the LibreOffice dictionaries repository, commit `79195b017e6d70151337856c59e7d13d311d6630`, unmodified, in the `dictionaries` folder next to their licence files:
+
+- English (`en_US`), from SCOWL, under the BSD-style terms in `LICENSE-en_US.txt`.
+- Spanish (`es_ES`), from the RLA-ES project, offered under the GPL 3, the LGPL 3 or the MPL 1.1; Tinteiro distributes it under the MPL 1.1 (`LICENSE-es_ES.md`).
+- Galician (`gl_ES`), from Proxecto Trasno, under the GNU GPL version 3 (`LICENSE-gl_ES.txt`, `README-gl_ES.txt`). It is a separate data file aggregated with Tinteiro; its source is the dictionary itself, also available at <https://github.com/LibreOffice/dictionaries/tree/79195b017e6d70151337856c59e7d13d311d6630/gl>.
+
 ## Catppuccin
 
 The colour values of the Latte and Mocha flavours in `src/styles/tokens.css` come from the Catppuccin palette, <https://github.com/catppuccin/palette>.

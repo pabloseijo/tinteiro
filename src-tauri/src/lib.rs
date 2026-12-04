@@ -26,6 +26,7 @@ pub fn run() {
                 config: app.path().app_config_dir()?,
                 data: app.path().app_data_dir()?,
                 cache: app.path().app_cache_dir()?,
+                dictionaries: app.path().resource_dir()?.join("dictionaries"),
             };
             let window = app.handle().clone();
             let sink = Arc::new(move |event| {
@@ -59,6 +60,11 @@ pub fn run() {
             commands::compile::synctex_forward,
             commands::compile::synctex_inverse,
             commands::editor::latex_folds,
+            commands::editor::spell_installed,
+            commands::editor::spell_import,
+            commands::editor::spell_check,
+            commands::editor::spell_suggest,
+            commands::editor::spell_add_word,
             commands::files::read_file,
             commands::files::read_binary,
             commands::files::write_file,

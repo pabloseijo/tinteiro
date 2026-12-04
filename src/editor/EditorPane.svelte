@@ -10,6 +10,7 @@
   import Button from "../ui/Button.svelte";
   import IconButton from "../ui/IconButton.svelte";
   import EditorSurface from "./EditorSurface.svelte";
+  import SpellSettings from "./SpellSettings.svelte";
 
   const active = $derived(editor.active === null ? undefined : buffers.get(editor.active));
   let surface = $state<EditorSurface>();
@@ -64,6 +65,7 @@
       </div>
       {#if active}
         <div class="actions">
+          <SpellSettings />
           <IconButton icon="search" label={t("editor.search")} onclick={() => surface?.search()} />
           <IconButton icon="save" label={t("editor.save")} onclick={() => active?.save()} />
         </div>

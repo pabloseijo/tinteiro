@@ -226,7 +226,7 @@ fn parse_command(
     (!value.is_empty()).then_some((kind, value, end))
 }
 
-fn skip_trivia(source: &str, at: usize) -> usize {
+pub(crate) fn skip_trivia(source: &str, at: usize) -> usize {
     let mut tail = &source[at..];
     loop {
         tail = tail.trim_start();
@@ -237,7 +237,12 @@ fn skip_trivia(source: &str, at: usize) -> usize {
     }
 }
 
-fn group_end(source: &str, tokens: &[Token<'_>], at: usize, braced: bool) -> Option<usize> {
+pub(crate) fn group_end(
+    source: &str,
+    tokens: &[Token<'_>],
+    at: usize,
+    braced: bool,
+) -> Option<usize> {
     let mut braces = 0usize;
     for token in &tokens[tokens.partition_point(|token| token.end <= at)..] {
         match token.kind {

@@ -1,7 +1,8 @@
-import { Transaction, type EditorState, type Text } from "@codemirror/state";
+import { StateEffect, Transaction, type EditorState, type Text } from "@codemirror/state";
 import { SvelteMap } from "svelte/reactivity";
 import { createEditorState, setFoldLines } from "../editor/setup";
 import { latexCompletion } from "../editor/completion";
+import { spellingExtension } from "../editor/spelling";
 import { t } from "../i18n/index.svelte";
 import type { FileContent } from "../ipc/bindings/FileContent";
 import type { FsChanged } from "../ipc/bindings/FsChanged";
@@ -95,7 +96,10 @@ export class Buffer {
           };
         })
       : undefined;
-    return createEditorState(text, isLatex(this.path), this.readOnly, source);
+    const state = createEditorState(text, isLatex(this.path), this.readOnly, source);
+    if (!/\.(tex|ltx)$/i.test(this.path)) return state;
+    return state.update({ effects: StateEffect.appendConfig.of(spellingExtension(this.project)) })
+      .state;
   }
 
   /** Tracks document edits without making cursor movement trigger index work. */

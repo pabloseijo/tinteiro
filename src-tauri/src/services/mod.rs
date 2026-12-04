@@ -4,6 +4,7 @@ pub mod index;
 pub mod journal;
 pub mod projects;
 pub mod search;
+pub mod spelling;
 pub mod store;
 
 use sha2::{Digest, Sha256};
