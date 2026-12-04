@@ -11,6 +11,12 @@
   } from "../state/compile.svelte";
   import { buffers, editor, openSource } from "../state/editor.svelte";
   import { showError } from "../state/feedback.svelte";
+  import {
+    clearProjectIndex,
+    projectIndex,
+    projectIndexFiles,
+    refreshProjectIndex,
+  } from "../state/index.svelte";
   import { closePdf, loadPdf, pdf } from "../state/pdf.svelte";
   import { closeProject, session } from "../state/session.svelte";
   import LogPanel from "../compile/LogPanel.svelte";
@@ -27,6 +33,7 @@
   // Rendered only while a project is open, so the snapshot is always there.
   const project = $derived(session.project!);
   const projectId = $derived(project.id);
+  const indexFiles = $derived(projectIndexFiles(project));
 
   let body: HTMLElement;
   let work: HTMLElement;
@@ -39,6 +46,11 @@
   $effect(() => loadLayout(projectId));
   $effect(() => saveLayout(projectId));
   $effect(() => startCompile(projectId));
+  $effect(() => {
+    const id = projectId;
+    return () => clearProjectIndex(id);
+  });
+  $effect(() => refreshProjectIndex(projectId, indexFiles, buffers.values()));
   $effect(() => {
     void projectId;
     return closePdf;
@@ -159,7 +171,7 @@
     <aside>
       <FileTree />
       {#key projectId}
-        <ProjectOutline {project} />
+        <ProjectOutline outline={projectIndex(projectId)?.data?.outline} />
       {/key}
     </aside>
     <Splitter

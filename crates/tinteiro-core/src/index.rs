@@ -4,6 +4,7 @@ use std::collections::{BTreeMap, HashSet};
 use serde::Serialize;
 use ts_rs::TS;
 
+use crate::bib::BibEntry;
 use crate::paths::RelPath;
 use crate::scan::{Token, TokenKind, scan};
 
@@ -39,6 +40,7 @@ pub struct ProjectIndex {
     pub citations: Vec<IndexReference>,
     pub graphics: Vec<IndexReference>,
     pub includes: Vec<IncludeReference>,
+    pub bibliography: Vec<BibEntry>,
 }
 
 #[derive(Clone, Copy)]

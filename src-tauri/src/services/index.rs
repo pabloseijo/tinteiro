@@ -3,6 +3,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs;
 
 use serde::Deserialize;
+use tinteiro_core::bib::{self, BibEntry};
 use tinteiro_core::index::{FileIndex, ProjectIndex};
 use tinteiro_core::paths::RelPath;
 use tinteiro_core::project::is_ignored;
@@ -26,9 +27,27 @@ enum IndexedRevision {
     Draft(String),
 }
 
+enum ParsedSource {
+    Tex(FileIndex),
+    Bib(Vec<BibEntry>),
+}
+
+impl ParsedSource {
+    fn parse(file: &RelPath, text: &str) -> Self {
+        if file
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("bib"))
+        {
+            Self::Bib(bib::parse(text))
+        } else {
+            Self::Tex(FileIndex::parse(text))
+        }
+    }
+}
+
 #[derive(Default)]
 pub struct IndexService {
-    cached: HashMap<RelPath, (IndexedRevision, FileIndex)>,
+    cached: BTreeMap<RelPath, (IndexedRevision, ParsedSource)>,
 }
 
 impl IndexService {
@@ -47,7 +66,9 @@ impl IndexService {
             .filter(|file| {
                 !is_ignored(file)
                     && file.extension().is_some_and(|ext| {
-                        ext.eq_ignore_ascii_case("tex") || ext.eq_ignore_ascii_case("ltx")
+                        ["tex", "ltx", "bib"]
+                            .iter()
+                            .any(|kind| ext.eq_ignore_ascii_case(kind))
                     })
             })
             .collect();
@@ -62,7 +83,7 @@ impl IndexService {
                 if matches!(previous, Some((IndexedRevision::Draft(last), _)) if last == &text) {
                     continue;
                 }
-                let index = FileIndex::parse(&text);
+                let index = ParsedSource::parse(file, &text);
                 self.cached
                     .insert(file.clone(), (IndexedRevision::Draft(text), index));
             } else {
@@ -77,27 +98,35 @@ impl IndexService {
                 }
             }
         }
-        let files = self
-            .cached
-            .iter()
-            .map(|(path, (_, index))| (path, index))
-            .collect::<BTreeMap<_, _>>();
-        ProjectIndex::build(session.main_file().as_ref(), &files)
+        let mut files = BTreeMap::new();
+        let mut bibliography = Vec::new();
+        for (path, (_, index)) in &self.cached {
+            match index {
+                ParsedSource::Tex(index) => {
+                    files.insert(path, index);
+                }
+                ParsedSource::Bib(entries) => bibliography.extend_from_slice(entries),
+            }
+        }
+        ProjectIndex {
+            bibliography,
+            ..ProjectIndex::build(session.main_file().as_ref(), &files)
+        }
     }
 }
 
 fn disk_update(
     session: &Session,
     file: &RelPath,
-    existing: Option<&(IndexedRevision, FileIndex)>,
-) -> AppResult<Option<(IndexedRevision, FileIndex)>> {
+    existing: Option<&(IndexedRevision, ParsedSource)>,
+) -> AppResult<Option<(IndexedRevision, ParsedSource)>> {
     let path = session.resolve_existing(file)?;
     let revision = IndexedRevision::Disk(Revision::of(&fs::metadata(&path)?));
     if existing.is_some_and(|(previous, _)| previous == &revision) {
         return Ok(None);
     }
     let bytes = fs::read(path)?;
-    let index = FileIndex::parse(&to_lf(&String::from_utf8_lossy(&bytes)));
+    let index = ParsedSource::parse(file, &to_lf(&String::from_utf8_lossy(&bytes)));
     Ok(Some((revision, index)))
 }
 
