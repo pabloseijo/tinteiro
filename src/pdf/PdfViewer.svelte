@@ -2,6 +2,7 @@
   import { tick, untrack } from "svelte";
   import type { RenderTask } from "pdfjs-dist";
   import { t } from "../i18n/index.svelte";
+  import type { PdfRect } from "../ipc/bindings/PdfRect";
   import { showError } from "../state/feedback.svelte";
   import { layout, setZoom } from "../state/layout.svelte";
   import { pdf } from "../state/pdf.svelte";
@@ -9,15 +10,17 @@
   import { capture, restore, scaleFor, stack, visible, type Position } from "./position";
 
   const PRESETS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
+  let { onsource }: { onsource: (page: number, x: number, y: number) => void } = $props();
 
   let box: HTMLElement;
   let boxWidth = $state(0);
   let boxHeight = $state(0);
   let scrollTop = $state(0);
   let restoring = $state(false);
-  let elements: HTMLElement[] = [];
+  let elements = $state<(HTMLElement | undefined)[]>([]);
   let anchor: Position = { page: 0, offset: 0 };
   let measured: number | undefined;
+  let highlight = $state<{ compile: number; regions: PdfRect[] }>();
   const drawing: ({ key: string; task: RenderTask; done: Promise<void> } | undefined)[] = [];
   const drawn: (string | undefined)[] = [];
 
@@ -29,6 +32,16 @@
   const heights = $derived(sizes.map((size) => size.height * scale));
   const tops = $derived(stack(heights));
   const current = $derived(sizes.length ? capture(tops, heights, scrollTop).page + 1 : 0);
+  const marks = $derived.by(() => {
+    const groups: Record<number, NonNullable<ReturnType<typeof viewportRect>>[]> = {};
+    if (!highlight || highlight.compile !== pdf.current?.compile) return groups;
+    for (const rect of highlight.regions) {
+      const mark = viewportRect(rect);
+      if (!mark) continue;
+      (groups[rect.page] ??= []).push(mark);
+    }
+    return groups;
+  });
 
   // The DOM must adopt the new geometry before reading back the browser's clamped scroll position.
   $effect(() => {
@@ -160,6 +173,67 @@
     const value = (event.currentTarget as HTMLSelectElement).value;
     setZoom(value === "width" || value === "page" ? value : Number(value));
   }
+
+  function viewportRect(rect: PdfRect) {
+    const page = pages[rect.page - 1];
+    if (!page || scale <= 0) return null;
+    const top = page.view[3] ?? 0;
+    const viewport = page.getViewport({ scale });
+    const [x1, y1] = viewport.convertToViewportPoint(rect.x, top - rect.y);
+    const [x2, y2] = viewport.convertToViewportPoint(
+      rect.x + rect.width,
+      top - rect.y - rect.height,
+    );
+    if (x1 === undefined || y1 === undefined || x2 === undefined || y2 === undefined) return null;
+    const left = Math.max(0, Math.min(x1, x2));
+    const upper = Math.max(0, Math.min(y1, y2));
+    const width = Math.min(viewport.width, Math.max(x1, x2)) - left;
+    const height = Math.min(viewport.height, Math.max(y1, y2)) - upper;
+    if (width <= 0 || height <= 0) return null;
+    return { left, top: upper, width, height };
+  }
+
+  export function jumpTo(regions: PdfRect[], compile: number): boolean {
+    const here = regions.find((rect) => rect.page === current && viewportRect(rect));
+    const target = here ?? regions.find(viewportRect);
+    const rect = target && viewportRect(target);
+    if (!target || !rect || pdf.current?.compile !== compile) return false;
+    highlight = { compile, regions };
+    const top = tops[target.page - 1] ?? 0;
+    box.scrollTop = Math.max(top, top + rect.top + rect.height / 2 - boxHeight / 2);
+    const element = elements[target.page - 1]?.parentElement;
+    if (element) {
+      const offset = element.getBoundingClientRect().left - box.getBoundingClientRect().left;
+      if (offset + rect.left < 0 || offset + rect.left + rect.width > boxWidth)
+        box.scrollLeft += offset + rect.left + rect.width / 2 - boxWidth / 2;
+    }
+    recordScroll();
+    return true;
+  }
+
+  function sourceAt(index: number, clientX: number, clientY: number): void {
+    const page = pages[index];
+    const element = elements[index];
+    if (!page || !element || drawn[index] !== renderKey()) return;
+    const box = element.getBoundingClientRect();
+    const viewport = page.getViewport({ scale });
+    const [x, y] = viewport.convertToPdfPoint(clientX - box.left, clientY - box.top);
+    if (x !== undefined && y !== undefined) onsource(index + 1, x, (page.view[3] ?? 0) - y);
+  }
+
+  export function sourceAtCenter(): void {
+    const area = box.getBoundingClientRect();
+    const x = area.left + boxWidth / 2;
+    const y = area.top + boxHeight / 2;
+    const index = capture(tops, heights, scrollTop + boxHeight / 2).page;
+    const page = elements[index]?.getBoundingClientRect();
+    if (page)
+      sourceAt(
+        index,
+        Math.min(page.right, Math.max(page.left, x)),
+        Math.min(page.bottom, Math.max(page.top, y)),
+      );
+  }
 </script>
 
 <div class="viewer">
@@ -201,10 +275,23 @@
       {#each sizes as size, index (index)}
         <div
           class="page"
-          bind:this={elements[index]}
+          role="presentation"
+          ondblclick={(event) => sourceAt(index, event.clientX, event.clientY)}
           style:width="{size.width * scale}px"
           style:height="{size.height * scale}px"
-        ></div>
+        >
+          <div class="canvas" bind:this={elements[index]}></div>
+          {#each marks[index + 1] ?? [] as mark (mark)}
+            <span
+              class="sync-mark"
+              aria-hidden="true"
+              style:left="{mark.left}px"
+              style:top="{mark.top}px"
+              style:width="{mark.width}px"
+              style:height="{mark.height}px"
+            ></span>
+          {/each}
+        </div>
       {/each}
     </div>
   </div>
@@ -273,9 +360,24 @@
 
   /* A page is white on paper in both themes; dimming is the reader's choice. */
   .page {
+    position: relative;
     flex: none;
     background: #fff;
     box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+  }
+
+  .canvas {
+    position: absolute;
+    inset: 0;
+  }
+
+  .sync-mark {
+    position: absolute;
+    box-sizing: border-box;
+    border: 1px solid #2966c1;
+    outline: 1px solid rgb(255 255 255 / 0.6);
+    background: rgb(83 154 255 / 0.22);
+    pointer-events: none;
   }
 
   .page :global(canvas) {

@@ -1,5 +1,17 @@
 # Third-party notices
 
+## Spellbook and Unicode text
+
+The spell checker uses [Spellbook 0.4.2](https://crates.io/crates/spellbook/0.4.2), available in source under the [Mozilla Public License, version 2.0](https://www.mozilla.org/MPL/2.0/). Word boundaries use [unicode-segmentation](https://crates.io/crates/unicode-segmentation), and canonical Unicode forms use [unicode-normalization](https://crates.io/crates/unicode-normalization). Both Unicode crates offer the MIT and Apache 2.0 licences.
+
+## Hunspell dictionaries
+
+The installers include Hunspell dictionaries from the LibreOffice dictionaries repository, commit `79195b017e6d70151337856c59e7d13d311d6630`, unmodified, in the `dictionaries` folder next to their licence files:
+
+- English (`en_US`), from SCOWL, under the BSD-style terms in `LICENSE-en_US.txt`.
+- Spanish (`es_ES`), from the RLA-ES project, offered under the GPL 3, the LGPL 3 or the MPL 1.1; Tinteiro distributes it under the MPL 1.1 (`LICENSE-es_ES.md`).
+- Galician (`gl_ES`), from Proxecto Trasno, under the GNU GPL version 3 (`LICENSE-gl_ES.txt`, `README-gl_ES.txt`). It is a separate data file aggregated with Tinteiro; its source is the dictionary itself, also available at <https://github.com/LibreOffice/dictionaries/tree/79195b017e6d70151337856c59e7d13d311d6630/gl>.
+
 ## Catppuccin
 
 The colour values of the Latte and Mocha flavours in `src/styles/tokens.css` come from the Catppuccin palette, <https://github.com/catppuccin/palette>.
@@ -97,4 +109,66 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
+
+## biblatex
+
+Tinteiro uses the biblatex Rust crate, <https://github.com/typst/biblatex>, under its MIT license.
+
+```
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+```
+
+## Rust regex
+
+Project search uses the `regex` crate from the Rust project, <https://github.com/rust-lang/regex>, under the MIT licence.
+
+```
+Copyright (c) 2014 The Rust Project Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
 ```

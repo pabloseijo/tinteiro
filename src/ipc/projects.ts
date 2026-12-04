@@ -1,4 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
+import type { IndexDraft } from "./bindings/IndexDraft";
+import type { ProjectIndex } from "./bindings/ProjectIndex";
 import type { ProjectSnapshot } from "./bindings/ProjectSnapshot";
 import type { ProjectSummary } from "./bindings/ProjectSummary";
 import type { RelPath } from "./bindings/RelPath";
@@ -25,4 +27,12 @@ export function pinProject(path: string, pinned: boolean): Promise<void> {
 
 export function setMainFile(id: string, rel: RelPath): Promise<void> {
   return invoke("set_main_file", { id, rel });
+}
+
+export function getIndex(
+  id: string,
+  files: RelPath[],
+  drafts: IndexDraft[],
+): Promise<ProjectIndex> {
+  return invoke("get_index", { id, files, drafts });
 }

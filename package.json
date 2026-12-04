@@ -1,7 +1,7 @@
 {
   "name": "tinteiro",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -17,7 +17,7 @@
     "check:bindings": "node scripts/check-bindings.mjs",
     "check:rust": "cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
     "check:all": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run check:contrast && npm run build && npm run check:rust && npm run check:bindings",
-    "bundle": "node scripts/fetch-tectonic.mjs && tauri build --config src-tauri/tauri.bundled.conf.json"
+    "bundle": "node scripts/fetch-tectonic.mjs && node scripts/fetch-dictionaries.mjs && tauri build --config src-tauri/tauri.bundled.conf.json"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",

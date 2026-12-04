@@ -7,19 +7,25 @@ use std::path::PathBuf;
 use std::process::Stdio;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use command_group::{CommandGroup, GroupChild};
 use tempfile::TempDir;
-use tinteiro_core::diagnostics::{Diagnostic, environment_origin, has_unclosed_environment};
+use tinteiro_core::diagnostics::{
+    Diagnostic, Severity, environment_origin, has_unclosed_environment,
+};
 use tinteiro_core::paths::RelPath;
 use tinteiro_core::project::{FileKind, classify};
+use tinteiro_core::synctex::{PdfRect, SourcePos, SyncTex};
 
-use crate::engines::{CompileJob, Compiler, Tectonic, discover};
+use crate::engines::{
+    CompileJob, Compiler, Latexmk, Tectonic, decode_tex, discover, discover_latexmk,
+};
 use crate::error::{AppError, AppResult, ErrorCode};
 use crate::model::{
-    CompileDiagnostics, CompileEvent, CompileLog, CompileOptions, CompileState, CompileStateChanged,
+    CompileDiagnostics, CompileEngine, CompileEvent, CompileLog, CompileOptions, CompileState,
+    CompileStateChanged,
 };
 use crate::session::{Session, Sessions, lock};
 use crate::tree;
@@ -32,7 +38,7 @@ struct Slot {
     id: u32,
     child: Arc<Mutex<GroupChild>>,
     cancelled: Arc<AtomicBool>,
-    rerun: bool,
+    pending: Option<CompileOptions>,
 }
 
 /// What `watch` needs to follow one running compilation.
@@ -45,12 +51,48 @@ struct Run {
     child: Arc<Mutex<GroupChild>>,
     cancelled: Arc<AtomicBool>,
     output: Arc<Output>,
+    workspace: Option<Arc<TempDir>>,
+    draft: bool,
+}
+
+struct Workspace {
+    engine: CompileEngine,
+    engine_path: Option<String>,
+    halt_on_error: bool,
+    main: RelPath,
+    directory: Arc<TempDir>,
 }
 
 struct Output {
     id: u32,
     pdf: PathBuf,
+    synctex: OnceLock<Option<SyncTex>>,
     _dir: TempDir,
+}
+
+impl Output {
+    fn sync_map(&self, session: &Session) -> Option<&SyncTex> {
+        self.synctex
+            .get_or_init(|| {
+                let gzip = std::fs::File::open(self.pdf.with_extension("synctex.gz"));
+                let (file, compressed) = match gzip {
+                    Ok(file) => (file, true),
+                    Err(error) if error.kind() == std::io::ErrorKind::NotFound => (
+                        std::fs::File::open(self.pdf.with_extension("synctex")).ok()?,
+                        false,
+                    ),
+                    Err(_) => return None,
+                };
+                SyncTex::read_with_decoder(
+                    file,
+                    compressed,
+                    |name| sync_source(session, name),
+                    decode_tex,
+                )
+                .ok()
+            })
+            .as_ref()
+    }
 }
 
 pub struct CompileService {
@@ -62,6 +104,7 @@ pub struct CompileService {
     next_id: AtomicU32,
     slots: Mutex<HashMap<String, Slot>>,
     published: Mutex<HashMap<String, Arc<Output>>>,
+    workspaces: Mutex<HashMap<String, Workspace>>,
 }
 
 impl CompileService {
@@ -79,27 +122,52 @@ impl CompileService {
             next_id: AtomicU32::new(1),
             slots: Mutex::new(HashMap::new()),
             published: Mutex::new(HashMap::new()),
+            workspaces: Mutex::new(HashMap::new()),
         })
     }
 
     /// Starts a compilation, or marks the running one to repeat. Returns the running id.
     pub fn compile(self: &Arc<Self>, project: &str, options: CompileOptions) -> AppResult<u32> {
         let session = self.sessions.get(project)?;
+        let mut slots = lock(&self.slots);
+        if let Some(slot) = slots.get_mut(project) {
+            let mut options = options;
+            options.scratch |= slot.pending.as_ref().is_some_and(|pending| pending.scratch);
+            slot.pending = Some(options);
+            return Ok(slot.id);
+        }
+        self.start(session, options, &mut slots)
+    }
+
+    fn start(
+        self: &Arc<Self>,
+        session: Arc<Session>,
+        options: CompileOptions,
+        slots: &mut HashMap<String, Slot>,
+    ) -> AppResult<u32> {
+        let project = &session.id;
         let main = session
             .main_file()
             .ok_or_else(|| AppError::new(ErrorCode::NoMainFile, "the project has no main file"))?;
-        let mut slots = lock(&self.slots);
-        if let Some(slot) = slots.get_mut(project) {
-            slot.rerun = true;
-            return Ok(slot.id);
-        }
         let compiler: Arc<dyn Compiler> = match &self.fixed {
             Some(compiler) => compiler.clone(),
-            None => {
+            None if options.engine == CompileEngine::Tectonic => {
                 let exe = discover(options.engine_path.as_deref()).ok_or_else(|| {
                     AppError::new(ErrorCode::EngineMissing, "no tectonic executable was found")
                 })?;
                 Arc::new(Tectonic { exe })
+            }
+            None => {
+                let exe = discover_latexmk(options.engine_path.as_deref()).ok_or_else(|| {
+                    let mut error =
+                        AppError::new(ErrorCode::EngineMissing, "no latexmk executable was found");
+                    error.message_key = "compile.latexmkMissing".into();
+                    error
+                })?;
+                Arc::new(Latexmk {
+                    exe,
+                    engine: options.engine,
+                })
             }
         };
         let project_builds = self.builds.join(project);
@@ -107,12 +175,47 @@ impl CompileService {
         let dir = tempfile::Builder::new()
             .prefix("run-")
             .tempdir_in(&project_builds)?;
-        let out_dir = dir.path().to_path_buf();
-        let pdf = pdf_path(&out_dir, &main);
+        let mut workspaces = lock(&self.workspaces);
+        if options.scratch {
+            workspaces.remove(project);
+        }
+        let workspace = if options.engine != CompileEngine::Tectonic && !options.draft {
+            if !workspaces.get(project).is_some_and(|workspace| {
+                workspace.engine == options.engine
+                    && workspace.main == main
+                    && workspace.engine_path == options.engine_path
+                    && workspace.halt_on_error == options.halt_on_error
+            }) {
+                let directory = tempfile::Builder::new()
+                    .prefix("latexmk-")
+                    .tempdir_in(&project_builds)?;
+                workspaces.insert(
+                    project.clone(),
+                    Workspace {
+                        engine: options.engine,
+                        engine_path: options.engine_path.clone(),
+                        halt_on_error: options.halt_on_error,
+                        main: main.clone(),
+                        directory: Arc::new(directory),
+                    },
+                );
+            }
+            Some(workspaces[project].directory.clone())
+        } else {
+            None
+        };
+        drop(workspaces);
+        let out_dir = workspace
+            .as_ref()
+            .map_or_else(|| dir.path(), |work| work.path())
+            .to_path_buf();
+        let pdf = pdf_path(dir.path(), &main);
         let mut command = compiler.command(&CompileJob {
             main,
             root: session.root.clone(),
             out_dir,
+            draft: options.draft,
+            halt_on_error: options.halt_on_error,
         });
         command
             .stdin(Stdio::null())
@@ -136,29 +239,41 @@ impl CompileService {
                 id,
                 child: child.clone(),
                 cancelled: cancelled.clone(),
-                rerun: false,
+                pending: None,
             },
         );
-        drop(slots);
-
         let run = Run {
+            project: project.clone(),
             session,
-            project: project.to_owned(),
             id,
             compiler,
             lines,
             child,
             cancelled,
-            output: Arc::new(Output { id, pdf, _dir: dir }),
+            workspace,
+            draft: options.draft,
+            output: Arc::new(Output {
+                id,
+                pdf,
+                synctex: OnceLock::new(),
+                _dir: dir,
+            }),
         };
         let service = self.clone();
         std::thread::spawn(move || {
-            service.watch(&run);
-            let rerun = lock(&service.slots)
-                .remove(&run.project)
-                .is_some_and(|slot| slot.rerun && !slot.cancelled.load(Ordering::SeqCst));
-            if rerun {
-                let _ = service.compile(&run.project, options);
+            let state = service.watch(&run);
+            let mut slots = lock(&service.slots);
+            let project = run.project.clone();
+            if run.workspace.is_some() && state != CompileState::Succeeded {
+                lock(&service.workspaces).remove(&project);
+            }
+            drop(run);
+            let pending = slots.remove(&project).and_then(|slot| slot.pending);
+            if let Some(options) = pending
+                && let Some(session) = service.sessions.find(&project)
+                && let Err(error) = service.start(session, options, &mut slots)
+            {
+                service.report_start_failure(&project, error);
             }
         });
         Ok(id)
@@ -167,25 +282,69 @@ impl CompileService {
     /// Reads the published output for this compilation. A newer run writes to a separate directory.
     pub fn read_pdf(&self, project: &str, compile: u32) -> AppResult<Vec<u8>> {
         self.sessions.get(project)?;
-        let output = lock(&self.published)
+        let output = self.output(project, compile).ok_or_else(|| {
+            AppError::new(ErrorCode::NotFound, "no PDF published for this compilation")
+        })?;
+        Ok(std::fs::read(&output.pdf)?)
+    }
+
+    fn output(&self, project: &str, compile: u32) -> Option<Arc<Output>> {
+        lock(&self.published)
             .get(project)
             .filter(|output| output.id == compile)
             .cloned()
-            .ok_or_else(|| {
-                AppError::new(ErrorCode::NotFound, "no PDF published for this compilation")
-            })?;
-        Ok(std::fs::read(&output.pdf)?)
+    }
+
+    pub fn synctex_forward(
+        &self,
+        project: &str,
+        compile: u32,
+        file: &RelPath,
+        line: u32,
+    ) -> Vec<PdfRect> {
+        let Ok(session) = self.sessions.get(project) else {
+            return Vec::new();
+        };
+        let Some(output) = self.output(project, compile) else {
+            return Vec::new();
+        };
+        let Some(file) = sync_source(&session, file.as_str()) else {
+            return Vec::new();
+        };
+        output
+            .sync_map(&session)
+            .map_or_else(Vec::new, |map| map.forward(&file, line))
+    }
+
+    pub fn synctex_inverse(
+        &self,
+        project: &str,
+        compile: u32,
+        page: u32,
+        x: f64,
+        y: f64,
+    ) -> Option<SourcePos> {
+        let session = self.sessions.get(project).ok()?;
+        let output = self.output(project, compile)?;
+        let source = output.sync_map(&session)?.inverse(page, x, y)?;
+        session
+            .resolve_existing(&source.file)
+            .ok()?
+            .is_file()
+            .then_some(source)
     }
 
     /// Stops compilation and releases its published output.
     pub fn close(&self, project: &str) {
         self.cancel(project);
+        lock(&self.workspaces).remove(project);
         lock(&self.published).remove(project);
     }
 
     /// Kills the engine and everything it started. A repeat that was waiting is not started.
     pub fn cancel(&self, project: &str) {
         if let Some(slot) = lock(&self.slots).get_mut(project) {
+            slot.pending = None;
             slot.cancelled.store(true, Ordering::SeqCst);
             // A process that already exited was reaped; killing its group could hit a reused id.
             let mut child = lock(&slot.child);
@@ -197,7 +356,15 @@ impl CompileService {
 
     fn watch(&self, run: &Run) -> CompileState {
         let started = Instant::now();
+        let current = || {
+            self.sessions
+                .find(&run.project)
+                .is_some_and(|session| Arc::ptr_eq(&session, &run.session))
+        };
         let announce = |state| {
+            if !current() {
+                return;
+            }
             (self.sink)(CompileEvent::State(CompileStateChanged {
                 project: run.project.clone(),
                 compile: run.id,
@@ -207,8 +374,14 @@ impl CompileService {
         };
         announce(CompileState::Running);
         let (mut log, mut items) = (String::new(), Vec::new());
+        let mut errors = false;
         let mut flushed = Instant::now();
-        let flush = |log: &mut String, items: &mut Vec<_>| {
+        let flush = |log: &mut String, items: &mut Vec<_>, last: bool| {
+            if !current() {
+                log.clear();
+                items.clear();
+                return;
+            }
             if !log.is_empty() {
                 (self.sink)(CompileEvent::Log(CompileLog {
                     project: run.project.clone(),
@@ -216,7 +389,7 @@ impl CompileService {
                     chunk: std::mem::take(log),
                 }));
             }
-            if !items.is_empty() {
+            if !items.is_empty() && (last || !run.compiler.buffers_diagnostics()) {
                 (self.sink)(CompileEvent::Diagnostics(CompileDiagnostics {
                     project: run.project.clone(),
                     compile: run.id,
@@ -227,7 +400,14 @@ impl CompileService {
         loop {
             match run.lines.recv_timeout(BATCH) {
                 Ok(line) => {
-                    if let Some(mut item) = run.compiler.parse(&line) {
+                    // latexmk can recover from a failed pass, for example by creating an
+                    // output subfolder for a nested \include. Report the final pass only.
+                    if run.compiler.starts_pass(&line) {
+                        items.clear();
+                        errors = false;
+                    }
+                    if let Some(mut item) = run.compiler.parse_at(&line, &run.session.root) {
+                        errors |= item.severity == Severity::Error;
                         attach_source(&run.session, &mut item);
                         items.push(item);
                     }
@@ -237,11 +417,11 @@ impl CompileService {
                 Err(RecvTimeoutError::Disconnected) => break,
             }
             if flushed.elapsed() >= BATCH {
-                flush(&mut log, &mut items);
+                flush(&mut log, &mut items, false);
                 flushed = Instant::now();
             }
         }
-        flush(&mut log, &mut items);
+        flush(&mut log, &mut items, true);
         // Polling, not `wait`: `cancel` needs the lock to kill a process that closed its pipes.
         let exited_ok = loop {
             match lock(&run.child).try_wait() {
@@ -250,13 +430,18 @@ impl CompileService {
                 Err(_) => break false,
             }
         };
+        let completed = exited_ok && !errors;
+        let output_ready =
+            completed && !run.draft && !run.cancelled.load(Ordering::SeqCst) && publish_pdf(run);
         let end = {
             // Serialize publication with cancellation. Readers take their own reference so a
             // replacement can retire this directory even while its PDF is being read.
             let _slots = lock(&self.slots);
-            if run.cancelled.load(Ordering::SeqCst) {
+            if run.cancelled.load(Ordering::SeqCst) || !current() {
                 CompileState::Cancelled
-            } else if exited_ok && run.output.pdf.is_file() {
+            } else if completed && run.draft {
+                CompileState::Checked
+            } else if output_ready {
                 lock(&self.published).insert(run.project.clone(), run.output.clone());
                 CompileState::Succeeded
             } else {
@@ -266,6 +451,60 @@ impl CompileService {
         announce(end);
         end
     }
+
+    fn report_start_failure(&self, project: &str, error: AppError) {
+        let compile = self.next_id.fetch_add(1, Ordering::Relaxed);
+        let event = |state| {
+            CompileEvent::State(CompileStateChanged {
+                project: project.into(),
+                compile,
+                state,
+                elapsed_ms: 0,
+            })
+        };
+        (self.sink)(event(CompileState::Running));
+        (self.sink)(CompileEvent::Diagnostics(CompileDiagnostics {
+            project: project.into(),
+            compile,
+            items: vec![Diagnostic {
+                severity: Severity::Error,
+                file: None,
+                line: None,
+                message: error.detail,
+                excerpt: None,
+            }],
+        }));
+        (self.sink)(event(CompileState::Failed));
+    }
+}
+
+fn publish_pdf(run: &Run) -> bool {
+    let Some(workspace) = &run.workspace else {
+        return run.output.pdf.is_file();
+    };
+    let from = workspace.path().join(run.output.pdf.file_name().unwrap());
+    if std::fs::copy(&from, &run.output.pdf).is_err() {
+        return false;
+    }
+    for extension in ["synctex.gz", "synctex"] {
+        let map = from.with_extension(extension);
+        if map.is_file() {
+            let _ = std::fs::copy(map, run.output.pdf.with_extension(extension));
+        }
+    }
+    true
+}
+
+fn sync_source(session: &Session, name: &str) -> Option<RelPath> {
+    if name.is_empty() {
+        return None;
+    }
+    let path = dunce::canonicalize(session.root.join(name)).ok()?;
+    let file = RelPath::new(path.strip_prefix(&session.root).ok()?.to_str()?).ok()?;
+    (classify(&file) == FileKind::Tex
+        && !tinteiro_core::project::is_ignored(&file)
+        && path.is_file())
+    .then_some(file)
 }
 
 fn read_source(session: &Session, rel: &RelPath) -> Option<String> {
@@ -306,22 +545,18 @@ fn attach_source(session: &Session, item: &mut Diagnostic) {
 }
 
 fn pdf_path(out_dir: &std::path::Path, main: &RelPath) -> PathBuf {
-    out_dir.join(format!("{}.pdf", main.file_name().trim_end_matches(".tex")))
+    out_dir.join(std::path::Path::new(main.file_name()).with_extension("pdf"))
 }
 
 fn read_lines(source: impl Read + Send + 'static, lines: Sender<String>) {
     std::thread::spawn(move || {
         let mut reader = BufReader::new(source);
         let mut bytes = Vec::new();
-        // Engines may print Latin-1, so decode lossily instead of failing on a line.
         while reader
             .read_until(b'\n', &mut bytes)
             .is_ok_and(|read| read > 0)
         {
-            if lines
-                .send(String::from_utf8_lossy(&bytes).into_owned())
-                .is_err()
-            {
+            if lines.send(decode_tex(&bytes).into_owned()).is_err() {
                 break;
             }
             bytes.clear();

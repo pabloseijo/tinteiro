@@ -113,15 +113,44 @@ pub struct JournalEntry {
 pub enum CompileState {
     Running,
     Succeeded,
+    Checked,
     Failed,
     Cancelled,
 }
 
-#[derive(Debug, Clone, Default, Deserialize, TS)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, TS)]
+#[serde(rename_all = "lowercase")]
+#[ts(export)]
+pub enum CompileEngine {
+    #[default]
+    Tectonic,
+    PdfLaTeX,
+    XeLaTeX,
+    LuaLaTeX,
+}
+
+#[derive(Debug, Clone, Deserialize, TS)]
+#[serde(default)]
 #[ts(export)]
 pub struct CompileOptions {
     /// Path to the engine from the settings; the engine is searched for when it is empty.
     pub engine_path: Option<String>,
+    pub engine: CompileEngine,
+    pub draft: bool,
+    pub halt_on_error: bool,
+    pub scratch: bool,
+}
+
+impl Default for CompileOptions {
+    fn default() -> Self {
+        Self {
+            engine_path: None,
+            engine: CompileEngine::Tectonic,
+            draft: false,
+            halt_on_error: true,
+            scratch: false,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]

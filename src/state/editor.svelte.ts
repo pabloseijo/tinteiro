@@ -1,6 +1,9 @@
-import { Transaction, type EditorState, type Text } from "@codemirror/state";
+import { StateEffect, Transaction, type EditorState, type Text } from "@codemirror/state";
 import { SvelteMap } from "svelte/reactivity";
 import { createEditorState, setFoldLines } from "../editor/setup";
+import { latexCompletion } from "../editor/completion";
+import { figurePreview } from "../editor/figurePreview";
+import { spellingExtension } from "../editor/spelling";
 import { t } from "../i18n/index.svelte";
 import type { FileContent } from "../ipc/bindings/FileContent";
 import type { FsChanged } from "../ipc/bindings/FsChanged";
@@ -11,6 +14,7 @@ import { latexFolds } from "../ipc/editor";
 import { createFile, readFile, writeFile } from "../ipc/files";
 import { discardJournal, journalWrite, recoverJournal } from "../ipc/journal";
 import { cancelDialog, confirmAction, showError } from "./feedback.svelte";
+import { projectIndex } from "./index.svelte";
 
 const autosaveKey = "tinteiro.autosave";
 function readAutosave(): boolean {
@@ -50,6 +54,7 @@ export class Buffer {
   scroll = { left: 0, top: 0 };
   publishFolds?: (lines: [number, number][]) => void;
   private saved: Text | null;
+  private docVersion = $state(0);
   private revision: string | null;
   private journalled: Text | null = null;
   private queue = Promise.resolve();
@@ -65,7 +70,7 @@ export class Buffer {
     disk: FileContent | null,
   ) {
     this.readOnly = disk?.read_only ?? false;
-    this.state = createEditorState(disk?.text ?? "", isLatex(path), this.readOnly);
+    this.state = this.createState(disk?.text ?? "");
     this.saved = disk ? this.state.doc : null;
     this.revision = disk?.revision ?? null;
     this.journalTimer = setInterval(() => {
@@ -80,10 +85,40 @@ export class Buffer {
     return this.path.split("/").at(-1) ?? this.path;
   }
 
+  private createState(text: string): EditorState {
+    const source = /\.(tex|ltx|sty|cls)$/i.test(this.path)
+      ? latexCompletion(() => {
+          const index = projectIndex(this.project);
+          return {
+            labels: index?.data?.labels ?? [],
+            bibliography: index?.data?.bibliography ?? [],
+            tex: index?.files.tex ?? [],
+            graphics: index?.files.graphics ?? [],
+          };
+        })
+      : undefined;
+    const state = createEditorState(text, isLatex(this.path), this.readOnly, source);
+    if (!/\.(tex|ltx)$/i.test(this.path)) return state;
+    return state.update({
+      effects: StateEffect.appendConfig.of([
+        spellingExtension(this.project),
+        figurePreview(this.project),
+      ]),
+    }).state;
+  }
+
+  /** Tracks document edits without making cursor movement trigger index work. */
+  get indexText(): Text {
+    void this.docVersion;
+    return this.state.doc;
+  }
+
   update(state: EditorState): void {
     const changed = state.doc !== this.state.doc;
     this.state = state;
     if (!changed) return;
+    this.docVersion++;
+    editor.contentChanges++;
     this.dirty = !this.saved?.eq(state.doc);
     this.scheduleSave();
     this.scheduleFolds();
@@ -143,7 +178,7 @@ export class Buffer {
 
   save(): Promise<boolean> {
     return this.run(async () => {
-      if (!this.dirty || this.conflict !== undefined) return;
+      if (projectWrite || !this.dirty || this.conflict !== undefined) return;
       await this.write();
     });
   }
@@ -168,6 +203,7 @@ export class Buffer {
     this.dirty = !this.state.doc.eq(doc);
     this.journalled = null;
     this.conflict = undefined;
+    if (!editorSettings.autosave) editor.contentChanges++;
     if (this.dirty) await this.writeJournal();
   }
 
@@ -180,9 +216,10 @@ export class Buffer {
       }).state;
     } else {
       this.readOnly = disk.read_only;
-      this.state = createEditorState(disk.text, isLatex(this.path), this.readOnly);
+      this.state = this.createState(disk.text);
     }
     this.saved = this.state.doc;
+    this.docVersion++;
     this.revision = disk.revision;
     this.dirty = false;
     this.conflict = undefined;
@@ -190,13 +227,23 @@ export class Buffer {
     this.scheduleFolds(0);
   }
 
-  changed(): Promise<boolean> {
+  changed(checkText = false): Promise<boolean> {
     return this.run(async () => {
       const disk = await readDisk(this.project, this.path);
-      if (disk?.revision === this.revision && this.conflict === undefined) return;
+      if (
+        disk &&
+        disk.revision === this.revision &&
+        this.conflict === undefined &&
+        (!checkText || disk.text === this.saved?.toString())
+      )
+        return;
       if (this.dirty || !disk) this.conflict = disk;
       else this.load(disk);
     });
+  }
+
+  settled(): Promise<void> {
+    return this.queue;
   }
 
   private async resolve(operation: () => Promise<void>): Promise<void> {
@@ -286,15 +333,65 @@ async function readDisk(id: string, path: RelPath): Promise<FileContent | null> 
 }
 
 export const buffers = new SvelteMap<RelPath, Buffer>();
-export const editor = $state<{ active: RelPath | null; recovery: JournalEntry[] }>({
+export const editor = $state<{
+  active: RelPath | null;
+  recovery: JournalEntry[];
+  contentChanges: number;
+}>({
   active: null,
   recovery: [],
+  contentChanges: 0,
 });
 let project: string | null = null;
 let generation = 0;
 let ready: Promise<void> = Promise.resolve();
 let selection = 0;
 let closing: Promise<boolean> | undefined;
+let projectWrite: Promise<void> | undefined;
+
+export async function editProjectFiles(
+  id: string,
+  operation: (protectedFiles: RelPath[]) => Promise<RelPath[]>,
+): Promise<RelPath[]> {
+  if (
+    project !== id ||
+    closing ||
+    projectWrite ||
+    [...buffers.values()].some((buffer) => buffer.locked)
+  ) {
+    throw { message_key: "editor.pendingOperation" };
+  }
+  const open = [...buffers.values()];
+  for (const buffer of open) buffer.locked = true;
+  const edit = (async () => {
+    try {
+      await Promise.all([ready, ...open.map((buffer) => buffer.settled())]);
+      const protectedFiles = [
+        ...open
+          .filter((buffer) => buffer.dirty || buffer.conflict !== undefined)
+          .map(({ path }) => path),
+        ...editor.recovery.map(({ rel }) => rel),
+      ];
+      const files = await operation(protectedFiles);
+      if (files.length) editor.contentChanges++;
+      return files;
+    } finally {
+      await Promise.all(
+        open.filter((buffer) => !buffer.dirty).map((buffer) => buffer.changed(true)),
+      );
+      for (const buffer of open) {
+        buffer.locked = false;
+        buffer.scheduleSave();
+      }
+      projectWrite = undefined;
+    }
+  })();
+  projectWrite = edit.then(
+    () => undefined,
+    () => undefined,
+  );
+  return edit;
+}
 
 export function startEditor(id: string): void {
   for (const buffer of buffers.values()) buffer.dispose();
@@ -319,18 +416,23 @@ export function openBuffer(entry: TreeEntry): Promise<boolean> {
 
 /** Opens a source file and optionally jumps to a one-based diagnostic line. */
 export async function openSource(path: RelPath, line: number | null = null): Promise<boolean> {
-  if (closing || !project) return false;
+  if (closing || projectWrite || !project) return false;
   const id = project;
   const mine = generation;
   const intent = ++selection;
   await ready;
-  if (closing || mine !== generation || editor.recovery.some(({ rel }) => rel === path))
+  if (
+    closing ||
+    projectWrite ||
+    mine !== generation ||
+    editor.recovery.some(({ rel }) => rel === path)
+  )
     return false;
   try {
     let buffer = buffers.get(path);
     if (!buffer) {
       const disk = await readFile(id, path);
-      if (closing || mine !== generation) return false;
+      if (closing || projectWrite || mine !== generation) return false;
       buffer = buffers.get(path);
       if (!buffer) {
         buffer = new Buffer(id, path, disk);
@@ -362,6 +464,7 @@ function removeBuffer(buffer: Buffer): void {
 
 /** Writes every modified file. False when some stayed modified (a conflict, a failed write). */
 export async function saveAll(): Promise<boolean> {
+  if (projectWrite) await projectWrite;
   await Promise.all([...buffers.values()].map((buffer) => buffer.save()));
   return [...buffers.values()].every((buffer) => !buffer.dirty);
 }
@@ -391,6 +494,7 @@ export function closeForFileOperation(path: RelPath): boolean {
   const within = (rel: RelPath) => rel === path || rel.startsWith(path + "/");
   const affected = [...buffers.values()].filter((buffer) => within(buffer.path));
   if (
+    projectWrite ||
     affected.some((buffer) => buffer.dirty || buffer.locked) ||
     editor.recovery.some((entry) => within(entry.rel))
   ) {
@@ -403,6 +507,7 @@ export function closeForFileOperation(path: RelPath): boolean {
 
 /** Flushes dirty buffers to the journal before the project or window closes. */
 export function stopEditor(): Promise<boolean> {
+  if (projectWrite) return projectWrite.then(stopEditor);
   if (closing) return closing;
   const open = [...buffers.values()];
   for (const buffer of open) buffer.locked = true;
@@ -435,7 +540,7 @@ export function filesChanged(event: FsChanged): void {
 }
 
 export async function recoverBuffer(entry: JournalEntry, restore: boolean): Promise<void> {
-  if (!project || closing) return;
+  if (!project || closing || projectWrite) return;
   const id = project;
   const mine = generation;
   try {

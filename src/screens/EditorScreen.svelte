@@ -1,16 +1,30 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { t } from "../i18n/index.svelte";
+  import { synctexForward, synctexInverse } from "../ipc/compile";
   import { layout, loadLayout, saveLayout, setSidebar, setSplit } from "../state/layout.svelte";
   import {
     build,
     compileShortcut,
     recompile,
+    saveCompileSettings,
+    scheduleCompile,
     startCompile,
     stopCompile,
   } from "../state/compile.svelte";
+  import { buffers, editor, openSource } from "../state/editor.svelte";
+  import { showError } from "../state/feedback.svelte";
+  import {
+    clearProjectIndex,
+    projectIndex,
+    projectIndexFiles,
+    refreshProjectIndex,
+  } from "../state/index.svelte";
   import { closePdf, loadPdf, pdf } from "../state/pdf.svelte";
   import { closeProject, session } from "../state/session.svelte";
+  import { startSpelling } from "../state/spelling.svelte";
   import LogPanel from "../compile/LogPanel.svelte";
+  import CompileSettings from "../compile/CompileSettings.svelte";
   import PdfViewer from "../pdf/PdfViewer.svelte";
   import AppMenu from "../ui/AppMenu.svelte";
   import Badge from "../ui/Badge.svelte";
@@ -19,13 +33,21 @@
   import Splitter from "../ui/Splitter.svelte";
   import EditorPane from "../editor/EditorPane.svelte";
   import FileTree from "./FileTree.svelte";
+  import ProjectOutline from "./ProjectOutline.svelte";
+  import ProjectSearch from "./ProjectSearch.svelte";
 
   // Rendered only while a project is open, so the snapshot is always there.
   const project = $derived(session.project!);
   const projectId = $derived(project.id);
+  const indexFiles = $derived(projectIndexFiles(project));
 
   let body: HTMLElement;
   let work: HTMLElement;
+  let viewer = $state<PdfViewer>();
+  let search = $state<ProjectSearch>();
+  let searchOpen = $state(false);
+  let jumpRequest = 0;
+  let previousEdits = untrack(() => editor.contentChanges);
   let logChoice = $state<boolean | null>(null);
   const logsOpen = $derived(logChoice ?? build.state === "failed");
   const errors = $derived(build.diagnostics.filter(({ severity }) => severity === "error").length);
@@ -34,12 +56,27 @@
   $effect(() => saveLayout(projectId));
   $effect(() => startCompile(projectId));
   $effect(() => {
+    const id = projectId;
+    return untrack(() => startSpelling(id));
+  });
+  $effect(() => saveCompileSettings(projectId));
+  $effect(() => {
+    const edits = editor.contentChanges;
+    const id = projectId;
+    if (edits !== previousEdits) untrack(() => scheduleCompile(id));
+    previousEdits = edits;
+  });
+  $effect(() => {
+    const id = projectId;
+    return () => clearProjectIndex(id);
+  });
+  $effect(() => refreshProjectIndex(projectId, indexFiles, buffers.values()));
+  $effect(() => {
     void projectId;
     return closePdf;
   });
   $effect(() => {
-    if (build.state === "succeeded" && build.compile !== null)
-      void loadPdf(projectId, build.compile);
+    if (build.published !== null) void loadPdf(projectId, build.published);
   });
 
   $effect(() => {
@@ -53,9 +90,77 @@
   const seconds = $derived(
     build.elapsedMs === null ? "" : `${(build.elapsedMs / 1000).toFixed(1)} s`,
   );
+
+  function stillCurrent(id: string, compile: number, request: number): boolean {
+    return (
+      session.project?.id === id && pdf.current?.compile === compile && request === jumpRequest
+    );
+  }
+
+  async function goToPdf(): Promise<void> {
+    const id = projectId;
+    const compile = pdf.current?.compile;
+    const file = editor.active;
+    const state = file && buffers.get(file)?.state;
+    if (compile === undefined || !file || !state) return;
+    const request = ++jumpRequest;
+    const line = state.doc.lineAt(state.selection.main.head).number;
+    try {
+      const areas = await synctexForward(id, compile, file, line);
+      if (!stillCurrent(id, compile, request) || editor.active !== file) return;
+      if (!areas.length) {
+        showError({ message_key: "sync.noMatch" });
+        return;
+      }
+      logChoice = false;
+      viewer?.jumpTo(areas, compile);
+    } catch (error) {
+      if (stillCurrent(id, compile, request)) showError(error);
+    }
+  }
+
+  async function goToSource(page: number, x: number, y: number): Promise<void> {
+    const id = projectId;
+    const compile = pdf.current?.compile;
+    if (compile === undefined) return;
+    const request = ++jumpRequest;
+    try {
+      const source = await synctexInverse(id, compile, page, x, y);
+      if (!stillCurrent(id, compile, request)) return;
+      if (source) await openSource(source.file, source.line);
+      else showError({ message_key: "sync.noMatch" });
+    } catch (error) {
+      if (stillCurrent(id, compile, request)) showError(error);
+    }
+  }
+
+  function shortcuts(event: KeyboardEvent): void {
+    if (
+      (event.ctrlKey || event.metaKey) &&
+      event.shiftKey &&
+      !event.altKey &&
+      event.code === "KeyF"
+    ) {
+      event.preventDefault();
+      searchOpen = true;
+      search?.focus();
+      return;
+    }
+    if (
+      (event.ctrlKey || event.metaKey) &&
+      event.altKey &&
+      !event.shiftKey &&
+      event.code === "KeyJ"
+    ) {
+      event.preventDefault();
+      void goToPdf();
+    } else {
+      compileShortcut(event);
+    }
+  }
 </script>
 
-<svelte:window onkeydown={compileShortcut} />
+<svelte:window onkeydown={shortcuts} />
 
 <div class="screen">
   <header>
@@ -65,6 +170,7 @@
       <strong>{project.name}</strong>
       {#if project.main_file}<Badge>{project.main_file}</Badge>{/if}
     </div>
+    <CompileSettings />
     {#if finished}
       <span class="result {build.state}">{t(`compile.${finished}`)} {seconds}</span>
     {/if}
@@ -84,7 +190,7 @@
     {#if running}
       <Button onclick={stopCompile}>{t("compile.stop")}</Button>
     {:else}
-      <Button variant="primary" onclick={recompile}>{t("compile.run")}</Button>
+      <Button variant="primary" onclick={() => recompile()}>{t("compile.run")}</Button>
     {/if}
   </header>
   <div
@@ -92,8 +198,33 @@
     bind:this={body}
     style:grid-template-columns="44px {layout.sidebar}px 4px minmax(0, 1fr)"
   >
-    <nav><IconButton icon="files" label={t("tree.title")} active /></nav>
-    <aside><FileTree /></aside>
+    <nav>
+      <IconButton
+        icon="files"
+        label={t("tree.title")}
+        active={!searchOpen}
+        onclick={() => (searchOpen = false)}
+      />
+      <IconButton
+        icon="search"
+        label={t("projectSearch.title")}
+        active={searchOpen}
+        onclick={() => (searchOpen = !searchOpen)}
+      />
+    </nav>
+    <aside>
+      <div class="sidebar" class:shown={!searchOpen}>
+        <FileTree />
+        {#key projectId}
+          <ProjectOutline outline={projectIndex(projectId)?.data?.outline} />
+        {/key}
+      </div>
+      <div class="sidebar" class:shown={searchOpen}>
+        {#key projectId}
+          <ProjectSearch project={projectId} visible={searchOpen} bind:this={search} />
+        {/key}
+      </div>
+    </aside>
     <Splitter
       label={t("splitter.sidebar")}
       onmove={(x) => setSidebar(x - body.getBoundingClientRect().left - 44)}
@@ -104,16 +235,36 @@
       style:grid-template-columns="minmax(0, {layout.split}fr) 4px minmax(0, {1 - layout.split}fr)"
     >
       <EditorPane />
-      <Splitter
-        label={t("splitter.pdf")}
-        onmove={(x) => {
-          const box = work.getBoundingClientRect();
-          setSplit((x - box.left) / box.width);
-        }}
-      />
-      <section class="pdf">
-        <div class="preview" class:covered={logsOpen} inert={logsOpen}>
-          {#if pdf.current}<PdfViewer />{:else}<p>{t("pdf.empty")}</p>{/if}
+      <div class="pdf-divider">
+        <Splitter
+          label={t("splitter.pdf")}
+          onmove={(x) => {
+            const box = work.getBoundingClientRect();
+            setSplit((x - box.left) / box.width);
+          }}
+        />
+        {#if pdf.current}
+          <div class="sync-actions">
+            {#if editor.active}
+              <IconButton icon="chevronRight" label={t("sync.toPdf")} onclick={goToPdf} />
+            {/if}
+            <IconButton
+              icon="chevronLeft"
+              label={t("sync.toSource")}
+              onclick={() => viewer?.sourceAtCenter()}
+            />
+          </div>
+        {/if}
+      </div>
+      <section class="pdf" class:with-logs={logsOpen && pdf.current}>
+        <div
+          class="preview"
+          class:covered={logsOpen && !pdf.current}
+          inert={logsOpen && !pdf.current}
+        >
+          {#if pdf.current}<PdfViewer bind:this={viewer} onsource={goToSource} />{:else}<p>
+              {t("pdf.empty")}
+            </p>{/if}
         </div>
         {#if logsOpen}
           <div class="log-panel"><LogPanel /></div>
@@ -171,6 +322,18 @@
     background: var(--panel);
   }
 
+  .sidebar {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+  }
+
+  .sidebar.shown {
+    display: flex;
+  }
+
   .pdf {
     position: relative;
     min-width: 0;
@@ -178,6 +341,28 @@
     overflow: hidden;
     background: var(--panel);
     color: var(--text-faint);
+  }
+
+  .pdf.with-logs {
+    display: grid;
+    grid-template-rows: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .pdf-divider {
+    position: relative;
+    display: flex;
+    z-index: 1;
+  }
+
+  .sync-actions {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: grid;
+    background: var(--panel);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
   }
 
   p {
@@ -195,6 +380,12 @@
   .log-panel {
     position: absolute;
     inset: 0;
+  }
+
+  .with-logs .log-panel {
+    position: static;
+    min-height: 0;
+    border-top: 1px solid var(--border-strong);
   }
 
   .logs {

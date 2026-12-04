@@ -4,15 +4,17 @@ use std::fs;
 use std::path::Path;
 use std::sync::Arc;
 
+use tinteiro_core::index::ProjectIndex;
 use tinteiro_core::paths::RelPath;
 use tinteiro_core::project::{FileKind, classify, find_root_documents};
 
+use super::index::IndexDraft;
 use super::store::ProjectStore;
 use super::{now_seconds, short_hash};
 use crate::adapters::watcher;
 use crate::error::{AppError, AppResult, ErrorCode};
 use crate::model::{FsChanged, ProjectSnapshot, ProjectSummary};
-use crate::session::{Session, Sessions};
+use crate::session::{Session, Sessions, lock};
 use crate::tree;
 
 /// Where change events go. The application sends them to the window; tests collect them.
@@ -105,6 +107,17 @@ impl ProjectService {
         self.sessions.remove(id);
     }
 
+    pub fn get_index(
+        &self,
+        id: &str,
+        files: Vec<RelPath>,
+        drafts: Vec<IndexDraft>,
+    ) -> AppResult<ProjectIndex> {
+        let session = self.sessions.get(id)?;
+        let result = lock(&session.index).get(&session, files, drafts);
+        Ok(result)
+    }
+
     pub fn forget(&self, path: &str) -> AppResult<()> {
         self.store.remove(path)
     }
@@ -144,6 +157,12 @@ impl ProjectService {
             };
             let changes = session.changes_from(&paths);
             if !changes.is_empty() {
+                {
+                    let mut index = lock(&session.index);
+                    for change in &changes {
+                        index.invalidate(&change.rel);
+                    }
+                }
                 sink(FsChanged {
                     project: project.clone(),
                     changes,

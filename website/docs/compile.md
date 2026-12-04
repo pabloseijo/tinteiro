@@ -4,7 +4,16 @@ title: "Compile and read the log"
 
 ## Recompile
 
-Use **Recompile** or **Ctrl+Enter** (**⌘Enter** on macOS). Tinteiro saves the open files before starting Tectonic. Use the stop button to cancel an active compilation.
+Use **Recompile** or **Ctrl+Enter** (**⌘Enter** on macOS). Tinteiro saves the open files before starting the selected engine. Use the stop button to cancel an active compilation. The last successful PDF remains visible after a failed or cancelled run.
+
+## Compilation settings
+
+Open the settings beside **Recompile**. Each project remembers its own settings. Tectonic is the default. To use pdfLaTeX, XeLaTeX or LuaLaTeX, install a TeX distribution with `latexmk` and make it available on `PATH`. Tinteiro runs `latexmk` without project configuration scripts or shell escape.
+
+- **Draft** checks the document and shows diagnostics while keeping the current PDF.
+- **Stop at the first error** ends the run at its first error. Turn it off to collect more diagnostics in one run.
+- **Recompile automatically when idle** waits for a pause in editing. With autosave off, save any pending changes first.
+- **Recompile from scratch** discards temporary build files. The last successful PDF stays available while the new build runs.
 
 ## Compiler errors {#compiler-errors}
 

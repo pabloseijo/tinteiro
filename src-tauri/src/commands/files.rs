@@ -4,6 +4,7 @@ use tinteiro_core::paths::RelPath;
 
 use crate::error::AppResult;
 use crate::model::{FileContent, Revision, TreeEntry};
+use crate::services::search::{SearchPreview, SearchQuery};
 use crate::state::AppState;
 
 #[tauri::command]
@@ -33,6 +34,25 @@ pub async fn write_file(
     expected_revision: Revision,
 ) -> AppResult<Revision> {
     state.files.write(&id, &rel, &text, &expected_revision)
+}
+
+#[tauri::command]
+pub async fn preview_project_search(
+    state: State<'_, AppState>,
+    id: String,
+    query: SearchQuery,
+) -> AppResult<SearchPreview> {
+    state.files.preview_search(&id, &query)
+}
+
+#[tauri::command]
+pub async fn apply_project_search(
+    state: State<'_, AppState>,
+    id: String,
+    preview: Option<u32>,
+    protected: Vec<RelPath>,
+) -> AppResult<Vec<RelPath>> {
+    state.files.apply_search(&id, preview, &protected)
 }
 
 #[tauri::command]

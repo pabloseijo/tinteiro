@@ -1,0 +1,12 @@
+\documentclass{article}
+\title{Preamble words are not counted}
+\begin{document}
+% Expected: 11 words. Before the first section 3, "One" 6, "Two" 2.
+Opening three words.
+\section{One}
+Body of \textbf{one} $x + y$ \cite{key}.
+\input{chapters/inner}
+\subsection{Two}
+Last.
+\end{document}
+Words after the end are not counted.

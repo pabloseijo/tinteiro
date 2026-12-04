@@ -246,18 +246,59 @@ The Windows x64 release build produced NSIS and MSI installers. The installed NS
 
 ## Phase 2: daily parity with Overleaf → release 0.2.0
 
-Before starting Phase 2, a planning session reviews this section against what Phase 1 taught, and details its tasks to the same level as Phase 1.
+Phase 1 established a per-compilation PDF and output directory, a project sandbox, and click-through diagnostics. Phase 2 reuses these in the editor and keeps the app's local workflow. It starts with navigation, then adds a project index before features that consume the index. Packages and engines used by the compiler remain separate from searchable source files.
 
-- [ ] **M10 · SyncTeX**: core reader with fixtures, and both directions. A double click on the PDF goes to the source line; the splitter arrow or a shortcut goes to the PDF and highlights the area.
-- [ ] **M11 · Project index and outline**: `index` core module, `IndexService` with per-file updates, and the outline panel following `\input` order.
-- [ ] **M12 · Autocompletion**: commands; `\ref`, `\cref`, `\eqref` and `\label` keys; `\cite` from `.bib` with author, year and title; `\includegraphics` files; `\input` and `\include` files.
-- [ ] **M13 · Project search and replace**: regex, case and whole-word options, preview, replace all with an undo snapshot.
-- [ ] **M14 · Compile modes and latexmk**: draft, halt on first error, auto-compile on idle (on or off); the `Latexmk` engine (pdfLaTeX, XeLaTeX, LuaLaTeX) with the TeX-log parser; recompile from scratch (clears the build folder).
-- [ ] **M15 · Spell check (es, gl, en)**: skip commands, math, citation keys and labels; project dictionary in `.tinteiro/dictionary.txt`. **Stop and ask the maintainer before bundling dictionaries:** check the licences of the Hunspell dictionaries for Galician and Spanish first, and propose download-on-demand if bundling is not allowed.
-- [ ] **M16 · Word count**: total and per section, from the menu.
-- [ ] **M17 · Figure hover preview**: hovering over `\includegraphics{…}` shows the image or the first page of the PDF figure.
-- [ ] **M17A · Writing tools**: insert images, tables and symbols from source-preserving commands with snippets and preview. Add editor navigation and accessible-PDF recipes to the portal. Exercise the examples against the supported engines.
-- [ ] **R0.2 · Release 0.2.0**
+### [x] M10 · SyncTeX (`feature/synctex`)
+
+- Read the Tectonic SyncTeX output for the compilation shown by the PDF preview. Cache the map with that compilation and accept source paths inside the project only.
+- Reuse CodeMirror's source jump for double clicks on the PDF and the reverse splitter action. Use the forward splitter action or Ctrl/Cmd+Alt+J to highlight the source line on the PDF while keeping the zoom.
+- Acceptance: compile a multi-file project, jump from an included paragraph to its second PDF page at 150% zoom, then double-click a different paragraph to open the corresponding source line. Verify a missing mapping and a recompile leave usable editor and preview state. Cover decoding, geometry and input filtering with a real engine fixture and a small format check.
+
+Verified in the Windows desktop app with a real two-page Tectonic compilation. Both splitter actions, the shortcut, and a double click located the included source or its PDF text at 150%. The viewer held its position on recompile, accepted the new map, and rejected the previous compilation ID. An unused source file reported that no match was available.
+
+### [x] M11 · Project index and outline (`feature/project-index`)
+
+- Reuse the LaTeX lexer to index headings, labels, citation uses, graphic paths and literal includes. Build the outline in the main document's source order, following project-relative `\input` and `\include` links and stopping cycles.
+- Cache the parsed entries per file and revision in the project session. Refresh a changed file's entry from disk or an unsaved editor buffer. Keep the outline in a collapsible pane under the file tree and open the correct file and line when selected.
+- Acceptance: open a project with an include order different from its alphabetical file order. Verify the order and click through to an included heading. Edit that heading without saving, then save and change a different file externally. The outline reflects both changes, and changing the main file replaces the outline.
+
+Verified in the packaged Windows app. A heading opened the included file at line 2. The outline followed document order, reflected an edit before save, and refreshed after an external edit that kept the file size and modification time. Changing the main file replaced the outline. The static traversal shows each source file once, including when a file is reused or an include cycle is present.
+
+### [x] M12 · Autocompletion (`feature/latex-autocomplete`)
+
+- Show standard LaTeX commands and context-specific suggestions for `\ref`, `\cref`, `\eqref`, `\label`, `\cite`, `\includegraphics`, `\input` and `\include`.
+- Share the live project index with the editor. Add cached BibTeX metadata with author, year and title and recover valid entries during incomplete edits.
+- Acceptance: insert a command, label, citation and path from the editor. Update a label and BibTeX entry without saving and rename an image externally. The suggestions should reflect all three edits.
+
+Verified in the packaged Windows app with the outline collapsed. The menu inserted a command, a cross-reference, a citation and both source and image paths. It displayed citation author, year and title. An unsaved label, an unsaved bibliography entry and an image renamed outside the app all appeared in the suggestions.
+
+### [x] M13 · Project search and replace (`codex/project-search`)
+
+- Search saved editable text with case, whole-word and regular expression options, and jump to a matching file and line.
+- Preview capture substitutions, replace all matches from that preview and undo the last batch from a single snapshot within the open project. Compare file contents before replacing or restoring and protect unsaved editor buffers.
+- Verified in the packaged Windows app with a multi-file regex replacement and byte-for-byte undo, including an open editor, an external edit and an unsaved draft. An integration test holds the second file open without delete sharing and verifies that the first write rolls back.
+- Audit regressions cover whole-word regex alternatives and byte-for-byte preservation of captures with mixed line endings.
+
+### [x] M14 · Compile modes and latexmk (`codex/compile-modes`)
+
+- Keep Tectonic as the default. Add engine choices for pdfLaTeX, XeLaTeX and LuaLaTeX via `latexmk`, with TeX diagnostics and SyncTeX. Persist draft, halt on error and automatic recompilation per project.
+- Compile drafts without replacing the displayed PDF. Recompile from scratch with a fresh build directory. Retain the last successful PDF during failed and cancelled runs and show diagnostics alongside it.
+- Ran the integration suite with Tectonic and all three real TeX Live engines on Windows, including paths with spaces and accents. Verified draft, linked errors, a clean rebuild, automatic recompilation with and without autosave, and cancellation in the packaged app.
+
+### Remaining Phase 2 milestones
+
+- [x] **M15 · Spell check (es, gl, en)**: skip commands, math, citation keys and labels; project dictionary in `.tinteiro/dictionary.txt`. **Stop and ask the maintainer before bundling dictionaries:** check the licences of the Hunspell dictionaries for Galician and Spanish first, and propose download-on-demand if bundling is not allowed.
+  - Licences checked: en_US (SCOWL, BSD-style), es_ES (GPL 3, LGPL 3 or MPL 1.1; distributed under the MPL 1.1) and gl_ES (GPL 3, aggregated as a separate data file). The maintainer chose to bundle all three: `npm run bundle` fetches them pinned and SHA-256-checked, and an imported `.aff`/`.dic` pair replaces the bundled one for its language.
+  - Ran on Windows with the LibreOffice en_US, es_ES and gl_ES dictionaries: one misspelling found per language, with `\label`, `\cite` and math skipped. In the app, a Spanish file marked only the misspelt word.
+- [x] **M16 · Word count**: total and per section, from the menu.
+  - The project index counts the words of the document body while it walks the includes, so the count and the outline share one traversal and spell checking skips the same text. Each section counts its own text; the dialog also lists the words before the first section. Captions and footnotes are not reported separately. `tests/projects/wordcount` checks 11 words, 6 and 2 per section, in a core test and in the app.
+- [x] **M17 · Figure hover preview**: hovering over `\includegraphics{…}` shows the image or the first page of the PDF figure.
+  - The figure is looked up from the project root among the project graphics, as written or with `.pdf`, `.png`, `.jpg` or `.jpeg`; `\graphicspath` is not followed. Images show as they are and PDF figures show their first page through pdf.js, 320 px wide. Checked in the app with a PNG and a PDF figure under `figuras ñ`.
+- [x] **M17A · Writing tools**: insert images, tables and symbols from source-preserving commands with snippets and preview. Add editor navigation and accessible-PDF recipes to the portal. Exercise the examples against the supported engines. _Done: **Insert** in the editor toolbar adds a table, a figure from the project's images (adding `graphicx` to the file's preamble when missing) or a symbol (wrapped in `$…$` outside math), with the selection as caption and Tab stops. The inserted output and the `alt` key compile with the bundled Tectonic. `\DocumentMetadata` tagging does not: that LaTeX is from 2021, so the recipe points to LuaLaTeX from TeX Live 2025, not verified here because no TeX Live is installed._
+- [x] **R0.2 · Release 0.2.0**
+  - Prepared version 0.2.0, release notes, changelog and lockfiles; passed `npm run check:all`; built Windows NSIS/MSI bundles and passed the installed-app CDP smoke test (version 0.2.0, bundled Spanish spell check, PDF compile, word count, Insert table, figure hover preview).
+
+Acceptance for the remaining milestones follows the normal project workflow. M15 checks the three dictionaries while skipping commands and math. M16 checks whole-document and per-section counts against a fixture. M17 moves from an image path to its visible preview. M17A inserts compilable snippets at the selection and preserves surrounding LaTeX. R0.2 repeats the installed-app smoke test and updates the portal.
 
 ## Phase 3: history and comfort → release 0.3.0
 
@@ -304,4 +345,4 @@ These follow the local release. Each starts with a product decision, an architec
 
 ## Blocked
 
-Nothing yet. Format: date, milestone, what was tried, what is needed.
+Nothing currently blocked.
