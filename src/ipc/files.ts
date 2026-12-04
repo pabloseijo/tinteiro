@@ -4,6 +4,8 @@ import type { FileContent } from "./bindings/FileContent";
 import type { FsChanged } from "./bindings/FsChanged";
 import type { RelPath } from "./bindings/RelPath";
 import type { Revision } from "./bindings/Revision";
+import type { SearchPreview } from "./bindings/SearchPreview";
+import type { SearchQuery } from "./bindings/SearchQuery";
 import type { TreeEntry } from "./bindings/TreeEntry";
 
 export function readFile(id: string, rel: RelPath): Promise<FileContent> {
@@ -26,6 +28,18 @@ export function writeFile(
 
 export function createFile(id: string, rel: RelPath): Promise<TreeEntry> {
   return invoke("create_file", { id, rel });
+}
+
+export function previewProjectSearch(id: string, query: SearchQuery): Promise<SearchPreview> {
+  return invoke("preview_project_search", { id, query });
+}
+
+export function applyProjectSearch(
+  id: string,
+  preview: number | null,
+  protectedFiles: RelPath[],
+): Promise<RelPath[]> {
+  return invoke("apply_project_search", { id, preview, protected: protectedFiles });
 }
 
 export function createDir(id: string, rel: RelPath): Promise<TreeEntry> {

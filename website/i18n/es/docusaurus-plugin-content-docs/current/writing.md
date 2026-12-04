@@ -26,3 +26,11 @@ B & 18 \\
 ## Completar órdenes y referencias del proyecto
 
 Las compilaciones de desarrollo posteriores a la 0.1.0 sugieren órdenes LaTeX al escribir. Pulsa **Ctrl+Espacio** para abrir las sugerencias, usa las flechas para seleccionar una y **Intro** para insertarla. Dentro de `\ref{…}`, `\cref{…}`, `\eqref{…}` y `\label{…}` se sugieren etiquetas del proyecto. `\cite{…}` ofrece claves de los archivos `.bib`, con el autor y el año junto a cada clave y el título en la sugerencia seleccionada. `\includegraphics{…}` sugiere imágenes y PDF. `\input{…}` y `\include{…}` sugieren rutas de archivos fuente.
+
+## Buscar y sustituir en todo el proyecto
+
+Abre **Buscar en el proyecto** en la barra lateral o pulsa **Ctrl+Mayús+F** (**⌘+Mayús+F** en macOS). La búsqueda usa los archivos de texto editables guardados. Selecciona un resultado para abrir su archivo en la línea indicada. Puedes distinguir mayúsculas, buscar palabras completas o activar las expresiones regulares.
+
+Activa **Sustituir**, introduce el nuevo texto y selecciona **Vista previa**. Con expresiones regulares, `$1` inserta el primer grupo capturado. Por ejemplo, `Nota (\d+)` con `Apunte $1` cambia `Nota 12` por `Apunte 12`. Revisa los cambios y pulsa **Sustituir todo**. Guarda primero las ediciones pendientes de los archivos afectados. Si un archivo cambió en disco después de la vista previa, repite la búsqueda.
+
+**Deshacer la última sustitución** restaura todos los archivos de la operación mientras el proyecto siga abierto. Si uno de ellos cambió después de la sustitución, se detiene antes de escribir.

@@ -11,6 +11,7 @@ use tempfile::TempDir;
 use tinteiro_app::error::ErrorCode;
 use tinteiro_app::model::{ChangeKind, FsChanged, ProjectSnapshot};
 use tinteiro_app::services::projects::EventSink;
+use tinteiro_app::services::search::SearchQuery;
 use tinteiro_app::state::{AppDirs, AppState};
 use tinteiro_core::paths::RelPath;
 
@@ -87,6 +88,216 @@ fn names(dir: &Path) -> Vec<String> {
         .collect();
     names.sort();
     names
+}
+
+fn replacement(query: &str, replacement: &str) -> SearchQuery {
+    SearchQuery {
+        query: query.into(),
+        replacement: Some(replacement.into()),
+        regex: true,
+        case_sensitive: false,
+        whole_word: true,
+    }
+}
+
+#[test]
+fn project_search_previews_regex_groups_and_restores_exact_bytes_in_one_undo() {
+    let fx = Fixture::new();
+    fx.put("main.tex", "Note 12\r\nnotebook 5\nNOTE 34\r\nñnote 45\n");
+    fx.put("sections/ñ.tex", "note 9\n");
+    fx.put("data.csv", "note 7");
+    fx.put("data.dat", b"note 6\x00");
+    fx.put("photo.png", "note 6");
+    fx.put(".hidden/source.tex", "note 8");
+    fx.put("legacy.tex", b"note 3 \xff");
+    let project = fx.open();
+    let preview = fx
+        .app
+        .files
+        .preview_search(&project.id, &replacement(r"note (\d+)", "Ref $1"))
+        .unwrap();
+    assert_eq!((preview.total, preview.files, preview.changes), (4, 3, 4));
+    assert!(
+        preview
+            .matches
+            .iter()
+            .any(|entry| entry.file == rel("main.tex")
+                && entry.line == 3
+                && entry.after.as_deref() == Some("Ref 34"))
+    );
+    assert_eq!(
+        fs::read(fx.folder.join("sections/ñ.tex")).unwrap(),
+        b"note 9\n"
+    );
+    let updated = fx
+        .app
+        .files
+        .apply_search(&project.id, Some(preview.id), &[])
+        .unwrap();
+    assert_eq!(updated.len(), 3);
+    assert_eq!(
+        fs::read(fx.folder.join("main.tex")).unwrap(),
+        "Ref 12\r\nnotebook 5\nRef 34\r\nñnote 45\n".as_bytes()
+    );
+    assert_eq!(fs::read(fx.folder.join("data.dat")).unwrap(), b"note 6\x00");
+    assert_eq!(
+        fx.app.files.apply_search(&project.id, None, &[]).unwrap(),
+        updated
+    );
+    assert_eq!(
+        fs::read(fx.folder.join("main.tex")).unwrap(),
+        "Note 12\r\nnotebook 5\nNOTE 34\r\nñnote 45\n".as_bytes()
+    );
+    assert_eq!(
+        fs::read(fx.folder.join("sections/ñ.tex")).unwrap(),
+        b"note 9\n"
+    );
+    assert_eq!(fs::read(fx.folder.join("data.csv")).unwrap(), b"note 7");
+}
+
+#[test]
+fn project_replacement_and_undo_reject_stale_contents_before_writing_other_files() {
+    let fx = Fixture::new();
+    fx.put("a.tex", "red");
+    fx.put("b.tex", "red");
+    let project = fx.open();
+    let query = replacement("red", "new");
+    let preview = fx.app.files.preview_search(&project.id, &query).unwrap();
+    let old = fs::metadata(fx.folder.join("b.tex"))
+        .unwrap()
+        .modified()
+        .unwrap();
+    fx.put("b.tex", "tan");
+    fs::File::options()
+        .write(true)
+        .open(fx.folder.join("b.tex"))
+        .unwrap()
+        .set_modified(old)
+        .unwrap();
+    let stale = fx
+        .app
+        .files
+        .apply_search(&project.id, Some(preview.id), &[])
+        .unwrap_err();
+    assert_eq!(stale.message_key, "projectSearch.stale");
+    assert_eq!(fs::read(fx.folder.join("a.tex")).unwrap(), b"red");
+    let next = fx
+        .app
+        .files
+        .preview_search(&project.id, &replacement("red|tan", "new"))
+        .unwrap();
+    fx.app
+        .files
+        .apply_search(&project.id, Some(next.id), &[])
+        .unwrap();
+    fx.put("b.tex", "own");
+    assert_eq!(
+        fx.app
+            .files
+            .apply_search(&project.id, None, &[])
+            .unwrap_err()
+            .message_key,
+        "projectSearch.stale"
+    );
+    assert_eq!(fs::read(fx.folder.join("a.tex")).unwrap(), b"new");
+    assert_eq!(fs::read(fx.folder.join("b.tex")).unwrap(), b"own");
+}
+
+#[test]
+fn project_search_honours_case_literal_text_and_pending_editor_changes() {
+    let fx = Fixture::new();
+    fx.put("a.tex", "$x $X $xx");
+    let project = fx.open();
+    let query = SearchQuery {
+        case_sensitive: true,
+        regex: false,
+        ..replacement("$x", "$1")
+    };
+    let preview = fx.app.files.preview_search(&project.id, &query).unwrap();
+    assert_eq!(preview.total, 1);
+    assert_eq!(preview.matches[0].after.as_deref(), Some("$1"));
+    let blocked = fx
+        .app
+        .files
+        .apply_search(&project.id, Some(preview.id), &[rel("a.tex")])
+        .unwrap_err();
+    assert_eq!(blocked.message_key, "projectSearch.unsaved");
+    assert_eq!(fs::read(fx.folder.join("a.tex")).unwrap(), b"$x $X $xx");
+    fx.app
+        .files
+        .apply_search(&project.id, Some(preview.id), &[])
+        .unwrap();
+    assert_eq!(fs::read(fx.folder.join("a.tex")).unwrap(), b"$1 $X $xx");
+}
+
+#[cfg(windows)]
+#[test]
+fn project_search_rolls_back_earlier_writes_after_a_sharing_violation() {
+    use std::os::windows::fs::OpenOptionsExt;
+
+    let fx = Fixture::new();
+    fx.put("a.tex", "red\r\n");
+    fx.put("b.tex", "red\n");
+    let project = fx.open();
+    let preview = fx
+        .app
+        .files
+        .preview_search(&project.id, &replacement("red", "new"))
+        .unwrap();
+    let second = fs::File::options()
+        .read(true)
+        .share_mode(1)
+        .open(fx.folder.join("b.tex"))
+        .unwrap();
+    let failure = fx
+        .app
+        .files
+        .apply_search(&project.id, Some(preview.id), &[])
+        .unwrap_err();
+    assert_eq!(failure.code, ErrorCode::Io);
+    assert!(failure.detail.starts_with("b.tex:"));
+    assert_eq!(fs::read(fx.folder.join("a.tex")).unwrap(), b"red\r\n");
+    assert_eq!(fs::read(fx.folder.join("b.tex")).unwrap(), b"red\n");
+    drop(second);
+    assert_eq!(
+        fx.app
+            .files
+            .apply_search(&project.id, Some(preview.id), &[])
+            .unwrap()
+            .len(),
+        2
+    );
+}
+
+#[test]
+fn project_search_caps_display_without_limiting_replacements_and_invalidates_old_previews() {
+    let fx = Fixture::new();
+    fx.put("a.tex", "red\n".repeat(205));
+    let project = fx.open();
+    let query = replacement("red", "new");
+    let preview = fx.app.files.preview_search(&project.id, &query).unwrap();
+    assert_eq!((preview.total, preview.matches.len()), (205, 200));
+    let error = fx
+        .app
+        .files
+        .preview_search(&project.id, &replacement("(", "new"))
+        .unwrap_err();
+    assert_eq!(error.message_key, "projectSearch.invalidRegex");
+    assert!(
+        fx.app
+            .files
+            .apply_search(&project.id, Some(preview.id), &[])
+            .is_err()
+    );
+    let valid = fx.app.files.preview_search(&project.id, &query).unwrap();
+    fx.app
+        .files
+        .apply_search(&project.id, Some(valid.id), &[])
+        .unwrap();
+    assert_eq!(
+        fs::read_to_string(fx.folder.join("a.tex")).unwrap(),
+        "new\n".repeat(205)
+    );
 }
 
 #[test]

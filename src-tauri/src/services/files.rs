@@ -11,6 +11,7 @@ use tinteiro_core::paths::RelPath;
 use tinteiro_core::text::{LineEnding, to_lf};
 
 use super::journal::JournalService;
+use super::search::{SearchPreview, SearchQuery};
 use super::store::ProjectStore;
 use crate::adapters::atomic::write_atomic_checked;
 use crate::adapters::trash::move_to_trash;
@@ -67,6 +68,24 @@ impl FileService {
     pub fn read_binary(&self, project: &str, rel: &RelPath) -> AppResult<Vec<u8>> {
         let session = self.sessions.get(project)?;
         Ok(fs::read(session.resolve_existing(rel)?)?)
+    }
+
+    pub fn preview_search(&self, project: &str, query: &SearchQuery) -> AppResult<SearchPreview> {
+        let session = self.sessions.get(project)?;
+        lock(&session.search).preview(&session, query)
+    }
+
+    pub fn apply_search(
+        &self,
+        project: &str,
+        preview: Option<u32>,
+        protected: &[RelPath],
+    ) -> AppResult<Vec<RelPath>> {
+        let session = self.sessions.get(project)?;
+        let result = lock(&session.search).apply(&session, preview, protected);
+        // These writes bypass the watcher, including when a failed batch was rolled back.
+        lock(&session.index).clear();
+        result
     }
 
     /// Replaces the file with `text` if it is still at `expected`. The file keeps the line

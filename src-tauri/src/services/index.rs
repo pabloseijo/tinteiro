@@ -51,6 +51,10 @@ pub struct IndexService {
 }
 
 impl IndexService {
+    pub fn clear(&mut self) {
+        self.cached.clear();
+    }
+
     pub fn invalidate(&mut self, file: &RelPath) {
         self.cached.remove(file);
     }

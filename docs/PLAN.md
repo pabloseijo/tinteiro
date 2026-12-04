@@ -272,9 +272,14 @@ Verified in the packaged Windows app. A heading opened the included file at line
 
 Verified in the packaged Windows app with the outline collapsed. The menu inserted a command, a cross-reference, a citation and both source and image paths. It displayed citation author, year and title. An unsaved label, an unsaved bibliography entry and an image renamed outside the app all appeared in the suggestions.
 
+### [x] M13 · Project search and replace (`codex/project-search`)
+
+- Search saved editable text with case, whole-word and regular expression options, and jump to a matching file and line.
+- Preview capture substitutions, replace all matches from that preview and undo the last batch from a single snapshot within the open project. Compare file contents before replacing or restoring and protect unsaved editor buffers.
+- Verified in the packaged Windows app with a multi-file regex replacement and byte-for-byte undo, including an open editor, an external edit and an unsaved draft. An integration test holds the second file open without delete sharing and verifies that the first write rolls back.
+
 ### Remaining Phase 2 milestones
 
-- [ ] **M13 · Project search and replace**: regex, case and whole-word options, preview, replace all with an undo snapshot.
 - [ ] **M14 · Compile modes and latexmk**: draft, halt on first error, auto-compile on idle (on or off); the `Latexmk` engine (pdfLaTeX, XeLaTeX, LuaLaTeX) with the TeX-log parser; recompile from scratch (clears the build folder).
 - [ ] **M15 · Spell check (es, gl, en)**: skip commands, math, citation keys and labels; project dictionary in `.tinteiro/dictionary.txt`. **Stop and ask the maintainer before bundling dictionaries:** check the licences of the Hunspell dictionaries for Galician and Spanish first, and propose download-on-demand if bundling is not allowed.
 - [ ] **M16 · Word count**: total and per section, from the menu.
@@ -282,7 +287,7 @@ Verified in the packaged Windows app with the outline collapsed. The menu insert
 - [ ] **M17A · Writing tools**: insert images, tables and symbols from source-preserving commands with snippets and preview. Add editor navigation and accessible-PDF recipes to the portal. Exercise the examples against the supported engines.
 - [ ] **R0.2 · Release 0.2.0**
 
-Acceptance for the remaining milestones follows the normal project workflow. M11 updates the outline after editing an included file. M12 reflects edited citation keys, labels and image paths. M13 previews regex replacements and restores all touched files from one snapshot. M14 exercises each installed engine and keeps the last PDF after a failed or cancelled run. M15 checks the three dictionaries while skipping commands and math. M16 checks whole-document and per-section counts against a fixture. M17 moves from an image path to its visible preview. M17A inserts compilable snippets at the selection and preserves surrounding LaTeX. R0.2 repeats the installed-app smoke test and updates the portal.
+Acceptance for the remaining milestones follows the normal project workflow. M14 exercises each installed engine and keeps the last PDF after a failed or cancelled run. M15 checks the three dictionaries while skipping commands and math. M16 checks whole-document and per-section counts against a fixture. M17 moves from an image path to its visible preview. M17A inserts compilable snippets at the selection and preserves surrounding LaTeX. R0.2 repeats the installed-app smoke test and updates the portal.
 
 ## Phase 3: history and comfort → release 0.3.0
 
