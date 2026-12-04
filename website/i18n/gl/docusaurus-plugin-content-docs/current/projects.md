@@ -12,4 +12,4 @@ Usa a árbore para crear, renomear, mover ou enviar ficheiros ao lixo do sistema
 
 ## Navegar polo esquema do documento
 
-As compilacións de desenvolvemento posteriores á 0.1.0 amosan o **Esquema do documento** baixo a árbore de ficheiros. Escolle un título para abrir o seu ficheiro na liña correspondente. O esquema parte do ficheiro principal, segue as rutas literais de `\input` e `\include` na orde en que aparecen e actualízase ao editar, mesmo antes de gardar. As inclusións que se calculan mediante macros de LaTeX resólvense durante a compilación e quedan fóra do esquema.
+As compilacións de desenvolvemento posteriores á 0.1.0 amosan o **Esquema do documento** baixo a árbore de ficheiros. Escolle un título para abrir o seu ficheiro na liña correspondente. O esquema parte do ficheiro principal, segue as rutas literais de `\input` e `\include` na orde en que aparecen e actualízase ao editar, mesmo antes de gardar. As inclusións que se calculan mediante macros de LaTeX resólvense durante a compilación e quedan fóra do esquema. Se un ficheiro se inclúe varias veces, o esquema amósao na primeira aparición.

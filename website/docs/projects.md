@@ -12,4 +12,4 @@ Use the tree to create, rename, move or send files to the system trash. Keep ima
 
 ## Navigate the document outline
 
-Development builds after 0.1.0 show **Document outline** below the file tree. Select a heading to open its source file at that line. The outline starts from the main file and follows literal `\input` and `\include` paths in source order. It updates as you edit, including before you save. Includes computed by LaTeX macros are resolved by the compiler and are outside the static outline.
+Development builds after 0.1.0 show **Document outline** below the file tree. Select a heading to open its source file at that line. The outline starts from the main file and follows literal `\input` and `\include` paths in source order. It updates as you edit, including before you save. Includes computed by LaTeX macros are resolved by the compiler and are outside the static outline. If a file is included more than once, the outline lists it at its first occurrence.
