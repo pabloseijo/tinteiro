@@ -291,7 +291,8 @@ Verified in the packaged Windows app with the outline collapsed. The menu insert
   - Licences checked: en_US (SCOWL, BSD-style), es_ES (GPL 3, LGPL 3 or MPL 1.1; distributed under the MPL 1.1) and gl_ES (GPL 3, aggregated as a separate data file). The maintainer chose to bundle all three: `npm run bundle` fetches them pinned and SHA-256-checked, and an imported `.aff`/`.dic` pair replaces the bundled one for its language.
   - Ran on Windows with the LibreOffice en_US, es_ES and gl_ES dictionaries: one misspelling found per language, with `\label`, `\cite` and math skipped. In the app, a Spanish file marked only the misspelt word.
 - [ ] **M16 · Word count**: total and per section, from the menu.
-- [ ] **M17 · Figure hover preview**: hovering over `\includegraphics{…}` shows the image or the first page of the PDF figure.
+- [x] **M17 · Figure hover preview**: hovering over `\includegraphics{…}` shows the image or the first page of the PDF figure.
+  - The figure is looked up from the project root among the project graphics, as written or with `.pdf`, `.png`, `.jpg` or `.jpeg`; `\graphicspath` is not followed. Images show as they are and PDF figures show their first page through pdf.js, 320 px wide. Checked in the app with a PNG and a PDF figure under `figuras ñ`.
 - [ ] **M17A · Writing tools**: insert images, tables and symbols from source-preserving commands with snippets and preview. Add editor navigation and accessible-PDF recipes to the portal. Exercise the examples against the supported engines.
 - [ ] **R0.2 · Release 0.2.0**
 
