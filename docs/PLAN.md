@@ -322,4 +322,4 @@ These follow the local release. Each starts with a product decision, an architec
 
 ## Blocked
 
-Nothing yet. Format: date, milestone, what was tried, what is needed.
+- 2026-12-04 · M11: The local app and documentation checks passed, but GitHub Actions did not report required checks for PR #15 after a branch update and reopening the PR. Integration and documentation publication depend on the required checks running on the PR head.
