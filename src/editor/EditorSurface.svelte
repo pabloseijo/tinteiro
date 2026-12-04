@@ -2,11 +2,15 @@
   import { ChangeSet, EditorState } from "@codemirror/state";
   import { foldedRanges, unfoldEffect } from "@codemirror/language";
   import { openSearchPanel } from "@codemirror/search";
-  import { EditorView } from "@codemirror/view";
+  import { EditorView, closeHoverTooltips } from "@codemirror/view";
   import { onMount, untrack } from "svelte";
   import { t, type Key } from "../i18n/index.svelte";
+  import { spellCheck } from "../ipc/editor";
   import { build } from "../state/compile.svelte";
   import type { Buffer } from "../state/editor.svelte";
+  import { showError } from "../state/feedback.svelte";
+  import { spell } from "../state/spelling.svelte";
+  import { setMisspellings } from "./spelling";
   import { editing, editingExtensions, phrases, setFoldLines } from "./setup";
 
   import { markersFor, setCompileMarkers } from "./compileGutter";
@@ -108,6 +112,33 @@
     if (target) untrack(() => refreshMarkers(target, diagnostics));
   });
 
+  $effect(() => {
+    const target = view;
+    if (!target || !/\.(tex|ltx)$/i.test(buffer.path)) return;
+    const doc = buffer.indexText;
+    const language = spell.language;
+    void spell.revision;
+    untrack(() => target.dispatch({ effects: [setMisspellings.of([]), closeHoverTooltips] }));
+    if (!language || !spell.available || spell.project !== buffer.project) {
+      return;
+    }
+    let active = true;
+    const timer = setTimeout(() => {
+      void spellCheck(buffer.project, language, doc.toString())
+        .then((items) => {
+          if (active && target.state.doc === doc)
+            target.dispatch({ effects: setMisspellings.of(items) });
+        })
+        .catch((error: unknown) => {
+          if (active) showError(error);
+        });
+    }, 350);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  });
+
   function refreshMarkers(target: EditorView, diagnostics: typeof build.diagnostics) {
     target.dispatch({ effects: setCompileMarkers.of(markersFor(target.state.doc, diagnostics)) });
   }
@@ -142,6 +173,29 @@
 <div class="host" bind:this={host}></div>
 
 <style>
+  :global(.cm-misspelling) {
+    text-decoration: underline wavy var(--error);
+    text-underline-offset: 3px;
+  }
+
+  :global(.cm-spelling-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 5px;
+  }
+  :global(.cm-spelling-actions button) {
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    background: var(--editor);
+    color: var(--text);
+    padding: 4px 7px;
+    font: inherit;
+    cursor: pointer;
+  }
+  :global(.cm-spelling-actions button:hover) {
+    background: var(--accent-soft);
+  }
   :global(.cm-compile-gutter .compile-marker) {
     display: inline-block;
     min-width: 13px;

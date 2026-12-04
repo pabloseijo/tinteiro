@@ -22,6 +22,7 @@
   } from "../state/index.svelte";
   import { closePdf, loadPdf, pdf } from "../state/pdf.svelte";
   import { closeProject, session } from "../state/session.svelte";
+  import { startSpelling } from "../state/spelling.svelte";
   import LogPanel from "../compile/LogPanel.svelte";
   import CompileSettings from "../compile/CompileSettings.svelte";
   import PdfViewer from "../pdf/PdfViewer.svelte";
@@ -54,6 +55,10 @@
   $effect(() => loadLayout(projectId));
   $effect(() => saveLayout(projectId));
   $effect(() => startCompile(projectId));
+  $effect(() => {
+    const id = projectId;
+    return untrack(() => startSpelling(id));
+  });
   $effect(() => saveCompileSettings(projectId));
   $effect(() => {
     const edits = editor.contentChanges;

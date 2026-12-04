@@ -34,3 +34,11 @@ Abre **Buscar en el proyecto** en la barra lateral o pulsa **Ctrl+Mayús+F** (**
 Activa **Sustituir**, introduce el nuevo texto y selecciona **Vista previa**. Con expresiones regulares, `$1` inserta el primer grupo capturado. Por ejemplo, `Nota (\d+)` con `Apunte $1` cambia `Nota 12` por `Apunte 12`. Revisa los cambios y pulsa **Sustituir todo**. Guarda primero las ediciones pendientes de los archivos afectados. Si un archivo cambió en disco después de la vista previa, repite la búsqueda.
 
 **Deshacer la última sustitución** restaura todos los archivos de la operación mientras el proyecto siga abierto. Si uno de ellos cambió después de la sustitución, se detiene antes de escribir.
+
+## Corrección ortográfica
+
+Abre **Ortografía** en la barra del editor de LaTeX y elige español, gallego o inglés. Pulsa **Importar diccionario** y selecciona un archivo Hunspell `.aff` en UTF-8 que tenga su `.dic` correspondiente en la misma carpeta. El diccionario importado funciona sin conexión. Cada proyecto recuerda el idioma elegido.
+
+Pasa el puntero por una palabra subrayada para ver sugerencias o añadirla a `.tinteiro/dictionary.txt`. Esa lista pertenece al proyecto. El corrector omite las órdenes LaTeX, las fórmulas, las claves de cita, las etiquetas, los comentarios y el texto literal.
+
+Puedes consultar los diccionarios de [RLA-ES para español](https://github.com/LibreOffice/dictionaries/blob/79195b017e6d70151337856c59e7d13d311d6630/es/LICENSE.md), [Proxecto Trasno para gallego](https://github.com/LibreOffice/dictionaries/blob/79195b017e6d70151337856c59e7d13d311d6630/gl/README) y [SCOWL para inglés](https://github.com/LibreOffice/dictionaries/blob/79195b017e6d70151337856c59e7d13d311d6630/en/README_en_US.txt).

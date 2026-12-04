@@ -34,3 +34,11 @@ Open **Find in project** in the sidebar or press **Ctrl+Shift+F** (**⌘+Shift+F
 Turn on **Replace**, enter the new text and select **Preview**. In regular expression mode, `$1` inserts the first captured group. For example, `Note (\d+)` with replacement `Remark $1` changes `Note 12` to `Remark 12`. Review the changes, then select **Replace all**. Save pending edits in affected files first. If a file changed on disk after the preview, run the search again.
 
 **Undo last replacement** restores the whole batch while the project stays open. It stops before writing if a file in the batch has changed since the replacement.
+
+## Spell checking
+
+In a LaTeX file, open **Spelling** in the editor toolbar and choose English, Spanish or Galician. Use **Import dictionary** to select a UTF-8 Hunspell `.aff` file with its matching `.dic` file in the same folder. The imported dictionary works offline. Your language choice is saved per project.
+
+Move over an underlined word to see suggested replacements or add it to `.tinteiro/dictionary.txt`. This word list belongs to the project. The checker skips LaTeX commands, math, citation keys, labels, comments and verbatim text.
+
+Example dictionary sources are [SCOWL English](https://github.com/LibreOffice/dictionaries/blob/79195b017e6d70151337856c59e7d13d311d6630/en/README_en_US.txt), [RLA-ES Spanish](https://github.com/LibreOffice/dictionaries/blob/79195b017e6d70151337856c59e7d13d311d6630/es/LICENSE.md) and [Proxecto Trasno Galician](https://github.com/LibreOffice/dictionaries/blob/79195b017e6d70151337856c59e7d13d311d6630/gl/README).

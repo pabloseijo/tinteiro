@@ -287,7 +287,9 @@ Verified in the packaged Windows app with the outline collapsed. The menu insert
 
 ### Remaining Phase 2 milestones
 
-- [ ] **M15 · Spell check (es, gl, en)**: skip commands, math, citation keys and labels; project dictionary in `.tinteiro/dictionary.txt`. **Stop and ask the maintainer before bundling dictionaries:** check the licences of the Hunspell dictionaries for Galician and Spanish first, and propose download-on-demand if bundling is not allowed.
+- [x] **M15 · Spell check (es, gl, en)**: skip commands, math, citation keys and labels; project dictionary in `.tinteiro/dictionary.txt`. **Stop and ask the maintainer before bundling dictionaries:** check the licences of the Hunspell dictionaries for Galician and Spanish first, and propose download-on-demand if bundling is not allowed.
+  - Done without bundling: users import a Hunspell `.aff`/`.dic` pair per language, stored in the app data folder. Licences checked: en_US (SCOWL, BSD-style) and es_ES (GPL 3, LGPL 3 or MPL 1.1) could be bundled with notices; gl_ES is GPL 3 only. Bundling or download-on-demand waits for the maintainer.
+  - Ran on Windows with the LibreOffice en_US, es_ES and gl_ES dictionaries: one misspelling found per language, with `\label`, `\cite` and math skipped. In the app, a Spanish file marked only the misspelt word.
 - [ ] **M16 · Word count**: total and per section, from the menu.
 - [ ] **M17 · Figure hover preview**: hovering over `\includegraphics{…}` shows the image or the first page of the PDF figure.
 - [ ] **M17A · Writing tools**: insert images, tables and symbols from source-preserving commands with snippets and preview. Add editor navigation and accessible-PDF recipes to the portal. Exercise the examples against the supported engines.
