@@ -48,3 +48,15 @@ export function createFromTemplate(
 ): Promise<ProjectSnapshot> {
   return invoke("create_from_template", { templateId, destination });
 }
+
+export function exportPdf(id: string, compile: number, destination: string): Promise<void> {
+  return invoke("export_pdf", { id, compile, destination });
+}
+
+export function exportZip(id: string, destination: string): Promise<void> {
+  return invoke("export_zip", { id, destination });
+}
+
+export function importZip(zipPath: string, destination: string): Promise<ProjectSnapshot> {
+  return invoke("import_zip", { zipPath, destination });
+}

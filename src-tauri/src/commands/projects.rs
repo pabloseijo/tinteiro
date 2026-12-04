@@ -6,6 +6,7 @@ use tinteiro_core::paths::RelPath;
 
 use crate::error::AppResult;
 use crate::model::{ProjectSnapshot, ProjectSummary};
+use crate::services::archive;
 use crate::services::index::IndexDraft;
 use crate::services::templates::TemplateInfo;
 use crate::state::AppState;
@@ -66,5 +67,36 @@ pub async fn create_from_template(
     state
         .templates
         .populate(&template_id, Path::new(&destination))?;
+    state.projects.open(&destination)
+}
+
+#[tauri::command]
+pub async fn export_pdf(
+    state: State<'_, AppState>,
+    id: String,
+    compile: u32,
+    destination: String,
+) -> AppResult<()> {
+    let bytes = state.compile.read_pdf(&id, compile)?;
+    archive::export_bytes(Path::new(&destination), &bytes)
+}
+
+#[tauri::command]
+pub async fn export_zip(
+    state: State<'_, AppState>,
+    id: String,
+    destination: String,
+) -> AppResult<()> {
+    let root = state.projects.root(&id)?;
+    archive::export_zip(&root, Path::new(&destination))
+}
+
+#[tauri::command]
+pub async fn import_zip(
+    state: State<'_, AppState>,
+    zip_path: String,
+    destination: String,
+) -> AppResult<ProjectSnapshot> {
+    archive::import_zip(Path::new(&zip_path), Path::new(&destination))?;
     state.projects.open(&destination)
 }

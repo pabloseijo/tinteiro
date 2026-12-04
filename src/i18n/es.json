@@ -201,5 +201,8 @@
   "projects.folderName": "Nombre de carpeta (opcional si eliges una carpeta vacía)",
   "projects.folderNameHint": "mi-articulo",
   "projects.chooseLocation": "Elige una carpeta de destino",
-  "projects.browse": "Examinar…"
+  "projects.browse": "Examinar…",
+  "archive.downloadPdf": "Descargar PDF",
+  "archive.exportZip": "Exportar código (.zip)",
+  "archive.importZip": "Importar .zip"
 }

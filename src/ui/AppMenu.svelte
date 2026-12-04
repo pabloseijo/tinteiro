@@ -1,8 +1,11 @@
 <script lang="ts">
+  import { save } from "@tauri-apps/plugin-dialog";
   import { openUrl } from "@tauri-apps/plugin-opener";
   import { LANGUAGES, language, setLanguage, t } from "../i18n/index.svelte";
+  import { exportPdf, exportZip } from "../ipc/projects";
   import { editorSettings, toggleAutosave } from "../state/editor.svelte";
   import { projectIndex } from "../state/index.svelte";
+  import { pdf } from "../state/pdf.svelte";
   import { session } from "../state/session.svelte";
   import { showError } from "../state/feedback.svelte";
   import { readThemeSetting, setTheme, type ThemeSetting } from "../state/theme";
@@ -31,6 +34,35 @@ Hello from Tinteiro!
     );
   }
 
+  async function downloadPdf() {
+    const proj = session.project;
+    const current = pdf.current;
+    if (!proj || !current) return;
+    try {
+      const dest = await save({
+        defaultPath: `${proj.name}.pdf`,
+        filters: [{ name: "PDF", extensions: ["pdf"] }],
+      });
+      if (dest) await exportPdf(proj.id, current.compile, dest);
+    } catch (error) {
+      showError(error);
+    }
+  }
+
+  async function downloadZip() {
+    const proj = session.project;
+    if (!proj) return;
+    try {
+      const dest = await save({
+        defaultPath: `${proj.name}.zip`,
+        filters: [{ name: "ZIP", extensions: ["zip"] }],
+      });
+      if (dest) await exportZip(proj.id, dest);
+    } catch (error) {
+      showError(error);
+    }
+  }
+
   function open(event: MouseEvent) {
     const current = readThemeSetting();
     const themes: ThemeSetting[] = ["light", "dark", "system"];
@@ -45,6 +77,24 @@ Hello from Tinteiro!
                 label: t("words.title"),
                 icon: "fileText",
                 onclick: () => (wordsOpen = true),
+              } as const,
+            ]
+          : []),
+        ...(session.project
+          ? [
+              {
+                label: t("archive.exportZip"),
+                icon: "folder",
+                onclick: () => void downloadZip(),
+              } as const,
+            ]
+          : []),
+        ...(session.project && pdf.current
+          ? [
+              {
+                label: t("archive.downloadPdf"),
+                icon: "file",
+                onclick: () => void downloadPdf(),
               } as const,
             ]
           : []),

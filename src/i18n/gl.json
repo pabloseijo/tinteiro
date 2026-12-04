@@ -201,5 +201,8 @@
   "projects.folderName": "Nome do cartafol (opcional se escolles un cartafol baleiro)",
   "projects.folderNameHint": "meu-artigo",
   "projects.chooseLocation": "Escolle un cartafol de destino",
-  "projects.browse": "Examinar…"
+  "projects.browse": "Examinar…",
+  "archive.downloadPdf": "Descargar PDF",
+  "archive.exportZip": "Exportar código (.zip)",
+  "archive.importZip": "Importar .zip"
 }
