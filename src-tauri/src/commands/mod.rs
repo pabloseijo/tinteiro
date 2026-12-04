@@ -5,5 +5,6 @@ pub mod app;
 pub mod compile;
 pub mod editor;
 pub mod files;
+pub mod history;
 pub mod journal;
 pub mod projects;

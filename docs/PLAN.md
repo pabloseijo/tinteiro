@@ -304,7 +304,7 @@ Acceptance for the remaining milestones follows the normal project workflow. M15
 
 Phase 2 completed daily writing parity (SyncTeX, project index, outline, autocompletion, project search/replace, compile modes, offline spell check, word count, figure previews and writing tools). Phase 3 adds local version history, comparison, templates, zip/PDF export and Overleaf import, anchored local comments, a command palette with configurable shortcuts, and local project discovery. Everything remains local, atomic and minimal; any project-owned metadata lives exclusively under `<project>/.tinteiro/`.
 
-### [ ] M18 · History (`feature/history`)
+### [x] M18 · History (`feature/history`)
 
 - Core (`tinteiro-core::history`): pure snapshot manifests (`RelPath` to SHA-256 content hash) and line-based diffs using the `similar` crate (Apache-2.0). Unit tests cover unchanged files, added/removed/modified files and multi-hunk diffs.
 - Service (`HistoryService`, IPC `history_list`, `history_diff`, `history_restore`):
@@ -313,6 +313,7 @@ Phase 2 completed daily writing parity (SyncTeX, project index, outline, autocom
   - **No data loss:** always save a pre-restore snapshot of the current state (and refuse if an affected open buffer has unsaved edits) before writing restored files atomically.
 - Frontend: History panel accessible from the left rail and top bar, listing versions with timestamp/summary, per-file diff view, and Restore with confirmation.
 - **Acceptance:** in a non-git temp copy, edit and snapshot twice, inspect the diff, restore the first version, and verify the pre-restore state is preserved as a new snapshot; in a git repo copy, list commits and view a commit diff.
+- _Done: implemented `tinteiro-core::history` (`similar`), `HistoryService` (git CLI and `.tinteiro/history/` content-addressed snapshots with pre-restore safety snapshot), `HistoryPanel.svelte` in the sidebar rail, and `en`/`es`/`gl` translations. Verified both snapshot and git flows with integration tests (`history_service.rs`) and `npm run check:all`._
 
 ### [ ] M19 · Compare versions (`feature/compare-versions`)
 

@@ -33,6 +33,7 @@
   import Splitter from "../ui/Splitter.svelte";
   import EditorPane from "../editor/EditorPane.svelte";
   import FileTree from "./FileTree.svelte";
+  import HistoryPanel from "./HistoryPanel.svelte";
   import ProjectOutline from "./ProjectOutline.svelte";
   import ProjectSearch from "./ProjectSearch.svelte";
 
@@ -45,7 +46,7 @@
   let work: HTMLElement;
   let viewer = $state<PdfViewer>();
   let search = $state<ProjectSearch>();
-  let searchOpen = $state(false);
+  let sidebar = $state<"files" | "search" | "history">("files");
   let jumpRequest = 0;
   let previousEdits = untrack(() => editor.contentChanges);
   let logChoice = $state<boolean | null>(null);
@@ -142,7 +143,7 @@
       event.code === "KeyF"
     ) {
       event.preventDefault();
-      searchOpen = true;
+      sidebar = "search";
       search?.focus();
       return;
     }
@@ -202,26 +203,37 @@
       <IconButton
         icon="files"
         label={t("tree.title")}
-        active={!searchOpen}
-        onclick={() => (searchOpen = false)}
+        active={sidebar === "files"}
+        onclick={() => (sidebar = "files")}
       />
       <IconButton
         icon="search"
         label={t("projectSearch.title")}
-        active={searchOpen}
-        onclick={() => (searchOpen = !searchOpen)}
+        active={sidebar === "search"}
+        onclick={() => (sidebar = sidebar === "search" ? "files" : "search")}
+      />
+      <IconButton
+        icon="history"
+        label={t("history.title")}
+        active={sidebar === "history"}
+        onclick={() => (sidebar = sidebar === "history" ? "files" : "history")}
       />
     </nav>
     <aside>
-      <div class="sidebar" class:shown={!searchOpen}>
+      <div class="sidebar" class:shown={sidebar === "files"}>
         <FileTree />
         {#key projectId}
           <ProjectOutline outline={projectIndex(projectId)?.data?.outline} />
         {/key}
       </div>
-      <div class="sidebar" class:shown={searchOpen}>
+      <div class="sidebar" class:shown={sidebar === "search"}>
         {#key projectId}
-          <ProjectSearch project={projectId} visible={searchOpen} bind:this={search} />
+          <ProjectSearch project={projectId} visible={sidebar === "search"} bind:this={search} />
+        {/key}
+      </div>
+      <div class="sidebar" class:shown={sidebar === "history"}>
+        {#key projectId}
+          <HistoryPanel project={projectId} visible={sidebar === "history"} />
         {/key}
       </div>
     </aside>
