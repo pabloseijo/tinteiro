@@ -45,6 +45,12 @@ pub trait Compiler: Send + Sync {
     fn parse_at(&self, line: &str, _root: &Path) -> Option<Diagnostic> {
         self.parse(line)
     }
+    fn buffers_diagnostics(&self) -> bool {
+        false
+    }
+    fn starts_pass(&self, _line: &str) -> bool {
+        false
+    }
 }
 
 pub struct Tectonic {
@@ -126,6 +132,23 @@ impl Compiler for Latexmk {
 
     fn parse_at(&self, line: &str, root: &Path) -> Option<Diagnostic> {
         parse_tex_line(line, root)
+    }
+
+    fn buffers_diagnostics(&self) -> bool {
+        true
+    }
+
+    fn starts_pass(&self, line: &str) -> bool {
+        let rule = match self.engine {
+            CompileEngine::XeLaTeX => "xelatex",
+            CompileEngine::LuaLaTeX => "lualatex",
+            _ => "pdflatex",
+        };
+        line.strip_prefix("Run number ")
+            .and_then(|line| line.trim_end().split_once(" of rule '"))
+            .is_some_and(|(number, name)| {
+                number.parse::<u32>().is_ok() && name.strip_suffix('\'') == Some(rule)
+            })
     }
 }
 

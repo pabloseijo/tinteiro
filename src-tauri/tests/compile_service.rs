@@ -425,10 +425,12 @@ fn latexmk_builds_and_maps_errors_with_all_three_engines() {
             "die 'project configuration must not run';\n",
         )
         .unwrap();
-        let chapter = session.root.join("section.tex");
+        let included = RelPath::new("chapters/section.tex").unwrap();
+        fs::create_dir(session.root.join("chapters")).unwrap();
+        let chapter = session.root.join("chapters/section.tex");
         fs::write(
             session.root.join("main.tex"),
-            "\\documentclass{article}\n\\begin{document}\n\\input{section}\n\\end{document}\n",
+            "\\documentclass{article}\n\\begin{document}\n\\include{chapters/section}\n\\end{document}\n",
         )
         .unwrap();
         fs::write(&chapter, "Some text in the included file.\n").unwrap();
@@ -449,9 +451,15 @@ fn latexmk_builds_and_maps_errors_with_all_three_engines() {
         let pdf = fixture.service.read_pdf("p", successful).unwrap();
         assert!(pdf.starts_with(b"%PDF"));
         assert!(
+            fixture
+                .diagnostics()
+                .iter()
+                .all(|d| d.severity != Severity::Error)
+        );
+        assert!(
             !fixture
                 .service
-                .synctex_forward("p", successful, &RelPath::new("section.tex").unwrap(), 1)
+                .synctex_forward("p", successful, &included, 1)
                 .is_empty(),
             "no SyncTeX anchors for {engine:?}"
         );
@@ -494,7 +502,7 @@ fn latexmk_builds_and_maps_errors_with_all_three_engines() {
         for line in [2, 3] {
             assert!(
                 found.iter().any(|d| d.severity == Severity::Error
-                    && d.file.as_ref().is_some_and(|p| p.as_str() == "section.tex")
+                    && d.file.as_ref() == Some(&included)
                     && d.line == Some(line)),
                 "{engine:?} {found:?}"
             );
