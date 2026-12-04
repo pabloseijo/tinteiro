@@ -2,6 +2,8 @@
   import { openUrl } from "@tauri-apps/plugin-opener";
   import { LANGUAGES, language, setLanguage, t } from "../i18n/index.svelte";
   import { editorSettings, toggleAutosave } from "../state/editor.svelte";
+  import { projectIndex } from "../state/index.svelte";
+  import { session } from "../state/session.svelte";
   import { showError } from "../state/feedback.svelte";
   import { readThemeSetting, setTheme, type ThemeSetting } from "../state/theme";
   import Button from "./Button.svelte";
@@ -10,6 +12,11 @@
   import Menu, { below, type MenuItem } from "./Menu.svelte";
 
   let menu = $state<{ x: number; y: number; items: MenuItem[] } | null>(null);
+  let wordsOpen = $state(false);
+  const counted = $derived(session.project ? projectIndex(session.project.id)?.data : undefined);
+  const beforeSections = $derived(
+    counted ? counted.words - counted.outline.reduce((sum, section) => sum + section.words, 0) : 0,
+  );
   let guideOpen = $state(false);
   const docs = "https://pabloseijo.github.io/tinteiro/";
   const example = String.raw`\documentclass{article}
@@ -32,6 +39,15 @@ Hello from Tinteiro!
       items: [
         { label: t("help.docs"), icon: "book", onclick: openDocs },
         { label: t("help.offline"), icon: "fileText", onclick: () => (guideOpen = true) },
+        ...(counted
+          ? [
+              {
+                label: t("words.title"),
+                icon: "fileText",
+                onclick: () => (wordsOpen = true),
+              } as const,
+            ]
+          : []),
         "separator",
         ...themes.map((setting) => ({
           label: `${t("menu.theme")}: ${t(`theme.${setting}`)}`,
@@ -61,6 +77,31 @@ Hello from Tinteiro!
   <Menu {...menu} onclose={() => (menu = null)} />
 {/if}
 
+{#if wordsOpen && counted}
+  <Dialog title={t("words.title")} onclose={() => (wordsOpen = false)}>
+    <p>{t("words.total", { count: counted.words })}</p>
+    <table>
+      <tbody>
+        {#if beforeSections}
+          <tr>
+            <td>{t("words.before")}</td>
+            <td class="count">{beforeSections}</td>
+          </tr>
+        {/if}
+        {#each counted.outline as section, index (index)}
+          <tr>
+            <td style:padding-inline-start="{section.level * 12}px">{section.title}</td>
+            <td class="count">{section.words}</td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+    {#snippet actions()}
+      <Button onclick={() => (wordsOpen = false)}>{t("cm.close")}</Button>
+    {/snippet}
+  </Dialog>
+{/if}
+
 {#if guideOpen}
   <Dialog title={t("help.offline")} onclose={() => (guideOpen = false)}>
     <ol>
@@ -77,6 +118,21 @@ Hello from Tinteiro!
 {/if}
 
 <style>
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  td {
+    padding: 3px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .count {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+
   ol {
     margin: 0 0 12px;
     padding-inline-start: 20px;

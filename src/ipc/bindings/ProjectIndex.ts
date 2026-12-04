@@ -4,4 +4,8 @@ import type { IncludeReference } from "./IncludeReference";
 import type { IndexReference } from "./IndexReference";
 import type { OutlineEntry } from "./OutlineEntry";
 
-export type ProjectIndex = { outline: Array<OutlineEntry>, labels: Array<IndexReference>, citations: Array<IndexReference>, graphics: Array<IndexReference>, includes: Array<IncludeReference>, bibliography: Array<BibEntry>, };
+export type ProjectIndex = { outline: Array<OutlineEntry>, labels: Array<IndexReference>, citations: Array<IndexReference>, graphics: Array<IndexReference>, includes: Array<IncludeReference>, bibliography: Array<BibEntry>, 
+/**
+ * Words in the document body, following includes from the main file.
+ */
+words: number, };

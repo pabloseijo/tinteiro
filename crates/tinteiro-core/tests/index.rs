@@ -23,6 +23,27 @@ fn an_opening_bracket_in_a_short_heading_is_literal() {
     );
 }
 
+#[test]
+fn counts_words_per_section_through_includes_from_the_fixture() {
+    let root =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/projects/wordcount");
+    let read = |name: &str| std::fs::read_to_string(root.join(name)).unwrap();
+    let (main, inner) = (read("main.tex"), read("chapters/inner.tex"));
+    let index = index(
+        "main.tex",
+        &[("main.tex", &main), ("chapters/inner.tex", &inner)],
+    );
+    assert_eq!(index.words, 11);
+    assert_eq!(
+        index
+            .outline
+            .iter()
+            .map(|entry| (entry.title.as_str(), entry.words))
+            .collect::<Vec<_>>(),
+        [("One", 6), ("Two", 2)],
+    );
+}
+
 fn index(main: &str, sources: &[(&str, &str)]) -> ProjectIndex {
     let files = sources
         .iter()

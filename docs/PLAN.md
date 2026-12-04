@@ -290,7 +290,8 @@ Verified in the packaged Windows app with the outline collapsed. The menu insert
 - [x] **M15 · Spell check (es, gl, en)**: skip commands, math, citation keys and labels; project dictionary in `.tinteiro/dictionary.txt`. **Stop and ask the maintainer before bundling dictionaries:** check the licences of the Hunspell dictionaries for Galician and Spanish first, and propose download-on-demand if bundling is not allowed.
   - Licences checked: en_US (SCOWL, BSD-style), es_ES (GPL 3, LGPL 3 or MPL 1.1; distributed under the MPL 1.1) and gl_ES (GPL 3, aggregated as a separate data file). The maintainer chose to bundle all three: `npm run bundle` fetches them pinned and SHA-256-checked, and an imported `.aff`/`.dic` pair replaces the bundled one for its language.
   - Ran on Windows with the LibreOffice en_US, es_ES and gl_ES dictionaries: one misspelling found per language, with `\label`, `\cite` and math skipped. In the app, a Spanish file marked only the misspelt word.
-- [ ] **M16 · Word count**: total and per section, from the menu.
+- [x] **M16 · Word count**: total and per section, from the menu.
+  - The project index counts the words of the document body while it walks the includes, so the count and the outline share one traversal and spell checking skips the same text. Each section counts its own text; the dialog also lists the words before the first section. Captions and footnotes are not reported separately. `tests/projects/wordcount` checks 11 words, 6 and 2 per section, in a core test and in the app.
 - [ ] **M17 · Figure hover preview**: hovering over `\includegraphics{…}` shows the image or the first page of the PDF figure.
 - [ ] **M17A · Writing tools**: insert images, tables and symbols from source-preserving commands with snippets and preview. Add editor navigation and accessible-PDF recipes to the portal. Exercise the examples against the supported engines.
 - [ ] **R0.2 · Release 0.2.0**

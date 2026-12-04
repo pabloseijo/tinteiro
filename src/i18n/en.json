@@ -169,5 +169,8 @@
   "compile.emptyLog": "No log output yet.",
   "compile.bundleTitle": "Set up LaTeX",
   "compile.bundleMessage": "Tectonic may need to download its TeX support files on first use. Later builds can reuse the local cache.",
-  "compile.bundleContinue": "Continue and compile"
+  "compile.bundleContinue": "Continue and compile",
+  "words.title": "Word count",
+  "words.total": "{count} words in the document, without the preamble, commands, math, references or comments. Each section counts its own text, not its subsections.",
+  "words.before": "Before the first section"
 }
