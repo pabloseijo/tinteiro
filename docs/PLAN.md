@@ -264,11 +264,13 @@ Verified in the Windows desktop app with a real two-page Tectonic compilation. B
 
 Verified in the packaged Windows app. A heading opened the included file at line 2. The outline followed document order, reflected an edit before save, and refreshed after an external edit that kept the file size and modification time. Changing the main file replaced the outline. The static traversal shows each source file once, including when a file is reused or an include cycle is present.
 
-### [ ] M12 · Autocompletion (`feature/latex-autocomplete`)
+### [x] M12 · Autocompletion (`feature/latex-autocomplete`)
 
 - Show standard LaTeX commands and context-specific suggestions for `\ref`, `\cref`, `\eqref`, `\label`, `\cite`, `\includegraphics`, `\input` and `\include`.
 - Share the live project index with the editor. Add cached BibTeX metadata with author, year and title and recover valid entries during incomplete edits.
 - Acceptance: insert a command, label, citation and path from the editor. Update a label and BibTeX entry without saving and rename an image externally. The suggestions should reflect all three edits.
+
+Verified in the packaged Windows app with the outline collapsed. The menu inserted a command, a cross-reference, a citation and both source and image paths. It displayed citation author, year and title. An unsaved label, an unsaved bibliography entry and an image renamed outside the app all appeared in the suggestions.
 
 ### Remaining Phase 2 milestones
 
