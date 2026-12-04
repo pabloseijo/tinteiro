@@ -1,4 +1,9 @@
-import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
+import {
+  autocompletion,
+  closeBrackets,
+  closeBracketsKeymap,
+  type CompletionSource,
+} from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import {
   HighlightStyle,
@@ -157,6 +162,16 @@ const theme = EditorView.theme({
   },
   ".cm-activeLineGutter, .cm-foldPlaceholder": { backgroundColor: "var(--bg)" },
   ".cm-panels, .cm-panel": { backgroundColor: "var(--panel)", color: "var(--text)" },
+  ".cm-tooltip": {
+    backgroundColor: "var(--editor)",
+    color: "var(--text)",
+    borderColor: "var(--border-strong)",
+  },
+  ".cm-tooltip-autocomplete > ul > li[aria-selected]": {
+    backgroundColor: "var(--accent-soft)",
+    color: "var(--text)",
+  },
+  ".cm-completionDetail": { color: "var(--text-muted)", fontStyle: "normal" },
   ".cm-search input, .cm-search button": {
     background: "var(--editor)",
     color: "var(--text)",
@@ -165,7 +180,12 @@ const theme = EditorView.theme({
 });
 
 /** Builds the document state that belongs to a tab, independently of its view. */
-export function createEditorState(text: string, tex: boolean, readOnly: boolean) {
+export function createEditorState(
+  text: string,
+  tex: boolean,
+  readOnly: boolean,
+  completion?: CompletionSource,
+) {
   return EditorState.create({
     doc: text,
     extensions: [
@@ -190,6 +210,7 @@ export function createEditorState(text: string, tex: boolean, readOnly: boolean)
         ...defaultKeymap,
       ]),
       tex ? latex : [],
+      completion ? autocompletion({ override: [completion] }) : [],
     ],
   });
 }

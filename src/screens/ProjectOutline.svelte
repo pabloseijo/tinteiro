@@ -1,54 +1,12 @@
 <script lang="ts">
   import { t } from "../i18n/index.svelte";
   import type { OutlineEntry } from "../ipc/bindings/OutlineEntry";
-  import type { ProjectSnapshot } from "../ipc/bindings/ProjectSnapshot";
-  import type { TreeEntry } from "../ipc/bindings/TreeEntry";
-  import { getIndex } from "../ipc/projects";
-  import { buffers, openSource } from "../state/editor.svelte";
-  import { showError } from "../state/feedback.svelte";
+  import { openSource } from "../state/editor.svelte";
   import Icon from "../ui/Icon.svelte";
 
-  let { project }: { project: ProjectSnapshot } = $props();
+  let { outline }: { outline: OutlineEntry[] | undefined } = $props();
   let expanded = $state(true);
-  let outline = $state.raw<OutlineEntry[] | undefined>();
   const baseLevel = $derived(outline?.reduce((min, item) => Math.min(min, item.level), 4) ?? 0);
-  const isSource = (file: string) => /\.(tex|ltx)$/i.test(file);
-  function sources(entries: TreeEntry[]): string[] {
-    return entries.flatMap((entry) =>
-      entry.is_dir ? sources(entry.children) : isSource(entry.path) ? [entry.path] : [],
-    );
-  }
-  const files = $derived(sources(project.tree));
-
-  $effect(() => {
-    if (!expanded) return;
-    // A fresh project snapshot also arrives when the file tree or main document changes.
-    const snapshot = project;
-    const sourceFiles = files;
-    const drafts = [...buffers.values()]
-      .filter((buffer) => buffer.project === snapshot.id && buffer.dirty && isSource(buffer.path))
-      .map((buffer) => ({ file: buffer.path, doc: buffer.indexText }));
-    let active = true;
-    const timer = setTimeout(() => {
-      void getIndex(
-        snapshot.id,
-        sourceFiles,
-        drafts.map(({ file, doc }) => ({ file, text: doc.toString() })),
-      )
-        .then((index) => {
-          if (active) outline = index.outline;
-        })
-        .catch((error: unknown) => {
-          if (!active) return;
-          outline = [];
-          showError(error);
-        });
-    }, 180);
-    return () => {
-      active = false;
-      clearTimeout(timer);
-    };
-  });
 </script>
 
 <details class="outline" bind:open={expanded}>

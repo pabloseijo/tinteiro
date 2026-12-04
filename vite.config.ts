@@ -4,6 +4,15 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   plugins: [svelte()],
   clearScreen: false,
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [{ name: "codemirror", test: /node_modules\/(?:@codemirror|@lezer)\// }],
+        },
+      },
+    },
+  },
   server: {
     port: 1420,
     strictPort: true,

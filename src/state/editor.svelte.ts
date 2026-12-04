@@ -1,6 +1,7 @@
 import { Transaction, type EditorState, type Text } from "@codemirror/state";
 import { SvelteMap } from "svelte/reactivity";
 import { createEditorState, setFoldLines } from "../editor/setup";
+import { latexCompletion } from "../editor/completion";
 import { t } from "../i18n/index.svelte";
 import type { FileContent } from "../ipc/bindings/FileContent";
 import type { FsChanged } from "../ipc/bindings/FsChanged";
@@ -11,6 +12,7 @@ import { latexFolds } from "../ipc/editor";
 import { createFile, readFile, writeFile } from "../ipc/files";
 import { discardJournal, journalWrite, recoverJournal } from "../ipc/journal";
 import { cancelDialog, confirmAction, showError } from "./feedback.svelte";
+import { projectIndex } from "./index.svelte";
 
 const autosaveKey = "tinteiro.autosave";
 function readAutosave(): boolean {
@@ -66,7 +68,7 @@ export class Buffer {
     disk: FileContent | null,
   ) {
     this.readOnly = disk?.read_only ?? false;
-    this.state = createEditorState(disk?.text ?? "", isLatex(path), this.readOnly);
+    this.state = this.createState(disk?.text ?? "");
     this.saved = disk ? this.state.doc : null;
     this.revision = disk?.revision ?? null;
     this.journalTimer = setInterval(() => {
@@ -79,6 +81,21 @@ export class Buffer {
 
   get name(): string {
     return this.path.split("/").at(-1) ?? this.path;
+  }
+
+  private createState(text: string): EditorState {
+    const source = /\.(tex|ltx|sty|cls)$/i.test(this.path)
+      ? latexCompletion(() => {
+          const index = projectIndex(this.project);
+          return {
+            labels: index?.data?.labels ?? [],
+            bibliography: index?.data?.bibliography ?? [],
+            tex: index?.files.tex ?? [],
+            graphics: index?.files.graphics ?? [],
+          };
+        })
+      : undefined;
+    return createEditorState(text, isLatex(this.path), this.readOnly, source);
   }
 
   /** Tracks document edits without making cursor movement trigger index work. */
@@ -188,7 +205,7 @@ export class Buffer {
       }).state;
     } else {
       this.readOnly = disk.read_only;
-      this.state = createEditorState(disk.text, isLatex(this.path), this.readOnly);
+      this.state = this.createState(disk.text);
     }
     this.saved = this.state.doc;
     this.docVersion++;
