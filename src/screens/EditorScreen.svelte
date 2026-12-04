@@ -1,11 +1,11 @@
 <script lang="ts">
   import { untrack } from "svelte";
+  import { commands } from "../commands/registry";
   import { t } from "../i18n/index.svelte";
   import { synctexForward, synctexInverse } from "../ipc/compile";
   import { layout, loadLayout, saveLayout, setSidebar, setSplit } from "../state/layout.svelte";
   import {
     build,
-    compileShortcut,
     recompile,
     saveCompileSettings,
     scheduleCompile,
@@ -29,6 +29,7 @@
   import AppMenu from "../ui/AppMenu.svelte";
   import Badge from "../ui/Badge.svelte";
   import Button from "../ui/Button.svelte";
+  import CommandPalette from "../ui/CommandPalette.svelte";
   import IconButton from "../ui/IconButton.svelte";
   import Splitter from "../ui/Splitter.svelte";
   import EditorPane from "../editor/EditorPane.svelte";
@@ -48,6 +49,7 @@
   let viewer = $state<PdfViewer>();
   let search = $state<ProjectSearch>();
   let sidebar = $state<"files" | "search" | "history" | "comments">("files");
+  let paletteOpen = $state(false);
   let jumpRequest = 0;
   let previousEdits = untrack(() => editor.contentChanges);
   let logChoice = $state<boolean | null>(null);
@@ -136,29 +138,107 @@
     }
   }
 
+  $effect(() => {
+    const cleanups = [
+      commands.register({
+        id: "palette.open",
+        titleKey: "palette.title",
+        defaultKeys: "Mod+Shift+P",
+        run: () => {
+          paletteOpen = true;
+        },
+      }),
+      commands.register({
+        id: "compile.saveAndRun",
+        titleKey: "palette.saveAndCompile",
+        defaultKeys: "Mod+S",
+        run: () => recompile(),
+      }),
+      commands.register({
+        id: "compile.run",
+        titleKey: "compile.run",
+        defaultKeys: "Mod+Enter",
+        run: () => recompile(),
+      }),
+      commands.register({
+        id: "compile.stop",
+        titleKey: "compile.stop",
+        defaultKeys: null,
+        when: () => running,
+        run: () => stopCompile(),
+      }),
+      commands.register({
+        id: "compile.logs",
+        titleKey: "compile.logs",
+        defaultKeys: "Mod+Shift+L",
+        run: () => {
+          logChoice = !logsOpen;
+        },
+      }),
+      commands.register({
+        id: "sync.toPdf",
+        titleKey: "sync.toPdf",
+        defaultKeys: "Mod+Alt+J",
+        when: () => Boolean(pdf.current && editor.active),
+        run: () => goToPdf(),
+      }),
+      commands.register({
+        id: "sync.toSource",
+        titleKey: "sync.toSource",
+        defaultKeys: null,
+        when: () => Boolean(pdf.current),
+        run: () => {
+          viewer?.sourceAtCenter();
+        },
+      }),
+      commands.register({
+        id: "sidebar.files",
+        titleKey: "tree.title",
+        defaultKeys: "Mod+Shift+E",
+        run: () => {
+          sidebar = "files";
+        },
+      }),
+      commands.register({
+        id: "sidebar.search",
+        titleKey: "projectSearch.title",
+        defaultKeys: "Mod+Shift+F",
+        run: () => {
+          sidebar = "search";
+          search?.focus();
+        },
+      }),
+      commands.register({
+        id: "sidebar.history",
+        titleKey: "history.title",
+        defaultKeys: "Mod+Shift+H",
+        run: () => {
+          sidebar = sidebar === "history" ? "files" : "history";
+        },
+      }),
+      commands.register({
+        id: "sidebar.comments",
+        titleKey: "comments.title",
+        defaultKeys: "Mod+Shift+M",
+        run: () => {
+          sidebar = sidebar === "comments" ? "files" : "comments";
+        },
+      }),
+      commands.register({
+        id: "project.home",
+        titleKey: "topbar.home",
+        defaultKeys: null,
+        run: () => closeProject(),
+      }),
+    ];
+    return () => {
+      for (const cleanup of cleanups) cleanup();
+    };
+  });
+
   function shortcuts(event: KeyboardEvent): void {
-    if (
-      (event.ctrlKey || event.metaKey) &&
-      event.shiftKey &&
-      !event.altKey &&
-      event.code === "KeyF"
-    ) {
-      event.preventDefault();
-      sidebar = "search";
-      search?.focus();
-      return;
-    }
-    if (
-      (event.ctrlKey || event.metaKey) &&
-      event.altKey &&
-      !event.shiftKey &&
-      event.code === "KeyJ"
-    ) {
-      event.preventDefault();
-      void goToPdf();
-    } else {
-      compileShortcut(event);
-    }
+    if (paletteOpen) return;
+    commands.handleKeydown(event);
   }
 </script>
 
@@ -297,6 +377,10 @@
     </div>
   </div>
 </div>
+
+{#if paletteOpen}
+  <CommandPalette onclose={() => (paletteOpen = false)} />
+{/if}
 
 <style>
   .screen {
