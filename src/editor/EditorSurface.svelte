@@ -10,6 +10,7 @@
   import type { Buffer } from "../state/editor.svelte";
   import { showError } from "../state/feedback.svelte";
   import { spell } from "../state/spelling.svelte";
+  import { insertSnippet } from "./insert";
   import { setMisspellings } from "./spelling";
   import { editing, editingExtensions, phrases, setFoldLines } from "./setup";
 
@@ -167,6 +168,17 @@
 
   export function search(): void {
     if (view) openSearchPanel(view);
+  }
+
+  /** Inserts the template built from the selected text and the text before it. */
+  export function insert(
+    template: (selected: string, before: string) => string,
+    packageName?: string,
+  ): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const { from, to } = view.state.selection.main;
+    const text = template(view.state.sliceDoc(from, to), view.state.sliceDoc(0, from));
+    insertSnippet(view, text, packageName);
   }
 </script>
 

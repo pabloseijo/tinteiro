@@ -7,13 +7,56 @@
     recoverBuffer,
     selectBuffer,
   } from "../state/editor.svelte";
+  import { projectIndex } from "../state/index.svelte";
   import Button from "../ui/Button.svelte";
   import IconButton from "../ui/IconButton.svelte";
+  import Menu, { below, type MenuItem } from "../ui/Menu.svelte";
   import EditorSurface from "./EditorSurface.svelte";
+  import { figureTemplate, symbolText, symbols, tableTemplate } from "./insert";
   import SpellSettings from "./SpellSettings.svelte";
 
   const active = $derived(editor.active === null ? undefined : buffers.get(editor.active));
   let surface = $state<EditorSurface>();
+  let menu = $state<{ items: MenuItem[]; x: number; y: number } | null>(null);
+
+  function openInsert(element: Element) {
+    const at = below(element);
+    const graphics = active ? (projectIndex(active.project)?.files.graphics ?? []) : [];
+    const show = (items: MenuItem[]) => (menu = { items, ...at });
+    menu = {
+      ...at,
+      items: [
+        {
+          label: t("insert.table"),
+          onclick: () => surface?.insert((selected) => tableTemplate(selected)),
+        },
+        {
+          label: t("insert.figure"),
+          icon: "image",
+          onclick: () =>
+            show(
+              graphics.length
+                ? graphics.map((path) => ({
+                    label: path,
+                    onclick: () =>
+                      surface?.insert((selected) => figureTemplate(path, selected), "graphicx"),
+                  }))
+                : [{ label: t("insert.noFigures"), onclick: () => {} }],
+            ),
+        },
+        {
+          label: t("insert.symbol"),
+          onclick: () =>
+            show(
+              symbols.map(([command, glyph]) => ({
+                label: `${glyph}  ${command}`,
+                onclick: () => surface?.insert((_, before) => symbolText(command, before)),
+              })),
+            ),
+        },
+      ],
+    };
+  }
   let recovering = $state(false);
 
   async function recover(entry: (typeof editor.recovery)[number], restore: boolean) {
@@ -66,6 +109,13 @@
       {#if active}
         <div class="actions">
           <SpellSettings />
+          {#if /\.(tex|ltx)$/i.test(active.path) && !active.readOnly}
+            <IconButton
+              icon="plus"
+              label={t("insert.title")}
+              onclick={(event) => openInsert(event.currentTarget as Element)}
+            />
+          {/if}
           <IconButton icon="search" label={t("editor.search")} onclick={() => surface?.search()} />
           <IconButton icon="save" label={t("editor.save")} onclick={() => active?.save()} />
         </div>
@@ -98,6 +148,9 @@
     <p class="empty">{t("editor.empty")}</p>
   {/if}
 </section>
+{#if menu}
+  <Menu {...menu} onclose={() => (menu = null)} />
+{/if}
 
 <style>
   .pane {
