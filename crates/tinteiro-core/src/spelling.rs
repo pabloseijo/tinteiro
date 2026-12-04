@@ -31,6 +31,11 @@ pub fn words(source: &str) -> Vec<(u32, u32, &str)> {
                     .find(|next| next.kind == TokenKind::End(env))
                     .map_or(source.len(), |end| end.end);
             }
+            TokenKind::Begin(env) => {
+                if let Some(count) = hidden_environment_arguments(env) {
+                    skipped = arguments_end(source, &tokens, token.end, count);
+                }
+            }
             TokenKind::Command("(") => math = Some(r"\)"),
             TokenKind::Command("[") => math = Some(r"\]"),
             TokenKind::Command(command) => {
@@ -104,6 +109,16 @@ fn hidden_arguments(command: &str) -> Option<usize> {
     })
 }
 
+/// Arguments that are layout, not prose. A theorem's optional title stays visible.
+fn hidden_environment_arguments(name: &str) -> Option<usize> {
+    Some(match name {
+        "figure" | "figure*" | "table" | "table*" => 0,
+        "tabular" | "array" | "longtable" | "minipage" => 1,
+        "tabular*" | "tabularx" | "tabulary" => 2,
+        _ => return None,
+    })
+}
+
 fn arguments_end(source: &str, tokens: &[Token<'_>], mut end: usize, mut groups: usize) -> usize {
     if source.as_bytes().get(end) == Some(&b'*') {
         end += 1;
@@ -139,12 +154,16 @@ mod tests {
             "\\begin{align*} superscript \\end{align*} \\citep[p.~2]{somekey} \\label{tag} ",
             "\\href{https://example.org}{visible words} \\verb|code| % ignored\n",
             "\\includegraphics[width=6cm]{filename} \\ensuremath{othermath} ",
-            "\\Textcites{onekey}[page]{secondkey} l'esprit fin"
+            "\\Textcites{onekey}[page]{secondkey} l'esprit fin ",
+            "\\begin{table}[htbp] \\begin{tabularx}{\\linewidth}{lX} cell \\end{tabularx} ",
+            "\\begin{theorem}[Bound] \\end{theorem}"
         );
         let tokens = words(text);
         assert_eq!(
             tokens.iter().map(|(_, _, word)| *word).collect::<Vec<_>>(),
-            ["edición", "galega", "visible", "words", "l'esprit", "fin"]
+            [
+                "edición", "galega", "visible", "words", "l'esprit", "fin", "cell", "Bound"
+            ]
         );
         assert_eq!(tokens[0], (3, 10, "edición"));
         let utf16: Vec<_> = text.encode_utf16().collect();
