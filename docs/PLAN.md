@@ -256,11 +256,13 @@ Phase 1 established a per-compilation PDF and output directory, a project sandbo
 
 Verified in the Windows desktop app with a real two-page Tectonic compilation. Both splitter actions, the shortcut, and a double click located the included source or its PDF text at 150%. The viewer held its position on recompile, accepted the new map, and rejected the previous compilation ID. An unused source file reported that no match was available.
 
-### [ ] M11 · Project index and outline (`feature/project-index`)
+### [x] M11 · Project index and outline (`feature/project-index`)
 
 - Reuse the LaTeX lexer to index headings, labels, citation uses, graphic paths and literal includes. Build the outline in the main document's source order, following project-relative `\input` and `\include` links and stopping cycles.
 - Cache the parsed entries per file and revision in the project session. Refresh a changed file's entry from disk or an unsaved editor buffer. Keep the outline in a collapsible pane under the file tree and open the correct file and line when selected.
 - Acceptance: open a project with an include order different from its alphabetical file order. Verify the order and click through to an included heading. Edit that heading without saving, then save and change a different file externally. The outline reflects both changes, and changing the main file replaces the outline.
+
+Verified in the packaged Windows app. A heading opened the included file at line 2. The outline followed document order, reflected an edit before save, and refreshed after an external edit that kept the file size and modification time. Changing the main file replaced the outline. The static traversal shows each source file once, including when a file is reused or an include cycle is present.
 
 ### Remaining Phase 2 milestones
 
