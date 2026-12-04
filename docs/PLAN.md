@@ -339,12 +339,13 @@ Phase 2 completed daily writing parity (SyncTeX, project index, outline, autocom
 - **Acceptance:** export a project to `.zip`, import it into a new folder (including spaces and accents), verify main-file detection and Tectonic compilation; unit tests reject malicious zip entries (`../escape.tex`, absolute paths).
 - _Done: added `archive` service (`export_bytes`, `export_zip`, `import_zip` with `RelPath` Zip Slip protection, symlink rejection, 200 MiB cap, and non-empty destination guard), `dialog:allow-save` capability, `export_pdf`/`export_zip`/`import_zip` IPC, AppMenu download/export items, and ProjectList Import .zip action. Verified with `archive.rs` integration tests and `npm run check:all`._
 
-### [ ] M22 · Comments (`feature/comments`)
+### [x] M22 · Comments (`feature/comments`)
 
 - Store local comments in `<project>/.tinteiro/comments.json` (versioned JSON, atomic writes), never modifying `.tex` files.
 - Pure core anchoring (`tinteiro-core::comments`): each comment stores `{ rel, line, quote, context_before, context_after }` and re-anchors across line shifts and surrounding edits, marking comments as detached if the quoted text disappears.
 - Frontend: Comments panel in the left rail, subtle gutter marker on commented lines, add/resolve/delete actions, and click-to-jump.
 - **Acceptance:** add a comment on line 10, insert 5 lines above it, save and reopen; the comment tracks the moved line and the `.tex` file contains no comment metadata.
+- _Done: implemented `tinteiro-core::comments` anchoring, `CommentService` (`.tinteiro/comments.json`, atomic writes, never modifies `.tex`), `CommentsPanel.svelte` in the rail with add/resolve/delete and click-to-jump, and `en`/`es`/`gl` translations. Verified with unit and integration tests (`comments.rs`) and `npm run check:all`._
 
 ### [ ] M23 · Command palette and configurable shortcuts (`feature/command-palette`)
 

@@ -32,6 +32,7 @@
   import IconButton from "../ui/IconButton.svelte";
   import Splitter from "../ui/Splitter.svelte";
   import EditorPane from "../editor/EditorPane.svelte";
+  import CommentsPanel from "./CommentsPanel.svelte";
   import FileTree from "./FileTree.svelte";
   import HistoryPanel from "./HistoryPanel.svelte";
   import ProjectOutline from "./ProjectOutline.svelte";
@@ -46,7 +47,7 @@
   let work: HTMLElement;
   let viewer = $state<PdfViewer>();
   let search = $state<ProjectSearch>();
-  let sidebar = $state<"files" | "search" | "history">("files");
+  let sidebar = $state<"files" | "search" | "history" | "comments">("files");
   let jumpRequest = 0;
   let previousEdits = untrack(() => editor.contentChanges);
   let logChoice = $state<boolean | null>(null);
@@ -218,6 +219,12 @@
         active={sidebar === "history"}
         onclick={() => (sidebar = sidebar === "history" ? "files" : "history")}
       />
+      <IconButton
+        icon="comment"
+        label={t("comments.title")}
+        active={sidebar === "comments"}
+        onclick={() => (sidebar = sidebar === "comments" ? "files" : "comments")}
+      />
     </nav>
     <aside>
       <div class="sidebar" class:shown={sidebar === "files"}>
@@ -234,6 +241,11 @@
       <div class="sidebar" class:shown={sidebar === "history"}>
         {#key projectId}
           <HistoryPanel project={projectId} visible={sidebar === "history"} />
+        {/key}
+      </div>
+      <div class="sidebar" class:shown={sidebar === "comments"}>
+        {#key projectId}
+          <CommentsPanel project={projectId} visible={sidebar === "comments"} />
         {/key}
       </div>
     </aside>

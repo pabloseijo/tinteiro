@@ -204,5 +204,15 @@
   "projects.browse": "Browse…",
   "archive.downloadPdf": "Download PDF",
   "archive.exportZip": "Export source (.zip)",
-  "archive.importZip": "Import .zip"
+  "archive.importZip": "Import .zip",
+  "comments.title": "Comments",
+  "comments.add": "Add comment",
+  "comments.addTitle": "Comment on {path}:{line}",
+  "comments.refresh": "Refresh comments",
+  "comments.empty": "No comments yet.",
+  "comments.detached": "Detached",
+  "comments.resolve": "Resolve",
+  "comments.reopen": "Reopen",
+  "comments.delete": "Delete comment",
+  "comments.noActiveFile": "Open a file before adding a comment."
 }
