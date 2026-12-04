@@ -15,6 +15,8 @@ pub struct OutlineEntry {
     pub line: u32,
     pub level: u8,
     pub title: String,
+    /// Words from this heading to the next one, subsections excluded.
+    pub words: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
@@ -41,6 +43,8 @@ pub struct ProjectIndex {
     pub graphics: Vec<IndexReference>,
     pub includes: Vec<IncludeReference>,
     pub bibliography: Vec<BibEntry>,
+    /// Words in the document body, following includes from the main file.
+    pub words: u32,
 }
 
 #[derive(Clone, Copy)]
@@ -56,17 +60,41 @@ struct Record {
     kind: Kind,
     line: u32,
     value: String,
+    /// Words of the document body between the previous record and this one.
+    words: u32,
 }
 
 /// Parsed once per source revision. Project traversal reuses these records.
-pub struct FileIndex(Vec<Record>);
+pub struct FileIndex {
+    records: Vec<Record>,
+    /// Words of the document body after the last record.
+    trailing: u32,
+}
 
 impl FileIndex {
     pub fn parse(source: &str) -> Self {
         let tokens = scan(source);
+        // The preamble is not counted: words start after `\begin{document}` when the file has one.
+        let body = tokens
+            .iter()
+            .find(|token| token.kind == TokenKind::Begin("document"))
+            .map_or(0, |token| token.end);
+        let mut words = crate::spelling::words(source)
+            .into_iter()
+            .map(|(_, _, word)| word.as_ptr() as usize - source.as_ptr() as usize)
+            .filter(|&at| at >= body)
+            .peekable();
+        let mut count_until = |end: usize| {
+            let mut count = 0;
+            while words.next_if(|&at| at < end).is_some() {
+                count += 1;
+            }
+            count
+        };
         let mut records = Vec::new();
         let mut depth = 0usize;
         let mut consumed = 0;
+        let mut stop = source.len();
         for token in &tokens {
             if token.start < consumed {
                 continue;
@@ -74,7 +102,10 @@ impl FileIndex {
             match token.kind {
                 TokenKind::BraceOpen => depth += 1,
                 TokenKind::BraceClose => depth = depth.saturating_sub(1),
-                TokenKind::End("document") | TokenKind::Command("endinput") if depth == 0 => break,
+                TokenKind::End("document") | TokenKind::Command("endinput") if depth == 0 => {
+                    stop = token.start;
+                    break;
+                }
                 TokenKind::Command(name) if depth == 0 => {
                     if let Some((kind, value, end)) =
                         parse_command(name, source, &tokens, token.end)
@@ -83,6 +114,7 @@ impl FileIndex {
                             kind,
                             line: token.line,
                             value,
+                            words: count_until(token.start),
                         });
                         consumed = end;
                     }
@@ -90,7 +122,8 @@ impl FileIndex {
                 _ => {}
             }
         }
-        Self(records)
+        let trailing = count_until(stop);
+        Self { records, trailing }
     }
 }
 
@@ -98,7 +131,7 @@ impl ProjectIndex {
     pub fn build<'a>(main: Option<&RelPath>, files: &BTreeMap<&'a RelPath, &'a FileIndex>) -> Self {
         let mut result = Self::default();
         for (file, index) in files {
-            for record in &index.0 {
+            for record in &index.records {
                 let reference = || IndexReference {
                     file: (*file).clone(),
                     line: record.line,
@@ -133,26 +166,36 @@ impl ProjectIndex {
             && let Some((&file, index)) = files.get_key_value(file)
         {
             seen.insert(file.clone());
-            stack.push((file, index.0.iter()));
+            stack.push((file, index.records.iter(), index.trailing));
         }
-        while let Some((file, records)) = stack.last_mut() {
+        let add = |result: &mut Self, words| {
+            result.words += words;
+            if let Some(section) = result.outline.last_mut() {
+                section.words += words;
+            }
+        };
+        while let Some((file, records, trailing)) = stack.last_mut() {
             let Some(record) = records.next() else {
+                let trailing = *trailing;
                 stack.pop();
+                add(&mut result, trailing);
                 continue;
             };
+            add(&mut result, record.words);
             match record.kind {
                 Kind::Section(level) => result.outline.push(OutlineEntry {
                     file: (*file).clone(),
                     line: record.line,
                     level,
                     title: record.value.clone(),
+                    words: 0,
                 }),
                 Kind::Include => {
                     if let Some(target) = resolve_include(files, &record.value)
                         && seen.insert(target.clone())
                         && let Some((&path, index)) = files.get_key_value(&target)
                     {
-                        stack.push((path, index.0.iter()));
+                        stack.push((path, index.records.iter(), index.trailing));
                     }
                 }
                 _ => {}
