@@ -17,6 +17,7 @@ use tinteiro_core::project::is_ignored;
 
 use super::now_seconds;
 use crate::adapters::atomic::write_atomic;
+use crate::engines::{CompileJob, Compiler, Tectonic, discover};
 use crate::error::{AppError, AppResult, ErrorCode};
 use crate::model::Revision;
 use crate::session::{Session, Sessions, lock};
@@ -27,11 +28,12 @@ const GIT_LOG_LIMIT: &str = "50";
 
 pub struct HistoryService {
     sessions: Arc<Sessions>,
+    builds: PathBuf,
 }
 
 impl HistoryService {
-    pub fn new(sessions: Arc<Sessions>) -> Self {
-        Self { sessions }
+    pub fn new(sessions: Arc<Sessions>, builds: PathBuf) -> Self {
+        Self { sessions, builds }
     }
 
     pub fn list(&self, project: &str) -> AppResult<Vec<HistoryVersion>> {
@@ -65,6 +67,64 @@ impl HistoryService {
         } else {
             snapshot_diff(&session.root, version_id)
         }
+    }
+
+    /// Compares `from_version` against `to_version`, or against the working tree when `None`.
+    pub fn compare(
+        &self,
+        project: &str,
+        from_version: &str,
+        to_version: Option<&str>,
+    ) -> AppResult<Vec<FileDiff>> {
+        let session = self.sessions.get(project)?;
+        if is_git_repo(&session.root) {
+            git_compare(&session.root, from_version, to_version)
+        } else {
+            snapshot_compare(&session.root, from_version, to_version)
+        }
+    }
+
+    /// Compiles a historical version in an isolated temporary directory under the build cache
+    /// without touching the project folder, returning the PDF bytes.
+    pub fn compile_pdf(&self, project: &str, version_id: &str) -> AppResult<Vec<u8>> {
+        let session = self.sessions.get(project)?;
+        let main = session
+            .main_file()
+            .ok_or_else(|| AppError::new(ErrorCode::NoMainFile, "the project has no main file"))?;
+        let exe = discover(None).ok_or_else(|| {
+            AppError::new(ErrorCode::EngineMissing, "no tectonic executable was found")
+        })?;
+        fs::create_dir_all(&self.builds)?;
+        let scratch = tempfile::tempdir_in(&self.builds)?;
+        let src_dir = scratch.path().join("src");
+        let out_dir = scratch.path().join("out");
+        fs::create_dir_all(&src_dir)?;
+        fs::create_dir_all(&out_dir)?;
+
+        if is_git_repo(&session.root) {
+            git_export_version(&session.root, version_id, &src_dir)?;
+        } else {
+            snapshot_export_version(&session.root, version_id, &src_dir)?;
+        }
+
+        let pdf = out_dir.join(format!("{}.pdf", main.file_name().trim_end_matches(".tex")));
+        let output = Tectonic { exe }
+            .command(&CompileJob {
+                main,
+                root: src_dir,
+                out_dir,
+                draft: false,
+                halt_on_error: true,
+            })
+            .stdin(Stdio::null())
+            .output()?;
+        if !output.status.success() || !pdf.is_file() {
+            return Err(AppError::new(
+                ErrorCode::Io,
+                "failed to compile historical version",
+            ));
+        }
+        Ok(fs::read(&pdf)?)
     }
 
     /// Restores `rel` from `version_id`, writing atomically inside the project. In snapshot mode,
@@ -426,4 +486,206 @@ fn git_read_file(root: &Path, version_id: &str, rel: &RelPath) -> AppResult<Vec<
             format!("`{rel}` is not in commit `{version_id}`"),
         )
     })
+}
+
+fn collect_working_hashes(
+    root: &Path,
+    dir: &Path,
+    prefix: Option<&RelPath>,
+    out: &mut BTreeMap<RelPath, String>,
+) -> AppResult<()> {
+    for entry in fs::read_dir(dir)? {
+        let entry = entry?;
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if name.starts_with('.') {
+            continue;
+        }
+        let Ok(rel) = prefix.map_or_else(|| RelPath::new(&name), |parent| parent.join(&name))
+        else {
+            continue;
+        };
+        if is_ignored(&rel) {
+            continue;
+        }
+        let path = entry.path();
+        if entry.file_type()?.is_symlink() {
+            let Ok(canonical) = dunce::canonicalize(&path) else {
+                continue;
+            };
+            if !canonical.starts_with(root) || canonical.is_dir() {
+                continue;
+            }
+        }
+        let Ok(metadata) = fs::metadata(&path) else {
+            continue;
+        };
+        if metadata.is_dir() {
+            collect_working_hashes(root, &path, Some(&rel), out)?;
+        } else if metadata.is_file() && metadata.len() <= MAX_SNAPSHOT_BYTES {
+            let bytes = fs::read(&path)?;
+            out.insert(rel, sha256_hex(&bytes));
+        }
+    }
+    Ok(())
+}
+
+fn snapshot_compare(
+    root: &Path,
+    from_version: &str,
+    to_version: Option<&str>,
+) -> AppResult<Vec<FileDiff>> {
+    let manifest = read_manifest(root)?;
+    let from = &manifest
+        .snapshots
+        .iter()
+        .find(|r| r.id == from_version)
+        .ok_or_else(|| {
+            AppError::new(
+                ErrorCode::NotFound,
+                format!("unknown snapshot `{from_version}`"),
+            )
+        })?
+        .files;
+
+    if let Some(to_id) = to_version {
+        let to = &manifest
+            .snapshots
+            .iter()
+            .find(|r| r.id == to_id)
+            .ok_or_else(|| {
+                AppError::new(ErrorCode::NotFound, format!("unknown snapshot `{to_id}`"))
+            })?
+            .files;
+        return Ok(changed_files(from, to)
+            .into_iter()
+            .map(|path| {
+                let old = read_blob_text(root, from.get(&path));
+                let new = read_blob_text(root, to.get(&path));
+                line_diff(path, old.as_deref(), new.as_deref())
+            })
+            .collect());
+    }
+
+    let mut working = BTreeMap::new();
+    collect_working_hashes(root, root, None, &mut working)?;
+    Ok(changed_files(from, &working)
+        .into_iter()
+        .map(|path| {
+            let old = read_blob_text(root, from.get(&path));
+            let new = working
+                .contains_key(&path)
+                .then(|| fs::read(crate::tree::path_of(root, &path)).ok())
+                .flatten()
+                .and_then(|b| String::from_utf8(b).ok());
+            line_diff(path, old.as_deref(), new.as_deref())
+        })
+        .collect())
+}
+
+fn write_export_file(dest_root: &Path, rel: &RelPath, bytes: &[u8]) -> AppResult<()> {
+    let target = crate::tree::path_of(dest_root, rel);
+    if let Some(parent) = target.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    fs::write(target, bytes)?;
+    Ok(())
+}
+
+fn snapshot_export_version(root: &Path, version_id: &str, dest_root: &Path) -> AppResult<()> {
+    let manifest = read_manifest(root)?;
+    let record = manifest
+        .snapshots
+        .iter()
+        .find(|r| r.id == version_id)
+        .ok_or_else(|| {
+            AppError::new(
+                ErrorCode::NotFound,
+                format!("unknown snapshot `{version_id}`"),
+            )
+        })?;
+    for (rel, hash) in &record.files {
+        let bytes = fs::read(blobs_dir(root).join(hash))?;
+        write_export_file(dest_root, rel, &bytes)?;
+    }
+    Ok(())
+}
+
+fn git_compare(
+    root: &Path,
+    from_version: &str,
+    to_version: Option<&str>,
+) -> AppResult<Vec<FileDiff>> {
+    valid_git_id(from_version)?;
+    if let Some(to_id) = to_version {
+        valid_git_id(to_id)?;
+    }
+    let prefix = git_prefix(root);
+    let output = match to_version {
+        Some(to_id) => run_git(
+            root,
+            &["diff", "--name-only", "-z", from_version, to_id, "--", "."],
+        )?,
+        None => run_git(
+            root,
+            &["diff", "--name-only", "-z", from_version, "--", "."],
+        )?,
+    };
+    if !output.status.success() {
+        return Err(AppError::new(
+            ErrorCode::NotFound,
+            format!("unable to compare `{from_version}`"),
+        ));
+    }
+
+    let mut diffs = Vec::new();
+    for raw in output.stdout.split(|&b| b == 0).filter(|s| !s.is_empty()) {
+        let git_path = String::from_utf8_lossy(raw);
+        let relative = git_path.strip_prefix(&prefix).unwrap_or(&git_path);
+        let Ok(rel) = RelPath::new(relative) else {
+            continue;
+        };
+        if is_ignored(&rel) {
+            continue;
+        }
+        let old = git_show_bytes(root, &format!("{from_version}:{git_path}"))
+            .and_then(|b| String::from_utf8(b).ok());
+        let new = match to_version {
+            Some(to_id) => git_show_bytes(root, &format!("{to_id}:{git_path}"))
+                .and_then(|b| String::from_utf8(b).ok()),
+            None => fs::read(crate::tree::path_of(root, &rel))
+                .ok()
+                .and_then(|b| String::from_utf8(b).ok()),
+        };
+        diffs.push(line_diff(rel, old.as_deref(), new.as_deref()));
+    }
+    Ok(diffs)
+}
+
+fn git_export_version(root: &Path, version_id: &str, dest_root: &Path) -> AppResult<()> {
+    valid_git_id(version_id)?;
+    let prefix = git_prefix(root);
+    let output = run_git(
+        root,
+        &["ls-tree", "-r", "-z", "--name-only", version_id, "--", "."],
+    )?;
+    if !output.status.success() {
+        return Err(AppError::new(
+            ErrorCode::NotFound,
+            format!("unknown commit `{version_id}`"),
+        ));
+    }
+    for raw in output.stdout.split(|&b| b == 0).filter(|s| !s.is_empty()) {
+        let git_path = String::from_utf8_lossy(raw);
+        let relative = git_path.strip_prefix(&prefix).unwrap_or(&git_path);
+        let Ok(rel) = RelPath::new(relative) else {
+            continue;
+        };
+        if is_ignored(&rel) {
+            continue;
+        }
+        if let Some(bytes) = git_show_bytes(root, &format!("{version_id}:{git_path}")) {
+            write_export_file(dest_root, &rel, &bytes)?;
+        }
+    }
+    Ok(())
 }

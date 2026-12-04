@@ -2,7 +2,15 @@
   import { language, t } from "../i18n/index.svelte";
   import type { FileDiff } from "../ipc/bindings/FileDiff";
   import type { HistoryVersion } from "../ipc/bindings/HistoryVersion";
-  import { historyDiff, historyList, historyRestore, historySnapshot } from "../ipc/history";
+  import {
+    historyCompare,
+    historyCompilePdf,
+    historyDiff,
+    historyList,
+    historyRestore,
+    historySnapshot,
+  } from "../ipc/history";
+  import ComparePdfDialog from "../pdf/ComparePdfDialog.svelte";
   import { closeForFileOperation } from "../state/editor.svelte";
   import { confirmAction, promptText, showError } from "../state/feedback.svelte";
   import { reloadTree } from "../state/session.svelte";
@@ -13,8 +21,11 @@
 
   let versions = $state<HistoryVersion[]>([]);
   let selectedId = $state<string | null>(null);
+  let compareTarget = $state<string>("parent");
   let diffs = $state<FileDiff[]>([]);
   let loading = $state(false);
+  let compilingPdf = $state(false);
+  let comparePdf = $state<{ label: string; bytes: ArrayBuffer } | null>(null);
   let listToken = 0;
   let diffToken = 0;
 
@@ -48,12 +59,33 @@
 
   async function selectVersion(versionId: string): Promise<void> {
     selectedId = versionId;
+    await loadDiff(versionId, compareTarget);
+  }
+
+  async function loadDiff(versionId: string, target: string): Promise<void> {
     const mine = ++diffToken;
     try {
-      const result = await historyDiff(project, versionId);
+      const result =
+        target === "parent"
+          ? await historyDiff(project, versionId)
+          : await historyCompare(project, versionId, target === "working" ? null : target);
       if (mine === diffToken) diffs = result;
     } catch (error) {
       if (mine === diffToken) showError(error);
+    }
+  }
+
+  async function openPdfCompare(): Promise<void> {
+    if (!selectedId || compilingPdf) return;
+    const version = versions.find((v) => v.id === selectedId);
+    compilingPdf = true;
+    try {
+      const bytes = await historyCompilePdf(project, selectedId);
+      comparePdf = { label: version?.summary ?? selectedId, bytes };
+    } catch (error) {
+      showError(error);
+    } finally {
+      compilingPdf = false;
     }
   }
 
@@ -125,6 +157,25 @@
     </ul>
 
     {#if selectedId}
+      <div class="compare-bar">
+        <select
+          aria-label={t("history.compareWith")}
+          value={compareTarget}
+          onchange={(e) => {
+            compareTarget = e.currentTarget.value;
+            if (selectedId) void loadDiff(selectedId, compareTarget);
+          }}
+        >
+          <option value="parent">{t("history.compareParent")}</option>
+          <option value="working">{t("history.compareWorking")}</option>
+          {#each versions.filter((v) => v.id !== selectedId) as other (other.id)}
+            <option value={other.id}>{other.summary}</option>
+          {/each}
+        </select>
+        <Button disabled={compilingPdf} onclick={openPdfCompare}>
+          {t("history.comparePdf")}
+        </Button>
+      </div>
       <div class="diffs">
         {#each diffs as diff (diff.path)}
           <div class="file">
@@ -149,6 +200,14 @@
     {/if}
   {/if}
 </div>
+
+{#if comparePdf}
+  <ComparePdfDialog
+    versionLabel={comparePdf.label}
+    historicalBytes={comparePdf.bytes}
+    onclose={() => (comparePdf = null)}
+  />
+{/if}
 
 <style>
   .head {
@@ -215,6 +274,27 @@
   .meta {
     font-size: 11px;
     color: var(--text-muted);
+  }
+
+  .compare-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .compare-bar select {
+    flex: 1;
+    min-width: 0;
+    height: 26px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--editor);
+    color: var(--text);
+    font: inherit;
+    font-size: 12px;
   }
 
   .diffs {

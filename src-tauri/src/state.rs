@@ -51,7 +51,7 @@ impl AppState {
                 dirs.dictionaries.clone(),
                 sessions.clone(),
             ),
-            history: HistoryService::new(sessions.clone()),
+            history: HistoryService::new(sessions.clone(), dirs.cache.join("builds")),
             files: FileService::new(sessions, store, journal.clone()),
             journal,
         }

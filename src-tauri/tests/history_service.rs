@@ -26,10 +26,11 @@ impl Fixture {
         let canonical = dunce::canonicalize(&root).unwrap();
         let sessions = Arc::new(Sessions::default());
         sessions.insert(Arc::new(Session::new("p".into(), canonical.clone(), None)));
+        let builds = sandbox.path().join("builds");
         Self {
             _sandbox: sandbox,
             root: canonical,
-            service: HistoryService::new(sessions),
+            service: HistoryService::new(sessions, builds),
         }
     }
 
@@ -153,4 +154,68 @@ fn git_mode_lists_commits_diffs_and_restores_files() {
 
     let bad = fx.service.diff("p", "--not-a-hash").unwrap_err();
     assert_eq!(bad.code, ErrorCode::InvalidPath);
+}
+
+#[test]
+fn compares_two_versions_and_working_tree_in_both_modes() {
+    // Snapshot mode
+    let fx = Fixture::new();
+    fx.write("main.tex", "a\nv1\n");
+    let v1 = fx.service.snapshot("p", "v1").unwrap().unwrap();
+    fx.write("main.tex", "a\nv2\n");
+    let v2 = fx.service.snapshot("p", "v2").unwrap().unwrap();
+    fx.write("main.tex", "a\nv3\n");
+
+    let between = fx.service.compare("p", &v1.id, Some(&v2.id)).unwrap();
+    assert_eq!(between.len(), 1);
+    assert!(
+        between[0]
+            .lines
+            .iter()
+            .any(|l| l.kind == DiffLineKind::Added && l.text == "v2")
+    );
+
+    let vs_work = fx.service.compare("p", &v1.id, None).unwrap();
+    assert_eq!(vs_work.len(), 1);
+    assert!(
+        vs_work[0]
+            .lines
+            .iter()
+            .any(|l| l.kind == DiffLineKind::Added && l.text == "v3")
+    );
+
+    // Git mode
+    let gfx = Fixture::new();
+    git(&gfx.root, &["init"]);
+    git(&gfx.root, &["config", "user.name", "Test"]);
+    git(&gfx.root, &["config", "user.email", "test@example.com"]);
+    gfx.write("main.tex", "x\nc1\n");
+    git(&gfx.root, &["add", "main.tex"]);
+    git(&gfx.root, &["commit", "-m", "c1"]);
+    gfx.write("main.tex", "x\nc2\n");
+    git(&gfx.root, &["add", "main.tex"]);
+    git(&gfx.root, &["commit", "-m", "c2"]);
+    gfx.write("main.tex", "x\nc3\n");
+
+    let commits = gfx.service.list("p").unwrap();
+    let git_between = gfx
+        .service
+        .compare("p", &commits[1].id, Some(&commits[0].id))
+        .unwrap();
+    assert_eq!(git_between.len(), 1);
+    assert!(
+        git_between[0]
+            .lines
+            .iter()
+            .any(|l| l.kind == DiffLineKind::Added && l.text == "c2")
+    );
+
+    let git_work = gfx.service.compare("p", &commits[1].id, None).unwrap();
+    assert_eq!(git_work.len(), 1);
+    assert!(
+        git_work[0]
+            .lines
+            .iter()
+            .any(|l| l.kind == DiffLineKind::Added && l.text == "c3")
+    );
 }

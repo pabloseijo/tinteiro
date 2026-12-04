@@ -315,11 +315,12 @@ Phase 2 completed daily writing parity (SyncTeX, project index, outline, autocom
 - **Acceptance:** in a non-git temp copy, edit and snapshot twice, inspect the diff, restore the first version, and verify the pre-restore state is preserved as a new snapshot; in a git repo copy, list commits and view a commit diff.
 - _Done: implemented `tinteiro-core::history` (`similar`), `HistoryService` (git CLI and `.tinteiro/history/` content-addressed snapshots with pre-restore safety snapshot), `HistoryPanel.svelte` in the sidebar rail, and `en`/`es`/`gl` translations. Verified both snapshot and git flows with integration tests (`history_service.rs`) and `npm run check:all`._
 
-### [ ] M19 · Compare versions (`feature/compare-versions`)
+### [x] M19 · Compare versions (`feature/compare-versions`)
 
 - Source diff between any two selected versions (two snapshots, two commits, or a historical version vs the working tree), reusing `tinteiro-core::history`.
 - Side-by-side PDF comparison: extract/checkout the selected historical version into an isolated temporary directory under `<cache>/tinteiro/builds/`, compile it with the project's engine without touching the working tree, and display both PDFs side by side with page/zoom controls.
 - **Acceptance:** compare two versions of a multi-file project (source diff and side-by-side PDFs) and confirm the project folder stays clean and unmodified.
+- _Done: added `history_compare` (snapshot and git modes, two versions or vs working tree) and `history_compile_pdf` (isolated temp build dir under `<cache>/builds/`), plus the compare selector and `ComparePdfDialog.svelte` side-by-side viewer in `HistoryPanel.svelte`. Verified with `history_service` integration tests and `npm run check:all`._
 
 ### [ ] M20 · Templates and new project (`feature/templates`)
 

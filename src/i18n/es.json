@@ -188,5 +188,11 @@
   "history.binaryOrEmpty": "Archivo binario o vacío.",
   "history.restore": "Restaurar",
   "history.restoreTitle": "Restaurar archivo",
-  "history.restoreMessage": "¿Restaurar «{path}» a esta versión? El estado actual se guardará antes."
+  "history.restoreMessage": "¿Restaurar «{path}» a esta versión? El estado actual se guardará antes.",
+  "history.compareWith": "Comparar con",
+  "history.compareParent": "Versión anterior",
+  "history.compareWorking": "Copia de trabajo",
+  "history.comparePdf": "Comparar PDFs",
+  "history.comparePdfTitle": "Comparación de PDF lado a lado",
+  "history.currentPdf": "PDF actual"
 }
