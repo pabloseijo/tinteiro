@@ -331,12 +331,13 @@ Phase 2 completed daily writing parity (SyncTeX, project index, outline, autocom
 - **Acceptance:** create a project from each built-in template and from a custom user template folder in a temp directory, open it, and compile it cleanly with Tectonic.
 - _Done: added `TemplateService` with 5 built-in templates (`blank`, `article`, `report`, `beamer`, `cvpr`) and user template discovery under `<config>/templates/`, non-empty destination guard, `list_templates`/`create_from_template` IPC, and the New project dialog in `ProjectList.svelte`. Verified with `templates.rs` integration tests and `npm run check:all`._
 
-### [ ] M21 · Export and import (`feature/export-import`)
+### [x] M21 · Export and import (`feature/export-import`)
 
 - **Download PDF:** save a copy of the last compiled PDF to a user-chosen path via Tauri save dialog (`dialog:allow-save`), using atomic writes.
 - **Export source zip (`export_zip`):** archive project files (skipping `.git`, `.tinteiro`, hidden files, and symlinks resolving outside the project) using the `zip` crate (MIT).
 - **Import zip (`import_zip`):** extract an Overleaf or standard `.zip` safely into a chosen empty folder — validate every entry through `RelPath::new` (rejecting absolute paths, `..`, Windows device names and symlinks, with a bounded uncompressed size limit), detect the main file, and open the project.
 - **Acceptance:** export a project to `.zip`, import it into a new folder (including spaces and accents), verify main-file detection and Tectonic compilation; unit tests reject malicious zip entries (`../escape.tex`, absolute paths).
+- _Done: added `archive` service (`export_bytes`, `export_zip`, `import_zip` with `RelPath` Zip Slip protection, symlink rejection, 200 MiB cap, and non-empty destination guard), `dialog:allow-save` capability, `export_pdf`/`export_zip`/`import_zip` IPC, AppMenu download/export items, and ProjectList Import .zip action. Verified with `archive.rs` integration tests and `npm run check:all`._
 
 ### [ ] M22 · Comments (`feature/comments`)
 
