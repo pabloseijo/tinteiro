@@ -23,7 +23,7 @@ B & 18 \\
 \end{tabular}
 ```
 
-In development builds after 0.1.0, **Insert** in the editor toolbar of a LaTeX file writes these for you at the cursor:
+**Insert** in the editor toolbar of a LaTeX file writes these for you at the cursor:
 
 - **Table** adds a `table` environment with a two-column `tabular`, a caption and a label.
 - **Figure** lists the project's images and PDFs and adds a `figure` environment for the one you choose. If the file has a preamble without `graphicx`, it adds `\usepackage{graphicx}`.
@@ -43,7 +43,7 @@ On macOS, use **⌘** instead of **Ctrl**; folding is **⌘⌥[** and **⌘⌥]*
 
 ## Complete commands and project references
 
-Development builds after 0.1.0 suggest LaTeX commands as you type. Use **Ctrl+Space** to open suggestions, the arrow keys to select an item and **Enter** to insert it. Inside `\ref{…}`, `\cref{…}`, `\eqref{…}` and `\label{…}`, suggestions come from project labels. `\cite{…}` offers keys from project `.bib` files, with the author and year beside each key and the title on the selected suggestion. `\includegraphics{…}` suggests images and PDFs. `\input{…}` and `\include{…}` suggest source paths.
+Tinteiro suggests LaTeX commands as you type. Use **Ctrl+Space** to open suggestions, the arrow keys to select an item and **Enter** to insert it. Inside `\ref{…}`, `\cref{…}`, `\eqref{…}` and `\label{…}`, suggestions come from project labels. `\cite{…}` offers keys from project `.bib` files, with the author and year beside each key and the title on the selected suggestion. `\includegraphics{…}` suggests images and PDFs. `\input{…}` and `\include{…}` suggest source paths.
 
 ## Find and replace across a project
 

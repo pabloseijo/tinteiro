@@ -23,7 +23,7 @@ B & 18 \\
 \end{tabular}
 ```
 
-En las versiones de desarrollo posteriores a la 0.1.0, **Insertar**, en la barra del editor de un archivo LaTeX, los escribe por ti en el cursor:
+**Insertar**, en la barra del editor de un archivo LaTeX, los escribe por ti en el cursor:
 
 - **Tabla** añade un entorno `table` con un `tabular` de dos columnas, un pie y una etiqueta.
 - **Figura** muestra las imágenes y los PDF del proyecto y añade un entorno `figure` con el que elijas. Si el archivo tiene un preámbulo sin `graphicx`, añade `\usepackage{graphicx}`.
@@ -43,7 +43,7 @@ En macOS, usa **⌘** en lugar de **Ctrl**; para plegar, **⌘⌥[** y **⌘⌥]
 
 ## Completar órdenes y referencias del proyecto
 
-Las compilaciones de desarrollo posteriores a la 0.1.0 sugieren órdenes LaTeX al escribir. Pulsa **Ctrl+Espacio** para abrir las sugerencias, usa las flechas para seleccionar una y **Intro** para insertarla. Dentro de `\ref{…}`, `\cref{…}`, `\eqref{…}` y `\label{…}` se sugieren etiquetas del proyecto. `\cite{…}` ofrece claves de los archivos `.bib`, con el autor y el año junto a cada clave y el título en la sugerencia seleccionada. `\includegraphics{…}` sugiere imágenes y PDF. `\input{…}` y `\include{…}` sugieren rutas de archivos fuente.
+Tinteiro sugiere órdenes LaTeX al escribir. Pulsa **Ctrl+Espacio** para abrir las sugerencias, usa las flechas para seleccionar una y **Intro** para insertarla. Dentro de `\ref{…}`, `\cref{…}`, `\eqref{…}` y `\label{…}` se sugieren etiquetas del proyecto. `\cite{…}` ofrece claves de los archivos `.bib`, con el autor y el año junto a cada clave y el título en la sugerencia seleccionada. `\includegraphics{…}` sugiere imágenes y PDF. `\input{…}` y `\include{…}` sugieren rutas de archivos fuente.
 
 ## Buscar y sustituir en todo el proyecto
 

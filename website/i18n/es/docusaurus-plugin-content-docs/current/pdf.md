@@ -8,7 +8,7 @@ Usa el selector de página para saltar a otra página. Ajusta el zoom en la barr
 
 ## Saltar entre el PDF y el código
 
-SyncTeX está disponible en las compilaciones de desarrollo posteriores a la 0.1.0. Compila el proyecto, sitúa el cursor en un párrafo y usa la flecha hacia el PDF en el separador o **Ctrl+Alt+J** (**⌘⌥J** en macOS). Tinteiro resalta la zona correspondiente con el zoom actual.
+Compila el proyecto, sitúa el cursor en un párrafo y usa la flecha hacia el PDF en el separador o **Ctrl+Alt+J** (**⌘⌥J** en macOS). Tinteiro resalta la zona correspondiente con el zoom actual.
 
 Haz doble clic en un párrafo del PDF para abrir su archivo de origen, aunque esté en un capítulo incluido. La flecha inversa usa el centro de la vista. Las posiciones corresponden a la última compilación correcta. Recompila después de editar o mover líneas.
 
