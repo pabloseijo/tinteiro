@@ -4,6 +4,7 @@
 pub mod bib;
 pub mod diagnostics;
 pub mod folding;
+pub mod history;
 pub mod index;
 pub mod info;
 pub mod paths;
