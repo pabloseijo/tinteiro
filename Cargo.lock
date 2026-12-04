@@ -3899,7 +3899,7 @@ dependencies = [
 
 [[package]]
 name = "tinteiro"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "command-group",
  "dunce",
@@ -3925,7 +3925,7 @@ dependencies = [
 
 [[package]]
 name = "tinteiro-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "biblatex",
  "flate2",

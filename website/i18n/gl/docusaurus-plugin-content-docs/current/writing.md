@@ -23,7 +23,7 @@ B & 18 \\
 \end{tabular}
 ```
 
-Nas versións de desenvolvemento posteriores á 0.1.0, **Inserir**, na barra do editor dun ficheiro LaTeX, escríbeos por ti no cursor:
+**Inserir**, na barra do editor dun ficheiro LaTeX, escríbeos por ti no cursor:
 
 - **Táboa** engade un contorno `table` cun `tabular` de dúas columnas, un pé e unha etiqueta.
 - **Figura** amosa as imaxes e os PDF do proxecto e engade un contorno `figure` co que escollas. Se o ficheiro ten un preámbulo sen `graphicx`, engade `\usepackage{graphicx}`.
@@ -43,7 +43,7 @@ En macOS, usa **⌘** en vez de **Ctrl**; para pregar, **⌘⌥[** e **⌘⌥]**
 
 ## Completar ordes e referencias do proxecto
 
-As compilacións de desenvolvemento posteriores á 0.1.0 suxiren ordes LaTeX ao escribir. Preme **Ctrl+Espazo** para abrir as suxestións, usa as frechas para escoller unha e **Intro** para inserila. Dentro de `\ref{…}`, `\cref{…}`, `\eqref{…}` e `\label{…}` suxírense etiquetas do proxecto. `\cite{…}` ofrece chaves dos ficheiros `.bib`, co autor e o ano xunto a cada chave e o título na suxestión escollida. `\includegraphics{…}` suxire imaxes e PDF. `\input{…}` e `\include{…}` suxiren rutas de ficheiros fonte.
+Tinteiro suxire ordes LaTeX ao escribir. Preme **Ctrl+Espazo** para abrir as suxestións, usa as frechas para escoller unha e **Intro** para inserila. Dentro de `\ref{…}`, `\cref{…}`, `\eqref{…}` e `\label{…}` suxírense etiquetas do proxecto. `\cite{…}` ofrece chaves dos ficheiros `.bib`, co autor e o ano xunto a cada chave e o título na suxestión escollida. `\includegraphics{…}` suxire imaxes e PDF. `\input{…}` e `\include{…}` suxiren rutas de ficheiros fonte.
 
 ## Buscar e substituír en todo o proxecto
 
