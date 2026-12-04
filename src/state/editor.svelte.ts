@@ -2,6 +2,7 @@ import { StateEffect, Transaction, type EditorState, type Text } from "@codemirr
 import { SvelteMap } from "svelte/reactivity";
 import { createEditorState, setFoldLines } from "../editor/setup";
 import { latexCompletion } from "../editor/completion";
+import { figurePreview } from "../editor/figurePreview";
 import { spellingExtension } from "../editor/spelling";
 import { t } from "../i18n/index.svelte";
 import type { FileContent } from "../ipc/bindings/FileContent";
@@ -98,8 +99,12 @@ export class Buffer {
       : undefined;
     const state = createEditorState(text, isLatex(this.path), this.readOnly, source);
     if (!/\.(tex|ltx)$/i.test(this.path)) return state;
-    return state.update({ effects: StateEffect.appendConfig.of(spellingExtension(this.project)) })
-      .state;
+    return state.update({
+      effects: StateEffect.appendConfig.of([
+        spellingExtension(this.project),
+        figurePreview(this.project),
+      ]),
+    }).state;
   }
 
   /** Tracks document edits without making cursor movement trigger index work. */
