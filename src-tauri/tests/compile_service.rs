@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 
 use tinteiro_app::engines::{CompileJob, Compiler};
 use tinteiro_app::error::ErrorCode;
-use tinteiro_app::model::{CompileEvent, CompileOptions, CompileState};
+use tinteiro_app::model::{CompileEngine, CompileEvent, CompileOptions, CompileState};
 use tinteiro_app::services::compile::CompileService;
 use tinteiro_app::session::{Session, Sessions};
 use tinteiro_core::diagnostics::{Diagnostic, Severity};
@@ -64,7 +64,11 @@ impl Fixture {
             .join("main.tex")
             .exists()
             .then(|| RelPath::new("main.tex").unwrap());
-        sessions.insert(Arc::new(Session::new("p".into(), root, main)));
+        sessions.insert(Arc::new(Session::new(
+            "p".into(),
+            dunce::canonicalize(root).unwrap(),
+            main,
+        )));
         let events = Arc::new(Mutex::new(Vec::new()));
         let sink = {
             let events = events.clone();
@@ -138,6 +142,7 @@ fn a_missing_engine_is_reported_before_anything_starts() {
     let fixture = Fixture::new(Some(&project("minimal")), None);
     let options = CompileOptions {
         engine_path: Some("/definitely/not/here/tectonic".into()),
+        ..CompileOptions::default()
     };
     let error = fixture.service.compile("p", options).unwrap_err();
     assert_eq!(error.code, ErrorCode::EngineMissing);
@@ -403,4 +408,198 @@ fn an_unclosed_table_links_to_the_included_source_and_excerpt() {
         "{:?}",
         fixture.diagnostics()
     );
+}
+
+#[test]
+#[ignore = "needs texlive with latexmk, pdfLaTeX, XeLaTeX and LuaLaTeX on PATH"]
+fn latexmk_builds_and_maps_errors_with_all_three_engines() {
+    for engine in [
+        CompileEngine::PdfLaTeX,
+        CompileEngine::XeLaTeX,
+        CompileEngine::LuaLaTeX,
+    ] {
+        let fixture = Fixture::new(None, None);
+        let session = fixture.sessions.get("p").unwrap();
+        fs::write(
+            session.root.join(".latexmkrc"),
+            "die 'project configuration must not run';\n",
+        )
+        .unwrap();
+        let chapter = session.root.join("section.tex");
+        fs::write(
+            session.root.join("main.tex"),
+            "\\documentclass{article}\n\\begin{document}\n\\input{section}\n\\end{document}\n",
+        )
+        .unwrap();
+        fs::write(&chapter, "Some text in the included file.\n").unwrap();
+        let main = RelPath::new("main.tex").unwrap();
+        session.set_main_file(Some(main));
+        let options = CompileOptions {
+            engine,
+            ..CompileOptions::default()
+        };
+        let successful = fixture.service.compile("p", options.clone()).unwrap();
+        fixture.wait_for_states(2);
+        assert_eq!(
+            fixture.states()[1],
+            CompileState::Succeeded,
+            "{engine:?} {:?}",
+            fixture.diagnostics()
+        );
+        let pdf = fixture.service.read_pdf("p", successful).unwrap();
+        assert!(pdf.starts_with(b"%PDF"));
+        assert!(
+            !fixture
+                .service
+                .synctex_forward("p", successful, &RelPath::new("section.tex").unwrap(), 1)
+                .is_empty(),
+            "no SyncTeX anchors for {engine:?}"
+        );
+
+        let draft = fixture
+            .service
+            .compile(
+                "p",
+                CompileOptions {
+                    draft: true,
+                    ..options.clone()
+                },
+            )
+            .unwrap();
+        fixture.wait_for_states(4);
+        assert_eq!(
+            fixture.states()[3],
+            CompileState::Checked,
+            "{engine:?} {:?}",
+            fixture.diagnostics()
+        );
+        assert!(fixture.service.read_pdf("p", draft).is_err());
+        assert_eq!(fixture.service.read_pdf("p", successful).unwrap(), pdf);
+
+        fs::write(&chapter, "Some text.\n\\UnknownFirst\n\\UnknownSecond\n").unwrap();
+        fixture
+            .service
+            .compile(
+                "p",
+                CompileOptions {
+                    halt_on_error: false,
+                    scratch: true,
+                    ..options
+                },
+            )
+            .unwrap();
+        fixture.wait_for_states(6);
+        assert_eq!(fixture.states()[5], CompileState::Failed);
+        let found = fixture.diagnostics();
+        for line in [2, 3] {
+            assert!(
+                found.iter().any(|d| d.severity == Severity::Error
+                    && d.file.as_ref().is_some_and(|p| p.as_str() == "section.tex")
+                    && d.line == Some(line)),
+                "{engine:?} {found:?}"
+            );
+        }
+        assert_eq!(fixture.service.read_pdf("p", successful).unwrap(), pdf);
+    }
+}
+
+#[test]
+#[ignore = "needs tectonic and, the first time, a network"]
+fn tectonic_checks_a_draft_and_can_collect_more_than_one_error() {
+    let fixture = Fixture::new(Some(&project("minimal")), None);
+    let first = fixture
+        .service
+        .compile("p", CompileOptions::default())
+        .unwrap();
+    fixture.wait_for_states(2);
+    let pdf = fixture.service.read_pdf("p", first).unwrap();
+    fixture
+        .service
+        .compile(
+            "p",
+            CompileOptions {
+                draft: true,
+                ..CompileOptions::default()
+            },
+        )
+        .unwrap();
+    fixture.wait_for_states(4);
+    assert_eq!(fixture.states()[3], CompileState::Checked);
+    let session = fixture.sessions.get("p").unwrap();
+    fs::write(session.root.join("main.tex"), "\\documentclass{article}\n\\begin{document}\n\\FirstUndefined\n\\SecondUndefined\nText.\n\\end{document}\n").unwrap();
+    fixture
+        .service
+        .compile(
+            "p",
+            CompileOptions {
+                halt_on_error: false,
+                ..CompileOptions::default()
+            },
+        )
+        .unwrap();
+    fixture.wait_for_states(6);
+    assert_eq!(fixture.states()[5], CompileState::Failed);
+    let found = fixture.diagnostics();
+    for line in [3, 4] {
+        assert!(
+            found
+                .iter()
+                .any(|d| d.severity == Severity::Error && d.line == Some(line)),
+            "{found:?}"
+        );
+    }
+    assert_eq!(fixture.service.read_pdf("p", first).unwrap(), pdf);
+}
+
+#[test]
+fn a_queued_scratch_request_keeps_the_latest_compile_options() {
+    #[derive(Default)]
+    struct Recording(Mutex<Vec<(std::path::PathBuf, bool)>>);
+    impl Compiler for Recording {
+        fn command(&self, job: &CompileJob) -> Command {
+            self.0
+                .lock()
+                .unwrap()
+                .push((job.out_dir.clone(), job.halt_on_error));
+            fs::write(job.out_dir.join("main.pdf"), "old PDF").unwrap();
+            Waiter(1).command(job)
+        }
+        fn parse(&self, _: &str) -> Option<Diagnostic> {
+            None
+        }
+    }
+    let compiler = Arc::new(Recording::default());
+    let fixture = Fixture::new(Some(&project("minimal")), Some(compiler.clone()));
+    let options = CompileOptions {
+        engine: CompileEngine::PdfLaTeX,
+        ..CompileOptions::default()
+    };
+    let first = fixture.service.compile("p", options.clone()).unwrap();
+    fixture
+        .service
+        .compile(
+            "p",
+            CompileOptions {
+                scratch: true,
+                ..options.clone()
+            },
+        )
+        .unwrap();
+    fixture
+        .service
+        .compile(
+            "p",
+            CompileOptions {
+                halt_on_error: false,
+                ..options
+            },
+        )
+        .unwrap();
+    fixture.wait_for_states(3);
+    assert_eq!(fixture.service.read_pdf("p", first).unwrap(), b"old PDF");
+    fixture.wait_for_states(4);
+    let calls = compiler.0.lock().unwrap();
+    assert_eq!(calls.len(), 2);
+    assert_ne!(calls[0].0, calls[1].0);
+    assert!(!calls[1].1);
 }

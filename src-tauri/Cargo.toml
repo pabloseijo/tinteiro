@@ -28,3 +28,6 @@ thiserror = "2.0.21"
 tinteiro-core = { path = "../crates/tinteiro-core" }
 trash = "5.4.0"
 ts-rs = "12.0.1"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61.2", features = ["Win32_Globalization"] }

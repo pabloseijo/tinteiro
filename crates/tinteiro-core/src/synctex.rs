@@ -1,4 +1,5 @@
 //! SyncTeX coordinates in PDF points, with the origin at the top left.
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::io::{self, Read};
 
@@ -81,6 +82,15 @@ impl SyncTex {
         gzip: bool,
         resolve: impl FnMut(&str) -> Option<RelPath>,
     ) -> io::Result<Self> {
+        Self::read_with_decoder(input, gzip, resolve, String::from_utf8_lossy)
+    }
+
+    pub fn read_with_decoder(
+        input: impl Read,
+        gzip: bool,
+        resolve: impl FnMut(&str) -> Option<RelPath>,
+        decode: fn(&[u8]) -> Cow<'_, str>,
+    ) -> io::Result<Self> {
         let mut text = Vec::new();
         if gzip {
             GzDecoder::new(input)
@@ -92,7 +102,7 @@ impl SyncTex {
         if text.len() as u64 > MAX_BYTES {
             return Err(io::Error::other("SyncTeX output exceeds the size limit"));
         }
-        Self::parse(&String::from_utf8_lossy(&text), resolve)
+        Self::parse(&decode(&text), resolve)
             .ok_or_else(|| io::Error::other("invalid SyncTeX output"))
     }
 

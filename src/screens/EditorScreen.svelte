@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { t } from "../i18n/index.svelte";
   import { synctexForward, synctexInverse } from "../ipc/compile";
   import { layout, loadLayout, saveLayout, setSidebar, setSplit } from "../state/layout.svelte";
@@ -6,6 +7,8 @@
     build,
     compileShortcut,
     recompile,
+    saveCompileSettings,
+    scheduleCompile,
     startCompile,
     stopCompile,
   } from "../state/compile.svelte";
@@ -20,6 +23,7 @@
   import { closePdf, loadPdf, pdf } from "../state/pdf.svelte";
   import { closeProject, session } from "../state/session.svelte";
   import LogPanel from "../compile/LogPanel.svelte";
+  import CompileSettings from "../compile/CompileSettings.svelte";
   import PdfViewer from "../pdf/PdfViewer.svelte";
   import AppMenu from "../ui/AppMenu.svelte";
   import Badge from "../ui/Badge.svelte";
@@ -42,6 +46,7 @@
   let search = $state<ProjectSearch>();
   let searchOpen = $state(false);
   let jumpRequest = 0;
+  let previousEdits = untrack(() => editor.contentChanges);
   let logChoice = $state<boolean | null>(null);
   const logsOpen = $derived(logChoice ?? build.state === "failed");
   const errors = $derived(build.diagnostics.filter(({ severity }) => severity === "error").length);
@@ -49,6 +54,13 @@
   $effect(() => loadLayout(projectId));
   $effect(() => saveLayout(projectId));
   $effect(() => startCompile(projectId));
+  $effect(() => saveCompileSettings(projectId));
+  $effect(() => {
+    const edits = editor.contentChanges;
+    const id = projectId;
+    if (edits !== previousEdits) untrack(() => scheduleCompile(id));
+    previousEdits = edits;
+  });
   $effect(() => {
     const id = projectId;
     return () => clearProjectIndex(id);
@@ -59,8 +71,7 @@
     return closePdf;
   });
   $effect(() => {
-    if (build.state === "succeeded" && build.compile !== null)
-      void loadPdf(projectId, build.compile);
+    if (build.published !== null) void loadPdf(projectId, build.published);
   });
 
   $effect(() => {
@@ -154,6 +165,7 @@
       <strong>{project.name}</strong>
       {#if project.main_file}<Badge>{project.main_file}</Badge>{/if}
     </div>
+    <CompileSettings />
     {#if finished}
       <span class="result {build.state}">{t(`compile.${finished}`)} {seconds}</span>
     {/if}
@@ -173,7 +185,7 @@
     {#if running}
       <Button onclick={stopCompile}>{t("compile.stop")}</Button>
     {:else}
-      <Button variant="primary" onclick={recompile}>{t("compile.run")}</Button>
+      <Button variant="primary" onclick={() => recompile()}>{t("compile.run")}</Button>
     {/if}
   </header>
   <div
@@ -226,7 +238,7 @@
             setSplit((x - box.left) / box.width);
           }}
         />
-        {#if pdf.current && !logsOpen}
+        {#if pdf.current}
           <div class="sync-actions">
             {#if editor.active}
               <IconButton icon="chevronRight" label={t("sync.toPdf")} onclick={goToPdf} />
@@ -239,8 +251,12 @@
           </div>
         {/if}
       </div>
-      <section class="pdf">
-        <div class="preview" class:covered={logsOpen} inert={logsOpen}>
+      <section class="pdf" class:with-logs={logsOpen && pdf.current}>
+        <div
+          class="preview"
+          class:covered={logsOpen && !pdf.current}
+          inert={logsOpen && !pdf.current}
+        >
           {#if pdf.current}<PdfViewer bind:this={viewer} onsource={goToSource} />{:else}<p>
               {t("pdf.empty")}
             </p>{/if}
@@ -322,6 +338,11 @@
     color: var(--text-faint);
   }
 
+  .pdf.with-logs {
+    display: grid;
+    grid-template-rows: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
   .pdf-divider {
     position: relative;
     display: flex;
@@ -354,6 +375,12 @@
   .log-panel {
     position: absolute;
     inset: 0;
+  }
+
+  .with-logs .log-panel {
+    position: static;
+    min-height: 0;
+    border-top: 1px solid var(--border-strong);
   }
 
   .logs {
