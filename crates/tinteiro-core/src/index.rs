@@ -237,7 +237,6 @@ fn skip_trivia(source: &str, at: usize) -> usize {
 
 fn group_end(source: &str, tokens: &[Token<'_>], at: usize, braced: bool) -> Option<usize> {
     let mut braces = 0usize;
-    let mut brackets = 0usize;
     for token in &tokens[tokens.partition_point(|token| token.end <= at)..] {
         match token.kind {
             TokenKind::BraceOpen => braces += 1,
@@ -249,17 +248,9 @@ fn group_end(source: &str, tokens: &[Token<'_>], at: usize, braced: bool) -> Opt
             }
             TokenKind::Text if !braced && braces == 0 => {
                 let start = at.max(token.start);
-                for (offset, byte) in source.as_bytes()[start..token.end].iter().enumerate() {
-                    match byte {
-                        b'[' => brackets += 1,
-                        b']' => {
-                            brackets = brackets.checked_sub(1)?;
-                            if brackets == 0 {
-                                return Some(start + offset);
-                            }
-                        }
-                        _ => {}
-                    }
+                if let Some(offset) = source[start..token.end].find(']') {
+                    // LaTeX ends an optional argument at the first unbraced closing bracket.
+                    return Some(start + offset);
                 }
             }
             _ => {}

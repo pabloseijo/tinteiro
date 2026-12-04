@@ -3,6 +3,26 @@ use std::collections::BTreeMap;
 use tinteiro_core::index::{FileIndex, ProjectIndex};
 use tinteiro_core::paths::RelPath;
 
+#[test]
+fn an_opening_bracket_in_a_short_heading_is_literal() {
+    let index = index(
+        "main.tex",
+        &[(
+            "main.tex",
+            r"\section[Array [A]{Long title}
+\section{Next section}",
+        )],
+    );
+    assert_eq!(
+        index
+            .outline
+            .iter()
+            .map(|entry| entry.title.as_str())
+            .collect::<Vec<_>>(),
+        ["Long title", "Next section"],
+    );
+}
+
 fn index(main: &str, sources: &[(&str, &str)]) -> ProjectIndex {
     let files = sources
         .iter()
