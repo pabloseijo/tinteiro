@@ -1,20 +1,50 @@
 //! TeX engines: how to start one and how to read what it prints.
 
-use std::path::PathBuf;
+use std::borrow::Cow;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use tinteiro_core::diagnostics::{Diagnostic, parse_tectonic_line};
+use tinteiro_core::diagnostics::{Diagnostic, parse_tectonic_line, parse_tex_line};
 use tinteiro_core::paths::RelPath;
+
+use crate::model::CompileEngine;
+
+pub fn decode_tex(bytes: &[u8]) -> Cow<'_, str> {
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::Globalization::{CP_ACP, MultiByteToWideChar};
+
+        // TeX Live on Windows can write file names in the system ANSI code page.
+        if std::str::from_utf8(bytes).is_err()
+            && let Ok(length) = i32::try_from(bytes.len())
+        {
+            let mut wide = vec![0u16; bytes.len()];
+            // Both pointers name buffers of the lengths passed to Windows, with no overlap.
+            let count = unsafe {
+                MultiByteToWideChar(CP_ACP, 0, bytes.as_ptr(), length, wide.as_mut_ptr(), length)
+            };
+            if count > 0 {
+                return Cow::Owned(String::from_utf16_lossy(&wide[..count as usize]));
+            }
+        }
+    }
+    String::from_utf8_lossy(bytes)
+}
 
 pub struct CompileJob {
     pub main: RelPath,
     pub root: PathBuf,
     pub out_dir: PathBuf,
+    pub draft: bool,
+    pub halt_on_error: bool,
 }
 
 pub trait Compiler: Send + Sync {
     fn command(&self, job: &CompileJob) -> Command;
     fn parse(&self, line: &str) -> Option<Diagnostic>;
+    fn parse_at(&self, line: &str, _root: &Path) -> Option<Diagnostic> {
+        self.parse(line)
+    }
 }
 
 pub struct Tectonic {
@@ -25,15 +55,77 @@ impl Compiler for Tectonic {
     fn command(&self, job: &CompileJob) -> Command {
         let mut command = Command::new(&self.exe);
         command
-            .args(["-X", "compile", job.main.as_str(), "--outdir"])
+            .args(["-X", "compile", "--outdir"])
             .arg(&job.out_dir)
-            .args(["--synctex", "--keep-logs", "--keep-intermediates"])
+            .args([
+                "--synctex",
+                "--keep-logs",
+                "--keep-intermediates",
+                "--untrusted",
+            ])
             .current_dir(&job.root);
+        if job.draft {
+            command.args(["--outfmt", "xdv", "--pass", "tex"]);
+        }
+        if !job.halt_on_error {
+            command.args(["-Z", "continue-on-errors"]);
+        }
+        command.args(["--", job.main.as_str()]);
         command
     }
 
     fn parse(&self, line: &str) -> Option<Diagnostic> {
         parse_tectonic_line(line)
+    }
+}
+
+pub struct Latexmk {
+    pub exe: PathBuf,
+    pub engine: CompileEngine,
+}
+
+impl Compiler for Latexmk {
+    fn command(&self, job: &CompileJob) -> Command {
+        let mode = match self.engine {
+            CompileEngine::XeLaTeX => "-pdfxe",
+            CompileEngine::LuaLaTeX => "-pdflua",
+            _ => "-pdf",
+        };
+        let mut output = std::ffi::OsString::from("-outdir=");
+        output.push(&job.out_dir);
+        let mut command = Command::new(&self.exe);
+        command
+            .args([
+                "-norc",
+                mode,
+                "-no-shell-escape",
+                "-interaction=nonstopmode",
+                "-file-line-error",
+                "-synctex=1",
+            ])
+            .arg(output)
+            .current_dir(&job.root);
+        if job.halt_on_error {
+            command.arg("-halt-on-error");
+        }
+        if let Some(bin) = self.exe.parent() {
+            let path = std::env::var_os("PATH").unwrap_or_default();
+            if let Ok(path) = std::env::join_paths(
+                std::iter::once(bin.to_path_buf()).chain(std::env::split_paths(&path)),
+            ) {
+                command.env("PATH", path);
+            }
+        }
+        command.arg(format!("./{}", job.main));
+        command
+    }
+
+    fn parse(&self, line: &str) -> Option<Diagnostic> {
+        parse_tex_line(line, Path::new(""))
+    }
+
+    fn parse_at(&self, line: &str, root: &Path) -> Option<Diagnostic> {
+        parse_tex_line(line, root)
     }
 }
 
@@ -51,6 +143,20 @@ pub fn discover(configured: Option<&str>) -> Option<PathBuf> {
         .chain([home.join("bin"), home.join(".cargo").join("bin")])
         .map(|folder| folder.join(binary("tectonic")));
     discover_from(configured, bundled, installed)
+}
+
+pub fn discover_latexmk(configured: Option<&str>) -> Option<PathBuf> {
+    let path = std::env::var_os("PATH").unwrap_or_default();
+    let binary = format!("latexmk{}", std::env::consts::EXE_SUFFIX);
+    let standard = cfg!(target_os = "macos").then(|| PathBuf::from("/Library/TeX/texbin"));
+    discover_from(
+        configured,
+        None,
+        std::env::split_paths(&path)
+            .chain(standard)
+            .filter(|dir| dir.is_absolute())
+            .map(|folder| folder.join(&binary)),
+    )
 }
 
 fn discover_from(
@@ -98,6 +204,8 @@ mod tests {
             main: RelPath::new("sub/main.tex").unwrap(),
             root: PathBuf::from("root"),
             out_dir: PathBuf::from("out"),
+            draft: false,
+            halt_on_error: true,
         };
         let command = Tectonic {
             exe: "tectonic".into(),
@@ -107,7 +215,8 @@ mod tests {
             .get_args()
             .map(|a| a.to_string_lossy().into_owned())
             .collect();
-        assert_eq!(&args[..3], ["-X", "compile", "sub/main.tex"]);
+        assert_eq!(&args[..2], ["-X", "compile"]);
+        assert_eq!(args.last().unwrap(), "sub/main.tex");
         assert_eq!(
             command.get_current_dir(),
             Some(std::path::Path::new("root"))

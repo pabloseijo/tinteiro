@@ -3,7 +3,7 @@
   import { onMount } from "svelte";
   import { onFsChanged } from "./ipc/files";
   import ProjectList from "./screens/ProjectList.svelte";
-  import { stopCompile } from "./state/compile.svelte";
+  import { scheduleCompile, stopCompile } from "./state/compile.svelte";
   import { filesChanged, stopEditor } from "./state/editor.svelte";
   import { refreshProjects } from "./state/projects.svelte";
   import { reloadTree, session } from "./state/session.svelte";
@@ -14,7 +14,10 @@
   onMount(() => {
     const stop = onFsChanged((event) => {
       filesChanged(event);
-      if (event.project === session.project?.id) reloadTree();
+      if (event.project === session.project?.id) {
+        reloadTree();
+        scheduleCompile(event.project);
+      }
     });
     const stopClose = getCurrentWindow().onCloseRequested(async (event) => {
       if (!(await stopEditor())) event.preventDefault();

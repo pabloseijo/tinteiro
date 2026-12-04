@@ -109,6 +109,7 @@ export class Buffer {
     this.state = state;
     if (!changed) return;
     this.docVersion++;
+    editor.contentChanges++;
     this.dirty = !this.saved?.eq(state.doc);
     this.scheduleSave();
     this.scheduleFolds();
@@ -193,6 +194,7 @@ export class Buffer {
     this.dirty = !this.state.doc.eq(doc);
     this.journalled = null;
     this.conflict = undefined;
+    if (!editorSettings.autosave) editor.contentChanges++;
     if (this.dirty) await this.writeJournal();
   }
 
@@ -322,9 +324,14 @@ async function readDisk(id: string, path: RelPath): Promise<FileContent | null> 
 }
 
 export const buffers = new SvelteMap<RelPath, Buffer>();
-export const editor = $state<{ active: RelPath | null; recovery: JournalEntry[] }>({
+export const editor = $state<{
+  active: RelPath | null;
+  recovery: JournalEntry[];
+  contentChanges: number;
+}>({
   active: null,
   recovery: [],
+  contentChanges: 0,
 });
 let project: string | null = null;
 let generation = 0;
@@ -356,7 +363,9 @@ export async function editProjectFiles(
           .map(({ path }) => path),
         ...editor.recovery.map(({ rel }) => rel),
       ];
-      return await operation(protectedFiles);
+      const files = await operation(protectedFiles);
+      if (files.length) editor.contentChanges++;
+      return files;
     } finally {
       await Promise.all(
         open.filter((buffer) => !buffer.dirty).map((buffer) => buffer.changed(true)),

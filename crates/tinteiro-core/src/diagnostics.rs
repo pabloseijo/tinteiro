@@ -1,6 +1,8 @@
 //! Compiler messages turned into data. Tectonic prints one message per stderr line, so parsing
 //! is stateless: one line in, at most one diagnostic out.
 
+use std::path::Path;
+
 use serde::Serialize;
 use ts_rs::TS;
 
@@ -65,6 +67,49 @@ pub fn parse_tectonic_line(line: &str) -> Option<Diagnostic> {
         message: rest.to_owned(),
         excerpt: None,
     })
+}
+
+/// TeX output with `-file-line-error`, as emitted through latexmk.
+pub fn parse_tex_line(line: &str, root: &Path) -> Option<Diagnostic> {
+    let line = line.trim();
+    let diagnostic = |severity, file, line, message: &str| Diagnostic {
+        severity,
+        file,
+        line,
+        message: message.to_owned(),
+        excerpt: None,
+    };
+    if let Some((path, line, message)) = split_location(line) {
+        let name = Path::new(path);
+        let relative = if name.is_absolute() {
+            name.strip_prefix(root).ok()
+        } else {
+            Some(name)
+        };
+        let file = relative
+            .and_then(Path::to_str)
+            .and_then(|path| RelPath::new(path).ok());
+        return Some(diagnostic(
+            Severity::Error,
+            file.clone(),
+            file.map(|_| line),
+            message,
+        ));
+    }
+    if let Some(message) = line.strip_prefix("! ") {
+        if !message.starts_with("==>") {
+            return Some(diagnostic(Severity::Error, None, None, message));
+        }
+    } else if line.starts_with("LaTeX Warning:") || line.starts_with("LaTeX Font Warning:") {
+        return Some(diagnostic(Severity::Warning, None, None, line));
+    }
+    if (line.starts_with("Package ") || line.starts_with("Class ")) && line.contains(" Warning:")
+        || line.starts_with("Overfull ")
+        || line.starts_with("Underfull ")
+    {
+        return Some(diagnostic(Severity::Warning, None, None, line));
+    }
+    None
 }
 
 /// Extracts the opening line identified by LaTeX in an environment mismatch.
