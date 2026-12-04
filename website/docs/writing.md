@@ -23,6 +23,24 @@ B & 18 \\
 \end{tabular}
 ```
 
+In development builds after 0.1.0, **Insert** in the editor toolbar of a LaTeX file writes these for you at the cursor:
+
+- **Table** adds a `table` environment with a two-column `tabular`, a caption and a label.
+- **Figure** lists the project's images and PDFs and adds a `figure` environment for the one you choose. If the file has a preamble without `graphicx`, it adds `\usepackage{graphicx}`.
+- **Symbol** adds a command such as `\alpha` or `\leq`, inside `$…$` unless the cursor is already in math.
+
+Selected text becomes the caption. Environments go on lines of their own, and the rest of the file stays as it was. Press **Tab** to move between the caption, the label and the table cells.
+
+## Move around the source
+
+- **Ctrl+F** finds and replaces in the open file, and **Ctrl+Alt+G** goes to a line.
+- **Ctrl+Shift+[** folds the section or environment at the cursor, and **Ctrl+Shift+]** unfolds it.
+- **Document outline** below the file tree opens a heading's file at its line; see [Projects](projects.md).
+- Compiler errors are marked beside their line. Click an error in the log to open it; see [Compile](compile.md#compiler-errors).
+- To go from the source to the PDF and back, see [PDF preview](pdf.md).
+
+On macOS, use **⌘** instead of **Ctrl**; folding is **⌘⌥[** and **⌘⌥]**.
+
 ## Complete commands and project references
 
 Development builds after 0.1.0 suggest LaTeX commands as you type. Use **Ctrl+Space** to open suggestions, the arrow keys to select an item and **Enter** to insert it. Inside `\ref{…}`, `\cref{…}`, `\eqref{…}` and `\label{…}`, suggestions come from project labels. `\cite{…}` offers keys from project `.bib` files, with the author and year beside each key and the title on the selected suggestion. `\includegraphics{…}` suggests images and PDFs. `\input{…}` and `\include{…}` suggest source paths.

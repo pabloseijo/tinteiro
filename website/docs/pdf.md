@@ -14,4 +14,16 @@ Double-click a paragraph in the PDF to open its source file, including an includ
 
 ## Prepare an accessible PDF
 
-Use descriptive section headings, captions and link text in the source. Explain important figures in the surrounding text. If your deliverable requires a tagged PDF, check the selected TeX engine and document class, then verify the tags and reading order in the exported PDF. The Tinteiro preview displays the result but does not validate its accessibility.
+Use descriptive section headings, captions and link text in the source. Explain important figures in the surrounding text, and give each image a short text alternative with the `alt` key:
+
+```latex
+\includegraphics[width=.6\linewidth, alt={Bar chart: sales doubled from 2024 to 2025}]{figures/sales.png}
+```
+
+If your deliverable requires a tagged PDF, add this line before `\documentclass` and compile with LuaLaTeX through latexmk, from TeX Live 2025 or later:
+
+```latex
+\DocumentMetadata{lang=en, pdfstandard=ua-2, tagging=on}
+```
+
+The bundled Tectonic engine uses an older LaTeX that does not recognise `\DocumentMetadata`, so it stops at that line. Not every package and document class supports tagging yet. Verify the tags and reading order in the exported PDF with an accessibility checker. The Tinteiro preview shows the result but does not check its accessibility.

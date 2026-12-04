@@ -23,6 +23,24 @@ B & 18 \\
 \end{tabular}
 ```
 
+En las versiones de desarrollo posteriores a la 0.1.0, **Insertar**, en la barra del editor de un archivo LaTeX, los escribe por ti en el cursor:
+
+- **Tabla** añade un entorno `table` con un `tabular` de dos columnas, un pie y una etiqueta.
+- **Figura** muestra las imágenes y los PDF del proyecto y añade un entorno `figure` con el que elijas. Si el archivo tiene un preámbulo sin `graphicx`, añade `\usepackage{graphicx}`.
+- **Símbolo** añade una orden como `\alpha` o `\leq`, dentro de `$…$` salvo que el cursor ya esté en modo matemático.
+
+El texto seleccionado pasa a ser el pie. Los entornos van en líneas propias y el resto del archivo queda como estaba. Pulsa **Tab** para pasar del pie a la etiqueta y a las celdas de la tabla.
+
+## Moverse por el código
+
+- **Ctrl+F** busca y reemplaza en el archivo abierto, y **Ctrl+Alt+G** va a una línea.
+- **Ctrl+Shift+[** pliega la sección o el entorno del cursor, y **Ctrl+Shift+]** lo despliega.
+- El **esquema del documento**, bajo el árbol de archivos, abre el archivo de un título en su línea; consulta [Proyectos](projects.md).
+- Los errores de compilación se marcan junto a su línea. Pulsa un error en el registro para abrirlo; consulta [Compilar](compile.md#compiler-errors).
+- Para ir del código al PDF y volver, consulta [Vista previa del PDF](pdf.md).
+
+En macOS, usa **⌘** en lugar de **Ctrl**; para plegar, **⌘⌥[** y **⌘⌥]**.
+
 ## Completar órdenes y referencias del proyecto
 
 Las compilaciones de desarrollo posteriores a la 0.1.0 sugieren órdenes LaTeX al escribir. Pulsa **Ctrl+Espacio** para abrir las sugerencias, usa las flechas para seleccionar una y **Intro** para insertarla. Dentro de `\ref{…}`, `\cref{…}`, `\eqref{…}` y `\label{…}` se sugieren etiquetas del proyecto. `\cite{…}` ofrece claves de los archivos `.bib`, con el autor y el año junto a cada clave y el título en la sugerencia seleccionada. `\includegraphics{…}` sugiere imágenes y PDF. `\input{…}` y `\include{…}` sugieren rutas de archivos fuente.
