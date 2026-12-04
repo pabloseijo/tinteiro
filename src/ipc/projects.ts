@@ -4,6 +4,7 @@ import type { ProjectIndex } from "./bindings/ProjectIndex";
 import type { ProjectSnapshot } from "./bindings/ProjectSnapshot";
 import type { ProjectSummary } from "./bindings/ProjectSummary";
 import type { RelPath } from "./bindings/RelPath";
+import type { TemplateInfo } from "./bindings/TemplateInfo";
 
 export function listProjects(): Promise<ProjectSummary[]> {
   return invoke("list_projects");
@@ -35,4 +36,15 @@ export function getIndex(
   drafts: IndexDraft[],
 ): Promise<ProjectIndex> {
   return invoke("get_index", { id, files, drafts });
+}
+
+export function listTemplates(): Promise<TemplateInfo[]> {
+  return invoke("list_templates");
+}
+
+export function createFromTemplate(
+  templateId: string,
+  destination: string,
+): Promise<ProjectSnapshot> {
+  return invoke("create_from_template", { templateId, destination });
 }

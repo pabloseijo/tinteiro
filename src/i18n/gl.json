@@ -194,5 +194,12 @@
   "history.compareWorking": "Copia de traballo",
   "history.comparePdf": "Comparar PDFs",
   "history.comparePdfTitle": "Comparación de PDF lado a lado",
-  "history.currentPdf": "PDF actual"
+  "history.currentPdf": "PDF actual",
+  "projects.new": "Novo proxecto",
+  "projects.newTitle": "Novo proxecto desde modelo",
+  "projects.template": "Modelo",
+  "projects.folderName": "Nome do cartafol (opcional se escolles un cartafol baleiro)",
+  "projects.folderNameHint": "meu-artigo",
+  "projects.chooseLocation": "Escolle un cartafol de destino",
+  "projects.browse": "Examinar…"
 }
