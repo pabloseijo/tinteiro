@@ -1,4 +1,7 @@
 {
+  "outline.title": "Esquema del documento",
+  "outline.empty": "Este documento no tiene secciones.",
+  "outline.loading": "Cargando el esquema…",
   "sync.toPdf": "Mostrar el código en el PDF (Ctrl/⌘+Alt+J)",
   "sync.toSource": "Ir al código desde el centro de la vista del PDF",
   "sync.noMatch": "No hay una ubicación de origen asociada en esta compilación.",

@@ -3,6 +3,7 @@
 
 pub mod diagnostics;
 pub mod folding;
+pub mod index;
 pub mod info;
 pub mod paths;
 pub mod project;

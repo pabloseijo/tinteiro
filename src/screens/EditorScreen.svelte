@@ -22,6 +22,7 @@
   import Splitter from "../ui/Splitter.svelte";
   import EditorPane from "../editor/EditorPane.svelte";
   import FileTree from "./FileTree.svelte";
+  import ProjectOutline from "./ProjectOutline.svelte";
 
   // Rendered only while a project is open, so the snapshot is always there.
   const project = $derived(session.project!);
@@ -155,7 +156,12 @@
     style:grid-template-columns="44px {layout.sidebar}px 4px minmax(0, 1fr)"
   >
     <nav><IconButton icon="files" label={t("tree.title")} active /></nav>
-    <aside><FileTree /></aside>
+    <aside>
+      <FileTree />
+      {#key projectId}
+        <ProjectOutline {project} />
+      {/key}
+    </aside>
     <Splitter
       label={t("splitter.sidebar")}
       onmove={(x) => setSidebar(x - body.getBoundingClientRect().left - 44)}

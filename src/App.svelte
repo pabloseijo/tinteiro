@@ -2,13 +2,14 @@
   import { getCurrentWindow } from "@tauri-apps/api/window";
   import { onMount } from "svelte";
   import { onFsChanged } from "./ipc/files";
-  import EditorScreen from "./screens/EditorScreen.svelte";
   import ProjectList from "./screens/ProjectList.svelte";
   import { stopCompile } from "./state/compile.svelte";
   import { filesChanged, stopEditor } from "./state/editor.svelte";
   import { refreshProjects } from "./state/projects.svelte";
   import { reloadTree, session } from "./state/session.svelte";
   import Feedback from "./ui/Feedback.svelte";
+
+  const loadEditor = () => import("./screens/EditorScreen.svelte").then((module) => module.default);
 
   onMount(() => {
     const stop = onFsChanged((event) => {
@@ -32,7 +33,9 @@
 </script>
 
 {#if session.project}
-  <EditorScreen />
+  {#await loadEditor() then EditorScreen}
+    <EditorScreen />
+  {/await}
 {:else}
   <ProjectList />
 {/if}

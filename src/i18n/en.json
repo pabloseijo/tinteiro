@@ -1,4 +1,7 @@
 {
+  "outline.title": "Document outline",
+  "outline.empty": "No sections in this document.",
+  "outline.loading": "Loading outline…",
   "sync.toPdf": "Show source in PDF (Ctrl/⌘+Alt+J)",
   "sync.toSource": "Go to source from the centre of the PDF viewport",
   "sync.noMatch": "No matching source location in this compilation.",

@@ -50,6 +50,7 @@ export class Buffer {
   scroll = { left: 0, top: 0 };
   publishFolds?: (lines: [number, number][]) => void;
   private saved: Text | null;
+  private docVersion = $state(0);
   private revision: string | null;
   private journalled: Text | null = null;
   private queue = Promise.resolve();
@@ -80,10 +81,17 @@ export class Buffer {
     return this.path.split("/").at(-1) ?? this.path;
   }
 
+  /** Tracks document edits without making cursor movement trigger index work. */
+  get indexText(): Text {
+    void this.docVersion;
+    return this.state.doc;
+  }
+
   update(state: EditorState): void {
     const changed = state.doc !== this.state.doc;
     this.state = state;
     if (!changed) return;
+    this.docVersion++;
     this.dirty = !this.saved?.eq(state.doc);
     this.scheduleSave();
     this.scheduleFolds();
@@ -183,6 +191,7 @@ export class Buffer {
       this.state = createEditorState(disk.text, isLatex(this.path), this.readOnly);
     }
     this.saved = this.state.doc;
+    this.docVersion++;
     this.revision = disk.revision;
     this.dirty = false;
     this.conflict = undefined;
