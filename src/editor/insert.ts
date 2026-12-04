@@ -60,9 +60,11 @@ export function tableTemplate(caption: string): string {
 }
 
 /** Whether `before` (text up to the cursor) leaves the cursor inside math. */
+const withoutComments = (text: string) => text.replace(/(^|[^\\])%.*$/gm, "$1");
+
 export function inMath(before: string): boolean {
   let math = false;
-  const code = before.replace(/(^|[^\\])%.*$/gm, "$1");
+  const code = withoutComments(before);
   const token =
     /\\\\|\\\$|\$\$?|\\[()[\]]|\\(begin|end)\{(equation|align|gather|multline|displaymath|math|eqnarray)\*?\}/g;
   for (const [text, edge] of code.matchAll(token)) {
@@ -84,7 +86,9 @@ export function missingPackage(doc: string, name: string): { at: number; text: s
   const begin = doc.indexOf("\\begin{document}");
   if (begin < 0) return null;
   const used = new RegExp(`\\\\usepackage(\\[[^\\]]*\\])?\\{[^}]*\\b${name}\\b`);
-  return used.test(doc.slice(0, begin)) ? null : { at: begin, text: `\\usepackage{${name}}\n` };
+  return used.test(withoutComments(doc.slice(0, begin)))
+    ? null
+    : { at: begin, text: `\\usepackage{${name}}\n` };
 }
 
 /** Inserts a snippet over the selection, adding `package` to this file's preamble when needed. */

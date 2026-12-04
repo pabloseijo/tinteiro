@@ -53,6 +53,10 @@ describe("writing tools", () => {
   it("leaves an existing package and a chapter file without a preamble alone", () => {
     const doc = "\\usepackage[draft]{xcolor,graphicx}\n\\begin{document}\n|x|\n";
     expect(missingPackage(doc, "graphicx")).toBeNull();
+    expect(missingPackage("% \\usepackage{graphicx}\n\\begin{document}", "graphicx")).toEqual({
+      at: 24,
+      text: "\\usepackage{graphicx}\n",
+    });
     expect(run("Intro |x| end", tableTemplate("x"), "graphicx")).toContain(
       "Intro \n\\begin{table}[htbp]",
     );
