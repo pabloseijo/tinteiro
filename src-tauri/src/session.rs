@@ -12,6 +12,7 @@ use tinteiro_core::project::is_ignored;
 use crate::adapters::watcher::Watcher;
 use crate::error::{AppError, AppResult, ErrorCode};
 use crate::model::{ChangeKind, FsChange, Revision};
+use crate::services::index::IndexService;
 use crate::tree::path_of;
 
 /// How long after a write the application ignores the change event it caused.
@@ -27,6 +28,7 @@ pub struct Session {
     pub root: PathBuf,
     /// Serialises the mutating operations of a project, so two writes never interleave.
     pub write_lock: Mutex<()>,
+    pub index: Mutex<IndexService>,
     own_writes: Mutex<HashMap<RelPath, (Revision, Instant)>>,
     main_file: Mutex<Option<RelPath>>,
     watcher: Mutex<Option<Watcher>>,
@@ -38,6 +40,7 @@ impl Session {
             id,
             root,
             write_lock: Mutex::new(()),
+            index: Mutex::new(IndexService::default()),
             own_writes: Mutex::new(HashMap::new()),
             main_file: Mutex::new(main_file),
             watcher: Mutex::new(None),

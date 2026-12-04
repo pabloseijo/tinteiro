@@ -219,7 +219,7 @@ Rust types derive `ts_rs::TS`. `cargo test` exports them to `src/ipc/bindings/`,
 | `discard_journal` | `id, rel?` (all entries when omitted) | — | 1 |
 | `synctex_forward` | `id, compile, rel, line` | `PdfRect[]` | 2 |
 | `synctex_inverse` | `id, compile, page, x, y` | `SourcePos?` | 2 |
-| `get_index` | `id` | `ProjectIndex` | 2 |
+| `get_index` | `id, files, drafts` | `ProjectIndex` | 2 |
 | `search_project` / `replace_in_project` | `id, query, options` | matches / changed files | 2 |
 | `word_count` | `id` | `WordCount` | 2 |
 | `spell_check` / `add_to_dictionary` | `id, text, lang` / `word` | misspellings | 2 |

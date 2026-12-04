@@ -1,5 +1,6 @@
 pub mod compile;
 pub mod files;
+pub mod index;
 pub mod journal;
 pub mod projects;
 pub mod store;
