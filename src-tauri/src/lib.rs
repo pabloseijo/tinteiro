@@ -89,6 +89,10 @@ pub fn run() {
             commands::history::history_restore,
             commands::history::history_compare,
             commands::history::history_compile_pdf,
+            commands::comments::comments_list,
+            commands::comments::comments_add,
+            commands::comments::comments_toggle_resolved,
+            commands::comments::comments_delete,
         ])
         .run(tauri::generate_context!())
         .expect("failed to start Tinteiro");

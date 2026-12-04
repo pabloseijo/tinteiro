@@ -3,6 +3,7 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use crate::services::comments::CommentService;
 use crate::services::compile::{CompileService, CompileSink};
 use crate::services::files::FileService;
 use crate::services::history::HistoryService;
@@ -30,6 +31,7 @@ pub struct AppState {
     pub spell: SpellService,
     pub history: HistoryService,
     pub templates: TemplateService,
+    pub comments: CommentService,
 }
 
 impl AppState {
@@ -55,6 +57,7 @@ impl AppState {
             ),
             history: HistoryService::new(sessions.clone(), dirs.cache.join("builds")),
             templates: TemplateService::new(dirs.config.join("templates")),
+            comments: CommentService::new(sessions.clone()),
             files: FileService::new(sessions, store, journal.clone()),
             journal,
         }

@@ -204,5 +204,15 @@
   "projects.browse": "Examinar…",
   "archive.downloadPdf": "Descargar PDF",
   "archive.exportZip": "Exportar código (.zip)",
-  "archive.importZip": "Importar .zip"
+  "archive.importZip": "Importar .zip",
+  "comments.title": "Comentarios",
+  "comments.add": "Añadir comentario",
+  "comments.addTitle": "Comentario en {path}:{line}",
+  "comments.refresh": "Actualizar comentarios",
+  "comments.empty": "Todavía no hay comentarios.",
+  "comments.detached": "Desanclado",
+  "comments.resolve": "Resolver",
+  "comments.reopen": "Reabrir",
+  "comments.delete": "Eliminar comentario",
+  "comments.noActiveFile": "Abre un archivo antes de añadir un comentario."
 }
