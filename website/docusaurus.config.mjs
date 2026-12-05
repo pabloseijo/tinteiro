@@ -52,6 +52,8 @@ export default {
       logo: { src: "img/tinteiro.png", alt: "" },
       items: [
         { type: "doc", docId: "index", label: "Guide", position: "left" },
+        { to: "/templates/", label: "Templates", position: "left" },
+        { to: "/ask/", label: "Ask", position: "left" },
         { type: "doc", docId: "releases", label: "Release notes", position: "left" },
         { type: "localeDropdown", position: "right" },
         { href: repository, label: "GitHub", position: "right" },

@@ -1,6 +1,7 @@
 import type { ProjectSummary } from "../ipc/bindings/ProjectSummary";
 
-export type Filter = "all" | "recent" | "pinned" | "shared" | "archived" | "library" | "trash";
+export type Filter =
+  "all" | "recent" | "pinned" | "shared" | "templates" | "archived" | "library" | "trash";
 export type SortBy = "modified" | "title";
 
 const RECENT_COUNT = 10;
