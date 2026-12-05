@@ -158,6 +158,7 @@
   "compile.checked": "Draft checked",
   "compile.latexmkMissing": "latexmk was not found. Install a TeX distribution with latexmk and put it on PATH.",
   "compile.stop": "Stop",
+  "compile.running": "Compiling…",
   "compile.succeeded": "Compiled",
   "compile.failed": "Failed",
   "compile.unsaved": "Some files could not be saved, so nothing was compiled. Resolve them and try again.",
