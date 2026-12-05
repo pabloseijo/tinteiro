@@ -25,7 +25,7 @@ pub async fn share_create(
     id: String,
     server_url: String,
 ) -> AppResult<ShareStatus> {
-    let status = state.share.create(&id, &server_url)?;
+    let status = tokio::task::block_in_place(|| state.share.create(&id, &server_url))?;
     let _ = state.share.connect_live(&id);
     Ok(status)
 }
@@ -36,9 +36,9 @@ pub async fn share_join(
     invite_url: String,
     destination: String,
 ) -> AppResult<ProjectSnapshot> {
-    let canonical = state
-        .share
-        .join_into(&invite_url, Path::new(&destination))?;
+    let canonical = tokio::task::block_in_place(|| {
+        state.share.join_into(&invite_url, Path::new(&destination))
+    })?;
     let dest_str = canonical.to_string_lossy().into_owned();
     let snapshot = state.projects.open(&dest_str)?;
     let _ = state
@@ -50,7 +50,7 @@ pub async fn share_join(
 
 #[tauri::command]
 pub async fn share_sync(state: State<'_, AppState>, id: String) -> AppResult<ShareStatus> {
-    state.share.sync(&id)
+    tokio::task::block_in_place(|| state.share.sync(&id))
 }
 
 #[tauri::command]
