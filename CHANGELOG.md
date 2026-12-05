@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.4.0]
+
+Phase 4 completes the local workspace and reference library workflow, still 100% offline with no account or server required.
+
+- **Workspace:** Archive view, tags with creation and filtering, search by title/path/tag, sorting by last modified or title, "Show more" pagination, multi-selection with bulk archive/tagging/export, origin badges (`Imported`), project duplication, and per-project context menus (including direct `.zip` and `.pdf` download).
+- **Trash and restore:** Separate Projects and References tabs with counts and empty states, record restoration, explicit confirmation distinguishing removing a project record from deleting its external folder on disk, and a configurable 30-day retention policy.
+- **Reference library:** Shared local BibTeX library accessible from both the workspace and the editor rail, with search by author/year/title/key, `.bib` import/export, automatic duplicate-key disambiguation, one-click `\cite{}` insertion copying entries into the project's `references.bib` (preserving project bibliographies if a library item is later removed), and export-based Zotero refresh.
+- **Preferences and help:** Unified local Preferences dialog (theme, language, autosave, default LaTeX engine, trash retention, and localized documentation portal links) plus an expanded 7-template MIT catalogue with live previews and local folder template import.
+
+The Windows installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.3.0]
 
 Phase 3 adds project lifecycle, history, comments, templates, archive exchange, command palette, and project discovery — all working locally without an account or server.

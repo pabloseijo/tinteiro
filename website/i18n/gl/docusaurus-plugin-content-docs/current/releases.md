@@ -2,6 +2,12 @@
 title: "Notas da versión"
 ---
 
+## 0.4.0
+
+Esta versión converte a lista de proxectos nun espazo de traballo local completo e engade unha biblioteca de referencias compartida. Permite arquivar proxectos, organizalos con etiquetas, ordenar por último cambio ou título, seleccionar varios proxectos para accións en bloque (arquivar, etiquetar ou exportar en `.zip`), duplicar proxectos e distinguir copias importadas. A **Papeleira** separa Proxectos e Referencias con contadores, restaura rexistros, confirma o borrado definitivo distinguindo quitar da lista fronte a borrar o cartafol externo no disco, e ofrece unha política configurable de retención de 30 días. A **Biblioteca de referencias** importa e exporta BibTeX, desambigua claves duplicadas, actualízase dende unha exportación `.bib` de Zotero e insire `\cite{}` directamente no editor mantendo independentes as bibliografías de cada proxecto. O diálogo unificado de **Preferencias** reúne tema, idioma, autogardado, motor LaTeX por defecto, retención da papeleira e ligazóns ao portal, e **Novo proxecto** amplía o catálogo a sete modelos MIT con vista previa e importación de cartafoles locais.
+
+Consulta [Tinteiro 0.4.0 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.4.0) para obter os instaladores, as súas sumas de verificación e as notas da versión.
+
 ## 0.3.0
 
 Esta versión incorpora ferramentas locais para o ciclo de vida e a revisión de proxectos. Un panel de **Historial** segue os commits en proxectos Git ou instantáneas locais en `.tinteiro/history/`, amosa diferenzas, restaura ficheiros de xeito seguro e compara revisións en texto ou en PDF lado a lado. **Novo proxecto** crea proxectos a partir de modelos MIT integrados (en branco, artigo, informe, Beamer, estilo CVPR) ou modelos locais propios. Os proxectos pódense exportar en `.zip` ou PDF e importar dende arquivos `.zip`. Os **Comentarios** locais ancóranse ao texto en `.tinteiro/comments.json` sen modificar os ficheiros `.tex`. A **Paleta de comandos** (`Ctrl/Cmd+Shift+P`) executa accións e permite cambiar atallos con detección de conflitos, e **Buscar proxectos** explora un cartafol local para engadir proxectos LaTeX en bloque.
