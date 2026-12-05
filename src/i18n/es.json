@@ -392,5 +392,9 @@
   "tableBuilder.caption": "Título",
   "tableBuilder.captionHint": "Título opcional de la tabla",
   "tableBuilder.label": "Etiqueta",
-  "tableBuilder.insert": "Insertar tabla"
+  "tableBuilder.insert": "Insertar tabla",
+  "pdf.search": "Buscar en el PDF",
+  "pdf.searchPlaceholder": "Buscar en el PDF…",
+  "pdf.prevMatch": "Coincidencia anterior",
+  "pdf.nextMatch": "Coincidencia siguiente"
 }
