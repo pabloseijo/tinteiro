@@ -92,7 +92,7 @@ pub fn project_visual_spans(source: &str) -> Vec<VisualSpan> {
                         // Skip the mandatory column spec `{...}` right after `\begin{tabular}`.
                         let mut body_idx = i + 1;
                         if let Some((_inner_s, _inner_e, next_idx)) =
-                            read_braced_arg(&tokens, body_idx, end_idx)
+                            read_braced_arg(source, &tokens, body_idx, end_idx)
                         {
                             body_idx = next_idx;
                         }
@@ -189,7 +189,7 @@ pub fn project_visual_spans(source: &str) -> Vec<VisualSpan> {
                     }
                 } else if let Some(kind) = inline_format_kind(name) {
                     if let Some((inner_start, inner_end, next_idx)) =
-                        read_braced_arg(&tokens, i + 1, body_end)
+                        read_braced_arg(source, &tokens, i + 1, body_end)
                     {
                         spans.push(VisualSpan {
                             kind,
@@ -341,12 +341,17 @@ fn find_command(tokens: &[Token<'_>], from: usize, limit: usize, name: &str) -> 
 }
 
 fn read_braced_arg(
+    source: &str,
     tokens: &[Token<'_>],
     mut i: usize,
     limit: usize,
 ) -> Option<(usize, usize, usize)> {
-    while i < limit && tokens[i].kind == TokenKind::Text {
-        // Skip only pure ASCII whitespace between command and `{`.
+    while i < limit
+        && tokens[i].kind == TokenKind::Text
+        && source[tokens[i].start..tokens[i].end]
+            .bytes()
+            .all(|b| b.is_ascii_whitespace())
+    {
         i += 1;
     }
     if i >= limit || tokens[i].kind != TokenKind::BraceOpen {
@@ -382,7 +387,7 @@ fn read_command_arg_skipping_star_and_opt(
     while i < limit {
         match tokens[i].kind {
             TokenKind::BraceOpen if bracket_depth == 0 => {
-                return read_braced_arg(tokens, i, limit);
+                return read_braced_arg(source, tokens, i, limit);
             }
             TokenKind::Text => {
                 let text = &source[tokens[i].start..tokens[i].end];

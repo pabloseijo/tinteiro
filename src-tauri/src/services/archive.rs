@@ -32,6 +32,7 @@ pub fn export_bytes(destination: &Path, bytes: &[u8]) -> AppResult<()> {
 /// Archives the project at `root` into `destination`, skipping `.git`, `.tinteiro`, hidden
 /// files, and symlinks that escape `root`.
 pub fn export_zip(root: &Path, destination: &Path) -> AppResult<()> {
+    let root = dunce::canonicalize(root)?;
     let parent = destination.parent().ok_or_else(|| {
         AppError::new(
             ErrorCode::InvalidPath,
@@ -42,7 +43,7 @@ pub fn export_zip(root: &Path, destination: &Path) -> AppResult<()> {
     let temp = NamedTempFile::new_in(parent)?;
     let mut writer = ZipWriter::new(temp);
     let options = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
-    write_dir_to_zip(root, root, None, &mut writer, options)?;
+    write_dir_to_zip(&root, &root, None, &mut writer, options)?;
     let temp = writer.finish().map_err(zip_error)?;
     temp.persist(destination).map_err(|failure| failure.error)?;
     Ok(())

@@ -120,11 +120,13 @@ impl ProjectStore {
         self.save(projects)
     }
 
-    pub fn remove(&self, path: &str) -> AppResult<()> {
+    pub fn remove(&self, path: &str) -> AppResult<Option<StoredProject>> {
         let mut state = lock(&self.state);
         self.ensure_loaded(&mut state)?;
-        state.projects.retain(|project| project.path != path);
-        self.save(&state.projects)
+        let pos = state.projects.iter().position(|p| p.path == path);
+        let removed = pos.map(|i| state.projects.remove(i));
+        self.save(&state.projects)?;
+        Ok(removed)
     }
 
     fn save(&self, projects: &[StoredProject]) -> AppResult<()> {

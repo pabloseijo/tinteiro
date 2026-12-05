@@ -66,8 +66,17 @@ impl FileService {
     }
 
     pub fn read_binary(&self, project: &str, rel: &RelPath) -> AppResult<Vec<u8>> {
+        const MAX_BINARY_READ_BYTES: u64 = 25 * 1024 * 1024;
         let session = self.sessions.get(project)?;
-        Ok(fs::read(session.resolve_existing(rel)?)?)
+        let path = session.resolve_existing(rel)?;
+        let meta = fs::metadata(&path)?;
+        if meta.len() > MAX_BINARY_READ_BYTES {
+            return Err(AppError::new(
+                ErrorCode::Io,
+                "binary asset exceeds 25 MiB preview limit",
+            ));
+        }
+        Ok(fs::read(path)?)
     }
 
     pub fn preview_search(&self, project: &str, query: &SearchQuery) -> AppResult<SearchPreview> {

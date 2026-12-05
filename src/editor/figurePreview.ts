@@ -37,17 +37,26 @@ export function resolveFigure(name: string, graphics: string[]): string | null {
   return ext && (ext === "pdf" || ext in types) ? found : null;
 }
 
-async function render(project: string, path: string): Promise<HTMLElement> {
+async function render(
+  project: string,
+  path: string,
+): Promise<{ dom: HTMLElement; cleanup?: () => void }> {
   const bytes = await readBinary(project, path);
   const ext = extensionOf(path);
   if (ext !== "pdf") {
     const image = document.createElement("img");
     const url = URL.createObjectURL(new Blob([bytes], { type: types[ext] }));
-    image.onload = image.onerror = () => URL.revokeObjectURL(url);
+    let revoked = false;
+    const revoke = () => {
+      if (revoked) return;
+      revoked = true;
+      URL.revokeObjectURL(url);
+    };
+    image.onload = image.onerror = revoke;
     image.src = url;
     image.style.maxWidth = `${WIDTH}px`;
     image.style.maxHeight = `${WIDTH}px`;
-    return image;
+    return { dom: image, cleanup: revoke };
   }
   const { getDocument, GlobalWorkerOptions } = await import("pdfjs-dist");
   GlobalWorkerOptions.workerSrc = workerUrl;
@@ -59,7 +68,7 @@ async function render(project: string, path: string): Promise<HTMLElement> {
     canvas.width = Math.ceil(viewport.width);
     canvas.height = Math.ceil(viewport.height);
     await page.render({ canvas, viewport }).promise;
-    return canvas;
+    return { dom: canvas };
   } finally {
     void doc.destroy();
   }
@@ -72,9 +81,13 @@ export function figurePreview(project: string) {
     const graphics = projectIndex(project)?.files.graphics ?? [];
     const path = name && resolveFigure(name, graphics);
     if (!path) return null;
-    const dom = await render(project, path).catch(() => null);
-    if (!dom) return null;
-    dom.classList.add("cm-figure-preview");
-    return { pos, above: true, create: () => ({ dom }) };
+    const rendered = await render(project, path).catch(() => null);
+    if (!rendered) return null;
+    rendered.dom.classList.add("cm-figure-preview");
+    return {
+      pos,
+      above: true,
+      create: () => ({ dom: rendered.dom, destroy: rendered.cleanup }),
+    };
   });
 }

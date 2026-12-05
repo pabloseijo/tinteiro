@@ -18,11 +18,15 @@ use crate::tree::path_of;
 pub struct TemplateInfo {
     pub id: String,
     pub name: String,
+    pub category: String,
+    pub description: String,
     pub built_in: bool,
     pub preview: String,
 }
 
 type BuiltIn = (
+    &'static str,
+    &'static str,
     &'static str,
     &'static str,
     &'static [(&'static str, &'static str)],
@@ -32,6 +36,8 @@ const BUILT_INS: &[BuiltIn] = &[
     (
         "blank",
         "Blank",
+        "homework",
+        "Minimal single-file article ready to write from scratch.",
         &[(
             "main.tex",
             "\\documentclass{article}\n\n\\begin{document}\n\n\\end{document}\n",
@@ -40,6 +46,8 @@ const BUILT_INS: &[BuiltIn] = &[
     (
         "article",
         "Article",
+        "articles",
+        "Standard academic article with abstract, sections, and BibTeX references.",
         &[
             (
                 "main.tex",
@@ -80,8 +88,42 @@ const BUILT_INS: &[BuiltIn] = &[
         ],
     ),
     (
+        "preprint",
+        "Preprint / arXiv paper",
+        "articles",
+        "Clean single-column preprint with theorem environments, equations, and bibliography.",
+        &[(
+            "main.tex",
+            concat!(
+                "\\documentclass[11pt,a4paper]{article}\n",
+                "\\usepackage[margin=1in]{geometry}\n",
+                "\\usepackage{amsmath,amssymb,amsthm,graphicx}\n\n",
+                "\\newtheorem{theorem}{Theorem}\n",
+                "\\newtheorem{lemma}{Lemma}\n\n",
+                "\\title{Preprint Title}\n",
+                "\\author{Author Name}\n",
+                "\\date{\\today}\n\n",
+                "\\begin{document}\n",
+                "\\maketitle\n\n",
+                "\\begin{abstract}\n",
+                "Concise summary of the main theoretical and empirical results.\n",
+                "\\end{abstract}\n\n",
+                "\\section{Introduction}\n",
+                "Motivate the problem and state your contributions.\n\n",
+                "\\begin{theorem}\n",
+                "For every $x \\in \\mathbb{R}$, we have $x^2 \\ge 0$.\n",
+                "\\end{theorem}\n\n",
+                "\\section{Discussion}\n",
+                "Outline open questions and future work.\n",
+                "\\end{document}\n",
+            ),
+        )],
+    ),
+    (
         "report",
         "Report",
+        "theses",
+        "Multi-file technical report with title page, table of contents, and chapters.",
         &[
             (
                 "main.tex",
@@ -106,8 +148,36 @@ const BUILT_INS: &[BuiltIn] = &[
         ],
     ),
     (
+        "book",
+        "Book",
+        "theses",
+        "Structured book layout with parts, chapters, frontmatter, and backmatter.",
+        &[(
+            "main.tex",
+            concat!(
+                "\\documentclass[11pt,a4paper]{book}\n",
+                "\\usepackage[utf8]{inputenc}\n",
+                "\\usepackage{amsmath,graphicx}\n\n",
+                "\\title{Book Title}\n",
+                "\\author{Author Name}\n",
+                "\\date{\\today}\n\n",
+                "\\begin{document}\n",
+                "\\frontmatter\n",
+                "\\maketitle\n",
+                "\\tableofcontents\n\n",
+                "\\mainmatter\n",
+                "\\part{Foundations}\n",
+                "\\chapter{Getting Started}\n",
+                "Write the opening chapter of your book here.\n",
+                "\\end{document}\n",
+            ),
+        )],
+    ),
+    (
         "beamer",
         "Beamer presentation",
+        "presentations",
+        "Slide deck with title slide, structured frames, and bullet lists.",
         &[(
             "main.tex",
             concat!(
@@ -129,8 +199,40 @@ const BUILT_INS: &[BuiltIn] = &[
         )],
     ),
     (
+        "poster",
+        "Academic poster",
+        "presentations",
+        "Multi-column conference poster layout on A1 paper with clear sections.",
+        &[(
+            "main.tex",
+            concat!(
+                "\\documentclass[20pt,a4paper,landscape]{article}\n",
+                "\\usepackage[margin=1.5cm]{geometry}\n",
+                "\\usepackage{multicol,amsmath,graphicx}\n\n",
+                "\\pagestyle{empty}\n",
+                "\\begin{document}\n",
+                "\\begin{center}\n",
+                "  {\\Huge \\textbf{Conference Poster Title}}\\\\[0.5em]\n",
+                "  {\\Large Author Name --- Department / University}\n",
+                "\\end{center}\n",
+                "\\vspace{1em}\n",
+                "\\begin{multicols}{3}\n",
+                "\\section*{1. Motivation}\n",
+                "Summarise the problem visually and concisely.\n\n",
+                "\\section*{2. Method}\n",
+                "Highlight the key equations and diagrams.\n\n",
+                "\\section*{3. Results}\n",
+                "Present headline metrics and conclusions.\n",
+                "\\end{multicols}\n",
+                "\\end{document}\n",
+            ),
+        )],
+    ),
+    (
         "cvpr",
         "Two-column conference paper",
+        "articles",
+        "Dense two-column conference paper layout with abstract, experiments, and BibTeX.",
         &[
             (
                 "main.tex",
@@ -169,8 +271,38 @@ const BUILT_INS: &[BuiltIn] = &[
         ],
     ),
     (
+        "cv",
+        "Academic CV / Résumé",
+        "cv",
+        "Clean single-page curriculum vitae with education, experience, skills, and publications.",
+        &[(
+            "main.tex",
+            concat!(
+                "\\documentclass[11pt,a4paper]{article}\n",
+                "\\usepackage[margin=1.8cm]{geometry}\n",
+                "\\usepackage{enumitem}\n",
+                "\\pagestyle{empty}\n\n",
+                "\\begin{document}\n",
+                "{\\LARGE \\textbf{Author Name}}\\\\[0.3em]\n",
+                "City, Country $\\cdot$ email@example.org $\\cdot$ github.com/username\n\n",
+                "\\section*{Education}\n",
+                "\\textbf{M.Sc. in Computer Science}, University Name \\hfill 2024--2026\n\n",
+                "\\section*{Experience}\n",
+                "\\textbf{Research Assistant}, Lab Name \\hfill 2025--Present\n",
+                "\\begin{itemize}[leftmargin=1.2em]\n",
+                "  \\item Built reproducible pipelines and published open-source tools.\n",
+                "\\end{itemize}\n\n",
+                "\\section*{Skills}\n",
+                "Rust, TypeScript, LaTeX, Python, Linux.\n",
+                "\\end{document}\n",
+            ),
+        )],
+    ),
+    (
         "letter",
         "Formal letter",
+        "cv",
+        "Formal cover or institutional letter with sender address, recipient, and signature.",
         &[(
             "main.tex",
             concat!(
@@ -189,8 +321,35 @@ const BUILT_INS: &[BuiltIn] = &[
         )],
     ),
     (
+        "homework",
+        "Assignment / Lab report",
+        "homework",
+        "Coursework and problem-set sheet with numbered exercises and solution blocks.",
+        &[(
+            "main.tex",
+            concat!(
+                "\\documentclass[11pt,a4paper]{article}\n",
+                "\\usepackage[margin=2.2cm]{geometry}\n",
+                "\\usepackage{amsmath,amssymb}\n\n",
+                "\\title{Course Name --- Problem Set 1}\n",
+                "\\author{Author Name}\n",
+                "\\date{\\today}\n\n",
+                "\\begin{document}\n",
+                "\\maketitle\n\n",
+                "\\section*{Exercise 1}\n",
+                "Compute the integral $\\int_0^1 x^2\\,dx$.\n\n",
+                "\\textbf{Solution.} $\\left[\\frac{x^3}{3}\\right]_0^1 = \\frac{1}{3}$.\n\n",
+                "\\section*{Exercise 2}\n",
+                "State and prove the main property.\n",
+                "\\end{document}\n",
+            ),
+        )],
+    ),
+    (
         "thesis",
         "Thesis",
+        "theses",
+        "Complete degree or doctoral thesis with frontmatter, chapters, and bibliography.",
         &[
             (
                 "main.tex",
@@ -245,7 +404,7 @@ impl TemplateService {
     pub fn list(&self) -> Vec<TemplateInfo> {
         let mut items: Vec<TemplateInfo> = BUILT_INS
             .iter()
-            .map(|(id, name, files)| {
+            .map(|(id, name, category, description, files)| {
                 let preview = files
                     .first()
                     .map(|(_, body)| snippet_preview(body))
@@ -253,6 +412,8 @@ impl TemplateService {
                 TemplateInfo {
                     id: (*id).to_owned(),
                     name: (*name).to_owned(),
+                    category: (*category).to_owned(),
+                    description: (*description).to_owned(),
                     built_in: true,
                     preview,
                 }
@@ -272,6 +433,8 @@ impl TemplateService {
                     Some(TemplateInfo {
                         id: format!("user:{name}"),
                         name,
+                        category: "custom".to_owned(),
+                        description: "Local user template.".to_owned(),
                         built_in: false,
                         preview,
                     })
@@ -295,6 +458,8 @@ impl TemplateService {
                         Some(TemplateInfo {
                             id: format!("policy:{idx}:{name}"),
                             name,
+                            category: "custom".to_owned(),
+                            description: "Institutional template.".to_owned(),
                             built_in: false,
                             preview,
                         })
@@ -337,6 +502,8 @@ impl TemplateService {
         Ok(TemplateInfo {
             id: format!("user:{trimmed}"),
             name: trimmed.to_owned(),
+            category: "custom".to_owned(),
+            description: "Local user template.".to_owned(),
             built_in: false,
             preview: read_folder_preview(&dest),
         })
@@ -378,7 +545,7 @@ impl TemplateService {
             .filter(|s| !s.is_empty())
             .map(escape_latex_text);
 
-        if let Some((_, _, files)) = BUILT_INS.iter().find(|(id, _, _)| *id == template_id) {
+        if let Some((_, _, _, _, files)) = BUILT_INS.iter().find(|(id, ..)| *id == template_id) {
             for (rel_str, content) in *files {
                 let rel = RelPath::new(rel_str)?;
                 let target = path_of(destination, &rel);

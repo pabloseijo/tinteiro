@@ -16,6 +16,8 @@
     scanForProjects,
   } from "../ipc/projects";
   import { shareJoin } from "../ipc/share";
+  import { vaultPublishProject, vaultStatus } from "../ipc/vault";
+  import type { VaultStatus } from "../ipc/bindings/VaultStatus";
   import { parseInviteMeta } from "../state/collabUtils";
   import { showError } from "../state/feedback.svelte";
   import {
@@ -42,13 +44,24 @@
   import AppMenu from "../ui/AppMenu.svelte";
   import Badge from "../ui/Badge.svelte";
   import Button from "../ui/Button.svelte";
+  import CloudVaultDialog from "../ui/CloudVaultDialog.svelte";
   import Dialog from "../ui/Dialog.svelte";
   import IconButton from "../ui/IconButton.svelte";
   import Menu, { below, type MenuItem } from "../ui/Menu.svelte";
   import LibraryPanel from "./LibraryPanel.svelte";
+  import TemplatesGallery from "./TemplatesGallery.svelte";
 
   const PAGE_SIZE = 25;
-  const filters: Filter[] = ["all", "recent", "pinned", "shared", "archived", "library", "trash"];
+  const filters: Filter[] = [
+    "all",
+    "recent",
+    "pinned",
+    "shared",
+    "templates",
+    "archived",
+    "library",
+    "trash",
+  ];
 
   let newOpen = $state(false);
   let templates = $state<TemplateInfo[]>([]);
@@ -76,6 +89,38 @@
   let joinLink = $state("");
   let joinFolder = $state("");
   let joining = $state(false);
+  let vaultOpen = $state(false);
+  let vaultInfo = $state<VaultStatus | null>(null);
+  const cloudOnlyCount = $derived(
+    vaultInfo ? vaultInfo.projects.filter((p) => !p.local_path).length : 0,
+  );
+
+  function refreshVault(): void {
+    void vaultStatus()
+      .then((info) => {
+        vaultInfo = info;
+      })
+      .catch(() => {
+        // Offline or unconfigured vault stays silent.
+      });
+  }
+
+  $effect(() => {
+    refreshVault();
+  });
+
+  async function publishToVault(project: ProjectSummary): Promise<void> {
+    if (!vaultInfo) {
+      vaultOpen = true;
+      return;
+    }
+    try {
+      vaultInfo = await vaultPublishProject(project.path);
+      await refreshProjects();
+    } catch (error) {
+      showError(error);
+    }
+  }
 
   const tags = $derived(allTags());
   const trashedList = $derived(allTrashedProjects());
@@ -297,6 +342,11 @@
         ...(project.exists
           ? [
               {
+                label: t("vault.publish"),
+                icon: "refresh",
+                onclick: () => void publishToVault(project),
+              } as const,
+              {
                 label: t("projects.duplicate"),
                 icon: "files",
                 onclick: () => void duplicateOne(project),
@@ -376,6 +426,10 @@
       <Button onclick={chooseFolder}>{t("projects.open")}</Button>
       <Button onclick={importZipProject}>{t("archive.importZip")}</Button>
       <Button onclick={() => (joinOpen = true)}>{t("share.join")}</Button>
+      <Button onclick={() => (vaultOpen = true)}>
+        {t("vault.button")}{#if cloudOnlyCount > 0}
+          ({cloudOnlyCount}){/if}
+      </Button>
       <Button onclick={findProjectsOnDisk}>{t("projects.find")}</Button>
       {#each filters as filter (filter)}
         <button
@@ -397,7 +451,9 @@
       {/if}
     </nav>
     <main>
-      {#if projects.filter === "library"}
+      {#if projects.filter === "templates"}
+        <TemplatesGallery />
+      {:else if projects.filter === "library"}
         <LibraryPanel onchanged={() => void refreshProjects()} />
       {:else if projects.filter === "trash"}
         <div class="trash-header">
@@ -750,6 +806,10 @@
       </Button>
     {/snippet}
   </Dialog>
+{/if}
+
+{#if vaultOpen}
+  <CloudVaultDialog onclose={() => (vaultOpen = false)} onupdated={refreshVault} />
 {/if}
 
 {#if joinOpen}

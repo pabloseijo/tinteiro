@@ -275,6 +275,11 @@ async fn put_room(
         if !role.can_edit() {
             return Err(StatusCode::FORBIDDEN);
         }
+        let incoming = body.snapshot_b64.len() as u64
+            + body.comments_b64.as_ref().map_or(0, |c| c.len() as u64);
+        if incoming > meta.max_bytes {
+            return Err(StatusCode::PAYLOAD_TOO_LARGE);
+        }
         let mut current = read_state(&room_dir);
         current.snapshot_b64 = Some(body.snapshot_b64);
         current.updates_b64.clear();
@@ -288,6 +293,11 @@ async fn put_room(
     // New room creation: caller must present the admin token matching `verifiers.admin_hash`.
     if verify_token(&body.verifiers, token) != Some(VerifiedRole::Admin) {
         return Err(StatusCode::FORBIDDEN);
+    }
+    let incoming =
+        body.snapshot_b64.len() as u64 + body.comments_b64.as_ref().map_or(0, |c| c.len() as u64);
+    if incoming > server.max_room_bytes {
+        return Err(StatusCode::PAYLOAD_TOO_LARGE);
     }
     let meta = RoomDiskMeta {
         version: 1,
@@ -364,6 +374,9 @@ async fn put_comments(
         let role = verify_token(&meta.verifiers, token).ok_or(StatusCode::FORBIDDEN)?;
         if !role.can_comment() {
             return Err(StatusCode::FORBIDDEN);
+        }
+        if dir_size(&room_dir).saturating_add(body.comments_b64.len() as u64) > meta.max_bytes {
+            return Err(StatusCode::PAYLOAD_TOO_LARGE);
         }
         let mut current = read_state(&room_dir);
         current.comments_b64 = Some(body.comments_b64.clone());
@@ -458,22 +471,28 @@ async fn get_blob(
 
 #[derive(Deserialize)]
 struct WsQuery {
-    token: String,
+    #[serde(default)]
+    token: Option<String>,
 }
 
 async fn ws_room(
     State(server): State<SyncServerState>,
     AxumPath(room_id): AxumPath<String>,
+    headers: HeaderMap,
     Query(query): Query<WsQuery>,
     ws: WebSocketUpgrade,
 ) -> Result<impl IntoResponse, StatusCode> {
+    let token = bearer_token(&headers)
+        .map(str::to_owned)
+        .or(query.token)
+        .ok_or(StatusCode::UNAUTHORIZED)?;
     let room_dir = server.room_dir(&room_id)?;
     let role = {
         let _guard = server.lock.lock().unwrap_or_else(|e| e.into_inner());
         let meta = read_meta(&room_dir)?;
-        verify_token(&meta.verifiers, &query.token).ok_or(StatusCode::FORBIDDEN)?
+        verify_token(&meta.verifiers, &token).ok_or(StatusCode::FORBIDDEN)?
     };
-    Ok(ws.on_upgrade(move |socket| handle_ws(socket, server, room_id, room_dir, role)))
+    Ok(ws.on_upgrade(move |socket| handle_ws(socket, server, room_id, room_dir, token, role)))
 }
 
 async fn handle_ws(
@@ -481,6 +500,7 @@ async fn handle_ws(
     server: SyncServerState,
     room_id: String,
     room_dir: PathBuf,
+    token: String,
     role: VerifiedRole,
 ) {
     let tx = server.broadcast_channel(&room_id);
@@ -509,9 +529,22 @@ async fn handle_ws(
                 }
                 let ok = {
                     let _guard = server.lock.lock().unwrap_or_else(|e| e.into_inner());
-                    let mut current = read_state(&room_dir);
-                    current.updates_b64.push(payload_b64.clone());
-                    save_state(&room_dir, &current).is_ok()
+                    if let Ok(meta) = read_meta(&room_dir) {
+                        if verify_token(&meta.verifiers, &token).is_none() {
+                            break;
+                        }
+                        if dir_size(&room_dir).saturating_add(payload_b64.len() as u64)
+                            <= meta.max_bytes
+                        {
+                            let mut current = read_state(&room_dir);
+                            current.updates_b64.push(payload_b64.clone());
+                            save_state(&room_dir, &current).is_ok()
+                        } else {
+                            false
+                        }
+                    } else {
+                        false
+                    }
                 };
                 if !ok {
                     continue;
@@ -523,9 +556,22 @@ async fn handle_ws(
                 }
                 let ok = {
                     let _guard = server.lock.lock().unwrap_or_else(|e| e.into_inner());
-                    let mut current = read_state(&room_dir);
-                    current.comments_b64 = Some(payload_b64.clone());
-                    save_state(&room_dir, &current).is_ok()
+                    if let Ok(meta) = read_meta(&room_dir) {
+                        if verify_token(&meta.verifiers, &token).is_none() {
+                            break;
+                        }
+                        if dir_size(&room_dir).saturating_add(payload_b64.len() as u64)
+                            <= meta.max_bytes
+                        {
+                            let mut current = read_state(&room_dir);
+                            current.comments_b64 = Some(payload_b64.clone());
+                            save_state(&room_dir, &current).is_ok()
+                        } else {
+                            false
+                        }
+                    } else {
+                        false
+                    }
                 };
                 if !ok {
                     continue;
@@ -537,4 +583,11 @@ async fn handle_ws(
     }
 
     send_task.abort();
+    let _ = send_task.await;
+    if tx.receiver_count() == 0 {
+        let mut map = server.channels.lock().unwrap_or_else(|e| e.into_inner());
+        if map.get(&room_id).is_some_and(|ch| ch.receiver_count() == 0) {
+            map.remove(&room_id);
+        }
+    }
 }

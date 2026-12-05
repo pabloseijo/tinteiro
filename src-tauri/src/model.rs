@@ -133,6 +133,7 @@ pub enum CompileState {
 pub enum CompileEngine {
     #[default]
     Tectonic,
+    FastTex,
     PdfLaTeX,
     XeLaTeX,
     LuaLaTeX,

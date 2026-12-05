@@ -2,6 +2,12 @@
 title: "Notas da versión"
 ---
 
+## 0.5.1
+
+Esta versión acelera a compilación LaTeX, engade sincronización cifrada entre varios ordenadores sen conta, incorpora unha galería de modelos LaTeX e reforza toda a base de código. Tectonic reutiliza agora espazos intermedios cálidos e evita pasadas redundantes cando só cambia o corpo do texto, e un novo motor **FastTeX** en Rust puro compila borradores a PDF en milisegundos. **Bóveda na nube** permite ligar varios equipos cunha ligazón cifrada en cliente (sen contas nin contrasinais) para que os teus proxectos aparezan en todos os teus ordenadores. Unha galería de **Modelos** dentro da app e en `/templates/` reúne 12 modelos MIT orixinais en 6 categorías con buscador, vista previa e creación nun clic, xunto con 22 melloras de seguridade, sincronización e estabilidade.
+
+Consulta [Tinteiro 0.5.1 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.5.1) para obter os instaladores, as súas sumas de verificación e as notas da versión.
+
 ## 0.5.0
 
 Esta versión incorpora colaboración cifrada de extremo a extremo que funciona mesmo cando os coautores están desconectados, nomes gardados por proxecto sen conta nin correo, un modo visual sen perda de código e preguntas sen conexión sobre as guías. **Compartir** crea unha sala CRDT cifrada (`yrs` + `XChaCha20-Poly1305`) nun servidor `tinteiro-sync` para que os coautores poidan abrir, editar, comentar e sincronizar en calquera momento, vendo cursores en vivo cando coinciden conectados. Ao entrar nun proxecto compartido só se pide un nome visible gardado localmente para ese proxecto, e os ficheiros institucionais `policy.json` permiten preconfigurar aulas e laboratorios. O selector **Código / Visual** renderiza títulos, formato, figuras e matemáticas con `KaTeX` sen modificar ningún byte do `.tex` e revela o código ao situar o cursor. **Preguntar ás guías** consulta a documentación incluída sen conexión en inglés, español e galego citando seccións exactas.

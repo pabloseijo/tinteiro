@@ -31,9 +31,11 @@ class MathWidget extends WidgetType {
     const el = document.createElement(this.displayMode ? "div" : "span");
     el.className = this.displayMode ? "cm-visual-math-block" : "cm-visual-math-inline";
     try {
-      el.innerHTML = katex.renderToString(this.tex, {
+      katex.render(this.tex, el, {
         displayMode: this.displayMode,
         throwOnError: false,
+        trust: false,
+        maxExpand: 500,
       });
     } catch {
       el.textContent = this.tex;
@@ -292,16 +294,18 @@ function selectionTouches(state: EditorState, from: number, to: number): boolean
   return false;
 }
 
-export function buildVisualDecorations(state: EditorState): DecorationSet {
-  const text = state.doc.toString();
-  const spans = findVisualSpans(text);
+export function buildVisualDecorations(
+  state: EditorState,
+  cachedSpans?: VisualSpanItem[],
+): DecorationSet {
+  const spans = cachedSpans ?? findVisualSpans(state.doc.toString());
   const builder = new RangeSetBuilder<Decoration>();
 
   for (const span of spans) {
     if (selectionTouches(state, span.from, span.to)) continue;
 
     if (span.kind === "inline-math" || span.kind === "display-math") {
-      const tex = text.slice(span.innerFrom, span.innerTo);
+      const tex = state.sliceDoc(span.innerFrom, span.innerTo);
       const isDisplay = span.kind === "display-math";
       builder.add(
         span.from,
@@ -344,11 +348,16 @@ export function buildVisualDecorations(state: EditorState): DecorationSet {
   return builder.finish();
 }
 
+const visualSpansField = StateField.define<VisualSpanItem[]>({
+  create: (state) => findVisualSpans(state.doc.toString()),
+  update: (spans, tr) => (tr.docChanged ? findVisualSpans(tr.state.doc.toString()) : spans),
+});
+
 export const visualDecorationsField = StateField.define<DecorationSet>({
-  create: (state) => buildVisualDecorations(state),
+  create: (state) => buildVisualDecorations(state, state.field(visualSpansField, false)),
   update: (value, tr) => {
     if (tr.docChanged || tr.selection) {
-      return buildVisualDecorations(tr.state);
+      return buildVisualDecorations(tr.state, tr.state.field(visualSpansField, false));
     }
     return value;
   },
@@ -400,5 +409,5 @@ const visualTheme = EditorView.baseTheme({
 });
 
 export function visualModeExtension(): Extension {
-  return [visualDecorationsField, visualTheme];
+  return [visualSpansField, visualDecorationsField, visualTheme];
 }

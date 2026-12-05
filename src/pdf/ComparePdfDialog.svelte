@@ -1,8 +1,17 @@
 <script lang="ts">
-  import { getDocument, type PDFDocumentProxy } from "pdfjs-dist";
+  import {
+    GlobalWorkerOptions,
+    getDocument,
+    type PDFDocumentProxy,
+    type RenderTask,
+  } from "pdfjs-dist";
+  import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
   import { t } from "../i18n/index.svelte";
+  import { showError } from "../state/feedback.svelte";
   import { pdf } from "../state/pdf.svelte";
   import Button from "../ui/Button.svelte";
+
+  GlobalWorkerOptions.workerSrc = workerUrl;
 
   let {
     versionLabel,
@@ -15,6 +24,8 @@
   let currentCanvas = $state<HTMLCanvasElement>();
   let oldDoc = $state.raw<PDFDocumentProxy | null>(null);
   let page = $state(1);
+  let oldTask: RenderTask | null = null;
+  let currentTask: RenderTask | null = null;
 
   const currentDoc = $derived(pdf.current?.doc ?? null);
   const maxPages = $derived(Math.max(oldDoc?.numPages ?? 0, currentDoc?.numPages ?? 0, 1));
@@ -26,16 +37,22 @@
   $effect(() => {
     let cancelled = false;
     let loaded: PDFDocumentProxy | null = null;
-    void getDocument({ data: new Uint8Array(historicalBytes) }).promise.then((doc) => {
-      if (cancelled) {
-        void doc.destroy();
-        return;
-      }
-      loaded = doc;
-      oldDoc = doc;
-    });
+    void getDocument({ data: new Uint8Array(historicalBytes) })
+      .promise.then((doc) => {
+        if (cancelled) {
+          void doc.destroy();
+          return;
+        }
+        loaded = doc;
+        oldDoc = doc;
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) showError(error);
+      });
     return () => {
       cancelled = true;
+      oldTask?.cancel();
+      currentTask?.cancel();
       void loaded?.destroy();
     };
   });
@@ -44,7 +61,15 @@
     doc: PDFDocumentProxy | null,
     canvas: HTMLCanvasElement | undefined,
     num: number,
+    slot: "old" | "current",
   ): Promise<void> {
+    if (slot === "old") {
+      oldTask?.cancel();
+      oldTask = null;
+    } else {
+      currentTask?.cancel();
+      currentTask = null;
+    }
     if (!canvas) return;
     if (!doc || num < 1 || num > doc.numPages) {
       canvas.width = 0;
@@ -55,13 +80,16 @@
     const viewport = p.getViewport({ scale: 1.1 * (window.devicePixelRatio || 1) });
     canvas.width = Math.floor(viewport.width);
     canvas.height = Math.floor(viewport.height);
-    await p.render({ canvas, viewport }).promise.catch(() => undefined);
+    const task = p.render({ canvas, viewport });
+    if (slot === "old") oldTask = task;
+    else currentTask = task;
+    await task.promise.catch(() => undefined);
   }
 
   $effect(() => {
     const p = page;
-    void renderPage(oldDoc, oldCanvas, p);
-    void renderPage(currentDoc, currentCanvas, p);
+    void renderPage(oldDoc, oldCanvas, p, "old");
+    void renderPage(currentDoc, currentCanvas, p, "current");
   });
 </script>
 

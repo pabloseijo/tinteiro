@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.5.1]
+
+This release focuses on compilation speed, multi-device sync, a dedicated LaTeX templates gallery, and security/reliability hardening across the entire codebase.
+
+- **Faster incremental compilation & FastTeX Rust engine:** Reuses warm Tectonic intermediate workspaces (`.aux`/`.bbl`/`.toc`/`.out`) across builds and performs smart single-pass `--reruns 0 --only-cached` builds when only body prose changes (automatically falling back to a full pass when preamble or structure changes). Adds `tinteiro-fasttex`, a pure-Rust in-memory LaTeX-to-PDF engine (`pdf-writer`, <10 ms, zero subprocesses) selectable as **FastTeX (Rust, instant)** alongside Tectonic and `latexmk`.
+- **Zero-account multi-device E2EE Cloud Vault:** Link multiple computers with a client-side secret **Vault link** (`#key` never leaves the device) to sync your project list and encrypted project rooms automatically via `tinteiro-sync` — no accounts, emails, or passwords.
+- **LaTeX Templates Gallery:** Dedicated **Templates** gallery inside the desktop app and at `/templates/` on the web portal, with search, 6 illustrated category cards, 12 original MIT LaTeX templates (`blank`, `article`, `preprint`, `report`, `book`, `beamer`, `poster`, `cvpr`, `cv`, `letter`, `homework`, `thesis`), live source previews, one-click project creation, and local folder template import.
+- **Full-repository audit & hardening (22 fixes):** Strict 64-hex hash validation, capped downloads/reads and WebSocket room quotas, `Authorization: Bearer` WS auth with token revocation, bounded compile output streaming, remote file deletion sync, safe symlink/recursion guards in project duplication and deletion, `KaTeX` `trust: false` + `maxExpand`, and UI/memory lifecycle cleanups.
+
+The Windows installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.5.0]
 
 Phase 5 brings end-to-end encrypted collaboration that works even when co-authors are offline, zero-credential per-project display-name cookies, institutional configuration, a source-preserving visual editor mode, and offline documentation Q&A.

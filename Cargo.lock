@@ -2819,6 +2819,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "57c0d7b74b563b49d38dae00a0c37d4d6de9b432382b2892f0574ddcae73fd0a"
 
 [[package]]
+name = "pdf-writer"
+version = "0.12.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5df03c7d216de06f93f398ef06f1385a60f2c597bb96f8195c8d98e08a26b1d5"
+dependencies = [
+ "bitflags",
+ "itoa",
+ "memchr",
+ "ryu",
+]
+
+[[package]]
 name = "percent-encoding"
 version = "2.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4332,7 +4344,7 @@ dependencies = [
 
 [[package]]
 name = "tinteiro"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "command-group",
  "dunce",
@@ -4352,6 +4364,7 @@ dependencies = [
  "tempfile",
  "thiserror 2.0.21",
  "tinteiro-core",
+ "tinteiro-fasttex",
  "tinteiro-sync",
  "tokio",
  "tokio-tungstenite 0.26.2",
@@ -4365,7 +4378,7 @@ dependencies = [
 
 [[package]]
 name = "tinteiro-core"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "base64 0.22.1",
  "biblatex",
@@ -4383,8 +4396,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "tinteiro-fasttex"
+version = "0.5.1"
+dependencies = [
+ "pdf-writer",
+ "tinteiro-core",
+]
+
+[[package]]
 name = "tinteiro-sync"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "axum",
  "futures-util",
