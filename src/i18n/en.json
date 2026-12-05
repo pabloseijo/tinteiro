@@ -319,5 +319,11 @@
   "identity.cleared": "Cleared",
   "editor.mode": "Editor mode",
   "editor.source": "Source",
-  "editor.visual": "Visual"
+  "editor.visual": "Visual",
+  "qa.title": "Ask the guides",
+  "qa.intro": "Search the bundled Tinteiro documentation offline. Answers cite exact guide sections.",
+  "qa.placeholder": "Ask a question (e.g. compiler errors, \\cite, offline…)",
+  "qa.openSection": "Open in portal",
+  "qa.notCovered": "This topic is not covered in the current guides. Ask in GitHub Discussions or report an issue.",
+  "qa.openSupport": "Open support"
 }

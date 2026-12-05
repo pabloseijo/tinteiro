@@ -1,0 +1,263 @@
+[
+  {
+    "id": "bibliography#citar-unha-fonte",
+    "slug": "bibliography",
+    "anchor": "citar-unha-fonte",
+    "pageTitle": "Bibliografía básica",
+    "heading": "Citar unha fonte",
+    "excerpt": "Garda o exemplo de abaixo en references.bib. Usa \\cite{sample2026} no texto. Con BibTeX, engade \\bibliographystyle{plain} e \\bibliography{references} antes de \\end{document} e recompila.",
+    "body": "Garda o exemplo de abaixo en references.bib. Usa \\cite{sample2026} no texto. Con BibTeX, engade \\bibliographystyle{plain} e \\bibliography{references} antes de \\end{document} e recompila."
+  },
+  {
+    "id": "bibliography#revisar-citas-sen-resolver",
+    "slug": "bibliography",
+    "anchor": "revisar-citas-sen-resolver",
+    "pageTitle": "Bibliografía básica",
+    "heading": "Revisar citas sen resolver",
+    "excerpt": "Comproba que a clave da cita coincide exactamente e que o ficheiro bibliográfico está no cartafol esperado. Se a cita segue a aparecer como un interrogante, revisa o rexistro de compilación. @book{sample2026, author = {Ada Sample}, title = {Notes on Field M…",
+    "body": "Comproba que a clave da cita coincide exactamente e que o ficheiro bibliográfico está no cartafol esperado. Se a cita segue a aparecer como un interrogante, revisa o rexistro de compilación. @book{sample2026, author = {Ada Sample}, title = {Notes on Field Measurements}, publisher = {Example Press}, year = {2026} }"
+  },
+  {
+    "id": "compile#recompilar",
+    "slug": "compile",
+    "anchor": "recompilar",
+    "pageTitle": "Compilar e ler o rexistro",
+    "heading": "Recompilar",
+    "excerpt": "Usa Recompilar ou Ctrl+Intro (⌘Intro en macOS). Tinteiro garda os ficheiros abertos antes de iniciar o motor seleccionado. Usa o botón de parada para cancelar unha compilación en curso. O último PDF compilado segue visible se unha compilación falla ou se ca…",
+    "body": "Usa Recompilar ou Ctrl+Intro (⌘Intro en macOS). Tinteiro garda os ficheiros abertos antes de iniciar o motor seleccionado. Usa o botón de parada para cancelar unha compilación en curso. O último PDF compilado segue visible se unha compilación falla ou se cancela."
+  },
+  {
+    "id": "compile#axustes-de-compilacion",
+    "slug": "compile",
+    "anchor": "axustes-de-compilacion",
+    "pageTitle": "Compilar e ler o rexistro",
+    "heading": "Axustes de compilación",
+    "excerpt": "Abre o botón de axustes xunto a Recompilar. Cada proxecto lembra os seus axustes. Tectonic é o motor predeterminado. Para usar pdfLaTeX, XeLaTeX ou LuaLaTeX, instala unha distribución de TeX con latexmk e engádea ao PATH. Tinteiro executa latexmk sen script…",
+    "body": "Abre o botón de axustes xunto a Recompilar. Cada proxecto lembra os seus axustes. Tectonic é o motor predeterminado. Para usar pdfLaTeX, XeLaTeX ou LuaLaTeX, instala unha distribución de TeX con latexmk e engádea ao PATH. Tinteiro executa latexmk sen scripts de configuración do proxecto nin execución de ordes do terminal desde o documento. - Borrador comproba o documento e amosa os diagnósticos mentres conserva o PDF actual. - Parar no primeiro erro remata a compilación ao detectar o primeiro erro. Desactívao para recoller máis diagnósticos na mesma compilación. - Recompilar automaticamente tras unha pausa agarda a que deixes de editar. Co gardado automático desactivado, garda primeiro as edicións pendentes. - Recompilar desde cero descarta os ficheiros temporais de compilación. O último PDF segue dispoñible mentres se executa a nova compilación."
+  },
+  {
+    "id": "compile#compiler-errors",
+    "slug": "compile",
+    "anchor": "compiler-errors",
+    "pageTitle": "Compilar e ler o rexistro",
+    "heading": "Erros de compilación",
+    "excerpt": "1. Abre o rexistro ou selecciona o indicador de erros xunto ao PDF. 2. Comeza polo primeiro erro. Preme nun que inclúa a localización de orixe para ir á liña correspondente. O editor tamén marca esas liñas na marxe. 3. Revisa a orde ou a contorna que indica…",
+    "body": "1. Abre o rexistro ou selecciona o indicador de erros xunto ao PDF. 2. Comeza polo primeiro erro. Preme nun que inclúa a localización de orixe para ir á liña correspondente. O editor tamén marca esas liñas na marxe. 3. Revisa a orde ou a contorna que indica o erro. Por exemplo, se falta o peche dunha táboa, engade o \\end{table} correspondente. 4. Recompila. Se o erro persiste, busca no rexistro completo o primeiro ficheiro ou paquete que falte."
+  },
+  {
+    "id": "compile#avisos",
+    "slug": "compile",
+    "anchor": "avisos",
+    "pageTitle": "Compilar e ler o rexistro",
+    "heading": "Avisos",
+    "excerpt": "Revisa os avisos sobre referencias sen resolver, substitucións de fontes e liñas que pasan da marxe. Unha compilación con avisos pode xerar un PDF.",
+    "body": "Revisa os avisos sobre referencias sen resolver, substitucións de fontes e liñas que pasan da marxe. Unha compilación con avisos pode xerar un PDF."
+  },
+  {
+    "id": "first-project#instalar",
+    "slug": "first-project",
+    "anchor": "instalar",
+    "pageTitle": "O teu primeiro proxecto",
+    "heading": "Instalar",
+    "excerpt": "Busca un instalador para o teu sistema en GitHub Releases. Mentres non haxa unha versión empaquetada, consulta as instrucións de compilación.",
+    "body": "Busca un instalador para o teu sistema en GitHub Releases. Mentres non haxa unha versión empaquetada, consulta as instrucións de compilación."
+  },
+  {
+    "id": "first-project#abrir-un-cartafol",
+    "slug": "first-project",
+    "anchor": "abrir-un-cartafol",
+    "pageTitle": "O teu primeiro proxecto",
+    "heading": "Abrir un cartafol",
+    "excerpt": "1. Crea un cartafol e garda o exemplo de abaixo como main.tex. 2. En Tinteiro, escolle Abrir cartafol e selecciona ese cartafol. 3. Escolle main.tex na árbore. Preme Recompilar e acepta a descarga inicial se aparece. 4. Edita o texto e preme Ctrl+S (Windows…",
+    "body": "1. Crea un cartafol e garda o exemplo de abaixo como main.tex. 2. En Tinteiro, escolle Abrir cartafol e selecciona ese cartafol. 3. Escolle main.tex na árbore. Preme Recompilar e acepta a descarga inicial se aparece. 4. Edita o texto e preme Ctrl+S (Windows ou Linux) ou ⌘S (macOS) para gardar e recompilar. \\documentclass{article} \\begin{document} Hello from Tinteiro! \\end{document}"
+  },
+  {
+    "id": "#top",
+    "slug": "",
+    "anchor": "",
+    "pageTitle": "Guía de Tinteiro",
+    "heading": "Guía de Tinteiro",
+    "excerpt": "Tinteiro é un editor LaTeX de escritorio. Abre un cartafol, edita os seus ficheiros e compila o PDF ao lado do código. O proxecto queda no teu equipo.",
+    "body": "Tinteiro é un editor LaTeX de escritorio. Abre un cartafol, edita os seus ficheiros e compila o PDF ao lado do código. O proxecto queda no teu equipo."
+  },
+  {
+    "id": "#por-onde-comezar",
+    "slug": "",
+    "anchor": "por-onde-comezar",
+    "pageTitle": "Guía de Tinteiro",
+    "heading": "Por onde comezar",
+    "excerpt": "- Abre e compila o teu primeiro proxecto - Descubre por que LaTeX separa o texto do deseño - Corrixe un erro de compilación - Prepara o traballo sen conexión",
+    "body": "- Abre e compila o teu primeiro proxecto - Descubre por que LaTeX separa o texto do deseño - Corrixe un erro de compilación - Prepara o traballo sen conexión"
+  },
+  {
+    "id": "offline#prepara-o-proxecto-antes-de-desconectarte",
+    "slug": "offline",
+    "anchor": "prepara-o-proxecto-antes-de-desconectarte",
+    "pageTitle": "Traballar sen conexión",
+    "heading": "Prepara o proxecto antes de desconectarte",
+    "excerpt": "Tinteiro edita ficheiros locais sen conexión. Tectonic pode descargar recursos de TeX cando os precisa. Antes de desconectarte, compila o proxecto para gardar os recursos que usa na caché. Se engades un paquete novo sen conexión, pode que teñas que conectar…",
+    "body": "Tinteiro edita ficheiros locais sen conexión. Tectonic pode descargar recursos de TeX cando os precisa. Antes de desconectarte, compila o proxecto para gardar os recursos que usa na caché. Se engades un paquete novo sen conexión, pode que teñas que conectarte para descargalo. A guía Primeiro proxecto · sen conexión do menú de Tinteiro vén incluída coa aplicación."
+  },
+  {
+    "id": "pdf#moverse-pola-vista-previa",
+    "slug": "pdf",
+    "anchor": "moverse-pola-vista-previa",
+    "pageTitle": "Previsualizar e navegar polo PDF",
+    "heading": "Moverse pola vista previa",
+    "excerpt": "Usa o selector de páxina para saltar a outra páxina. Axusta o zoom na barra do PDF. Ao recompilar, a vista recupera a páxina, o zoom e a posición cando é posible.",
+    "body": "Usa o selector de páxina para saltar a outra páxina. Axusta o zoom na barra do PDF. Ao recompilar, a vista recupera a páxina, o zoom e a posición cando é posible."
+  },
+  {
+    "id": "pdf#saltar-entre-o-pdf-e-o-codigo",
+    "slug": "pdf",
+    "anchor": "saltar-entre-o-pdf-e-o-codigo",
+    "pageTitle": "Previsualizar e navegar polo PDF",
+    "heading": "Saltar entre o PDF e o código",
+    "excerpt": "Compila o proxecto, coloca o cursor nun parágrafo e usa a frecha cara ao PDF no separador ou Ctrl+Alt+J (⌘⌥J en macOS). Tinteiro resalta a zona correspondente co zoom actual. Fai dobre clic nun parágrafo do PDF para abrir o seu ficheiro de orixe, aínda que…",
+    "body": "Compila o proxecto, coloca o cursor nun parágrafo e usa a frecha cara ao PDF no separador ou Ctrl+Alt+J (⌘⌥J en macOS). Tinteiro resalta a zona correspondente co zoom actual. Fai dobre clic nun parágrafo do PDF para abrir o seu ficheiro de orixe, aínda que estea nun capítulo incluído. A frecha inversa usa o centro da vista. As posicións corresponden á última compilación correcta. Recompila despois de editar ou mover liñas."
+  },
+  {
+    "id": "pdf#preparar-un-pdf-accesible",
+    "slug": "pdf",
+    "anchor": "preparar-un-pdf-accesible",
+    "pageTitle": "Previsualizar e navegar polo PDF",
+    "heading": "Preparar un PDF accesible",
+    "excerpt": "Usa títulos de sección, pés e textos de ligazón descritivos. Explica as figuras importantes no texto e dálle a cada imaxe un texto alternativo breve coa clave alt: \\includegraphics[width=.6\\linewidth, alt={Gráfico de barras: as vendas duplicáronse de 2024 a…",
+    "body": "Usa títulos de sección, pés e textos de ligazón descritivos. Explica as figuras importantes no texto e dálle a cada imaxe un texto alternativo breve coa clave alt: \\includegraphics[width=.6\\linewidth, alt={Gráfico de barras: as vendas duplicáronse de 2024 a 2025}]{figures/sales.png} Se a túa entrega require un PDF etiquetado, engade esta liña antes de \\documentclass e compila con LuaLaTeX mediante latexmk, con TeX Live 2025 ou posterior: \\DocumentMetadata{lang=gl, pdfstandard=ua-2, tagging=on} O motor Tectonic incluído usa un LaTeX anterior que non recoñece \\DocumentMetadata, así que se detén nesa liña. Non todos os paquetes e clases de documento admiten aínda o etiquetado. Verifica as etiquetas e a orde de lectura do PDF exportado cun validador de accesibilidade. A vista de Tinteiro amosa o resultado, pero non comproba a súa accesibilidade."
+  },
+  {
+    "id": "projects#escoller-o-ficheiro-principal",
+    "slug": "projects",
+    "anchor": "escoller-o-ficheiro-principal",
+    "pageTitle": "Proxectos e ficheiros",
+    "heading": "Escoller o ficheiro principal",
+    "excerpt": "Abre un cartafol desde a lista de proxectos. A árbore amosa as fontes, as imaxes e a bibliografía. Se hai varios documentos TeX, usa o menú contextual do que contén \\documentclass para marcalo como principal.",
+    "body": "Abre un cartafol desde a lista de proxectos. A árbore amosa as fontes, as imaxes e a bibliografía. Se hai varios documentos TeX, usa o menú contextual do que contén \\documentclass para marcalo como principal."
+  },
+  {
+    "id": "projects#organizar-as-fontes",
+    "slug": "projects",
+    "anchor": "organizar-as-fontes",
+    "pageTitle": "Proxectos e ficheiros",
+    "heading": "Organizar as fontes",
+    "excerpt": "Usa a árbore para crear, renomear, mover ou enviar ficheiros ao lixo do sistema. Usa rutas relativas ao proxecto. Se moves un ficheiro, revisa as ordes \\input{...} ou \\includegraphics{...} que apuntaban á localización anterior.",
+    "body": "Usa a árbore para crear, renomear, mover ou enviar ficheiros ao lixo do sistema. Usa rutas relativas ao proxecto. Se moves un ficheiro, revisa as ordes \\input{...} ou \\includegraphics{...} que apuntaban á localización anterior."
+  },
+  {
+    "id": "projects#navegar-polo-esquema-do-documento",
+    "slug": "projects",
+    "anchor": "navegar-polo-esquema-do-documento",
+    "pageTitle": "Proxectos e ficheiros",
+    "heading": "Navegar polo esquema do documento",
+    "excerpt": "Tinteiro amosa o Esquema do documento baixo a árbore de ficheiros. Escolle un título para abrir o seu ficheiro na liña correspondente. O esquema parte do ficheiro principal, segue as rutas literais de \\input e \\include na orde en que aparecen e actualízase…",
+    "body": "Tinteiro amosa o Esquema do documento baixo a árbore de ficheiros. Escolle un título para abrir o seu ficheiro na liña correspondente. O esquema parte do ficheiro principal, segue as rutas literais de \\input e \\include na orde en que aparecen e actualízase ao editar, mesmo antes de gardar. As inclusións que se calculan mediante macros de LaTeX resólvense durante a compilación e quedan fóra do esquema. Se un ficheiro se inclúe varias veces, o esquema amósao na primeira aparición."
+  },
+  {
+    "id": "releases#040",
+    "slug": "releases",
+    "anchor": "040",
+    "pageTitle": "Notas da versión",
+    "heading": "0.4.0",
+    "excerpt": "Esta versión converte a lista de proxectos nun espazo de traballo local completo e engade unha biblioteca de referencias compartida. Permite arquivar proxectos, organizalos con etiquetas, ordenar por último cambio ou título, seleccionar varios proxectos par…",
+    "body": "Esta versión converte a lista de proxectos nun espazo de traballo local completo e engade unha biblioteca de referencias compartida. Permite arquivar proxectos, organizalos con etiquetas, ordenar por último cambio ou título, seleccionar varios proxectos para accións en bloque (arquivar, etiquetar ou exportar en .zip), duplicar proxectos e distinguir copias importadas. A Papeleira separa Proxectos e Referencias con contadores, restaura rexistros, confirma o borrado definitivo distinguindo quitar da lista fronte a borrar o cartafol externo no disco, e ofrece unha política configurable de retención de 30 días. A Biblioteca de referencias importa e exporta BibTeX, desambigua claves duplicadas, actualízase dende unha exportación .bib de Zotero e insire \\cite{} directamente no editor mantendo independentes as bibliografías de cada proxecto. O diálogo unificado de Preferencias reúne tema, idioma, autogardado, motor LaTeX por defecto, retención da papeleira e ligazóns ao portal, e Novo proxecto amplía o catálogo a sete modelos MIT con vista previa e importación de cartafoles locais. Consulta Tinteiro 0.4.0 en GitHub para obter os instaladores, as súas sumas de verificación e as notas da versión."
+  },
+  {
+    "id": "releases#030",
+    "slug": "releases",
+    "anchor": "030",
+    "pageTitle": "Notas da versión",
+    "heading": "0.3.0",
+    "excerpt": "Esta versión incorpora ferramentas locais para o ciclo de vida e a revisión de proxectos. Un panel de Historial segue os commits en proxectos Git ou instantáneas locais en .tinteiro/history/, amosa diferenzas, restaura ficheiros de xeito seguro e compara re…",
+    "body": "Esta versión incorpora ferramentas locais para o ciclo de vida e a revisión de proxectos. Un panel de Historial segue os commits en proxectos Git ou instantáneas locais en .tinteiro/history/, amosa diferenzas, restaura ficheiros de xeito seguro e compara revisións en texto ou en PDF lado a lado. Novo proxecto crea proxectos a partir de modelos MIT integrados (en branco, artigo, informe, Beamer, estilo CVPR) ou modelos locais propios. Os proxectos pódense exportar en .zip ou PDF e importar dende arquivos .zip. Os Comentarios locais ancóranse ao texto en .tinteiro/comments.json sen modificar os ficheiros .tex. A Paleta de comandos (Ctrl/Cmd+Shift+P) executa accións e permite cambiar atallos con detección de conflitos, e Buscar proxectos explora un cartafol local para engadir proxectos LaTeX en bloque. Consulta Tinteiro 0.3.0 en GitHub para obter os instaladores, as súas sumas de verificación e as notas da versión."
+  },
+  {
+    "id": "releases#020",
+    "slug": "releases",
+    "anchor": "020",
+    "pageTitle": "Notas da versión",
+    "heading": "0.2.0",
+    "excerpt": "Esta versión céntrase en escribir. O editor completa ordes, etiquetas, citas e rutas de ficheiro, e busca e substitúe en todo o proxecto. Un esquema do documento segue os ficheiros incluídos, e SyncTeX salta entre o código e o PDF nos dous sentidos. A corre…",
+    "body": "Esta versión céntrase en escribir. O editor completa ordes, etiquetas, citas e rutas de ficheiro, e busca e substitúe en todo o proxecto. Un esquema do documento segue os ficheiros incluídos, e SyncTeX salta entre o código e o PDF nos dous sentidos. A corrección ortográfica funciona sen conexión en inglés, español e galego, cunha lista de palabras propia de cada proxecto. O menú amosa o reconto de palabras, total e por sección. Ao pasar sobre \\includegraphics vese a figura, e Inserir engade táboas, figuras e símbolos. A compilación pode lanzarse ao gardar ou ao deixar de escribir, e pode usar latexmk cunha distribución TeX instalada. Consulta Tinteiro 0.2.0 en GitHub para obter os instaladores, as súas sumas de verificación e as notas da versión."
+  },
+  {
+    "id": "releases#010",
+    "slug": "releases",
+    "anchor": "010",
+    "pageTitle": "Notas da versión",
+    "heading": "0.1.0",
+    "excerpt": "A primeira versión reúne a árbore de ficheiros local, o editor LaTeX, a compilación con Tectonic e o rexistro con erros seleccionables, e unha vista PDF que conserva a posición entre compilacións correctas. Os instaladores para Windows x64 inclúen Tectonic.…",
+    "body": "A primeira versión reúne a árbore de ficheiros local, o editor LaTeX, a compilación con Tectonic e o rexistro con erros seleccionables, e unha vista PDF que conserva a posición entre compilacións correctas. Os instaladores para Windows x64 inclúen Tectonic. Windows pode amosar un aviso de SmartScreen porque os instaladores carecen de sinatura. Consulta Tinteiro 0.1.0 en GitHub para obter os instaladores, as súas sumas de verificación e as notas da versión."
+  },
+  {
+    "id": "support#o-pdf-non-se-actualizou",
+    "slug": "support",
+    "anchor": "o-pdf-non-se-actualizou",
+    "pageTitle": "Solución de problemas e axuda",
+    "heading": "O PDF non se actualizou",
+    "excerpt": "Revisa primeiro os erros de compilación. Comproba que o documento principal inclúe o ficheiro que editaches. Se no rexistro aparece que falta un ficheiro, comproba o seu nome, a ruta relativa e as maiúsculas.",
+    "body": "Revisa primeiro os erros de compilación. Comproba que o documento principal inclúe o ficheiro que editaches. Se no rexistro aparece que falta un ficheiro, comproba o seu nome, a ruta relativa e as maiúsculas."
+  },
+  {
+    "id": "support#comunicar-un-problema-ou-mellorar-esta-guia",
+    "slug": "support",
+    "anchor": "comunicar-un-problema-ou-mellorar-esta-guia",
+    "pageTitle": "Solución de problemas e axuda",
+    "heading": "Comunicar un problema ou mellorar esta guía",
+    "excerpt": "Abre unha incidencia en GitHub coa túa versión de Tinteiro, o sistema operativo e un exemplo mínimo que poidas compartir. Usa Editar esta páxina para suxerir unha corrección nunha guía.",
+    "body": "Abre unha incidencia en GitHub coa túa versión de Tinteiro, o sistema operativo e un exemplo mínimo que poidas compartir. Usa Editar esta páxina para suxerir unha corrección nunha guía."
+  },
+  {
+    "id": "writing#por-que-latex",
+    "slug": "writing",
+    "anchor": "por-que-latex",
+    "pageTitle": "Escribir en LaTeX",
+    "heading": "Por que LaTeX?",
+    "excerpt": "Escribe o documento en texto plano con ordes que describan a súa estrutura. Un motor TeX aplica a clase do documento e xera un PDF. Ordes como \\section{Método} e \\emph{importante} conservan o significado se cambias a maquetación.",
+    "body": "Escribe o documento en texto plano con ordes que describan a súa estrutura. Un motor TeX aplica a clase do documento e xera un PDF. Ordes como \\section{Método} e \\emph{importante} conservan o significado se cambias a maquetación."
+  },
+  {
+    "id": "writing#figuras-taboas-e-simbolos",
+    "slug": "writing",
+    "anchor": "figuras-taboas-e-simbolos",
+    "pageTitle": "Escribir en LaTeX",
+    "heading": "Figuras, táboas e símbolos",
+    "excerpt": "Engade \\usepackage{graphicx} antes de \\begin{document}. Se a imaxe está en figures/sample.png, usa \\includegraphics[width=.6\\linewidth]{figures/sample.png}. Engade un pé que explique que debe extraer o lector da figura. Para unha táboa sinxela, proba o exem…",
+    "body": "Engade \\usepackage{graphicx} antes de \\begin{document}. Se a imaxe está en figures/sample.png, usa \\includegraphics[width=.6\\linewidth]{figures/sample.png}. Engade un pé que explique que debe extraer o lector da figura. Para unha táboa sinxela, proba o exemplo de abaixo. Nun parágrafo, escribe $\\alpha + \\beta$ para obter letras gregas en modo matemático. \\begin{tabular}{lc} \\hline Sample & Count \\\\ \\hline A & 12 \\\\ B & 18 \\\\ \\hline \\end{tabular} Inserir, na barra do editor dun ficheiro LaTeX, escríbeos por ti no cursor: - Táboa engade un contorno table cun tabular de dúas columnas, un pé e unha etiqueta. - Figura amosa as imaxes e os PDF do proxecto e engade un contorno figure co que escollas. Se o ficheiro ten un preámbulo sen graphicx, engade \\usepackage{graphicx}. - Símbolo engade unha orde como \\alpha ou \\leq, dentro de $…$ agás que o cursor xa estea en modo matemático. O texto seleccionado pasa a ser o pé. Os contornos van en liñas propias e o resto do ficheiro queda como estaba. Preme Tab para pasar do pé á etiqueta e ás celas da táboa."
+  },
+  {
+    "id": "writing#moverse-polo-codigo",
+    "slug": "writing",
+    "anchor": "moverse-polo-codigo",
+    "pageTitle": "Escribir en LaTeX",
+    "heading": "Moverse polo código",
+    "excerpt": "- Ctrl+F busca e substitúe no ficheiro aberto, e Ctrl+Alt+G vai a unha liña. - Ctrl+Shift+[ prega a sección ou o contorno do cursor, e Ctrl+Shift+] despregao. - O esquema do documento, baixo a árbore de ficheiros, abre o ficheiro dun título na súa liña; con…",
+    "body": "- Ctrl+F busca e substitúe no ficheiro aberto, e Ctrl+Alt+G vai a unha liña. - Ctrl+Shift+[ prega a sección ou o contorno do cursor, e Ctrl+Shift+] despregao. - O esquema do documento, baixo a árbore de ficheiros, abre o ficheiro dun título na súa liña; consulta Proxectos. - Os erros de compilación márcanse xunto á súa liña. Preme un erro no rexistro para abrilo; consulta Compilar. - Para ir do código ao PDF e volver, consulta Vista previa do PDF. En macOS, usa ⌘ en vez de Ctrl; para pregar, ⌘⌥[ e ⌘⌥]."
+  },
+  {
+    "id": "writing#completar-ordes-e-referencias-do-proxecto",
+    "slug": "writing",
+    "anchor": "completar-ordes-e-referencias-do-proxecto",
+    "pageTitle": "Escribir en LaTeX",
+    "heading": "Completar ordes e referencias do proxecto",
+    "excerpt": "Tinteiro suxire ordes LaTeX ao escribir. Preme Ctrl+Espazo para abrir as suxestións, usa as frechas para escoller unha e Intro para inserila. Dentro de \\ref{…}, \\cref{…}, \\eqref{…} e \\label{…} suxírense etiquetas do proxecto. \\cite{…} ofrece chaves dos fich…",
+    "body": "Tinteiro suxire ordes LaTeX ao escribir. Preme Ctrl+Espazo para abrir as suxestións, usa as frechas para escoller unha e Intro para inserila. Dentro de \\ref{…}, \\cref{…}, \\eqref{…} e \\label{…} suxírense etiquetas do proxecto. \\cite{…} ofrece chaves dos ficheiros .bib, co autor e o ano xunto a cada chave e o título na suxestión escollida. \\includegraphics{…} suxire imaxes e PDF. \\input{…} e \\include{…} suxiren rutas de ficheiros fonte."
+  },
+  {
+    "id": "writing#buscar-e-substituir-en-todo-o-proxecto",
+    "slug": "writing",
+    "anchor": "buscar-e-substituir-en-todo-o-proxecto",
+    "pageTitle": "Escribir en LaTeX",
+    "heading": "Buscar e substituír en todo o proxecto",
+    "excerpt": "Abre Buscar no proxecto na barra lateral ou preme Ctrl+Maiús+F (⌘+Maiús+F en macOS). A busca usa os ficheiros de texto editables gardados. Escolle un resultado para abrir o ficheiro na liña indicada. Podes distinguir maiúsculas, buscar palabras enteiras ou…",
+    "body": "Abre Buscar no proxecto na barra lateral ou preme Ctrl+Maiús+F (⌘+Maiús+F en macOS). A busca usa os ficheiros de texto editables gardados. Escolle un resultado para abrir o ficheiro na liña indicada. Podes distinguir maiúsculas, buscar palabras enteiras ou activar as expresións regulares. Activa Substituír, introduce o texto novo e escolle Vista previa. Con expresións regulares, $1 insire o primeiro grupo capturado. Por exemplo, Nota (\\d+) con Apunte $1 cambia Nota 12 por Apunte 12. Revisa os cambios e preme Substituír todo. Garda primeiro as edicións pendentes dos ficheiros afectados. Se un ficheiro cambiou no disco despois da vista previa, repite a busca. Desfacer a última substitución restaura todos os ficheiros da operación mentres o proxecto siga aberto. Se un deles cambiou despois da substitución, detense antes de escribir."
+  },
+  {
+    "id": "writing#correccion-ortografica",
+    "slug": "writing",
+    "anchor": "correccion-ortografica",
+    "pageTitle": "Escribir en LaTeX",
+    "heading": "Corrección ortográfica",
+    "excerpt": "Abre Ortografía na barra do editor de LaTeX e escolle galego, español ou inglés. Os instaladores inclúen os tres dicionarios, que funcionan sen conexión. Para usar outro dicionario nun idioma, preme Importar dicionario e selecciona un ficheiro Hunspell .aff…",
+    "body": "Abre Ortografía na barra do editor de LaTeX e escolle galego, español ou inglés. Os instaladores inclúen os tres dicionarios, que funcionan sen conexión. Para usar outro dicionario nun idioma, preme Importar dicionario e selecciona un ficheiro Hunspell .aff en UTF-8 co seu .dic no mesmo cartafol; substitúe o incluído. Cada proxecto lembra o idioma escollido. Pasa o punteiro por unha palabra subliñada para ver suxestións ou engadila a .tinteiro/dictionary.txt. Esa lista pertence ao proxecto. O corrector omite as ordes LaTeX, as fórmulas, as claves de cita, as etiquetas, os comentarios e o texto literal. Os dicionarios incluídos son os de Proxecto Trasno para galego, RLA-ES para español e SCOWL para inglés."
+  }
+]

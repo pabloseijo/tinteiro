@@ -31,6 +31,7 @@
   import Badge from "../ui/Badge.svelte";
   import Button from "../ui/Button.svelte";
   import CommandPalette from "../ui/CommandPalette.svelte";
+  import DocsQaDialog from "../ui/DocsQaDialog.svelte";
   import IconButton from "../ui/IconButton.svelte";
   import IdentityPromptDialog from "../ui/IdentityPromptDialog.svelte";
   import ShareDialog from "../ui/ShareDialog.svelte";
@@ -55,6 +56,7 @@
   let search = $state<ProjectSearch>();
   let sidebar = $state<"files" | "search" | "history" | "comments" | "library">("files");
   let paletteOpen = $state(false);
+  let qaOpen = $state(false);
   let shareOpen = $state(false);
   let identityOpen = $state(false);
   let jumpRequest = 0;
@@ -154,6 +156,14 @@
         defaultKeys: "Mod+Shift+P",
         run: () => {
           paletteOpen = true;
+        },
+      }),
+      commands.register({
+        id: "help.askGuides",
+        titleKey: "qa.title",
+        defaultKeys: "",
+        run: () => {
+          qaOpen = true;
         },
       }),
       commands.register({
@@ -411,6 +421,10 @@
 
 {#if paletteOpen}
   <CommandPalette onclose={() => (paletteOpen = false)} />
+{/if}
+
+{#if qaOpen}
+  <DocsQaDialog onclose={() => (qaOpen = false)} />
 {/if}
 
 {#if shareOpen}

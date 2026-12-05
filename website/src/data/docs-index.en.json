@@ -1,0 +1,263 @@
+[
+  {
+    "id": "bibliography#cite-a-source",
+    "slug": "bibliography",
+    "anchor": "cite-a-source",
+    "pageTitle": "Bibliography basics",
+    "heading": "Cite a source",
+    "excerpt": "Save the example below in references.bib. Use \\cite{sample2026} in your text. With BibTeX, put \\bibliographystyle{plain} and \\bibliography{references} before \\end{document}, then recompile.",
+    "body": "Save the example below in references.bib. Use \\cite{sample2026} in your text. With BibTeX, put \\bibliographystyle{plain} and \\bibliography{references} before \\end{document}, then recompile."
+  },
+  {
+    "id": "bibliography#check-unresolved-citations",
+    "slug": "bibliography",
+    "anchor": "check-unresolved-citations",
+    "pageTitle": "Bibliography basics",
+    "heading": "Check unresolved citations",
+    "excerpt": "Check that the citation key matches exactly and that the bibliography file is in the expected folder. Inspect the compiler log if a citation still appears as a question mark. @book{sample2026, author = {Ada Sample}, title = {Notes on Field Measurements}, pu…",
+    "body": "Check that the citation key matches exactly and that the bibliography file is in the expected folder. Inspect the compiler log if a citation still appears as a question mark. @book{sample2026, author = {Ada Sample}, title = {Notes on Field Measurements}, publisher = {Example Press}, year = {2026} }"
+  },
+  {
+    "id": "compile#recompile",
+    "slug": "compile",
+    "anchor": "recompile",
+    "pageTitle": "Compile and read the log",
+    "heading": "Recompile",
+    "excerpt": "Use Recompile or Ctrl+Enter (⌘Enter on macOS). Tinteiro saves the open files before starting the selected engine. Use the stop button to cancel an active compilation. The last successful PDF remains visible after a failed or cancelled run.",
+    "body": "Use Recompile or Ctrl+Enter (⌘Enter on macOS). Tinteiro saves the open files before starting the selected engine. Use the stop button to cancel an active compilation. The last successful PDF remains visible after a failed or cancelled run."
+  },
+  {
+    "id": "compile#compilation-settings",
+    "slug": "compile",
+    "anchor": "compilation-settings",
+    "pageTitle": "Compile and read the log",
+    "heading": "Compilation settings",
+    "excerpt": "Open the settings beside Recompile. Each project remembers its own settings. Tectonic is the default. To use pdfLaTeX, XeLaTeX or LuaLaTeX, install a TeX distribution with latexmk and make it available on PATH. Tinteiro runs latexmk without project configur…",
+    "body": "Open the settings beside Recompile. Each project remembers its own settings. Tectonic is the default. To use pdfLaTeX, XeLaTeX or LuaLaTeX, install a TeX distribution with latexmk and make it available on PATH. Tinteiro runs latexmk without project configuration scripts or shell escape. - Draft checks the document and shows diagnostics while keeping the current PDF. - Stop at the first error ends the run at its first error. Turn it off to collect more diagnostics in one run. - Recompile automatically when idle waits for a pause in editing. With autosave off, save any pending changes first. - Recompile from scratch discards temporary build files. The last successful PDF stays available while the new build runs."
+  },
+  {
+    "id": "compile#compiler-errors",
+    "slug": "compile",
+    "anchor": "compiler-errors",
+    "pageTitle": "Compile and read the log",
+    "heading": "Compiler errors",
+    "excerpt": "1. Open the log or select the error badge beside the PDF. 2. Start with the first error. Click an error with a source location to open the corresponding line. The editor also marks these lines in the gutter. 3. Check the command or environment named in the…",
+    "body": "1. Open the log or select the error badge beside the PDF. 2. Start with the first error. Click an error with a source location to open the corresponding line. The editor also marks these lines in the gutter. 3. Check the command or environment named in the error. For example, an unclosed table needs a matching \\end{table}. 4. Recompile. If the error persists, inspect the raw log for the first missing file or package."
+  },
+  {
+    "id": "compile#warnings",
+    "slug": "compile",
+    "anchor": "warnings",
+    "pageTitle": "Compile and read the log",
+    "heading": "Warnings",
+    "excerpt": "Check warnings about missing references, font substitutions and lines that extend into the margin. A PDF may still be available after a build that has warnings.",
+    "body": "Check warnings about missing references, font substitutions and lines that extend into the margin. A PDF may still be available after a build that has warnings."
+  },
+  {
+    "id": "first-project#install",
+    "slug": "first-project",
+    "anchor": "install",
+    "pageTitle": "Your first project",
+    "heading": "Install",
+    "excerpt": "Check GitHub Releases for an installer for your system. While a packaged release is unavailable, see the build instructions.",
+    "body": "Check GitHub Releases for an installer for your system. While a packaged release is unavailable, see the build instructions."
+  },
+  {
+    "id": "first-project#open-a-folder",
+    "slug": "first-project",
+    "anchor": "open-a-folder",
+    "pageTitle": "Your first project",
+    "heading": "Open a folder",
+    "excerpt": "1. Create a folder and save the example below as main.tex. 2. In Tinteiro, choose Open folder and select that folder. 3. Select main.tex in the tree. Choose Recompile and confirm the first-use download if prompted. 4. Edit the text and press Ctrl+S (Windows…",
+    "body": "1. Create a folder and save the example below as main.tex. 2. In Tinteiro, choose Open folder and select that folder. 3. Select main.tex in the tree. Choose Recompile and confirm the first-use download if prompted. 4. Edit the text and press Ctrl+S (Windows or Linux) or ⌘S (macOS) to save and compile again. \\documentclass{article} \\begin{document} Hello from Tinteiro! \\end{document}"
+  },
+  {
+    "id": "#top",
+    "slug": "",
+    "anchor": "",
+    "pageTitle": "Tinteiro guide",
+    "heading": "Tinteiro guide",
+    "excerpt": "Tinteiro is a desktop LaTeX editor. Open a folder, edit your source files and compile a PDF beside them. Your project stays on your computer.",
+    "body": "Tinteiro is a desktop LaTeX editor. Open a folder, edit your source files and compile a PDF beside them. Your project stays on your computer."
+  },
+  {
+    "id": "#where-to-start",
+    "slug": "",
+    "anchor": "where-to-start",
+    "pageTitle": "Tinteiro guide",
+    "heading": "Where to start",
+    "excerpt": "- Open and compile your first project - Learn why LaTeX separates writing from layout - Fix a compilation error - Prepare to work offline",
+    "body": "- Open and compile your first project - Learn why LaTeX separates writing from layout - Fix a compilation error - Prepare to work offline"
+  },
+  {
+    "id": "offline#prepare-the-project-before-disconnecting",
+    "slug": "offline",
+    "anchor": "prepare-the-project-before-disconnecting",
+    "pageTitle": "Work offline",
+    "heading": "Prepare the project before disconnecting",
+    "excerpt": "Tinteiro edits local files without a connection. Tectonic can fetch TeX resources on demand. While connected, compile the project successfully once to cache the files it uses. If you add a package while offline, you may need to reconnect to fetch it. The Fi…",
+    "body": "Tinteiro edits local files without a connection. Tectonic can fetch TeX resources on demand. While connected, compile the project successfully once to cache the files it uses. If you add a package while offline, you may need to reconnect to fetch it. The First project · offline guide in the app menu is bundled with Tinteiro. It opens without a connection."
+  },
+  {
+    "id": "pdf#move-around-the-preview",
+    "slug": "pdf",
+    "anchor": "move-around-the-preview",
+    "pageTitle": "Preview and navigate a PDF",
+    "heading": "Move around the preview",
+    "excerpt": "Use the page selector to jump to a page. Adjust zoom in the PDF toolbar. After recompilation, the preview restores the page, zoom and position where possible.",
+    "body": "Use the page selector to jump to a page. Adjust zoom in the PDF toolbar. After recompilation, the preview restores the page, zoom and position where possible."
+  },
+  {
+    "id": "pdf#jump-between-the-pdf-and-the-source",
+    "slug": "pdf",
+    "anchor": "jump-between-the-pdf-and-the-source",
+    "pageTitle": "Preview and navigate a PDF",
+    "heading": "Jump between the PDF and the source",
+    "excerpt": "Compile the project, place the cursor in a typeset paragraph and use the forward arrow on the divider or Ctrl+Alt+J (⌘⌥J on macOS). Tinteiro highlights the corresponding area in the PDF at the current zoom. Double-click a paragraph in the PDF to open its so…",
+    "body": "Compile the project, place the cursor in a typeset paragraph and use the forward arrow on the divider or Ctrl+Alt+J (⌘⌥J on macOS). Tinteiro highlights the corresponding area in the PDF at the current zoom. Double-click a paragraph in the PDF to open its source file, including an included chapter. The reverse arrow uses the centre of the current view. The mapping reflects the last successful compilation. Recompile after editing or moving source lines."
+  },
+  {
+    "id": "pdf#prepare-an-accessible-pdf",
+    "slug": "pdf",
+    "anchor": "prepare-an-accessible-pdf",
+    "pageTitle": "Preview and navigate a PDF",
+    "heading": "Prepare an accessible PDF",
+    "excerpt": "Use descriptive section headings, captions and link text in the source. Explain important figures in the surrounding text, and give each image a short text alternative with the alt key: \\includegraphics[width=.6\\linewidth, alt={Bar chart: sales doubled from…",
+    "body": "Use descriptive section headings, captions and link text in the source. Explain important figures in the surrounding text, and give each image a short text alternative with the alt key: \\includegraphics[width=.6\\linewidth, alt={Bar chart: sales doubled from 2024 to 2025}]{figures/sales.png} If your deliverable requires a tagged PDF, add this line before \\documentclass and compile with LuaLaTeX through latexmk, from TeX Live 2025 or later: \\DocumentMetadata{lang=en, pdfstandard=ua-2, tagging=on} The bundled Tectonic engine uses an older LaTeX that does not recognise \\DocumentMetadata, so it stops at that line. Not every package and document class supports tagging yet. Verify the tags and reading order in the exported PDF with an accessibility checker. The Tinteiro preview shows the result but does not check its accessibility."
+  },
+  {
+    "id": "projects#choose-the-main-file",
+    "slug": "projects",
+    "anchor": "choose-the-main-file",
+    "pageTitle": "Projects and files",
+    "heading": "Choose the main file",
+    "excerpt": "Open a folder from the project list. Its tree displays source files, images and bibliography files. If there are several TeX documents, use the context menu on the one that contains \\documentclass to set the main file.",
+    "body": "Open a folder from the project list. Its tree displays source files, images and bibliography files. If there are several TeX documents, use the context menu on the one that contains \\documentclass to set the main file."
+  },
+  {
+    "id": "projects#organise-sources",
+    "slug": "projects",
+    "anchor": "organise-sources",
+    "pageTitle": "Projects and files",
+    "heading": "Organise sources",
+    "excerpt": "Use the tree to create, rename, move or send files to the system trash. Keep image and input paths relative to the project. After moving a file, check any \\input{...} or \\includegraphics{...} that referred to its old location.",
+    "body": "Use the tree to create, rename, move or send files to the system trash. Keep image and input paths relative to the project. After moving a file, check any \\input{...} or \\includegraphics{...} that referred to its old location."
+  },
+  {
+    "id": "projects#navigate-the-document-outline",
+    "slug": "projects",
+    "anchor": "navigate-the-document-outline",
+    "pageTitle": "Projects and files",
+    "heading": "Navigate the document outline",
+    "excerpt": "Tinteiro shows Document outline below the file tree. Select a heading to open its source file at that line. The outline starts from the main file and follows literal \\input and \\include paths in source order. It updates as you edit, including before you sav…",
+    "body": "Tinteiro shows Document outline below the file tree. Select a heading to open its source file at that line. The outline starts from the main file and follows literal \\input and \\include paths in source order. It updates as you edit, including before you save. Includes computed by LaTeX macros are resolved by the compiler and are outside the static outline. If a file is included more than once, the outline lists it at its first occurrence."
+  },
+  {
+    "id": "releases#040",
+    "slug": "releases",
+    "anchor": "040",
+    "pageTitle": "Release notes",
+    "heading": "0.4.0",
+    "excerpt": "This release turns the project list into a full local workspace and adds a shared reference library. You can archive projects, organise them with tags, sort by last change or title, select multiple projects for bulk archive/tagging/export, duplicate project…",
+    "body": "This release turns the project list into a full local workspace and adds a shared reference library. You can archive projects, organise them with tags, sort by last change or title, select multiple projects for bulk archive/tagging/export, duplicate projects, and distinguish imported copies. Trash separates Projects and References with counts, restores records, confirms permanent deletion while distinguishing list removal from deleting external folders on disk, and offers a configurable 30-day retention policy. Reference library imports and exports BibTeX, disambiguates duplicate keys, refreshes from a Zotero .bib export, and inserts \\cite{} directly into the editor while keeping project bibliographies independent. A unified Preferences dialog consolidates theme, language, autosave, default LaTeX engine, trash retention and documentation links, and New project expands to seven MIT templates with live previews and local folder import. See Tinteiro 0.4.0 on GitHub for installers, checksums and release notes."
+  },
+  {
+    "id": "releases#030",
+    "slug": "releases",
+    "anchor": "030",
+    "pageTitle": "Release notes",
+    "heading": "0.3.0",
+    "excerpt": "This release adds local project lifecycle and review tools. A History panel tracks commits in Git projects or local snapshots under .tinteiro/history/, shows unified diffs, restores files safely, and compares revisions side by side in text or compiled PDF.…",
+    "body": "This release adds local project lifecycle and review tools. A History panel tracks commits in Git projects or local snapshots under .tinteiro/history/, shows unified diffs, restores files safely, and compares revisions side by side in text or compiled PDF. New project creates projects from built-in MIT templates (Blank, Article, Report, Beamer, CVPR-style) or your own local templates. Projects can be exported as .zip or PDF and imported from .zip archives. Local Comments anchor to quotes in .tinteiro/comments.json without touching .tex files. A Command palette (Ctrl/Cmd+Shift+P) runs actions and lets you rebind shortcuts with conflict detection, and Find projects scans a folder on disk to add existing LaTeX projects in bulk. See Tinteiro 0.3.0 on GitHub for installers, checksums and release notes."
+  },
+  {
+    "id": "releases#020",
+    "slug": "releases",
+    "anchor": "020",
+    "pageTitle": "Release notes",
+    "heading": "0.2.0",
+    "excerpt": "This release is about writing. The editor completes commands, labels, citations and file paths, and finds and replaces across the whole project. A document outline follows your included files, and SyncTeX jumps between the source and the PDF in both directi…",
+    "body": "This release is about writing. The editor completes commands, labels, citations and file paths, and finds and replaces across the whole project. A document outline follows your included files, and SyncTeX jumps between the source and the PDF in both directions. Spell checking works offline in English, Spanish and Galician, with a word list for each project. The menu shows a word count, total and per section. Hovering over \\includegraphics previews the figure, and Insert adds tables, figures and symbols. Compilation can run on save or when you stop typing, and it can use latexmk with an installed TeX distribution. See Tinteiro 0.2.0 on GitHub for installers, checksums and release notes."
+  },
+  {
+    "id": "releases#010",
+    "slug": "releases",
+    "anchor": "010",
+    "pageTitle": "Release notes",
+    "heading": "0.1.0",
+    "excerpt": "The first release brings a local project tree, a LaTeX editor, Tectonic compilation with a log and clickable errors, and a PDF preview that preserves position across successful builds. The Windows x64 installers include Tectonic. Windows may show a SmartScr…",
+    "body": "The first release brings a local project tree, a LaTeX editor, Tectonic compilation with a log and clickable errors, and a PDF preview that preserves position across successful builds. The Windows x64 installers include Tectonic. Windows may show a SmartScreen warning because the installers are unsigned. See Tinteiro 0.1.0 on GitHub for installers, checksums and release notes."
+  },
+  {
+    "id": "support#the-pdf-did-not-update",
+    "slug": "support",
+    "anchor": "the-pdf-did-not-update",
+    "pageTitle": "Troubleshooting and support",
+    "heading": "The PDF did not update",
+    "excerpt": "Check the compiler errors first. Confirm the selected main file includes the file you changed. When the log reports a missing file, check the spelling, relative path and letter case.",
+    "body": "Check the compiler errors first. Confirm the selected main file includes the file you changed. When the log reports a missing file, check the spelling, relative path and letter case."
+  },
+  {
+    "id": "support#report-a-problem-or-improve-this-guide",
+    "slug": "support",
+    "anchor": "report-a-problem-or-improve-this-guide",
+    "pageTitle": "Troubleshooting and support",
+    "heading": "Report a problem or improve this guide",
+    "excerpt": "Open an issue on GitHub with your Tinteiro version, operating system and a minimal example you can share. Use the Edit this page link to suggest a correction to a guide.",
+    "body": "Open an issue on GitHub with your Tinteiro version, operating system and a minimal example you can share. Use the Edit this page link to suggest a correction to a guide."
+  },
+  {
+    "id": "writing#why-latex",
+    "slug": "writing",
+    "anchor": "why-latex",
+    "pageTitle": "Writing in LaTeX",
+    "heading": "Why LaTeX?",
+    "excerpt": "Write the document as plain text with commands for its structure. A TeX engine applies the document class and produces a PDF. Commands such as \\section{Method} and \\emph{important} retain their meaning if you later change the layout.",
+    "body": "Write the document as plain text with commands for its structure. A TeX engine applies the document class and produces a PDF. Commands such as \\section{Method} and \\emph{important} retain their meaning if you later change the layout."
+  },
+  {
+    "id": "writing#figures-tables-and-symbols",
+    "slug": "writing",
+    "anchor": "figures-tables-and-symbols",
+    "pageTitle": "Writing in LaTeX",
+    "heading": "Figures, tables and symbols",
+    "excerpt": "Add \\usepackage{graphicx} before \\begin{document}. With an image at figures/sample.png, use \\includegraphics[width=.6\\linewidth]{figures/sample.png}. Give the figure a caption that explains what the reader should take from it. For a small table try the exam…",
+    "body": "Add \\usepackage{graphicx} before \\begin{document}. With an image at figures/sample.png, use \\includegraphics[width=.6\\linewidth]{figures/sample.png}. Give the figure a caption that explains what the reader should take from it. For a small table try the example below. Inside a paragraph, type $\\alpha + \\beta$ to produce Greek letters in math mode. \\begin{tabular}{lc} \\hline Sample & Count \\\\ \\hline A & 12 \\\\ B & 18 \\\\ \\hline \\end{tabular} Insert in the editor toolbar of a LaTeX file writes these for you at the cursor: - Table adds a table environment with a two-column tabular, a caption and a label. - Figure lists the project's images and PDFs and adds a figure environment for the one you choose. If the file has a preamble without graphicx, it adds \\usepackage{graphicx}. - Symbol adds a command such as \\alpha or \\leq, inside $…$ unless the cursor is already in math. Selected text becomes the caption. Environments go on lines of their own, and the rest of the file stays as it was. Press Tab to move between the caption, the label and the table cells."
+  },
+  {
+    "id": "writing#move-around-the-source",
+    "slug": "writing",
+    "anchor": "move-around-the-source",
+    "pageTitle": "Writing in LaTeX",
+    "heading": "Move around the source",
+    "excerpt": "- Ctrl+F finds and replaces in the open file, and Ctrl+Alt+G goes to a line. - Ctrl+Shift+[ folds the section or environment at the cursor, and Ctrl+Shift+] unfolds it. - Document outline below the file tree opens a heading's file at its line; see Projects.…",
+    "body": "- Ctrl+F finds and replaces in the open file, and Ctrl+Alt+G goes to a line. - Ctrl+Shift+[ folds the section or environment at the cursor, and Ctrl+Shift+] unfolds it. - Document outline below the file tree opens a heading's file at its line; see Projects. - Compiler errors are marked beside their line. Click an error in the log to open it; see Compile. - To go from the source to the PDF and back, see PDF preview. On macOS, use ⌘ instead of Ctrl; folding is ⌘⌥[ and ⌘⌥]."
+  },
+  {
+    "id": "writing#complete-commands-and-project-references",
+    "slug": "writing",
+    "anchor": "complete-commands-and-project-references",
+    "pageTitle": "Writing in LaTeX",
+    "heading": "Complete commands and project references",
+    "excerpt": "Tinteiro suggests LaTeX commands as you type. Use Ctrl+Space to open suggestions, the arrow keys to select an item and Enter to insert it. Inside \\ref{…}, \\cref{…}, \\eqref{…} and \\label{…}, suggestions come from project labels. \\cite{…} offers keys from pro…",
+    "body": "Tinteiro suggests LaTeX commands as you type. Use Ctrl+Space to open suggestions, the arrow keys to select an item and Enter to insert it. Inside \\ref{…}, \\cref{…}, \\eqref{…} and \\label{…}, suggestions come from project labels. \\cite{…} offers keys from project .bib files, with the author and year beside each key and the title on the selected suggestion. \\includegraphics{…} suggests images and PDFs. \\input{…} and \\include{…} suggest source paths."
+  },
+  {
+    "id": "writing#find-and-replace-across-a-project",
+    "slug": "writing",
+    "anchor": "find-and-replace-across-a-project",
+    "pageTitle": "Writing in LaTeX",
+    "heading": "Find and replace across a project",
+    "excerpt": "Open Find in project in the sidebar or press Ctrl+Shift+F (⌘+Shift+F on macOS). The search uses saved editable text files. Select a result to open its file at the matching line. You can match case, require whole words or enable regular expressions. Turn on…",
+    "body": "Open Find in project in the sidebar or press Ctrl+Shift+F (⌘+Shift+F on macOS). The search uses saved editable text files. Select a result to open its file at the matching line. You can match case, require whole words or enable regular expressions. Turn on Replace, enter the new text and select Preview. In regular expression mode, $1 inserts the first captured group. For example, Note (\\d+) with replacement Remark $1 changes Note 12 to Remark 12. Review the changes, then select Replace all. Save pending edits in affected files first. If a file changed on disk after the preview, run the search again. Undo last replacement restores the whole batch while the project stays open. It stops before writing if a file in the batch has changed since the replacement."
+  },
+  {
+    "id": "writing#spell-checking",
+    "slug": "writing",
+    "anchor": "spell-checking",
+    "pageTitle": "Writing in LaTeX",
+    "heading": "Spell checking",
+    "excerpt": "In a LaTeX file, open Spelling in the editor toolbar and choose English, Spanish or Galician. The installers include the three dictionaries, which work offline. To use another dictionary for a language, choose Import dictionary and select a UTF-8 Hunspell .…",
+    "body": "In a LaTeX file, open Spelling in the editor toolbar and choose English, Spanish or Galician. The installers include the three dictionaries, which work offline. To use another dictionary for a language, choose Import dictionary and select a UTF-8 Hunspell .aff file with its matching .dic file in the same folder; it replaces the included one. Your language choice is saved per project. Move over an underlined word to see suggested replacements or add it to .tinteiro/dictionary.txt. This word list belongs to the project. The checker skips LaTeX commands, math, citation keys, labels, comments and verbatim text. The included dictionaries are SCOWL English, RLA-ES Spanish and Proxecto Trasno Galician."
+  }
+]
