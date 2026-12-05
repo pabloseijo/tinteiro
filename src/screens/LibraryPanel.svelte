@@ -7,6 +7,7 @@
     libraryAddBibtex,
     libraryEnsureProjectEntry,
     libraryExportBibtex,
+    libraryFetchDoi,
     libraryImportBibtex,
     libraryList,
     libraryRefreshZotero,
@@ -33,7 +34,23 @@
   let query = $state("");
   let addOpen = $state(false);
   let bibtexDraft = $state("");
+  let doiDraft = $state("");
+  let fetchingDoi = $state(false);
   let settingsOpen = $state(false);
+
+  async function fetchFromDoi(): Promise<void> {
+    if (!doiDraft.trim() || fetchingDoi) return;
+    fetchingDoi = true;
+    try {
+      const fetched = await libraryFetchDoi(doiDraft);
+      bibtexDraft = bibtexDraft.trim() ? `${bibtexDraft.trim()}\n\n${fetched}` : fetched;
+      doiDraft = "";
+    } catch (error) {
+      showError(error);
+    } finally {
+      fetchingDoi = false;
+    }
+  }
   let zoteroDraft = $state("");
 
   async function load(): Promise<void> {
@@ -210,6 +227,19 @@
 
 {#if addOpen}
   <Dialog title={t("library.addTitle")} onclose={() => (addOpen = false)}>
+    <div class="doi-row">
+      <input
+        bind:value={doiDraft}
+        placeholder={t("library.doiPlaceholder")}
+        aria-label={t("library.fetchDoi")}
+        onkeydown={(e) => {
+          if (e.key === "Enter") void fetchFromDoi();
+        }}
+      />
+      <Button disabled={!doiDraft.trim() || fetchingDoi} onclick={() => void fetchFromDoi()}>
+        {fetchingDoi ? t("library.fetchingDoi") : t("library.fetchDoi")}
+      </Button>
+    </div>
     <textarea
       rows="7"
       bind:value={bibtexDraft}
@@ -365,5 +395,23 @@
     background: var(--bg);
     color: var(--text);
     font: inherit;
+  }
+  .doi-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .doi-row input {
+    flex: 1;
+    min-width: 0;
+    height: 30px;
+    padding: 0 8px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--editor);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
   }
 </style>
