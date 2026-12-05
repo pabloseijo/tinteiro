@@ -228,7 +228,11 @@ pub async fn restore_trashed_reference(
     state: State<'_, AppState>,
     id: String,
 ) -> AppResult<Option<TrashedReference>> {
-    state.trash.restore_reference(&id)
+    let restored = state.trash.restore_reference(&id)?;
+    if let Some(ref item) = restored {
+        state.library.restore_trashed(item.clone())?;
+    }
+    Ok(restored)
 }
 
 #[tauri::command]

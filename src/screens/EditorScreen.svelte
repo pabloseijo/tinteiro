@@ -36,6 +36,7 @@
   import CommentsPanel from "./CommentsPanel.svelte";
   import FileTree from "./FileTree.svelte";
   import HistoryPanel from "./HistoryPanel.svelte";
+  import LibraryPanel from "./LibraryPanel.svelte";
   import ProjectOutline from "./ProjectOutline.svelte";
   import ProjectSearch from "./ProjectSearch.svelte";
 
@@ -47,8 +48,9 @@
   let body: HTMLElement;
   let work: HTMLElement;
   let viewer = $state<PdfViewer>();
+  let editorPane = $state<EditorPane>();
   let search = $state<ProjectSearch>();
-  let sidebar = $state<"files" | "search" | "history" | "comments">("files");
+  let sidebar = $state<"files" | "search" | "history" | "comments" | "library">("files");
   let paletteOpen = $state(false);
   let jumpRequest = 0;
   let previousEdits = untrack(() => editor.contentChanges);
@@ -305,6 +307,12 @@
         active={sidebar === "comments"}
         onclick={() => (sidebar = sidebar === "comments" ? "files" : "comments")}
       />
+      <IconButton
+        icon="book"
+        label={t("library.title")}
+        active={sidebar === "library"}
+        onclick={() => (sidebar = sidebar === "library" ? "files" : "library")}
+      />
     </nav>
     <aside>
       <div class="sidebar" class:shown={sidebar === "files"}>
@@ -328,6 +336,9 @@
           <CommentsPanel project={projectId} visible={sidebar === "comments"} />
         {/key}
       </div>
+      <div class="sidebar" class:shown={sidebar === "library"}>
+        <LibraryPanel {projectId} oncite={(key) => editorPane?.insertText(`\\cite{${key}}`)} />
+      </div>
     </aside>
     <Splitter
       label={t("splitter.sidebar")}
@@ -338,7 +349,7 @@
       bind:this={work}
       style:grid-template-columns="minmax(0, {layout.split}fr) 4px minmax(0, {1 - layout.split}fr)"
     >
-      <EditorPane />
+      <EditorPane bind:this={editorPane} />
       <div class="pdf-divider">
         <Splitter
           label={t("splitter.pdf")}

@@ -260,5 +260,22 @@
   "trash.retentionLabel": "Limpeza automática",
   "trash.retention30": "Eliminar rexistros tras 30 días",
   "trash.retentionOff": "Conservar ata borrado manual",
-  "trash.retentionNote": "A política de 30 días só elimina rexistros de Tinteiro; os cartafoles externos no disco nunca se borran automaticamente."
+  "trash.retentionNote": "A política de 30 días só elimina rexistros de Tinteiro; os cartafoles externos no disco nunca se borran automaticamente.",
+  "projects.filter.library": "Biblioteca",
+  "library.title": "Biblioteca de referencias",
+  "library.search": "Buscar autor, ano, título ou clave…",
+  "library.add": "Engadir",
+  "library.addTitle": "Engadir entrada BibTeX",
+  "library.bibtexPlaceholder": "@article{clave,\n  author = {...},\n  title = {...},\n  year = {2026}\n}",
+  "library.import": "Importar .bib",
+  "library.export": "Exportar .bib",
+  "library.refresh": "Actualizar dende exportación de Zotero",
+  "library.settings": "Axustes da biblioteca",
+  "library.settingsTitle": "Exportación BibTeX de Zotero",
+  "library.zoteroLabel": "Ficheiro .bib exportado de Zotero",
+  "library.zoteroPlaceholder": "Ruta ao ficheiro .bib exportado de Zotero",
+  "library.zoteroHint": "Indica un ficheiro BibTeX exportado dende Zotero (por exemplo con autoexportación de Better BibTeX). Actualizar refresca as entradas de Zotero sen alterar as manuais nin as bibliografías dos proxectos.",
+  "library.empty": "Aínda non hai referencias na biblioteca.",
+  "library.cite": "Citar",
+  "library.remove": "Mover referencia á papeleira"
 }
