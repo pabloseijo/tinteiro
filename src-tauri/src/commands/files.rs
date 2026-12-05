@@ -107,3 +107,13 @@ pub async fn import_files(
 ) -> AppResult<Vec<TreeEntry>> {
     state.files.import_files(&id, folder.as_ref(), &sources)
 }
+
+#[tauri::command]
+pub async fn save_binary(
+    state: State<'_, AppState>,
+    id: String,
+    rel: RelPath,
+    bytes: Vec<u8>,
+) -> AppResult<TreeEntry> {
+    state.files.save_binary(&id, &rel, &bytes)
+}

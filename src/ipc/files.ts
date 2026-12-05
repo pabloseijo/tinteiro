@@ -67,6 +67,10 @@ export function importFiles(
   return invoke("import_files", { id, folder, sources });
 }
 
+export function saveBinary(id: string, rel: RelPath, bytes: Uint8Array): Promise<TreeEntry> {
+  return invoke("save_binary", { id, rel, bytes: Array.from(bytes) });
+}
+
 export function onFsChanged(handler: (event: FsChanged) => void): Promise<UnlistenFn> {
   return listen<FsChanged>("fs:changed", (event) => handler(event.payload));
 }

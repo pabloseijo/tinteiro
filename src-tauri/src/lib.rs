@@ -159,6 +159,7 @@ pub fn run() {
             commands::files::move_entry,
             commands::files::trash_entry,
             commands::files::import_files,
+            commands::files::save_binary,
             commands::journal::journal_write,
             commands::journal::recover_journal,
             commands::journal::discard_journal,
