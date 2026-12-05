@@ -10,6 +10,7 @@ use ts_rs::TS;
 
 use crate::adapters::atomic::write_atomic;
 use crate::error::{AppError, AppResult, ErrorCode};
+use crate::services::identity::escape_latex_text;
 use crate::tree::path_of;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
@@ -226,11 +227,19 @@ const BUILT_INS: &[BuiltIn] = &[
 
 pub struct TemplateService {
     user_dir: PathBuf,
+    extra_dirs: Vec<PathBuf>,
 }
 
 impl TemplateService {
     pub fn new(user_dir: PathBuf) -> Self {
-        Self { user_dir }
+        Self::with_extra_dirs(user_dir, Vec::new())
+    }
+
+    pub fn with_extra_dirs(user_dir: PathBuf, extra_dirs: Vec<PathBuf>) -> Self {
+        Self {
+            user_dir,
+            extra_dirs,
+        }
     }
 
     pub fn list(&self) -> Vec<TemplateInfo> {
@@ -270,6 +279,30 @@ impl TemplateService {
                 .collect();
             user_items.sort_by_key(|a| a.name.to_lowercase());
             items.extend(user_items);
+        }
+
+        for (idx, extra_dir) in self.extra_dirs.iter().enumerate() {
+            if let Ok(entries) = fs::read_dir(extra_dir) {
+                let mut extra_items: Vec<TemplateInfo> = entries
+                    .filter_map(Result::ok)
+                    .filter(|entry| entry.path().is_dir())
+                    .filter_map(|entry| {
+                        let name = entry.file_name().to_str()?.to_owned();
+                        if name.starts_with('.') || RelPath::new(&name).is_err() {
+                            return None;
+                        }
+                        let preview = read_folder_preview(&entry.path());
+                        Some(TemplateInfo {
+                            id: format!("policy:{idx}:{name}"),
+                            name,
+                            built_in: false,
+                            preview,
+                        })
+                    })
+                    .collect();
+                extra_items.sort_by_key(|a| a.name.to_lowercase());
+                items.extend(extra_items);
+            }
         }
         items
     }
@@ -312,6 +345,17 @@ impl TemplateService {
     /// Populates `destination` with `template_id`. Refuses non-empty existing folders so nothing
     /// is ever overwritten.
     pub fn populate(&self, template_id: &str, destination: &Path) -> AppResult<()> {
+        self.populate_with_author(template_id, destination, None)
+    }
+
+    /// Populates `destination` with `template_id`, optionally substituting `\author{Author Name}`
+    /// with a LaTeX-escaped `author`.
+    pub fn populate_with_author(
+        &self,
+        template_id: &str,
+        destination: &Path,
+        author: Option<&str>,
+    ) -> AppResult<()> {
         if destination.exists() {
             if !destination.is_dir() {
                 return Err(AppError::new(
@@ -329,6 +373,11 @@ impl TemplateService {
             fs::create_dir_all(destination)?;
         }
 
+        let escaped_author = author
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(escape_latex_text);
+
         if let Some((_, _, files)) = BUILT_INS.iter().find(|(id, _, _)| *id == template_id) {
             for (rel_str, content) in *files {
                 let rel = RelPath::new(rel_str)?;
@@ -336,7 +385,12 @@ impl TemplateService {
                 if let Some(parent) = target.parent() {
                     fs::create_dir_all(parent)?;
                 }
-                write_atomic(&target, content.as_bytes())?;
+                let rendered = if let Some(ref name) = escaped_author {
+                    content.replace("\\author{Author Name}", &format!("\\author{{{name}}}"))
+                } else {
+                    (*content).to_owned()
+                };
+                write_atomic(&target, rendered.as_bytes())?;
             }
             return Ok(());
         }
@@ -355,6 +409,30 @@ impl TemplateService {
                 return Err(AppError::new(
                     ErrorCode::OutsideProject,
                     "template resolves outside templates folder",
+                ));
+            }
+            copy_template_dir(&src_root, &src_root, None, destination)?;
+            return Ok(());
+        }
+
+        if let Some(rest) = template_id.strip_prefix("policy:")
+            && let Some((idx_str, folder_name)) = rest.split_once(':')
+            && let Ok(idx) = idx_str.parse::<usize>()
+            && let Some(base_dir) = self.extra_dirs.get(idx)
+        {
+            let folder_rel = RelPath::new(folder_name)?;
+            if folder_rel.parent().is_some() {
+                return Err(AppError::new(
+                    ErrorCode::InvalidPath,
+                    "invalid policy template name",
+                ));
+            }
+            let src_root = dunce::canonicalize(base_dir.join(folder_rel.as_str()))?;
+            let policy_root = dunce::canonicalize(base_dir)?;
+            if !src_root.starts_with(&policy_root) || !src_root.is_dir() {
+                return Err(AppError::new(
+                    ErrorCode::OutsideProject,
+                    "template resolves outside institutional templates folder",
                 ));
             }
             copy_template_dir(&src_root, &src_root, None, destination)?;

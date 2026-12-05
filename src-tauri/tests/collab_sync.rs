@@ -97,7 +97,13 @@ async fn offline_and_concurrent_e2ee_sync_works_without_host_online_and_enforces
     let main_rel = RelPath::new("main.tex").unwrap();
     bob_state
         .comments
-        .add(&bob_snap.id, &main_rel, 5, "Please check this method")
+        .add(
+            &bob_snap.id,
+            &main_rel,
+            5,
+            "Please check this method",
+            Some("Bob".to_owned()),
+        )
         .unwrap();
 
     tokio::task::block_in_place(|| bob_state.share.sync(&bob_snap.id)).unwrap();

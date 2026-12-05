@@ -7,6 +7,7 @@
     commentsList,
     commentsToggleResolved,
   } from "../ipc/comments";
+  import { collab } from "../state/collab.svelte";
   import { buffers, editor, openSource } from "../state/editor.svelte";
   import { promptText, showError } from "../state/feedback.svelte";
   import Badge from "../ui/Badge.svelte";
@@ -39,7 +40,7 @@
     const body = await promptText(t("comments.addTitle", { path: file, line }), t("comments.add"));
     if (!body) return;
     try {
-      await commentsAdd(project, file, line, body);
+      await commentsAdd(project, file, line, body, collab.displayName || null);
       await refresh();
     } catch (error) {
       showError(error);
@@ -82,6 +83,7 @@
     <article class="card" class:resolved={comment.resolved}>
       <button type="button" class="loc" onclick={() => void openSource(comment.rel, comment.line)}>
         <span class="path">{comment.rel}:{comment.line}</span>
+        {#if comment.author}<Badge>{comment.author}</Badge>{/if}
         {#if comment.detached}<Badge>{t("comments.detached")}</Badge>{/if}
       </button>
       {#if comment.quote}

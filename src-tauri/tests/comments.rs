@@ -29,6 +29,7 @@ fn comments_track_line_shifts_without_touching_tex_files() {
             &RelPath::new("main.tex").unwrap(),
             10,
             "Verify equation",
+            None,
         )
         .unwrap();
     assert_eq!(added.line, 10);

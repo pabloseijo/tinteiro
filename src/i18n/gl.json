@@ -305,5 +305,16 @@
   "share.onlinePeers": "Conectados agora",
   "share.join": "Unirse a compartido",
   "share.joinTitle": "Unirse a un proxecto compartido",
-  "share.inviteLink": "Ligazón de invitación"
+  "share.inviteLink": "Ligazón de invitación",
+  "identity.promptTitle": "O teu nome neste proxecto",
+  "identity.promptBody": "Amósase no teu cursor en vivo e nos teus comentarios deste proxecto compartido. Gárdase localmente para este proxecto, sen conta nin correo.",
+  "identity.nameLabel": "Nome visible",
+  "identity.namePlaceholder": "p. ex. Pablo",
+  "identity.save": "Gardar nome",
+  "identity.setName": "Escoller nome",
+  "identity.rename": "Cambiar o teu nome neste proxecto",
+  "identity.institution": "Institución",
+  "identity.savedNames": "Nomes gardados por proxecto",
+  "identity.clearAll": "Borrar todos",
+  "identity.cleared": "Borrados"
 }

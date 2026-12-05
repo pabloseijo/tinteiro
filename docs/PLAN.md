@@ -410,7 +410,7 @@ Phase 4 completed the offline workspace and reference library (`v0.4.0`). Phase 
 - **Acceptance:** Vitest unit tests for invite-URL `#fragment` parsing/redaction (ensuring secrets never leak into logs or server URLs) and workspace `shared` filtering, plus full `npm run check:all` green.
 - _Done: implemented `collab.svelte.ts`, `ShareDialog.svelte`, `collabCursors.ts` (zero-dependency CodeMirror 6 remote caret/selection decorations driven by Tauri awareness events, enforcing read-only for `viewer`/`commenter` roles), Join shared project flow and `Shared` workspace filter in `ProjectList.svelte`, and default Sync Server URL in `PreferencesDialog.svelte` (`en`/`es`/`gl`). Verified with `collabUtils.test.ts`, `collabCursors.test.ts`, `workspace.test.ts`, and `npm run check:all`._
 
-### [ ] M30 · Per-project user cookies and institutional policy (`feature/project-identities`)
+### [x] M30 · Per-project user cookies and institutional policy (`feature/project-identities`)
 
 - **`IdentityService` (`<config>/tinteiro/project-identities.json`):** stores `{ peer_id, display_name, color }` per `project_id` / `room_id` (plus optional last-used nickname suggestion) with atomic writes and zero email, password or cloud sign-up:
   - Entering or sharing a collaborative project for the first time opens a minimal one-field prompt (*"Your name in this project"*); once saved, subsequent opens of that project restore the user's name and cursor colour automatically without asking again.
@@ -418,6 +418,7 @@ Phase 4 completed the offline workspace and reference library (`v0.4.0`). Phase 
   - Automatically attributes comments (`#[serde(default)] author: Option<String>` in `tinteiro-core::comments`), live cursors (`M29B`), LaTeX-escaped `\author{…}` template placeholders when known, and fallback Git commit author when local `git config user.name` is unset.
 - **Institutional policy (`policy.json`):** read-only loader from `TINTEIRO_POLICY_PATH` or the OS shared application-support directory (`organization_name`, `sync_server_url`, `default_locale`, `default_engine`, `extra_template_dirs`). Preconfigures lab/university installations (including an institutional `tinteiro-sync` server URL) with zero telemetry and no billing UI.
 - **Acceptance:** integration tests (`src-tauri/tests/identities_policy.rs`) verifying per-project cookie persistence across reopen, isolation between different projects, LaTeX-special-character escaping, comment attribution, one-click cookie clearing, and institutional `policy.json` defaults (`sync_server_url` and `extra_template_dirs`).
+- _Done: implemented `IdentityService` (`project-identities.json`) and read-only `InstitutionPolicy` loader (`policy.json`), added `Comment.author` and LaTeX-escaped `\author{…}` substitution plus institutional `extra_template_dirs` in `TemplateService`, wired first-entry `IdentityPromptDialog` + top-bar user pill in `EditorScreen.svelte` and institution badge + clear-all cookies button in `PreferencesDialog.svelte` (`en`/`es`/`gl`). Verified with `src-tauri/tests/identities_policy.rs` and `npm run check:all`._
 
 ### [ ] M31 · Source-preserving visual editing (`feature/visual-editor`)
 
