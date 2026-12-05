@@ -27,6 +27,7 @@ pub async fn open_project(state: State<'_, AppState>, path: String) -> AppResult
 
 #[tauri::command]
 pub async fn close_project(state: State<'_, AppState>, id: String) -> AppResult<()> {
+    state.share.disconnect_live(&id);
     state.compile.close(&id);
     state.projects.close(&id);
     Ok(())

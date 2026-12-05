@@ -59,6 +59,7 @@ export const collab = $state<{
 export const remotePeers = new SvelteMap<string, CollabPeer>();
 
 let syncTimer: ReturnType<typeof setTimeout> | undefined;
+let cursorTimer: ReturnType<typeof setTimeout> | undefined;
 
 export function isCollabReadOnly(): boolean {
   return !canEditRole(collab.status?.role);
@@ -83,11 +84,13 @@ async function resolveProjectIdentity(roomId: string): Promise<void> {
 }
 
 export async function saveProjectIdentity(displayName: string): Promise<boolean> {
-  const key = collab.status?.room_id ?? collab.project;
+  const id = collab.project;
+  const key = collab.status?.room_id ?? id;
   const trimmed = displayName.trim();
   if (!key || !trimmed) return false;
   try {
     const saved = await projectIdentitySet(key, trimmed);
+    if (collab.project !== id) return false;
     collab.peerId = saved.peer_id;
     collab.displayName = saved.display_name;
     collab.color = saved.color;
@@ -142,6 +145,7 @@ export function startCollab(projectId: string): () => void {
   return () => {
     active = false;
     clearTimeout(syncTimer);
+    clearTimeout(cursorTimer);
     collab.project = null;
     collab.status = null;
     collab.syncing = false;
@@ -157,6 +161,7 @@ export async function createSharedRoom(serverUrl: string): Promise<boolean> {
   collab.syncing = true;
   try {
     const status = await shareCreate(id, serverUrl);
+    if (collab.project !== id) return false;
     collab.status = status;
     void resolveProjectIdentity(status.room_id);
     return true;
@@ -164,7 +169,7 @@ export async function createSharedRoom(serverUrl: string): Promise<boolean> {
     showError(error);
     return false;
   } finally {
-    collab.syncing = false;
+    if (collab.project === id) collab.syncing = false;
   }
 }
 
@@ -173,11 +178,12 @@ export async function syncCollab(): Promise<void> {
   if (!id || !collab.status || collab.syncing) return;
   collab.syncing = true;
   try {
-    collab.status = await shareSync(id);
+    const status = await shareSync(id);
+    if (collab.project === id) collab.status = status;
   } catch (error) {
     showError(error);
   } finally {
-    collab.syncing = false;
+    if (collab.project === id) collab.syncing = false;
   }
 }
 
@@ -186,6 +192,7 @@ export async function leaveSharedRoom(): Promise<void> {
   if (!id) return;
   try {
     await shareLeave(id);
+    if (collab.project !== id) return;
     collab.status = null;
     collab.needsName = false;
     remotePeers.clear();
@@ -197,14 +204,18 @@ export async function leaveSharedRoom(): Promise<void> {
 export function publishCursor(file: RelPath | null, head: number, anchor: number): void {
   const id = collab.project;
   if (!id || !collab.status) return;
-  void shareAwareness(id, {
-    peer_id: collab.peerId,
-    display_name: collab.displayName || "Author",
-    color: collab.color,
-    file,
-    head,
-    anchor,
-  }).catch(() => {
-    // Ignore transient awareness errors while offline.
-  });
+  clearTimeout(cursorTimer);
+  cursorTimer = setTimeout(() => {
+    if (collab.project !== id || !collab.status) return;
+    void shareAwareness(id, {
+      peer_id: collab.peerId,
+      display_name: collab.displayName || "Author",
+      color: collab.color,
+      file,
+      head,
+      anchor,
+    }).catch(() => {
+      // Ignore transient awareness errors while offline.
+    });
+  }, 120);
 }

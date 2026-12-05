@@ -27,6 +27,7 @@ tauri-plugin-opener = "2.7.3"
 tempfile = "3.27.0"
 thiserror = "2.0.21"
 tinteiro-core = { path = "../crates/tinteiro-core" }
+tinteiro-fasttex = { path = "../crates/tinteiro-fasttex" }
 tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "net"] }
 tokio-tungstenite = { version = "0.26", features = ["rustls-tls-webpki-roots"] }
 trash = "5.4.0"

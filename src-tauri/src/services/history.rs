@@ -115,6 +115,7 @@ impl HistoryService {
                 out_dir,
                 draft: false,
                 halt_on_error: true,
+                fast_pass: false,
             })
             .stdin(Stdio::null())
             .output()?;
@@ -297,8 +298,15 @@ fn snapshot_list(root: &Path) -> AppResult<Vec<HistoryVersion>> {
         .collect())
 }
 
+fn valid_blob_hash(hash: &str) -> bool {
+    hash.len() == 64 && hash.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
 fn read_blob_text(root: &Path, hash: Option<&String>) -> Option<String> {
     let hash = hash?;
+    if !valid_blob_hash(hash) {
+        return None;
+    }
     let bytes = fs::read(blobs_dir(root).join(hash)).ok()?;
     String::from_utf8(bytes).ok()
 }
@@ -349,6 +357,12 @@ fn snapshot_read_file(root: &Path, version_id: &str, rel: &RelPath) -> AppResult
             format!("`{rel}` is not in snapshot `{version_id}`"),
         )
     })?;
+    if !valid_blob_hash(hash) {
+        return Err(AppError::new(
+            ErrorCode::InvalidPath,
+            "invalid snapshot blob hash",
+        ));
+    }
     Ok(fs::read(blobs_dir(root).join(hash))?)
 }
 
@@ -604,6 +618,12 @@ fn snapshot_export_version(root: &Path, version_id: &str, dest_root: &Path) -> A
             )
         })?;
     for (rel, hash) in &record.files {
+        if !valid_blob_hash(hash) {
+            return Err(AppError::new(
+                ErrorCode::InvalidPath,
+                "invalid snapshot blob hash",
+            ));
+        }
         let bytes = fs::read(blobs_dir(root).join(hash))?;
         write_export_file(dest_root, rel, &bytes)?;
     }

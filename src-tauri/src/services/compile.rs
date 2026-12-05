@@ -16,6 +16,7 @@ use tinteiro_core::diagnostics::{
     Diagnostic, Severity, environment_origin, has_unclosed_environment,
 };
 use tinteiro_core::paths::RelPath;
+use tinteiro_core::preamble::analyse_structure;
 use tinteiro_core::project::{FileKind, classify};
 use tinteiro_core::synctex::{PdfRect, SourcePos, SyncTex};
 
@@ -53,6 +54,8 @@ struct Run {
     output: Arc<Output>,
     workspace: Option<Arc<TempDir>>,
     draft: bool,
+    fast_pass: bool,
+    options: CompileOptions,
 }
 
 struct Workspace {
@@ -60,6 +63,8 @@ struct Workspace {
     engine_path: Option<String>,
     halt_on_error: bool,
     main: RelPath,
+    structural_hash: String,
+    warm: bool,
     directory: Arc<TempDir>,
 }
 
@@ -149,6 +154,9 @@ impl CompileService {
         let main = session
             .main_file()
             .ok_or_else(|| AppError::new(ErrorCode::NoMainFile, "the project has no main file"))?;
+        if self.fixed.is_none() && options.engine == CompileEngine::FastTex {
+            return self.start_fasttex(session, main, options);
+        }
         let compiler: Arc<dyn Compiler> = match &self.fixed {
             Some(compiler) => compiler.clone(),
             None if options.engine == CompileEngine::Tectonic => {
@@ -175,17 +183,22 @@ impl CompileService {
         let dir = tempfile::Builder::new()
             .prefix("run-")
             .tempdir_in(&project_builds)?;
+        let main_source =
+            std::fs::read_to_string(tree::path_of(&session.root, &main)).unwrap_or_default();
+        let structural_hash = analyse_structure(&main_source, &[]).structural_hash;
+
         let mut workspaces = lock(&self.workspaces);
         if options.scratch {
             workspaces.remove(project);
         }
-        let workspace = if !options.draft {
-            if !workspaces.get(project).is_some_and(|workspace| {
+        let (workspace, fast_pass) = if !options.draft {
+            let can_reuse = workspaces.get(project).is_some_and(|workspace| {
                 workspace.engine == options.engine
                     && workspace.main == main
                     && workspace.engine_path == options.engine_path
                     && workspace.halt_on_error == options.halt_on_error
-            }) {
+            });
+            if !can_reuse {
                 let directory = tempfile::Builder::new()
                     .prefix("work-")
                     .tempdir_in(&project_builds)?;
@@ -196,13 +209,20 @@ impl CompileService {
                         engine_path: options.engine_path.clone(),
                         halt_on_error: options.halt_on_error,
                         main: main.clone(),
+                        structural_hash: structural_hash.clone(),
+                        warm: false,
                         directory: Arc::new(directory),
                     },
                 );
             }
-            Some(workspaces[project].directory.clone())
+            let entry = workspaces.get_mut(project).unwrap();
+            let fast = options.engine == CompileEngine::Tectonic
+                && entry.warm
+                && entry.structural_hash == structural_hash;
+            entry.structural_hash = structural_hash;
+            (Some(entry.directory.clone()), fast)
         } else {
-            None
+            (None, false)
         };
         drop(workspaces);
         let out_dir = workspace
@@ -216,6 +236,7 @@ impl CompileService {
             out_dir,
             draft: options.draft,
             halt_on_error: options.halt_on_error,
+            fast_pass,
         });
         command
             .stdin(Stdio::null())
@@ -252,6 +273,8 @@ impl CompileService {
             cancelled,
             workspace,
             draft: options.draft,
+            fast_pass,
+            options,
             output: Arc::new(Output {
                 id,
                 pdf,
@@ -264,17 +287,114 @@ impl CompileService {
             let state = service.watch(&run);
             let mut slots = lock(&service.slots);
             let project = run.project.clone();
-            if run.workspace.is_some() && state != CompileState::Succeeded {
-                lock(&service.workspaces).remove(&project);
+            let retry_full = run.fast_pass && state == CompileState::Failed;
+            let retry_options = run.options.clone();
+            if run.workspace.is_some() {
+                if state == CompileState::Succeeded {
+                    if let Some(ws) = lock(&service.workspaces).get_mut(&project) {
+                        ws.warm = true;
+                    }
+                } else {
+                    lock(&service.workspaces).remove(&project);
+                }
             }
             drop(run);
             let pending = slots.remove(&project).and_then(|slot| slot.pending);
-            if let Some(options) = pending
+            let next = pending.or_else(|| retry_full.then_some(retry_options));
+            if let Some(options) = next
                 && let Some(session) = service.sessions.find(&project)
                 && let Err(error) = service.start(session, options, &mut slots)
             {
                 service.report_start_failure(&project, error);
             }
+        });
+        Ok(id)
+    }
+
+    fn start_fasttex(
+        self: &Arc<Self>,
+        session: Arc<Session>,
+        main: RelPath,
+        options: CompileOptions,
+    ) -> AppResult<u32> {
+        let project = session.id.clone();
+        let project_builds = self.builds.join(&project);
+        std::fs::create_dir_all(&project_builds)?;
+        let dir = tempfile::Builder::new()
+            .prefix("run-")
+            .tempdir_in(&project_builds)?;
+        let pdf = pdf_path(dir.path(), &main);
+        let id = self.next_id.fetch_add(1, Ordering::Relaxed);
+        let service = self.clone();
+        std::thread::spawn(move || {
+            let started = Instant::now();
+            (service.sink)(CompileEvent::State(CompileStateChanged {
+                project: project.clone(),
+                compile: id,
+                state: CompileState::Running,
+                elapsed_ms: 0,
+            }));
+            let main_path = tree::path_of(&session.root, &main);
+            let Ok(source) = std::fs::read_to_string(&main_path) else {
+                (service.sink)(CompileEvent::State(CompileStateChanged {
+                    project,
+                    compile: id,
+                    state: CompileState::Failed,
+                    elapsed_ms: started.elapsed().as_millis() as u64,
+                }));
+                return;
+            };
+            let compiled = tinteiro_fasttex::compile_to_pdf(&source, Some(&session.root));
+            let warnings: Vec<Diagnostic> = compiled
+                .warnings
+                .into_iter()
+                .map(|message| Diagnostic {
+                    severity: Severity::Warning,
+                    file: Some(main.clone()),
+                    line: None,
+                    message,
+                    excerpt: None,
+                })
+                .collect();
+            if !warnings.is_empty() {
+                (service.sink)(CompileEvent::Diagnostics(CompileDiagnostics {
+                    project: project.clone(),
+                    compile: id,
+                    items: warnings,
+                }));
+            }
+            let elapsed_ms = started.elapsed().as_millis() as u64;
+            let state = if options.draft {
+                CompileState::Checked
+            } else if std::fs::write(&pdf, &compiled.pdf).is_ok() {
+                lock(&service.published).insert(
+                    project.clone(),
+                    Arc::new(Output {
+                        id,
+                        pdf,
+                        synctex: OnceLock::new(),
+                        _dir: dir,
+                    }),
+                );
+                CompileState::Succeeded
+            } else {
+                CompileState::Failed
+            };
+            (service.sink)(CompileEvent::Log(CompileLog {
+                project: project.clone(),
+                compile: id,
+                chunk: format!(
+                    "FastTeX (Rust): compiled {} page(s) in {:.2} ms\n",
+                    compiled.pages,
+                    compiled.elapsed_us as f64 / 1000.0
+                ),
+            }));
+            (service.sink)(CompileEvent::State(CompileStateChanged {
+                project,
+                compile: id,
+                state,
+                elapsed_ms,
+            }));
         });
         Ok(id)
     }

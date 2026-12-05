@@ -274,6 +274,7 @@ impl LibraryService {
                 .ok_or_else(|| AppError::new(ErrorCode::NotFound, "reference not found"))?
         };
         let session = self.sessions.get(project_id)?;
+        let _guard = lock(&session.write_lock);
         let bib_path = session.resolve_entry(bib_rel)?;
         let existing = if bib_path.is_file() {
             fs::read_to_string(&bib_path)?
@@ -297,6 +298,9 @@ impl LibraryService {
                 fs::create_dir_all(parent)?;
             }
             write_atomic(&bib_path, updated.as_bytes())?;
+            if let Ok(meta) = fs::metadata(&bib_path) {
+                session.note_own_write(bib_rel, crate::model::Revision::of(&meta));
+            }
         }
         Ok(reference.key)
     }

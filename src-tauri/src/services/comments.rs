@@ -14,7 +14,6 @@ use super::now_seconds;
 use crate::adapters::atomic::write_atomic;
 use crate::error::{AppError, AppResult, ErrorCode};
 use crate::session::{Sessions, lock};
-use crate::tree::path_of;
 
 pub struct CommentService {
     sessions: Arc<Sessions>,
@@ -30,7 +29,9 @@ impl CommentService {
         let mut stored = read_comments(&session.root)?;
         let rels: HashSet<RelPath> = stored.comments.iter().map(|c| c.rel.clone()).collect();
         for rel in rels {
-            if let Ok(text) = fs::read_to_string(path_of(&session.root, &rel)) {
+            if let Ok(resolved) = session.resolve_existing(&rel)
+                && let Ok(text) = fs::read_to_string(resolved)
+            {
                 relocate_comments(&mut stored.comments, &rel, &text);
             } else {
                 for comment in stored.comments.iter_mut().filter(|c| c.rel == rel) {
