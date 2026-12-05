@@ -10,6 +10,7 @@ pub mod search;
 pub mod spelling;
 pub mod store;
 pub mod templates;
+pub mod trash;
 
 use sha2::{Digest, Sha256};
 

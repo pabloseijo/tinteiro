@@ -13,6 +13,7 @@ function makeProject(
     origin: null,
     last_opened: 100,
     last_modified: 100,
+    trashed_at: null,
     exists: true,
     ...partial,
   };
@@ -34,6 +35,13 @@ describe("workspace filtering and sorting", () => {
       archived: true,
       tags: ["ArchiveTag"],
       last_modified: 500,
+    }),
+    makeProject({
+      name: "Deleted",
+      path: "/del",
+      trashed_at: 999,
+      tags: ["GoneTag"],
+      last_modified: 600,
     }),
   ];
 
@@ -73,5 +81,13 @@ describe("workspace filtering and sorting", () => {
       sort: "title",
     });
     expect(bySearchTag.map((p) => p.name)).toEqual(["Alpha", "Beta"]);
+
+    const trashed = filterAndSortProjects(items, {
+      filter: "trash",
+      tag: null,
+      search: "",
+      sort: "modified",
+    });
+    expect(trashed.map((p) => p.name)).toEqual(["Deleted"]);
   });
 });

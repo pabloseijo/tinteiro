@@ -25,6 +25,8 @@ pub struct StoredProject {
     pub tags: Vec<String>,
     #[serde(default)]
     pub origin: Option<String>,
+    #[serde(default)]
+    pub trashed_at: Option<u64>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -110,6 +112,7 @@ impl ProjectStore {
                     archived: false,
                     tags: Vec::new(),
                     origin: None,
+                    trashed_at: None,
                 });
                 projects.len() - 1
             });

@@ -8,11 +8,15 @@ use crate::error::AppResult;
 use crate::model::{ProjectSnapshot, ProjectSummary};
 use crate::services::archive;
 use crate::services::index::IndexDraft;
+use crate::services::now_seconds;
 use crate::services::templates::TemplateInfo;
+use crate::services::trash::{TrashState, TrashedReference};
 use crate::state::AppState;
 
 #[tauri::command]
 pub async fn list_projects(state: State<'_, AppState>) -> AppResult<Vec<ProjectSummary>> {
+    let retention = state.trash.get().retention_days;
+    let _ = state.projects.purge_expired_trash(retention, now_seconds());
     Ok(state.projects.list())
 }
 
@@ -177,4 +181,57 @@ pub async fn export_project_pdf(
     state
         .projects
         .export_project_pdf(&path, Path::new(&destination))
+}
+
+#[tauri::command]
+pub async fn trash_projects(state: State<'_, AppState>, paths: Vec<String>) -> AppResult<()> {
+    state.projects.trash_projects(&paths)
+}
+
+#[tauri::command]
+pub async fn restore_projects(state: State<'_, AppState>, paths: Vec<String>) -> AppResult<()> {
+    state.projects.restore_projects(&paths)
+}
+
+#[tauri::command]
+pub async fn delete_projects_permanently(
+    state: State<'_, AppState>,
+    paths: Vec<String>,
+    delete_folders: bool,
+) -> AppResult<()> {
+    state
+        .projects
+        .delete_projects_permanently(&paths, delete_folders)
+}
+
+#[tauri::command]
+pub async fn get_trash_state(state: State<'_, AppState>) -> AppResult<TrashState> {
+    let _ = state.trash.purge_expired();
+    Ok(state.trash.get())
+}
+
+#[tauri::command]
+pub async fn set_trash_retention(
+    state: State<'_, AppState>,
+    days: Option<u32>,
+) -> AppResult<TrashState> {
+    let updated = state.trash.set_retention(days)?;
+    let _ = state
+        .projects
+        .purge_expired_trash(updated.retention_days, now_seconds());
+    let _ = state.trash.purge_expired();
+    Ok(state.trash.get())
+}
+
+#[tauri::command]
+pub async fn restore_trashed_reference(
+    state: State<'_, AppState>,
+    id: String,
+) -> AppResult<Option<TrashedReference>> {
+    state.trash.restore_reference(&id)
+}
+
+#[tauri::command]
+pub async fn delete_trashed_reference(state: State<'_, AppState>, id: String) -> AppResult<()> {
+    state.trash.delete_reference(&id)
 }

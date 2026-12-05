@@ -12,6 +12,7 @@ use crate::services::projects::{EventSink, ProjectService};
 use crate::services::spelling::SpellService;
 use crate::services::store::ProjectStore;
 use crate::services::templates::TemplateService;
+use crate::services::trash::TrashService;
 use crate::session::Sessions;
 
 /// Folders the application owns, resolved by the platform.
@@ -32,6 +33,7 @@ pub struct AppState {
     pub history: HistoryService,
     pub templates: TemplateService,
     pub comments: CommentService,
+    pub trash: TrashService,
 }
 
 impl AppState {
@@ -58,6 +60,7 @@ impl AppState {
             history: HistoryService::new(sessions.clone(), dirs.cache.join("builds")),
             templates: TemplateService::new(dirs.config.join("templates")),
             comments: CommentService::new(sessions.clone()),
+            trash: TrashService::load(dirs.config.join("trash.json")),
             files: FileService::new(sessions, store, journal.clone()),
             journal,
         }

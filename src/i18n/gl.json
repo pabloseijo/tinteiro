@@ -246,5 +246,19 @@
   "projects.origin.imported": "Importado",
   "projects.moreActions": "Accións do proxecto",
   "projects.exportZipBulk": "Exportar .zip",
-  "projects.clearSelection": "Limpar"
+  "projects.clearSelection": "Limpar",
+  "projects.filter.trash": "Papeleira",
+  "trash.projectsTab": "Proxectos ({count})",
+  "trash.referencesTab": "Referencias ({count})",
+  "trash.projectsEmpty": "Non hai proxectos na papeleira.",
+  "trash.referencesEmpty": "Non hai referencias na papeleira.",
+  "trash.restore": "Restaurar",
+  "trash.deletePermanent": "Eliminar definitivamente",
+  "trash.deleteTitle": "Eliminar definitivamente",
+  "trash.deleteMessage": "Eliminar «{name}» definitivamente de Tinteiro? Esta acción non se pode desfacer.",
+  "trash.deleteAlsoFolder": "Eliminar tamén o cartafol externo do proxecto no disco (permanente)",
+  "trash.retentionLabel": "Limpeza automática",
+  "trash.retention30": "Eliminar rexistros tras 30 días",
+  "trash.retentionOff": "Conservar ata borrado manual",
+  "trash.retentionNote": "A política de 30 días só elimina rexistros de Tinteiro; os cartafoles externos no disco nunca se borran automaticamente."
 }

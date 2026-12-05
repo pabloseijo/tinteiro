@@ -73,6 +73,9 @@ pub struct ProjectSummary {
     /// Latest modification time on disk in seconds since the Unix epoch, or 0 if unavailable.
     #[ts(type = "number")]
     pub last_modified: u64,
+    /// Seconds since the Unix epoch when moved to Tinteiro's Trash, or null when active.
+    #[ts(type = "number | null")]
+    pub trashed_at: Option<u64>,
     /// False when the folder is gone, so the list can offer to forget it.
     pub exists: bool,
 }
