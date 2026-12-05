@@ -356,6 +356,8 @@
   "templates.allTemplates": "All templates",
   "templates.empty": "No templates match your search.",
   "templates.use": "Use template",
+  "templates.showCode": "View LaTeX",
+  "templates.showPreview": "View preview",
   "templates.folderNamePrompt": "Folder name for “{name}”",
   "templates.cat.articles": "Journal articles",
   "templates.cat.theses": "Theses & books",

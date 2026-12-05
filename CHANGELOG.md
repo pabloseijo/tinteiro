@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.6.0]
+
+This release upgrades the pure-Rust FastTeX engine, registers native `tinteiro://` OS deep links, adds visual page previews to the templates gallery, and ships official installers for Windows, macOS, and Linux.
+
+- **FastTeX Rust engine v2 (`tinteiro-fasttex`):** Adds true mixed-font inline paragraphs (`\textbf`, `\emph`, `\texttt`), inline superscripts/subscripts, stacked vector fractions (`\frac{a}{b}`), numbered `equation` environments, nested `itemize`/`enumerate` lists, crisp `booktabs`/`\hline` tables, native JPEG embedding (`DCTDecode`) for `\includegraphics`, BibTeX (`\bibliography` / `\thebibliography`) citation numbering and References generation, and Beamer `\begin{frame}` slides — all in pure Rust in milliseconds.
+- **Native `tinteiro://` OS deep-link handler:** Registers the `tinteiro://` URL scheme across Windows, macOS, and Linux via `tauri-plugin-deep-link`. Clicking `tinteiro://join/...`, `tinteiro://vault/...`, or `tinteiro://template/<id>` links from a browser opens Tinteiro and pre-fills the Join, Cloud Vault, or New Project dialog automatically.
+- **Visual page thumbnails in Templates Gallery:** Every built-in template card in both the desktop app and the web portal (`/templates/`) now displays a visual page preview (two-column paper, Beamer slide, poster, CV, thesis, letter, homework, article) with a **View LaTeX / View preview** toggle and one-click **Open in Tinteiro** buttons on the web.
+- **Official cross-platform installers:** Releases now build and publish Windows (`.exe` / `.msi`), macOS Apple Silicon (`.dmg`), and Linux x64 (`.deb` / `.AppImage`) installers with a unified `SHA256SUMS.txt`.
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.5.1]
 
 This release focuses on compilation speed, multi-device sync, a dedicated LaTeX templates gallery, and security/reliability hardening across the entire codebase.

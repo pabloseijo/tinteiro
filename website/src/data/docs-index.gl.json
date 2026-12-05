@@ -153,6 +153,15 @@
     "body": "Tinteiro amosa o Esquema do documento baixo a árbore de ficheiros. Escolle un título para abrir o seu ficheiro na liña correspondente. O esquema parte do ficheiro principal, segue as rutas literais de \\input e \\include na orde en que aparecen e actualízase ao editar, mesmo antes de gardar. As inclusións que se calculan mediante macros de LaTeX resólvense durante a compilación e quedan fóra do esquema. Se un ficheiro se inclúe varias veces, o esquema amósao na primeira aparición."
   },
   {
+    "id": "releases#060",
+    "slug": "releases",
+    "anchor": "060",
+    "pageTitle": "Notas da versión",
+    "heading": "0.6.0",
+    "excerpt": "Esta versión mellora o motor FastTeX en Rust puro con texto mixto en liña, fraccións apiladas, ecuacións numeradas, listas aniñadas, táboas vectoriais, imaxes JPEG embebidas, resolución de citas BibTeX e diapositivas Beamer. Tamén rexistra ligazóns nativas…",
+    "body": "Esta versión mellora o motor FastTeX en Rust puro con texto mixto en liña, fraccións apiladas, ecuacións numeradas, listas aniñadas, táboas vectoriais, imaxes JPEG embebidas, resolución de citas BibTeX e diapositivas Beamer. Tamén rexistra ligazóns nativas tinteiro:// do sistema para abrir ligazóns de Compartir, Bóveda na nube e Abrir en Tinteiro directamente na app, engade miniaturas visuais de páxina á galería de modelos na app e en /templates/, e publica instaladores oficiais para Windows (.exe/.msi), macOS (.dmg) e Linux (.deb/.AppImage). Consulta Tinteiro 0.6.0 en GitHub para obter os instaladores, as súas sumas de verificación e as notas da versión."
+  },
+  {
     "id": "releases#051",
     "slug": "releases",
     "anchor": "051",

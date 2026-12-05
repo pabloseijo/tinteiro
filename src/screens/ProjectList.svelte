@@ -19,6 +19,7 @@
   import { vaultPublishProject, vaultStatus } from "../ipc/vault";
   import type { VaultStatus } from "../ipc/bindings/VaultStatus";
   import { parseInviteMeta } from "../state/collabUtils";
+  import { consumeDeepLink, deepLinkState } from "../state/deepLink.svelte";
   import { showError } from "../state/feedback.svelte";
   import {
     addTag,
@@ -88,6 +89,36 @@
   let joinOpen = $state(false);
   let joinLink = $state("");
   let joinFolder = $state("");
+  let vaultInitialLink = $state("");
+
+  $effect(() => {
+    if (!deepLinkState.pending) return;
+    const action = consumeDeepLink();
+    if (!action) return;
+    if (action.kind === "join") {
+      joinLink = action.url;
+      joinFolder = "";
+      joinOpen = true;
+    } else if (action.kind === "vault") {
+      vaultInitialLink = action.url;
+      vaultOpen = true;
+    } else if (action.kind === "template") {
+      projects.filter = "templates";
+      void openNewDialogWithTemplate(action.templateId);
+    }
+  });
+
+  async function openNewDialogWithTemplate(id: string) {
+    try {
+      templates = await listTemplates();
+      templateId = templates.some((item) => item.id === id) ? id : (templates[0]?.id ?? "blank");
+      projectName = "";
+      parentFolder = "";
+      newOpen = true;
+    } catch (error) {
+      showError(error);
+    }
+  }
   let joining = $state(false);
   let vaultOpen = $state(false);
   let vaultInfo = $state<VaultStatus | null>(null);
@@ -809,7 +840,14 @@
 {/if}
 
 {#if vaultOpen}
-  <CloudVaultDialog onclose={() => (vaultOpen = false)} onupdated={refreshVault} />
+  <CloudVaultDialog
+    initialLink={vaultInitialLink}
+    onclose={() => {
+      vaultOpen = false;
+      vaultInitialLink = "";
+    }}
+    onupdated={refreshVault}
+  />
 {/if}
 
 {#if joinOpen}
