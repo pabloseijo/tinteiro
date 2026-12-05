@@ -146,6 +146,12 @@ pub fn run() {
             commands::identity::project_identity_set,
             commands::identity::project_identity_clear,
             commands::identity::policy_get,
+            commands::vault::vault_status,
+            commands::vault::vault_create,
+            commands::vault::vault_connect,
+            commands::vault::vault_publish_project,
+            commands::vault::vault_pull_project,
+            commands::vault::vault_disconnect,
         ])
         .run(tauri::generate_context!())
         .expect("failed to start Tinteiro");

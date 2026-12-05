@@ -14,6 +14,7 @@ pub mod spelling;
 pub mod store;
 pub mod templates;
 pub mod trash;
+pub mod vault;
 
 use sha2::{Digest, Sha256};
 
