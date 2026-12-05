@@ -1,6 +1,7 @@
 <script lang="ts">
   import { save } from "@tauri-apps/plugin-dialog";
   import { openUrl } from "@tauri-apps/plugin-opener";
+  import { commands } from "../commands/registry";
   import { LANGUAGES, language, setLanguage, t } from "../i18n/index.svelte";
   import { exportPdf, exportZip } from "../ipc/projects";
   import { editorSettings, toggleAutosave } from "../state/editor.svelte";
@@ -69,6 +70,15 @@ Hello from Tinteiro!
     menu = {
       ...below(event.currentTarget as Element),
       items: [
+        ...(session.project
+          ? [
+              {
+                label: t("palette.title"),
+                icon: "search",
+                onclick: () => void commands.execute("palette.open"),
+              } as const,
+            ]
+          : []),
         { label: t("help.docs"), icon: "book", onclick: openDocs },
         { label: t("help.offline"), icon: "fileText", onclick: () => (guideOpen = true) },
         ...(counted

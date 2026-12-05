@@ -214,5 +214,14 @@
   "comments.resolve": "Resolver",
   "comments.reopen": "Reabrir",
   "comments.delete": "Eliminar comentario",
-  "comments.noActiveFile": "Abre un archivo antes de añadir un comentario."
+  "comments.noActiveFile": "Abre un archivo antes de añadir un comentario.",
+  "palette.title": "Paleta de comandos",
+  "palette.placeholder": "Escribe un comando o atajo…",
+  "palette.empty": "No hay comandos que coincidan.",
+  "palette.rebind": "Cambiar atajo",
+  "palette.pressKeys": "Pulsa las teclas…",
+  "palette.reset": "Restablecer",
+  "palette.resetAll": "Restablecer todos los atajos",
+  "palette.conflict": "Atajo ya usado por «{command}».",
+  "palette.saveAndCompile": "Guardar y compilar"
 }

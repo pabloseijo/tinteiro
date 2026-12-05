@@ -347,11 +347,12 @@ Phase 2 completed daily writing parity (SyncTeX, project index, outline, autocom
 - **Acceptance:** add a comment on line 10, insert 5 lines above it, save and reopen; the comment tracks the moved line and the `.tex` file contains no comment metadata.
 - _Done: implemented `tinteiro-core::comments` anchoring, `CommentService` (`.tinteiro/comments.json`, atomic writes, never modifies `.tex`), `CommentsPanel.svelte` in the rail with add/resolve/delete and click-to-jump, and `en`/`es`/`gl` translations. Verified with unit and integration tests (`comments.rs`) and `npm run check:all`._
 
-### [ ] M23 · Command palette and configurable shortcuts (`feature/command-palette`)
+### [x] M23 · Command palette and configurable shortcuts (`feature/command-palette`)
 
 - Central frontend command registry (`src/commands/registry.ts`) with `{ id, titleKey, run, defaultKeys, when }` driving shortcuts, menus and the command palette (`Ctrl/Cmd+Shift+P`).
 - Persist shortcut overrides with conflict detection and reset-to-default.
 - **Acceptance:** open the palette with `Ctrl/Cmd+Shift+P`, filter and execute at least two commands; rebind a shortcut, verify conflict detection on collision, and confirm the new shortcut triggers the command.
+- _Done: implemented `CommandRegistry` (`src/commands/registry.ts`) with normalization, cross-platform formatting, `localStorage` override persistence, conflict detection, and reset; built `CommandPalette.svelte` (`Ctrl/Cmd+Shift+P`, search/filter, keyboard navigation, shortcut rebinding & reset) wired into `EditorScreen.svelte` and `AppMenu.svelte`, with `en`/`es`/`gl` translations. Verified with `registry.test.ts` and `npm run check:all`._
 
 ### [ ] M24 · Find projects on this computer (`feature/find-projects`)
 
