@@ -108,6 +108,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::app::app_info,
             commands::app::take_pending_deep_link,
+            commands::app::check_for_updates,
             commands::projects::list_projects,
             commands::projects::open_project,
             commands::projects::close_project,
@@ -157,6 +158,7 @@ pub fn run() {
             commands::files::rename_entry,
             commands::files::move_entry,
             commands::files::trash_entry,
+            commands::files::import_files,
             commands::journal::journal_write,
             commands::journal::recover_journal,
             commands::journal::discard_journal,

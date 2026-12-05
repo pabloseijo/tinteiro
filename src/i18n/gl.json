@@ -396,5 +396,20 @@
   "pdf.search": "Buscar no PDF",
   "pdf.searchPlaceholder": "Buscar no PDF…",
   "pdf.prevMatch": "Coincidencia anterior",
-  "pdf.nextMatch": "Coincidencia seguinte"
+  "pdf.nextMatch": "Coincidencia seguinte",
+  "tree.upload": "Subir ficheiros…",
+  "symbolPicker.title": "Inserir símbolo LaTeX",
+  "symbolPicker.search": "Filtrar símbolos (p. ex. alpha, sum, arrow)…",
+  "symbolPicker.all": "Todos",
+  "symbolPicker.greek": "Gregas",
+  "symbolPicker.operators": "Operadores",
+  "symbolPicker.relations": "Relacións",
+  "symbolPicker.arrows": "Frechas",
+  "symbolPicker.logic": "Lóxica e conxuntos",
+  "prefs.updates": "Actualizacións",
+  "prefs.checkUpdates": "Buscar actualizacións",
+  "prefs.checkingUpdates": "Comprobando…",
+  "prefs.upToDate": "Ao día (v{version})",
+  "prefs.updateAvailable": "v{version} dispoñible",
+  "prefs.downloadUpdate": "Descargar"
 }

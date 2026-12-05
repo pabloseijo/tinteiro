@@ -11,16 +11,18 @@
   import Button from "../ui/Button.svelte";
   import IconButton from "../ui/IconButton.svelte";
   import Menu, { below, type MenuItem } from "../ui/Menu.svelte";
+  import SymbolPickerDialog from "../ui/SymbolPickerDialog.svelte";
   import TableBuilderDialog from "../ui/TableBuilderDialog.svelte";
   import EditorSurface from "./EditorSurface.svelte";
   import type { FormatAction } from "./format";
-  import { figureTemplate, symbolText, symbols } from "./insert";
+  import { figureTemplate, symbolText } from "./insert";
   import SpellSettings from "./SpellSettings.svelte";
 
   const active = $derived(editor.active === null ? undefined : buffers.get(editor.active));
   let surface = $state<EditorSurface>();
   let visualMode = $state(false);
   let tableBuilderOpen = $state(false);
+  let symbolPickerOpen = $state(false);
   let menu = $state<{ items: MenuItem[]; x: number; y: number } | null>(null);
 
   export function insertText(text: string): void {
@@ -58,13 +60,7 @@
         },
         {
           label: t("insert.symbol"),
-          onclick: () =>
-            show(
-              symbols.map(([command, glyph]) => ({
-                label: `${glyph}  ${command}`,
-                onclick: () => surface?.insert((_, before) => symbolText(command, before)),
-              })),
-            ),
+          onclick: () => (symbolPickerOpen = true),
         },
       ],
     };
@@ -265,6 +261,14 @@
       >
         ⊞
       </button>
+      <button
+        type="button"
+        class="fmt-btn"
+        title={t("insert.symbol")}
+        onclick={() => (symbolPickerOpen = true)}
+      >
+        Ω
+      </button>
     </div>
   {/if}
   {#if active}
@@ -302,6 +306,15 @@
     oninsert={(latex, useBooktabs) => {
       tableBuilderOpen = false;
       surface?.insert(() => latex, useBooktabs ? "booktabs" : undefined);
+    }}
+  />
+{/if}
+{#if symbolPickerOpen}
+  <SymbolPickerDialog
+    onclose={() => (symbolPickerOpen = false)}
+    onselect={(command) => {
+      symbolPickerOpen = false;
+      surface?.insert((_, before) => symbolText(command, before));
     }}
   />
 {/if}

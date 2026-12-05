@@ -2,6 +2,12 @@
 title: "Notas da versión"
 ---
 
+## 0.6.2
+
+Esta versión engade **Subir ficheiros…** na árbore de ficheiros do proxecto para importar imaxes e recursos sen sobrescribir, un **selector categorizado e buscable de símbolos LaTeX** con 76 símbolos matemáticos e gregos accesible dende a barra de formato (`Ω`), e un **comprobador de actualizacións baixo demanda** en Preferencias sen telemetría.
+
+Consulta [Tinteiro 0.6.2 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.6.2) para obter os instaladores, as súas sumas de verificación e as notas da versión.
+
 ## 0.6.1
 
 Esta versión engade unha **barra de formato rápido** estilo Overleaf e atallos de teclado (`Ctrl/Cmd+B`, `Ctrl/Cmd+I`, `Ctrl/Cmd+E`, `Ctrl/Cmd+/`) no editor LaTeX, un **construtor visual de táboas** con aliñamento por columna, soporte `booktabs` e vista previa en directo, e **busca de texto** dentro do visor PDF con contador de coincidencias e navegación entre páxinas.

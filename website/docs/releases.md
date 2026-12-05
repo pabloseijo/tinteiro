@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.6.2
+
+This release adds **Upload files…** in the project file tree to import images and assets without overwriting, a **categorized searchable LaTeX symbol picker** with 76 math and Greek symbols accessible from the toolbar (`Ω`), and an **on-demand update checker** in Preferences with zero telemetry.
+
+See [Tinteiro 0.6.2 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.6.2) for installers, checksums and release notes.
+
 ## 0.6.1
 
 This release adds an Overleaf-style **formatting toolbar** and keyboard shortcuts (`Ctrl/Cmd+B`, `Ctrl/Cmd+I`, `Ctrl/Cmd+E`, `Ctrl/Cmd+/`) to the LaTeX editor, an **interactive visual table builder** with column alignment, `booktabs` support and live LaTeX preview, and **text search** inside the PDF viewer with match counting and page navigation.
