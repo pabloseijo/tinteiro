@@ -42,9 +42,10 @@
   import Dialog from "../ui/Dialog.svelte";
   import IconButton from "../ui/IconButton.svelte";
   import Menu, { below, type MenuItem } from "../ui/Menu.svelte";
+  import LibraryPanel from "./LibraryPanel.svelte";
 
   const PAGE_SIZE = 25;
-  const filters: Filter[] = ["all", "recent", "pinned", "archived", "trash"];
+  const filters: Filter[] = ["all", "recent", "pinned", "archived", "library", "trash"];
 
   let newOpen = $state(false);
   let templates = $state<TemplateInfo[]>([]);
@@ -348,7 +349,9 @@
       {/if}
     </nav>
     <main>
-      {#if projects.filter === "trash"}
+      {#if projects.filter === "library"}
+        <LibraryPanel onchanged={() => void refreshProjects()} />
+      {:else if projects.filter === "trash"}
         <div class="trash-header">
           <div class="trash-tabs" role="tablist">
             <button

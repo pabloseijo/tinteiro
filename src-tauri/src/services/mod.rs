@@ -5,6 +5,7 @@ pub mod files;
 pub mod history;
 pub mod index;
 pub mod journal;
+pub mod library;
 pub mod projects;
 pub mod search;
 pub mod spelling;

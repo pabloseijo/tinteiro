@@ -8,4 +8,5 @@ pub mod editor;
 pub mod files;
 pub mod history;
 pub mod journal;
+pub mod library;
 pub mod projects;

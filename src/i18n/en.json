@@ -260,5 +260,22 @@
   "trash.retentionLabel": "Automatic cleanup",
   "trash.retention30": "Remove records after 30 days",
   "trash.retentionOff": "Keep until deleted manually",
-  "trash.retentionNote": "The 30-day policy only removes Tinteiro records; external project folders on disk are never deleted automatically."
+  "trash.retentionNote": "The 30-day policy only removes Tinteiro records; external project folders on disk are never deleted automatically.",
+  "projects.filter.library": "Library",
+  "library.title": "Reference library",
+  "library.search": "Search author, year, title or key…",
+  "library.add": "Add",
+  "library.addTitle": "Add BibTeX entry",
+  "library.bibtexPlaceholder": "@article{key,\n  author = {...},\n  title = {...},\n  year = {2026}\n}",
+  "library.import": "Import .bib",
+  "library.export": "Export .bib",
+  "library.refresh": "Refresh from Zotero export",
+  "library.settings": "Library settings",
+  "library.settingsTitle": "Zotero BibTeX export",
+  "library.zoteroLabel": "Zotero exported .bib file",
+  "library.zoteroPlaceholder": "Path to exported Zotero .bib file",
+  "library.zoteroHint": "Point to a BibTeX file exported from Zotero (for example via Better BibTeX auto-export). Refresh updates Zotero entries without altering your manual entries or project bibliographies.",
+  "library.empty": "No references in the library yet.",
+  "library.cite": "Cite",
+  "library.remove": "Move reference to Trash"
 }

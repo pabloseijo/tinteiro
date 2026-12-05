@@ -108,6 +108,14 @@ pub fn run() {
             commands::comments::comments_add,
             commands::comments::comments_toggle_resolved,
             commands::comments::comments_delete,
+            commands::library::library_list,
+            commands::library::library_add_bibtex,
+            commands::library::library_import_bibtex,
+            commands::library::library_export_bibtex,
+            commands::library::library_remove,
+            commands::library::library_set_zotero_path,
+            commands::library::library_refresh_zotero,
+            commands::library::library_ensure_project_entry,
         ])
         .run(tauri::generate_context!())
         .expect("failed to start Tinteiro");
