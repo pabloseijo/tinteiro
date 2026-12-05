@@ -370,5 +370,18 @@
   "templates.catDesc.presentations": "Beamer slide decks and multi-column conference posters.",
   "templates.catDesc.cv": "Academic CVs, résumés, and formal letters.",
   "templates.catDesc.homework": "Problem sets, lab reports, and blank documents.",
-  "templates.catDesc.custom": "Imported local folders and institutional templates."
+  "templates.catDesc.custom": "Imported local folders and institutional templates.",
+  "format.toolbar": "LaTeX formatting",
+  "format.bold": "Bold",
+  "format.italic": "Italic",
+  "format.code": "Monospace",
+  "format.section": "Section heading",
+  "format.subsection": "Subsection heading",
+  "format.inlineMath": "Inline math",
+  "format.displayMath": "Display equation",
+  "format.itemize": "Bulleted list",
+  "format.enumerate": "Numbered list",
+  "format.cite": "Insert citation",
+  "format.ref": "Insert reference",
+  "format.comment": "Toggle comment"
 }

@@ -27,6 +27,7 @@ import { tags } from "@lezer/highlight";
 
 import { collabCursorsExtension } from "./collabCursors";
 import { compileGutter } from "./compileGutter";
+import { latexFormattingKeymap } from "./format";
 
 type FoldLines = [number, number][];
 export const setFoldLines = StateEffect.define<FoldLines>();
@@ -207,6 +208,7 @@ export function createEditorState(
       braceConfig,
       closeBrackets(),
       keymap.of([
+        ...(tex ? latexFormattingKeymap : []),
         ...closeBracketsKeymap,
         ...searchKeymap,
         ...foldKeymap,
