@@ -153,6 +153,15 @@
     "body": "Tinteiro amosa o Esquema do documento baixo a árbore de ficheiros. Escolle un título para abrir o seu ficheiro na liña correspondente. O esquema parte do ficheiro principal, segue as rutas literais de \\input e \\include na orde en que aparecen e actualízase ao editar, mesmo antes de gardar. As inclusións que se calculan mediante macros de LaTeX resólvense durante a compilación e quedan fóra do esquema. Se un ficheiro se inclúe varias veces, o esquema amósao na primeira aparición."
   },
   {
+    "id": "releases#050",
+    "slug": "releases",
+    "anchor": "050",
+    "pageTitle": "Notas da versión",
+    "heading": "0.5.0",
+    "excerpt": "Esta versión incorpora colaboración cifrada de extremo a extremo que funciona mesmo cando os coautores están desconectados, nomes gardados por proxecto sen conta nin correo, un modo visual sen perda de código e preguntas sen conexión sobre as guías. Compart…",
+    "body": "Esta versión incorpora colaboración cifrada de extremo a extremo que funciona mesmo cando os coautores están desconectados, nomes gardados por proxecto sen conta nin correo, un modo visual sen perda de código e preguntas sen conexión sobre as guías. Compartir crea unha sala CRDT cifrada (yrs + XChaCha20-Poly1305) nun servidor tinteiro-sync para que os coautores poidan abrir, editar, comentar e sincronizar en calquera momento, vendo cursores en vivo cando coinciden conectados. Ao entrar nun proxecto compartido só se pide un nome visible gardado localmente para ese proxecto, e os ficheiros institucionais policy.json permiten preconfigurar aulas e laboratorios. O selector Código / Visual renderiza títulos, formato, figuras e matemáticas con KaTeX sen modificar ningún byte do .tex e revela o código ao situar o cursor. Preguntar ás guías consulta a documentación incluída sen conexión en inglés, español e galego citando seccións exactas. Consulta Tinteiro 0.5.0 en GitHub para obter os instaladores, as súas sumas de verificación e as notas da versión."
+  },
+  {
     "id": "releases#040",
     "slug": "releases",
     "anchor": "040",

@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.5.0
+
+This release adds end-to-end encrypted collaboration that works even when co-authors are offline, zero-credential per-project display-name cookies, a source-preserving visual editor mode, and offline documentation Q&A. **Share** uploads an encrypted CRDT room (`yrs` + `XChaCha20-Poly1305`) to a `tinteiro-sync` server so invited co-authors can open, edit, comment and sync at any time, seeing live remote cursors when online together. Entering a shared project prompts only for a display name saved locally per project (no accounts or emails), while optional institutional `policy.json` files preconfigure university labs. A **Source / Visual** toggle renders headings, formatting, figures and `KaTeX` math inline with zero-byte drift and cursor-reveal raw editing. **Ask the guides** searches the bundled documentation offline in English, Spanish and Galician with verbatim section citations.
+
+See [Tinteiro 0.5.0 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.5.0) for installers, checksums and release notes.
+
 ## 0.4.0
 
 This release turns the project list into a full local workspace and adds a shared reference library. You can archive projects, organise them with tags, sort by last change or title, select multiple projects for bulk archive/tagging/export, duplicate projects, and distinguish imported copies. **Trash** separates Projects and References with counts, restores records, confirms permanent deletion while distinguishing list removal from deleting external folders on disk, and offers a configurable 30-day retention policy. **Reference library** imports and exports BibTeX, disambiguates duplicate keys, refreshes from a Zotero `.bib` export, and inserts `\cite{}` directly into the editor while keeping project bibliographies independent. A unified **Preferences** dialog consolidates theme, language, autosave, default LaTeX engine, trash retention and documentation links, and **New project** expands to seven MIT templates with live previews and local folder import.

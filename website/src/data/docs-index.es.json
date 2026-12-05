@@ -153,6 +153,15 @@
     "body": "Tinteiro muestra el Esquema del documento bajo el árbol de archivos. Selecciona un título para abrir su archivo en la línea correspondiente. El esquema parte del archivo principal, sigue las rutas literales de \\input y \\include en el orden en que aparecen y se actualiza al editar, incluso antes de guardar. Las inclusiones que se calculan mediante macros de LaTeX se resuelven durante la compilación y quedan fuera del esquema. Si un archivo se incluye varias veces, el esquema lo muestra en la primera aparición."
   },
   {
+    "id": "releases#050",
+    "slug": "releases",
+    "anchor": "050",
+    "pageTitle": "Notas de versión",
+    "heading": "0.5.0",
+    "excerpt": "Esta versión incorpora colaboración cifrada de extremo a extremo que funciona incluso cuando los coautores están desconectados, nombres guardados por proyecto sin cuenta ni correo, un modo visual sin pérdida de código y preguntas sin conexión sobre las guía…",
+    "body": "Esta versión incorpora colaboración cifrada de extremo a extremo que funciona incluso cuando los coautores están desconectados, nombres guardados por proyecto sin cuenta ni correo, un modo visual sin pérdida de código y preguntas sin conexión sobre las guías. Compartir crea una sala CRDT cifrada (yrs + XChaCha20-Poly1305) en un servidor tinteiro-sync para que los coautores puedan abrir, editar, comentar y sincronizar en cualquier momento, viendo cursores en vivo cuando coinciden conectados. Al entrar en un proyecto compartido solo se pide un nombre visible guardado localmente para ese proyecto, y los ficheros institucionales policy.json permiten preconfigurar aulas y laboratorios. El selector Código / Visual renderiza títulos, formato, figuras y matemáticas con KaTeX sin modificar ningún byte del .tex y revela el código al situar el cursor. Preguntar a las guías consulta la documentación incluida sin conexión en inglés, español y gallego citando secciones exactas. Consulta Tinteiro 0.5.0 en GitHub para obtener los instaladores, sus sumas de verificación y las notas de versión."
+  },
+  {
     "id": "releases#040",
     "slug": "releases",
     "anchor": "040",
