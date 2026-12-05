@@ -14,6 +14,7 @@
   import Badge from "./Badge.svelte";
   import Button from "./Button.svelte";
   import Dialog from "./Dialog.svelte";
+  import DocsQaDialog from "./DocsQaDialog.svelte";
 
   let { onclose }: { onclose: () => void } = $props();
 
@@ -25,6 +26,7 @@
   let syncServer = $state<string>(readSyncServerUrl());
   let policy = $state<InstitutionPolicy | null>(null);
   let cookiesCleared = $state(false);
+  let qaOpen = $state(false);
 
   onMount(() => {
     void policyGet()
@@ -159,6 +161,7 @@
     <div class="help-links">
       <h3>{t("prefs.helpLinks")}</h3>
       <div class="links">
+        <button type="button" onclick={() => (qaOpen = true)}>{t("qa.title")}</button>
         <button type="button" onclick={() => openPortal("projects")}>
           {t("prefs.linkProjects")}
         </button>
@@ -176,6 +179,10 @@
     <Button variant="primary" onclick={onclose}>{t("cm.close")}</Button>
   {/snippet}
 </Dialog>
+
+{#if qaOpen}
+  <DocsQaDialog onclose={() => (qaOpen = false)} />
+{/if}
 
 <style>
   .prefs {

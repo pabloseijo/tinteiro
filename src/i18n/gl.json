@@ -319,5 +319,11 @@
   "identity.cleared": "Borrados",
   "editor.mode": "Modo do editor",
   "editor.source": "Código",
-  "editor.visual": "Visual"
+  "editor.visual": "Visual",
+  "qa.title": "Preguntar ás guías",
+  "qa.intro": "Consulta a documentación incluída de Tinteiro sen conexión. As respostas citan seccións exactas.",
+  "qa.placeholder": "Escribe unha pregunta (p. ex. erros de compilación, \\cite, sen conexión…)",
+  "qa.openSection": "Abrir no portal",
+  "qa.notCovered": "Este tema non aparece nas guías actuais. Podes preguntar en GitHub Discussions ou abrir unha incidencia.",
+  "qa.openSupport": "Abrir soporte"
 }

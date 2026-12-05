@@ -429,12 +429,13 @@ Phase 4 completed the offline workspace and reference library (`v0.4.0`). Phase 
 - **Acceptance:** corpus & property-style tests in `tinteiro-core` across all `tests/projects/` fixtures, custom macros, `%` comments inside tables, CRLF files and unclosed braces proving 0-byte toggle drift and byte-isolated cell edits; Vitest tests for `visualMode` decoration mapping and cursor-reveal behaviour; `npm run check:all` green.
 - _Done: implemented `tinteiro-core::visual` (`project_visual_spans` + `splice_table_cell`) with corpus and CRLF/comment-preserving tests in `crates/tinteiro-core/tests/visual.rs`, plus CodeMirror 6 `visualMode.ts` (`KaTeX` inline/display math, heading/inline formatting, figure badges, list bullets, cursor-reveal, 0-byte Source ↔ Visual toggle) wired into `EditorPane.svelte` (`en`/`es`/`gl`). Verified with `visualMode.test.ts` and `npm run check:all`._
 
-### [ ] M32 · Offline documentation questions (`feature/docs-qa`)
+### [x] M32 · Offline documentation questions (`feature/docs-qa`)
 
 - **Build-time section index (`scripts/build-docs-index.mjs`):** extract heading-level chunks (`#`, `##`, `###`) from `website/docs` and `website/i18n/{es,gl}` into deterministic per-locale JSON indices, with a freshness check wired into `npm run check:all`.
 - **Pure BM25 retrieval (`src/help/qa.ts`):** accent-folded tokeniser preserving LaTeX commands (`\cite`, `\includegraphics`) and CLI flags, stopword lists for `en`/`es`/`gl`, heading/title field boosts, and a calibrated abstention threshold returning up to 3 verbatim cited sections or `{ covered: false }`.
 - **App & portal UI:** **Ask the guides** dialog in `AppMenu` / `PreferencesDialog` / `CommandPalette` (working 100% offline with inline excerpts plus deep links to portal `#anchor`s, and directing uncovered questions to support/GitHub Discussions), mirrored in the Docusaurus portal (`website/`) in `en`, `es` and `gl`.
 - **Acceptance:** evaluation suite (`src/help/qa.test.ts`) with >= 24 queries across `en`, `es` and `gl` (covered workflows + out-of-scope topics) verifying citation accuracy and 100% abstention on uncovered queries; portal build (`website`) and `npm run check:all` green.
+- _Done: implemented `scripts/build-docs-index.mjs` (`docs:index` + `check:docs-index` in `check:all`), pure BM25 engine `src/help/qa.ts` with 27-query evaluation suite `src/help/qa.test.ts` (18 covered across `en`/`es`/`gl` + 9 out-of-scope abstentions), `DocsQaDialog.svelte` wired into `AppMenu`, `PreferencesDialog`, and `CommandPalette`, and matching `website/src/pages/ask.js` in the Docusaurus portal. Verified with `npm --prefix website run build` and `npm run check:all`._
 
 ### [ ] R0.5 · Release 0.5.0 (`release/0.5.0`)
 

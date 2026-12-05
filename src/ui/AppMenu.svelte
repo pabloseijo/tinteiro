@@ -12,12 +12,14 @@
   import { readThemeSetting, setTheme, type ThemeSetting } from "../state/theme";
   import Button from "./Button.svelte";
   import Dialog from "./Dialog.svelte";
+  import DocsQaDialog from "./DocsQaDialog.svelte";
   import IconButton from "./IconButton.svelte";
   import Menu, { below, type MenuItem } from "./Menu.svelte";
   import PreferencesDialog from "./PreferencesDialog.svelte";
 
   let menu = $state<{ x: number; y: number; items: MenuItem[] } | null>(null);
   let prefsOpen = $state(false);
+  let qaOpen = $state(false);
   let wordsOpen = $state(false);
   const counted = $derived(session.project ? projectIndex(session.project.id)?.data : undefined);
   const beforeSections = $derived(
@@ -82,6 +84,7 @@ Hello from Tinteiro!
             ]
           : []),
         { label: t("prefs.title"), icon: "settings", onclick: () => (prefsOpen = true) },
+        { label: t("qa.title"), icon: "search", onclick: () => (qaOpen = true) },
         { label: t("help.docs"), icon: "book", onclick: openDocs },
         { label: t("help.offline"), icon: "fileText", onclick: () => (guideOpen = true) },
         ...(counted
@@ -138,6 +141,10 @@ Hello from Tinteiro!
 <IconButton icon="menu" label={t("topbar.menu")} onclick={open} />
 {#if prefsOpen}
   <PreferencesDialog onclose={() => (prefsOpen = false)} />
+{/if}
+
+{#if qaOpen}
+  <DocsQaDialog onclose={() => (qaOpen = false)} />
 {/if}
 
 {#if menu}
