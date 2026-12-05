@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.7.0
+
+This release introduces the new **Tinteiro fountain-pen logo & desktop icons** and a comprehensive **UX & visual design polish pass** across both Catppuccin Latte and Mocha themes (slim scrollbars, elevated modals with backdrop blur, refined buttons/tabs/tables, and crisp PDF page shadows). It also adds **clipboard image pasting** (`Ctrl/Cmd+V` saves PNG/JPEG/WebP into `figures/` and inserts a `\begin{figure}` block), **DOI → BibTeX quick import** in the Reference Library, and a **two-page spread toggle** in the PDF viewer.
+
+See [Tinteiro 0.7.0 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.7.0) for installers, checksums and release notes.
+
 ## 0.6.2
 
 This release adds **Upload files…** in the project file tree to import images and assets without overwriting, a **categorized searchable LaTeX symbol picker** with 76 math and Greek symbols accessible from the toolbar (`Ω`), and an **on-demand update checker** in Preferences with zero telemetry.

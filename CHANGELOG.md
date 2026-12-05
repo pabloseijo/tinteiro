@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.7.0]
+
+This release introduces a brand-new Tinteiro logo and desktop UX polish pass alongside clipboard image pasting, DOI → BibTeX import, and two-page spread mode in the PDF reader.
+
+- **New Tinteiro logo & desktop icons:** Cobalt-blue and silver fountain-pen nib + ink droplet icon across Windows (`.ico`), macOS (`.icns`), Linux PNGs, in-app headers (`BrandMark`), and the documentation portal.
+- **Desktop UX & visual design polish:** Refined design tokens (semantic elevations, radii, easing, subtle hover surfaces), slim theme-blended scrollbars, elevated dialogs with backdrop blur and smooth entrance animation, polished segmented Source/Visual toggle, table row hovers, and deeper PDF paper shadows — all preserving WCAG AA contrast in both Catppuccin Latte and Mocha.
+- **Clipboard image paste into `.tex`:** Press `Ctrl/Cmd+V` with a PNG, JPEG, or WebP image on the clipboard to save it into `figures/` with collision-free naming, auto-add `\usepackage{graphicx}`, and insert a complete `\begin{figure}…\includegraphics` snippet.
+- **DOI → BibTeX quick import:** Paste any DOI (e.g. `10.1145/...` or `https://doi.org/...`) in the Reference Library to fetch and import its formatted BibTeX entry via `doi.org` content negotiation.
+- **Two-page spread mode in PDF viewer:** Toggle side-by-side book/paper spread layout directly from the PDF toolbar.
+- **Overhauled `README.md`:** Modern showcase README with logo, release/CI/license badges, full feature highlights, cross-platform download instructions, shortcuts, and `tinteiro-sync` self-hosting guide.
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.6.2]
 
 This release adds project file upload, a categorized searchable LaTeX symbol picker, and an on-demand zero-telemetry update checker across Windows, macOS, and Linux.
