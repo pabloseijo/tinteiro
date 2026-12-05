@@ -12,6 +12,7 @@
   import IconButton from "../ui/IconButton.svelte";
   import Menu, { below, type MenuItem } from "../ui/Menu.svelte";
   import EditorSurface from "./EditorSurface.svelte";
+  import type { FormatAction } from "./format";
   import { figureTemplate, symbolText, symbols, tableTemplate } from "./insert";
   import SpellSettings from "./SpellSettings.svelte";
 
@@ -22,6 +23,10 @@
 
   export function insertText(text: string): void {
     surface?.insert(() => text);
+  }
+
+  function runFormat(action: FormatAction): void {
+    surface?.format(action);
   }
 
   function openInsert(element: Element) {
@@ -147,6 +152,110 @@
       {/if}
     </div>
   {/if}
+  {#if active && /\.(tex|ltx)$/i.test(active.path) && !active.readOnly}
+    <div class="fmt-bar" role="toolbar" aria-label={t("format.toolbar")}>
+      <button
+        type="button"
+        class="fmt-btn bold"
+        title={`${t("format.bold")} (Ctrl+B)`}
+        onclick={() => runFormat("bold")}
+      >
+        B
+      </button>
+      <button
+        type="button"
+        class="fmt-btn italic"
+        title={`${t("format.italic")} (Ctrl+I)`}
+        onclick={() => runFormat("italic")}
+      >
+        I
+      </button>
+      <button
+        type="button"
+        class="fmt-btn mono"
+        title={`${t("format.code")} (Ctrl+E)`}
+        onclick={() => runFormat("code")}
+      >
+        &lt;/&gt;
+      </button>
+      <span class="fmt-sep" aria-hidden="true"></span>
+      <button
+        type="button"
+        class="fmt-btn"
+        title={t("format.section")}
+        onclick={() => runFormat("section")}
+      >
+        H1
+      </button>
+      <button
+        type="button"
+        class="fmt-btn"
+        title={t("format.subsection")}
+        onclick={() => runFormat("subsection")}
+      >
+        H2
+      </button>
+      <span class="fmt-sep" aria-hidden="true"></span>
+      <button
+        type="button"
+        class="fmt-btn mono"
+        title={t("format.inlineMath")}
+        onclick={() => runFormat("inlineMath")}
+      >
+        $x$
+      </button>
+      <button
+        type="button"
+        class="fmt-btn"
+        title={t("format.displayMath")}
+        onclick={() => runFormat("displayMath")}
+      >
+        ∑
+      </button>
+      <span class="fmt-sep" aria-hidden="true"></span>
+      <button
+        type="button"
+        class="fmt-btn"
+        title={t("format.itemize")}
+        onclick={() => runFormat("itemize")}
+      >
+        •
+      </button>
+      <button
+        type="button"
+        class="fmt-btn"
+        title={t("format.enumerate")}
+        onclick={() => runFormat("enumerate")}
+      >
+        1.
+      </button>
+      <span class="fmt-sep" aria-hidden="true"></span>
+      <button
+        type="button"
+        class="fmt-btn mono"
+        title={t("format.cite")}
+        onclick={() => runFormat("cite")}
+      >
+        [1]
+      </button>
+      <button
+        type="button"
+        class="fmt-btn"
+        title={t("format.ref")}
+        onclick={() => runFormat("ref")}
+      >
+        §
+      </button>
+      <button
+        type="button"
+        class="fmt-btn mono"
+        title={`${t("format.comment")} (Ctrl+/)`}
+        onclick={() => runFormat("comment")}
+      >
+        %
+      </button>
+    </div>
+  {/if}
   {#if active}
     {#if active.conflict !== undefined}
       <div class="banner" role="status">
@@ -199,6 +308,55 @@
     min-width: 0;
     background: var(--bg);
     border-bottom: 1px solid var(--border);
+  }
+
+  .fmt-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 3px 8px;
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .fmt-btn {
+    min-width: 26px;
+    height: 24px;
+    padding: 0 6px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .fmt-btn:hover {
+    background: var(--editor);
+    border-color: var(--border);
+  }
+
+  .fmt-btn.bold {
+    font-weight: 700;
+  }
+
+  .fmt-btn.italic {
+    font-style: italic;
+    font-family: Georgia, serif;
+  }
+
+  .fmt-btn.mono {
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+
+  .fmt-sep {
+    width: 1px;
+    height: 14px;
+    background: var(--border);
+    margin: 0 4px;
   }
 
   .tabs {

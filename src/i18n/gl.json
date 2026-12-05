@@ -370,5 +370,18 @@
   "templates.catDesc.presentations": "Diapositivas Beamer e pósteres de congreso.",
   "templates.catDesc.cv": "Currículos académicos e cartas formais.",
   "templates.catDesc.homework": "Boletíns de problemas, prácticas e documentos en branco.",
-  "templates.catDesc.custom": "Cartafoles locais importados e modelos institucionais."
+  "templates.catDesc.custom": "Cartafoles locais importados e modelos institucionais.",
+  "format.toolbar": "Formato LaTeX",
+  "format.bold": "Negra",
+  "format.italic": "Cursiva",
+  "format.code": "Código monoespazado",
+  "format.section": "Sección",
+  "format.subsection": "Subsección",
+  "format.inlineMath": "Matemáticas en liña",
+  "format.displayMath": "Ecuación en bloque",
+  "format.itemize": "Lista con viñetas",
+  "format.enumerate": "Lista numerada",
+  "format.cite": "Inserir cita",
+  "format.ref": "Inserir referencia",
+  "format.comment": "Comentar / descomentar"
 }

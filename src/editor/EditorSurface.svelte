@@ -12,6 +12,7 @@
   import { showError } from "../state/feedback.svelte";
   import { spell } from "../state/spelling.svelte";
   import { setRemotePeers } from "./collabCursors";
+  import { applyFormat, type FormatAction } from "./format";
   import { insertSnippet } from "./insert";
   import { setMisspellings } from "./spelling";
   import { editing, editingExtensions, phrases, setFoldLines, visual } from "./setup";
@@ -190,6 +191,10 @@
 
   export function search(): void {
     if (view) openSearchPanel(view);
+  }
+
+  export function format(action: FormatAction): void {
+    if (view && !buffer.readOnly) applyFormat(view, action);
   }
 
   /** Inserts the template built from the selected text and the text before it. */
