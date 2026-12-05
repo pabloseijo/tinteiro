@@ -25,6 +25,7 @@ import {
 } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
 
+import { collabCursorsExtension } from "./collabCursors";
 import { compileGutter } from "./compileGutter";
 
 type FoldLines = [number, number][];
@@ -192,6 +193,7 @@ export function createEditorState(
       theme,
       history(),
       compileGutter,
+      collabCursorsExtension(),
       lineNumbers(),
       highlightActiveLineGutter(),
       drawSelection(),

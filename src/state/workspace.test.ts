@@ -21,7 +21,13 @@ function makeProject(
 
 describe("workspace filtering and sorting", () => {
   const items: ProjectSummary[] = [
-    makeProject({ name: "Beta", path: "/b", tags: ["Thesis"], last_modified: 200 }),
+    makeProject({
+      name: "Beta",
+      path: "/b",
+      tags: ["Thesis"],
+      origin: "shared",
+      last_modified: 200,
+    }),
     makeProject({
       name: "Alpha",
       path: "/a",
@@ -89,5 +95,13 @@ describe("workspace filtering and sorting", () => {
       sort: "modified",
     });
     expect(trashed.map((p) => p.name)).toEqual(["Deleted"]);
+
+    const shared = filterAndSortProjects(items, {
+      filter: "shared",
+      tag: null,
+      search: "",
+      sort: "modified",
+    });
+    expect(shared.map((p) => p.name)).toEqual(["Beta"]);
   });
 });

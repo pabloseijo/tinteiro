@@ -402,12 +402,13 @@ Phase 4 completed the offline workspace and reference library (`v0.4.0`). Phase 
   4. Both connect simultaneously and converge on concurrent edits; `Viewer` write attempts and `../` path payloads are rejected; server storage inspection confirms zero plaintext LaTeX strings on the server disk.
 - _Done: implemented `tinteiro-core::collab` (`yrs` CRDT multi-file document + `XChaCha20-Poly1305` E2EE + `InviteLink`), `crates/tinteiro-sync` (`axum` store-and-forward + WebSocket server + `Dockerfile`), `ShareService` (`share_create`, `share_join`, `share_sync`, `share_leave`, `share_awareness`) and `src/ipc/share.ts`. Verified with `collab.rs` unit tests, `collab_sync.rs` integration test (offline join/sync while host is offline, concurrent CRDT merge, binary blobs, comment sync, `Viewer` 403 rejection, and zero plaintext on server disk) and `npm run check:all`._
 
-### [ ] M29B · Collaboration UI, live cursors and Shared workspace (`feature/collab-sync-ui`)
+### [x] M29B · Collaboration UI, live cursors and Shared workspace (`feature/collab-sync-ui`)
 
 - **Share & Join flows:** **Share** button/dialog in `EditorScreen.svelte` (create shared room, copy `Editor` / `Commenter` / `Viewer` invite links, see online/offline sync status and active participants, rotate/leave room) and **Join shared project…** action + **Shared** filter (`origin === "shared"`) in `ProjectList.svelte`.
 - **Live cursors & awareness:** bind CodeMirror 6 buffers in shared projects to `y-codemirror.next` (MIT) bridged over Tauri IPC so co-authors online at the same time see live coloured cursors and participant name tags, while `Viewer` mode sets buffers read-only and `Commenter` mode enables only `CommentsPanel`.
 - **Sync server setting:** configurable default `sync_server_url` in `PreferencesDialog.svelte` (with `en`/`es`/`gl` translations).
 - **Acceptance:** Vitest unit tests for invite-URL `#fragment` parsing/redaction (ensuring secrets never leak into logs or server URLs) and workspace `shared` filtering, plus full `npm run check:all` green.
+- _Done: implemented `collab.svelte.ts`, `ShareDialog.svelte`, `collabCursors.ts` (zero-dependency CodeMirror 6 remote caret/selection decorations driven by Tauri awareness events, enforcing read-only for `viewer`/`commenter` roles), Join shared project flow and `Shared` workspace filter in `ProjectList.svelte`, and default Sync Server URL in `PreferencesDialog.svelte` (`en`/`es`/`gl`). Verified with `collabUtils.test.ts`, `collabCursors.test.ts`, `workspace.test.ts`, and `npm run check:all`._
 
 ### [ ] M30 · Per-project user cookies and institutional policy (`feature/project-identities`)
 

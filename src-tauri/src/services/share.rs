@@ -521,6 +521,9 @@ impl ShareService {
 
     /// Connects a background WebSocket stream for instant live awareness and update notifications.
     pub fn connect_live(&self, project_id: &str) -> AppResult<()> {
+        if lock(&self.live_senders).contains_key(project_id) {
+            return Ok(());
+        }
         let session = self.sessions.get(project_id)?;
         let Some(stored) = read_collab(&session.root)? else {
             return Ok(());
