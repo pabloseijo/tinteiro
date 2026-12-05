@@ -361,11 +361,12 @@ Phase 2 completed daily writing parity (SyncTeX, project index, outline, autocom
 - **Acceptance:** scan a temp tree with two LaTeX projects (one under a Unicode path), one non-LaTeX folder and one hidden folder; only the two LaTeX projects are returned and added.
 - _Done: implemented `ProjectService::scan_for_projects` (bounded depth, skips hidden/build/dependency folders and directory symlinks via `file_type()`, detects root `\documentclass` `.tex` files) and `add_projects`, exposed via `scan_for_projects`/`add_projects` IPC commands, added the Find projects folder picker and bulk-add dialog in `ProjectList.svelte` with `en`/`es`/`gl` translations. Verified with `scan_projects.rs` integration test and `npm run check:all`._
 
-### [ ] R0.3 · Release 0.3.0 (`release/0.3.0`)
+### [x] R0.3 · Release 0.3.0 (`release/0.3.0`)
 
 - Version bump in `Cargo.toml`, `package.json`, `tauri.conf.json` and lockfiles; update `CHANGELOG.md` and the documentation portal (`en`, `es`, `gl`) for Phase 3 features.
 - Pass `npm run check:all`, build Windows NSIS/MSI bundles (`npm run bundle`), and run the installed-app CDP smoke test covering Phase 3 features.
 - Open PR `release/0.3.0` → `main`, merge after CI green, tag `v0.3.0`, verify GitHub Release publication, and sync `main` back into `develop`.
+- _Done: PR #35 merged into `main` (`ff66bca`), Windows NSIS/MSI bundles built locally, tag `v0.3.0` pushed, and synced back into `develop`._
 
 ## Phase 4: local workspace and reference library → release 0.4.0
 

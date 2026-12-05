@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.3.0
+
+This release adds local project lifecycle and review tools. A **History** panel tracks commits in Git projects or local snapshots under `.tinteiro/history/`, shows unified diffs, restores files safely, and compares revisions side by side in text or compiled PDF. **New project** creates projects from built-in MIT templates (Blank, Article, Report, Beamer, CVPR-style) or your own local templates. Projects can be exported as `.zip` or PDF and imported from `.zip` archives. Local **Comments** anchor to quotes in `.tinteiro/comments.json` without touching `.tex` files. A **Command palette** (`Ctrl/Cmd+Shift+P`) runs actions and lets you rebind shortcuts with conflict detection, and **Find projects** scans a folder on disk to add existing LaTeX projects in bulk.
+
+See [Tinteiro 0.3.0 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.3.0) for installers, checksums and release notes.
+
 ## 0.2.0
 
 This release is about writing. The editor completes commands, labels, citations and file paths, and finds and replaces across the whole project. A document outline follows your included files, and SyncTeX jumps between the source and the PDF in both directions. Spell checking works offline in English, Spanish and Galician, with a word list for each project. The menu shows a word count, total and per section. Hovering over `\includegraphics` previews the figure, and **Insert** adds tables, figures and symbols. Compilation can run on save or when you stop typing, and it can use latexmk with an installed TeX distribution.
