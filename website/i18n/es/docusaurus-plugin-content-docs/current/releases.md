@@ -2,6 +2,12 @@
 title: "Notas de versión"
 ---
 
+## 0.5.1
+
+Esta versión acelera la compilación LaTeX, añade sincronización cifrada entre varios ordenadores sin cuenta, incorpora una galería de plantillas LaTeX y refuerza toda la base de código. Tectonic reutiliza ahora espacios intermedios cálidos y evita pasadas redundantes cuando solo cambia el cuerpo del texto, y un nuevo motor **FastTeX** en Rust puro compila borradores a PDF en milisegundos. **Bóveda en la nube** permite enlazar varios equipos con un enlace cifrado en cliente (sin cuentas ni contraseñas) para que tus proyectos aparezcan en todos tus ordenadores. Una galería de **Plantillas** dentro de la app y en `/templates/` reúne 12 plantillas MIT originales en 6 categorías con buscador, vista previa y creación en un clic, junto con 22 mejoras de seguridad, sincronización y estabilidad.
+
+Consulta [Tinteiro 0.5.1 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.5.1) para obtener los instaladores, sus sumas de verificación y las notas de versión.
+
 ## 0.5.0
 
 Esta versión incorpora colaboración cifrada de extremo a extremo que funciona incluso cuando los coautores están desconectados, nombres guardados por proyecto sin cuenta ni correo, un modo visual sin pérdida de código y preguntas sin conexión sobre las guías. **Compartir** crea una sala CRDT cifrada (`yrs` + `XChaCha20-Poly1305`) en un servidor `tinteiro-sync` para que los coautores puedan abrir, editar, comentar y sincronizar en cualquier momento, viendo cursores en vivo cuando coinciden conectados. Al entrar en un proyecto compartido solo se pide un nombre visible guardado localmente para ese proyecto, y los ficheros institucionales `policy.json` permiten preconfigurar aulas y laboratorios. El selector **Código / Visual** renderiza títulos, formato, figuras y matemáticas con `KaTeX` sin modificar ningún byte del `.tex` y revela el código al situar el cursor. **Preguntar a las guías** consulta la documentación incluida sin conexión en inglés, español y gallego citando secciones exactas.

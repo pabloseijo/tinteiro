@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.5.1
+
+This release accelerates LaTeX compilation, adds zero-account multi-device project sync, introduces a LaTeX templates gallery, and hardens the entire codebase. Tectonic now reuses warm intermediate workspaces and skips redundant reruns when only body text changes, and a new pure-Rust **FastTeX** engine compiles simple drafts to PDF in milliseconds. **Cloud Vault** lets you link multiple computers with a client-side encrypted Vault link (no accounts or passwords) so your projects appear everywhere. A dedicated **Templates** gallery inside the app and on `/templates/` offers 12 original MIT templates across 6 categories with search, previews and one-click project creation, alongside 22 security, sync and stability fixes.
+
+See [Tinteiro 0.5.1 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.5.1) for installers, checksums and release notes.
+
 ## 0.5.0
 
 This release adds end-to-end encrypted collaboration that works even when co-authors are offline, zero-credential per-project display-name cookies, a source-preserving visual editor mode, and offline documentation Q&A. **Share** uploads an encrypted CRDT room (`yrs` + `XChaCha20-Poly1305`) to a `tinteiro-sync` server so invited co-authors can open, edit, comment and sync at any time, seeing live remote cursors when online together. Entering a shared project prompts only for a display name saved locally per project (no accounts or emails), while optional institutional `policy.json` files preconfigure university labs. A **Source / Visual** toggle renders headings, formatting, figures and `KaTeX` math inline with zero-byte drift and cursor-reveal raw editing. **Ask the guides** searches the bundled documentation offline in English, Spanish and Galician with verbatim section citations.

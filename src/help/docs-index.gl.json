@@ -153,6 +153,15 @@
     "body": "Tinteiro amosa o Esquema do documento baixo a árbore de ficheiros. Escolle un título para abrir o seu ficheiro na liña correspondente. O esquema parte do ficheiro principal, segue as rutas literais de \\input e \\include na orde en que aparecen e actualízase ao editar, mesmo antes de gardar. As inclusións que se calculan mediante macros de LaTeX resólvense durante a compilación e quedan fóra do esquema. Se un ficheiro se inclúe varias veces, o esquema amósao na primeira aparición."
   },
   {
+    "id": "releases#051",
+    "slug": "releases",
+    "anchor": "051",
+    "pageTitle": "Notas da versión",
+    "heading": "0.5.1",
+    "excerpt": "Esta versión acelera a compilación LaTeX, engade sincronización cifrada entre varios ordenadores sen conta, incorpora unha galería de modelos LaTeX e reforza toda a base de código. Tectonic reutiliza agora espazos intermedios cálidos e evita pasadas redunda…",
+    "body": "Esta versión acelera a compilación LaTeX, engade sincronización cifrada entre varios ordenadores sen conta, incorpora unha galería de modelos LaTeX e reforza toda a base de código. Tectonic reutiliza agora espazos intermedios cálidos e evita pasadas redundantes cando só cambia o corpo do texto, e un novo motor FastTeX en Rust puro compila borradores a PDF en milisegundos. Bóveda na nube permite ligar varios equipos cunha ligazón cifrada en cliente (sen contas nin contrasinais) para que os teus proxectos aparezan en todos os teus ordenadores. Unha galería de Modelos dentro da app e en /templates/ reúne 12 modelos MIT orixinais en 6 categorías con buscador, vista previa e creación nun clic, xunto con 22 melloras de seguridade, sincronización e estabilidade. Consulta Tinteiro 0.5.1 en GitHub para obter os instaladores, as súas sumas de verificación e as notas da versión."
+  },
+  {
     "id": "releases#050",
     "slug": "releases",
     "anchor": "050",
