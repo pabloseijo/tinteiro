@@ -181,3 +181,4 @@ DEALINGS IN THE SOFTWARE.
 - **tokio-tungstenite**: Asynchronous WebSocket client (<https://github.com/snapview/tokio-tungstenite>), MIT licence.
 - **KaTeX (`katex`)**: Fast math typesetting for Visual Mode previews (<https://katex.org/>), MIT licence.
 - **pdf-writer (`pdf-writer`)**: Pure Rust PDF generation for the `tinteiro-fasttex` engine (<https://github.com/typst/pdf-writer>), dual-licensed MIT / Apache-2.0.
+- **tauri-plugin-deep-link**: Custom URL scheme (`tinteiro://`) integration from the Tauri project (<https://github.com/tauri-apps/plugins-workspace>), dual-licensed MIT / Apache-2.0.
