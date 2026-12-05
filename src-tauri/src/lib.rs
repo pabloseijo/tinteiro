@@ -108,6 +108,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::app::app_info,
             commands::app::take_pending_deep_link,
+            commands::app::check_for_updates,
             commands::projects::list_projects,
             commands::projects::open_project,
             commands::projects::close_project,

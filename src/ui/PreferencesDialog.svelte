@@ -4,6 +4,8 @@
   import { LANGUAGES, language, setLanguage, t, type Locale } from "../i18n/index.svelte";
   import type { CompileEngine } from "../ipc/bindings/CompileEngine";
   import type { InstitutionPolicy } from "../ipc/bindings/InstitutionPolicy";
+  import type { UpdateCheck } from "../ipc/bindings/UpdateCheck";
+  import { checkForUpdates } from "../ipc/app";
   import { policyGet, projectIdentityClear } from "../ipc/identity";
   import { compileEngines, readDefaultEngine, setDefaultEngine } from "../state/compile.svelte";
   import { readSyncServerUrl, setSyncServerUrl } from "../state/collabUtils";
@@ -27,6 +29,19 @@
   let policy = $state<InstitutionPolicy | null>(null);
   let cookiesCleared = $state(false);
   let qaOpen = $state(false);
+  let checkingUpdates = $state(false);
+  let updateResult = $state<UpdateCheck | null>(null);
+
+  async function runUpdateCheck(): Promise<void> {
+    checkingUpdates = true;
+    try {
+      updateResult = await checkForUpdates();
+    } catch (error) {
+      showError(error);
+    } finally {
+      checkingUpdates = false;
+    }
+  }
 
   onMount(() => {
     void policyGet()
@@ -158,6 +173,27 @@
       <span>{t("editor.autosave")}</span>
     </label>
 
+    <div class="row">
+      <span>
+        {t("prefs.updates")}
+        {#if updateResult}
+          — {updateResult.update_available
+            ? t("prefs.updateAvailable", { version: updateResult.latest })
+            : t("prefs.upToDate", { version: updateResult.current })}
+        {/if}
+      </span>
+      <span class="update-actions">
+        {#if updateResult?.update_available}
+          <Button variant="primary" onclick={() => void openUrl(updateResult!.release_url)}>
+            {t("prefs.downloadUpdate")}
+          </Button>
+        {/if}
+        <Button disabled={checkingUpdates} onclick={() => void runUpdateCheck()}>
+          {checkingUpdates ? t("prefs.checkingUpdates") : t("prefs.checkUpdates")}
+        </Button>
+      </span>
+    </div>
+
     <div class="help-links">
       <h3>{t("prefs.helpLinks")}</h3>
       <div class="links">
@@ -207,6 +243,12 @@
     background: var(--bg);
     color: var(--text);
     font: inherit;
+  }
+
+  .update-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
 
   .check {
