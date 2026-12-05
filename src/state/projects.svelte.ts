@@ -1,29 +1,44 @@
-import { forgetProject, listProjects, pinProject } from "../ipc/projects";
+import {
+  addProjectTag,
+  archiveProjects,
+  forgetProject,
+  listProjects,
+  pinProject,
+  removeProjectTag,
+} from "../ipc/projects";
 import type { ProjectSummary } from "../ipc/bindings/ProjectSummary";
 import { showError } from "./feedback.svelte";
+import { collectTags, filterAndSortProjects, type Filter, type SortBy } from "./workspace";
 
-export type Filter = "all" | "recent" | "pinned";
+export type { Filter, SortBy };
 
-const RECENT_COUNT = 10;
-
-export const projects = $state<{ list: ProjectSummary[]; search: string; filter: Filter }>({
+export const projects = $state<{
+  list: ProjectSummary[];
+  search: string;
+  filter: Filter;
+  tag: string | null;
+  sort: SortBy;
+}>({
   list: [],
   search: "",
   filter: "all",
+  tag: null,
+  sort: "modified",
 });
 
-/** The list as the screen shows it: filtered, then narrowed by the search text. */
+/** All unique tags currently used across projects. */
+export function allTags(): string[] {
+  return collectTags(projects.list);
+}
+
+/** The list as the screen shows it: filtered, narrowed by tag/search, and sorted. */
 export function visibleProjects(): ProjectSummary[] {
-  let shown = projects.list;
-  if (projects.filter === "pinned") shown = shown.filter((project) => project.pinned);
-  if (projects.filter === "recent") {
-    shown = [...shown].sort((a, b) => b.last_opened - a.last_opened).slice(0, RECENT_COUNT);
-  }
-  const needle = projects.search.trim().toLowerCase();
-  if (!needle) return shown;
-  return shown.filter((project) =>
-    `${project.name} ${project.path}`.toLowerCase().includes(needle),
-  );
+  return filterAndSortProjects(projects.list, {
+    filter: projects.filter,
+    tag: projects.tag,
+    search: projects.search,
+    sort: projects.sort,
+  });
 }
 
 export async function refreshProjects(): Promise<void> {
@@ -46,6 +61,35 @@ export async function togglePin(project: ProjectSummary): Promise<void> {
 export async function removeFromList(project: ProjectSummary): Promise<void> {
   try {
     await forgetProject(project.path);
+  } catch (error) {
+    showError(error);
+  }
+  await refreshProjects();
+}
+
+export async function setArchived(paths: string[], archived: boolean): Promise<void> {
+  if (!paths.length) return;
+  try {
+    await archiveProjects(paths, archived);
+  } catch (error) {
+    showError(error);
+  }
+  await refreshProjects();
+}
+
+export async function addTag(paths: string[], tag: string): Promise<void> {
+  if (!paths.length || !tag.trim()) return;
+  try {
+    await addProjectTag(paths, tag.trim());
+  } catch (error) {
+    showError(error);
+  }
+  await refreshProjects();
+}
+
+export async function removeTag(path: string, tag: string): Promise<void> {
+  try {
+    await removeProjectTag(path, tag);
   } catch (error) {
     showError(error);
   }

@@ -19,6 +19,12 @@ pub struct StoredProject {
     pub main_file: Option<String>,
     pub pinned: bool,
     pub last_opened: u64,
+    #[serde(default)]
+    pub archived: bool,
+    #[serde(default)]
+    pub tags: Vec<String>,
+    #[serde(default)]
+    pub origin: Option<String>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -101,6 +107,9 @@ impl ProjectStore {
                     main_file: None,
                     pinned: false,
                     last_opened: 0,
+                    archived: false,
+                    tags: Vec::new(),
+                    origin: None,
                 });
                 projects.len() - 1
             });
