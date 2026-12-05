@@ -16,7 +16,13 @@ export const build = $state<{
 }>({ state: "idle", compile: null, published: null, elapsedMs: null, diagnostics: [], rawLog: "" });
 
 let project: string | null = null;
-export const compileEngines: CompileEngine[] = ["tectonic", "pdflatex", "xelatex", "lualatex"];
+export const compileEngines: CompileEngine[] = [
+  "tectonic",
+  "fasttex",
+  "pdflatex",
+  "xelatex",
+  "lualatex",
+];
 const defaultEngineKey = "tinteiro.defaultEngine";
 
 export function readDefaultEngine(): CompileEngine {

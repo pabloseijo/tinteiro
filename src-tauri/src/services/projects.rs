@@ -144,7 +144,8 @@ impl ProjectService {
     }
 
     pub fn forget(&self, path: &str) -> AppResult<()> {
-        self.store.remove(path)
+        self.store.remove(path)?;
+        Ok(())
     }
 
     /// Moves project records to Tinteiro's Trash without deleting external folders on disk.
@@ -172,10 +173,13 @@ impl ProjectService {
         delete_folders: bool,
     ) -> AppResult<()> {
         for path in paths {
-            self.store.remove(path)?;
-            if delete_folders {
+            let removed = self.store.remove(path)?;
+            if delete_folders && removed.is_some() {
                 let target = Path::new(path);
-                if target.is_dir() {
+                if let Ok(meta) = fs::symlink_metadata(target)
+                    && !meta.file_type().is_symlink()
+                    && meta.is_dir()
+                {
                     fs::remove_dir_all(target)?;
                 }
             }
@@ -267,9 +271,15 @@ impl ProjectService {
         } else {
             fs::create_dir_all(destination)?;
         }
-        copy_dir_contents(&source, destination)?;
-
         let canonical_dest = dunce::canonicalize(destination)?;
+        if canonical_dest.starts_with(&source) {
+            return Err(AppError::new(
+                ErrorCode::InvalidPath,
+                "cannot duplicate a project inside itself",
+            ));
+        }
+        copy_dir_contents(&source, &canonical_dest)?;
+
         let key = canonical_dest.to_string_lossy().into_owned();
         let source_key = source.to_string_lossy().into_owned();
         let existing = self.store.get(&source_key);
@@ -587,7 +597,7 @@ fn copy_dir_contents(src: &Path, dst: &Path) -> AppResult<()> {
             continue;
         }
         let name = entry.file_name();
-        if name == ".git" {
+        if name == ".git" || name == ".tinteiro" {
             continue;
         }
         let target = dst.join(&name);

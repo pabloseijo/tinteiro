@@ -2,6 +2,7 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock};
 
@@ -125,12 +126,19 @@ fn ensure_rustls_provider() {
     });
 }
 
+struct LiveConn {
+    tx: mpsc::UnboundedSender<String>,
+    room_key: [u8; 32],
+    abort: tokio::task::JoinHandle<()>,
+}
+
 pub struct ShareService {
     sessions: Arc<Sessions>,
     history: Arc<HistoryService>,
     fs_sink: EventSink,
     collab_sink: CollabSink,
-    live_senders: Mutex<HashMap<String, mpsc::UnboundedSender<String>>>,
+    sync_lock: Mutex<()>,
+    live_senders: Arc<Mutex<HashMap<String, LiveConn>>>,
 }
 
 impl ShareService {
@@ -146,7 +154,8 @@ impl ShareService {
             history,
             fs_sink,
             collab_sink,
-            live_senders: Mutex::new(HashMap::new()),
+            sync_lock: Mutex::new(()),
+            live_senders: Arc::new(Mutex::new(HashMap::new())),
         }
     }
 
@@ -302,14 +311,16 @@ impl ShareService {
         }
 
         for (rel, hash) in doc.binary_files() {
+            if !valid_hex_hash(&hash) {
+                return Err(AppError::new(ErrorCode::InvalidPath, "invalid blob hash"));
+            }
             let blob_url = format!("{room_url}/blobs/{hash}");
-            let mut cipher = Vec::new();
-            ureq::get(&blob_url)
+            let reader = ureq::get(&blob_url)
                 .set("Authorization", &format!("Bearer {}", invite.token))
                 .call()
                 .map_err(http_err)?
-                .into_reader()
-                .read_to_end(&mut cipher)?;
+                .into_reader();
+            let cipher = read_capped_blob(reader)?;
             if sha256_hex(&cipher) != hash {
                 return Err(AppError::new(ErrorCode::Io, "encrypted blob hash mismatch"));
             }
@@ -349,6 +360,7 @@ impl ShareService {
     /// Pulls unseen encrypted updates/comments from `tinteiro-sync`, merges them via `yrs` CRDTs
     /// into the local project, and pushes any permitted local edits/comments.
     pub fn sync(&self, project_id: &str) -> AppResult<ShareStatus> {
+        let _sync_guard = lock(&self.sync_lock);
         let session = self.sessions.get(project_id)?;
         let mut stored = read_collab(&session.root)?
             .ok_or_else(|| AppError::new(ErrorCode::NotFound, "project is not shared"))?;
@@ -504,7 +516,11 @@ impl ShareService {
         }
 
         stored.doc_state_b64 = encode_b64(&doc.encode_state());
-        stored.applied_updates = remote.updates_b64.len() + pushed_updates;
+        // Keep `applied_updates` at the remote snapshot length we observed; re-applying our own
+        // pushed updates on the next sync is idempotent in `yrs` and prevents skipping concurrent
+        // updates pushed by another peer between GET and POST.
+        let _ = pushed_updates;
+        stored.applied_updates = remote.updates_b64.len();
         write_collab(&session.root, &stored)?;
         status_from_stored(&stored)
     }
@@ -539,15 +555,12 @@ impl ShareService {
         );
 
         let (tx, mut rx) = mpsc::unbounded_channel::<String>();
-        {
-            let mut map = lock(&self.live_senders);
-            map.insert(project_id.to_owned(), tx);
-        }
-
         let sink = self.collab_sink.clone();
         let pid = project_id.to_owned();
-        tokio::spawn(async move {
+        let live_map = self.live_senders.clone();
+        let abort = tokio::spawn(async move {
             let Ok((stream, _)) = tokio_tungstenite::connect_async(&ws_url).await else {
+                lock(&live_map).remove(&pid);
                 return;
             };
             let (mut ws_tx, mut ws_rx) = stream.split();
@@ -582,21 +595,34 @@ impl ShareService {
                 }
             }
             writer.abort();
+            lock(&live_map).remove(&pid);
         });
+        lock(&self.live_senders).insert(
+            project_id.to_owned(),
+            LiveConn {
+                tx,
+                room_key,
+                abort,
+            },
+        );
 
         Ok(())
     }
 
     pub fn disconnect_live(&self, project_id: &str) {
-        lock(&self.live_senders).remove(project_id);
+        if let Some(conn) = lock(&self.live_senders).remove(project_id) {
+            conn.abort.abort();
+        }
     }
 
     pub fn send_awareness(&self, project_id: &str, peer: &CollabPeer) -> AppResult<()> {
-        let session = self.sessions.get(project_id)?;
-        let Some(stored) = read_collab(&session.root)? else {
-            return Ok(());
+        let (tx, room_key) = {
+            let map = lock(&self.live_senders);
+            let Some(conn) = map.get(project_id) else {
+                return Ok(());
+            };
+            (conn.tx.clone(), conn.room_key)
         };
-        let room_key = parse_key_32(&stored.key_b64)?;
         let plain = serde_json::to_vec(peer).map_err(std::io::Error::other)?;
         let enc = encrypt_blob(&room_key, &plain)
             .map_err(|e| AppError::new(ErrorCode::Io, e.to_string()))?;
@@ -604,9 +630,7 @@ impl ShareService {
             payload_b64: encode_b64(&enc),
         })
         .map_err(std::io::Error::other)?;
-        if let Some(sender) = lock(&self.live_senders).get(project_id) {
-            let _ = sender.send(text);
-        }
+        let _ = tx.send(text);
         Ok(())
     }
 }
@@ -641,16 +665,18 @@ fn materialize_to_session(
     }
 
     for (rel, hash) in &wanted_bins {
+        if !valid_hex_hash(hash) {
+            return Err(AppError::new(ErrorCode::InvalidPath, "invalid blob hash"));
+        }
         let target = tree::path_of(&session.root, rel);
         if !target.is_file() {
             let blob_url = format!("{room_url}/blobs/{hash}");
-            let mut cipher = Vec::new();
-            ureq::get(&blob_url)
+            let reader = ureq::get(&blob_url)
                 .set("Authorization", &format!("Bearer {token}"))
                 .call()
                 .map_err(http_err)?
-                .into_reader()
-                .read_to_end(&mut cipher)?;
+                .into_reader();
+            let cipher = read_capped_blob(reader)?;
             if sha256_hex(&cipher) != *hash {
                 return Err(AppError::new(ErrorCode::Io, "encrypted blob hash mismatch"));
             }
@@ -787,6 +813,23 @@ fn merge_comments(local: &CommentsFile, remote: &CommentsFile) -> CommentsFile {
         version: COMMENTS_VERSION,
         comments: by_id.into_values().collect(),
     }
+}
+
+fn valid_hex_hash(hash: &str) -> bool {
+    hash.len() == 64 && hash.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+fn read_capped_blob(reader: impl Read) -> AppResult<Vec<u8>> {
+    let cap = MAX_BINARY_FILE_BYTES + 1024;
+    let mut buf = Vec::new();
+    reader.take(cap + 1).read_to_end(&mut buf)?;
+    if buf.len() as u64 > cap {
+        return Err(AppError::new(
+            ErrorCode::Io,
+            "encrypted blob exceeds maximum allowed size",
+        ));
+    }
+    Ok(buf)
 }
 
 fn http_err(err: ureq::Error) -> AppError {

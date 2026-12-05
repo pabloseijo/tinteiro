@@ -148,6 +148,7 @@
   "compile.settings": "Compilation settings",
   "compile.engine": "Engine",
   "compile.tectonic": "Tectonic",
+  "compile.fasttex": "FastTeX (Rust, instant)",
   "compile.pdflatex": "pdfLaTeX (latexmk)",
   "compile.xelatex": "XeLaTeX (latexmk)",
   "compile.lualatex": "LuaLaTeX (latexmk)",

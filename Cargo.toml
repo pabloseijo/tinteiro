@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/tinteiro-core", "crates/tinteiro-sync", "src-tauri"]
+members = ["crates/tinteiro-core", "crates/tinteiro-sync", "crates/tinteiro-fasttex", "src-tauri"]
 
 [workspace.package]
 version = "0.5.0"

@@ -37,6 +37,7 @@ pub struct CompileJob {
     pub out_dir: PathBuf,
     pub draft: bool,
     pub halt_on_error: bool,
+    pub fast_pass: bool,
 }
 
 pub trait Compiler: Send + Sync {
@@ -72,6 +73,8 @@ impl Compiler for Tectonic {
             .current_dir(&job.root);
         if job.draft {
             command.args(["--outfmt", "xdv", "--pass", "tex"]);
+        } else if job.fast_pass {
+            command.args(["--reruns", "0", "--only-cached"]);
         }
         if !job.halt_on_error {
             command.args(["-Z", "continue-on-errors"]);
@@ -229,6 +232,7 @@ mod tests {
             out_dir: PathBuf::from("out"),
             draft: false,
             halt_on_error: true,
+            fast_pass: false,
         };
         let command = Tectonic {
             exe: "tectonic".into(),

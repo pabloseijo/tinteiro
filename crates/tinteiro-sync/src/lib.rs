@@ -275,6 +275,11 @@ async fn put_room(
         if !role.can_edit() {
             return Err(StatusCode::FORBIDDEN);
         }
+        let incoming = body.snapshot_b64.len() as u64
+            + body.comments_b64.as_ref().map_or(0, |c| c.len() as u64);
+        if incoming > meta.max_bytes {
+            return Err(StatusCode::PAYLOAD_TOO_LARGE);
+        }
         let mut current = read_state(&room_dir);
         current.snapshot_b64 = Some(body.snapshot_b64);
         current.updates_b64.clear();
@@ -288,6 +293,11 @@ async fn put_room(
     // New room creation: caller must present the admin token matching `verifiers.admin_hash`.
     if verify_token(&body.verifiers, token) != Some(VerifiedRole::Admin) {
         return Err(StatusCode::FORBIDDEN);
+    }
+    let incoming =
+        body.snapshot_b64.len() as u64 + body.comments_b64.as_ref().map_or(0, |c| c.len() as u64);
+    if incoming > server.max_room_bytes {
+        return Err(StatusCode::PAYLOAD_TOO_LARGE);
     }
     let meta = RoomDiskMeta {
         version: 1,
@@ -364,6 +374,9 @@ async fn put_comments(
         let role = verify_token(&meta.verifiers, token).ok_or(StatusCode::FORBIDDEN)?;
         if !role.can_comment() {
             return Err(StatusCode::FORBIDDEN);
+        }
+        if dir_size(&room_dir).saturating_add(body.comments_b64.len() as u64) > meta.max_bytes {
+            return Err(StatusCode::PAYLOAD_TOO_LARGE);
         }
         let mut current = read_state(&room_dir);
         current.comments_b64 = Some(body.comments_b64.clone());
@@ -509,9 +522,16 @@ async fn handle_ws(
                 }
                 let ok = {
                     let _guard = server.lock.lock().unwrap_or_else(|e| e.into_inner());
-                    let mut current = read_state(&room_dir);
-                    current.updates_b64.push(payload_b64.clone());
-                    save_state(&room_dir, &current).is_ok()
+                    if let Ok(meta) = read_meta(&room_dir)
+                        && dir_size(&room_dir).saturating_add(payload_b64.len() as u64)
+                            <= meta.max_bytes
+                    {
+                        let mut current = read_state(&room_dir);
+                        current.updates_b64.push(payload_b64.clone());
+                        save_state(&room_dir, &current).is_ok()
+                    } else {
+                        false
+                    }
                 };
                 if !ok {
                     continue;
@@ -523,9 +543,16 @@ async fn handle_ws(
                 }
                 let ok = {
                     let _guard = server.lock.lock().unwrap_or_else(|e| e.into_inner());
-                    let mut current = read_state(&room_dir);
-                    current.comments_b64 = Some(payload_b64.clone());
-                    save_state(&room_dir, &current).is_ok()
+                    if let Ok(meta) = read_meta(&room_dir)
+                        && dir_size(&room_dir).saturating_add(payload_b64.len() as u64)
+                            <= meta.max_bytes
+                    {
+                        let mut current = read_state(&room_dir);
+                        current.comments_b64 = Some(payload_b64.clone());
+                        save_state(&room_dir, &current).is_ok()
+                    } else {
+                        false
+                    }
                 };
                 if !ok {
                     continue;

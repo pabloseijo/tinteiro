@@ -10,6 +10,7 @@ pub mod history;
 pub mod index;
 pub mod info;
 pub mod paths;
+pub mod preamble;
 pub mod project;
 pub mod scan;
 pub mod spelling;

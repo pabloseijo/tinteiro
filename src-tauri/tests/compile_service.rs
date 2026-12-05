@@ -439,6 +439,28 @@ fn tectonic_reuses_warm_workspace_until_scratch_rebuild() {
 }
 
 #[test]
+fn fasttex_compiles_project_in_memory_without_external_engine() {
+    let fixture = Fixture::new(Some(&project("minimal")), None);
+    let id = fixture
+        .service
+        .compile(
+            "p",
+            CompileOptions {
+                engine: CompileEngine::FastTex,
+                ..CompileOptions::default()
+            },
+        )
+        .unwrap();
+    fixture.wait_for_states(2);
+    assert_eq!(
+        fixture.states(),
+        vec![CompileState::Running, CompileState::Succeeded]
+    );
+    let pdf = fixture.service.read_pdf("p", id).unwrap();
+    assert!(pdf.starts_with(b"%PDF-1.7"));
+}
+
+#[test]
 #[ignore = "needs tectonic and, the first time, a network"]
 fn an_unclosed_table_links_to_the_included_source_and_excerpt() {
     let fixture = Fixture::new(None, None);

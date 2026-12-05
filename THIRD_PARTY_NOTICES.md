@@ -180,3 +180,4 @@ DEALINGS IN THE SOFTWARE.
 - **ChaCha20-Poly1305 (`chacha20poly1305`)**: Pure Rust AEAD cipher from the RustCrypto project (<https://github.com/RustCrypto/AEADs>), dual-licensed MIT / Apache-2.0.
 - **tokio-tungstenite**: Asynchronous WebSocket client (<https://github.com/snapview/tokio-tungstenite>), MIT licence.
 - **KaTeX (`katex`)**: Fast math typesetting for Visual Mode previews (<https://katex.org/>), MIT licence.
+- **pdf-writer (`pdf-writer`)**: Pure Rust PDF generation for the `tinteiro-fasttex` engine (<https://github.com/typst/pdf-writer>), dual-licensed MIT / Apache-2.0.
