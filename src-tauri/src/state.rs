@@ -16,6 +16,7 @@ use crate::services::spelling::SpellService;
 use crate::services::store::ProjectStore;
 use crate::services::templates::TemplateService;
 use crate::services::trash::TrashService;
+use crate::services::vault::VaultService;
 use crate::session::Sessions;
 
 /// Folders the application owns, resolved by the platform.
@@ -28,7 +29,7 @@ pub struct AppDirs {
 }
 
 pub struct AppState {
-    pub projects: ProjectService,
+    pub projects: Arc<ProjectService>,
     pub files: FileService,
     pub journal: Arc<JournalService>,
     pub compile: Arc<CompileService>,
@@ -38,7 +39,8 @@ pub struct AppState {
     pub comments: CommentService,
     pub trash: TrashService,
     pub library: LibraryService,
-    pub share: ShareService,
+    pub share: Arc<ShareService>,
+    pub vault: VaultService,
     pub identities: IdentityService,
     pub policy: Option<InstitutionPolicy>,
 }
@@ -64,7 +66,19 @@ impl AppState {
             sessions.clone(),
             dirs.cache.join("builds"),
         ));
-        let share = ShareService::new(sessions.clone(), history.clone(), sink.clone(), collab_sink);
+        let share = Arc::new(ShareService::new(
+            sessions.clone(),
+            history.clone(),
+            sink.clone(),
+            collab_sink,
+        ));
+        let projects = Arc::new(ProjectService::new(sessions.clone(), store.clone(), sink));
+        let vault = VaultService::new(
+            dirs.config.join("vault.json"),
+            dirs.data.join("cloud-projects"),
+            projects.clone(),
+            share.clone(),
+        );
         let policy = load_institution_policy(None);
         let extra_template_dirs = policy
             .as_ref()
@@ -78,7 +92,7 @@ impl AppState {
                 compile_sink,
                 None,
             ),
-            projects: ProjectService::new(sessions.clone(), store.clone(), sink),
+            projects,
             spell: SpellService::new(
                 dirs.data.join("spelling"),
                 dirs.dictionaries.clone(),
@@ -93,6 +107,7 @@ impl AppState {
             trash: TrashService::load(dirs.config.join("trash.json")),
             library: LibraryService::load(dirs.config.join("library.json"), sessions.clone()),
             share,
+            vault,
             identities,
             policy,
             files: FileService::new(sessions, store, journal.clone()),
