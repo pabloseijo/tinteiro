@@ -112,6 +112,8 @@ Pure functions from text to data. Every module is tested against fixtures, so it
   - The format reference is the SyncTeX parser shipped with TeX Live.
 - **`wordcount`**: counts words in text tokens only, total and per outline section. Captions and footnotes are reported separately, like texcount.
 - **`history`**: snapshot manifests (path to content hash) and line diffs with the `similar` crate.
+- **`comments`**: quote-and-context comment anchoring that re-attaches across line shifts and marks deleted passages as detached without modifying `.tex` files.
+- **`visual`** (phase 5): lossless byte-span projection over `scan` tokens for optional visual editing of headings, emphasis, lists, math, figures and simple `tabular` blocks while leaving custom macros, `%` comments and preambles untouched.
 
 ## App crate (`src-tauri`)
 
@@ -124,6 +126,8 @@ Pure functions from text to data. Every module is tested against fixtures, so it
   - `CompileService`: the compile state machine.
   - `IndexService`: keeps a `ProjectIndex` per open project.
   - `SettingsService`, `HistoryService`, and `SpellService` (phase 2).
+  - `TemplateService`, `CommentService`, `TrashService`, and `LibraryService` (phases 3–4).
+  - `ShareService` and `ProfileService` (phase 5): optional host-led peer-to-peer Live Share sessions (`iroh` QUIC + `yrs` CRDTs) and local author/institutional defaults.
 - **Adapters** wrap platform details:
   - atomic writes (`tempfile` in the same directory, then `persist`, which replaces the file in one step on every OS);
   - the recycle bin (`trash` crate);
@@ -226,6 +230,10 @@ Rust types derive `ts_rs::TS`. `cargo test` exports them to `src/ipc/bindings/`,
 | `history_list` / `history_diff` / `history_restore` | `id, …` | entries / diff | 3 |
 | `export_zip` / `import_zip` / `create_from_template` | paths | — / `ProjectSnapshot` | 3 |
 | `scan_for_projects` | `root, max_depth` | `ProjectSummary[]` | 3 |
+| `library_*` / `trash_*` / `archive_projects` | `paths` / BibTeX | `LibraryState` / `TrashState` | 4 |
+| `share_start` / `share_stop` / `share_join` / `share_save_copy` | `id` / `ticket` | `ShareSession` / `ProjectSnapshot` | 5 |
+| `profile_get` / `profile_set` / `policy_get` | profile patch | `AuthorProfile` / `InstitutionPolicy?` | 5 |
+| `visual_spans` | `text` | `VisualSpan[]` | 5 |
 
 | Event | Payload |
 |---|---|
@@ -265,6 +273,8 @@ Rust types derive `ts_rs::TS`. `cargo test` exports them to `src/ipc/bindings/`,
 | What | Where |
 |---|---|
 | Settings, projects list, layout | `<config>/tinteiro/settings.json`, `projects.json` |
+| Reference library, trash metadata, author profile | `<config>/tinteiro/library.json`, `trash.json`, `profile.json` |
+| Institutional defaults (optional, read-only) | System policy path or `TINTEIRO_POLICY_PATH` (`policy.json`) |
 | Build outputs | `<cache>/tinteiro/builds/<project-hash>/` |
 | Crash journal | `<data>/tinteiro/journal/` |
 | Project dictionary, comments, snapshots | `<project>/.tinteiro/` (phases 2–3), the only thing Tinteiro writes inside a project besides the user's own files |
@@ -277,6 +287,7 @@ Rust types derive `ts_rs::TS`. `cargo test` exports them to `src/ipc/bindings/`,
 - Every path argument is a `RelPath` resolved against the open project root. A symlink that resolves outside the root is refused for writing.
 - The opener only accepts `http`, `https` and `mailto` URLs, and local paths inside the project ("show in file manager").
 - Shell escape stays off: Tectonic disables it, and latexmk is never passed `-shell-escape` unless the project setting enables it, with a warning.
+- Live Share sessions (phase 5) run transport (`iroh` QUIC + TLS 1.3) and CRDT persistence (`yrs`) inside the Rust process, so the webview's strict CSP (`connect-src ipc:`) never opens to external hosts. The Host is the single authority: every Guest RPC validates `RelPath`, role capabilities (`Viewer`, `Commenter`, `Editor`) and payload size bounds, and `-shell-escape` is unconditionally forced off while a session is shared.
 - A strict CSP allows no remote scripts, and fonts are bundled.
 
 ## Testing
@@ -318,3 +329,7 @@ Rust types derive `ts_rs::TS`. `cargo test` exports them to `src/ipc/bindings/`,
 | Revision is size and modification time, checked twice | Cheap, and the second check right before the rename shrinks the race window to microseconds. The revision is read before the bytes, so a race can only cause a spurious conflict | A content hash: reads and hashes the whole file on every write |
 | Own writes ignored by revision, not by time alone | The watcher drops an event only if the file still has the revision the app wrote within the last 500 ms, so another program's edit in that window is still reported | A plain 500 ms mute per file |
 | Revision keeps size and modification time only | A same-size edit inside one timestamp tick of the previous save is invisible to it. Modern disks tick in nanoseconds or milliseconds, and the second check shrinks the window further. A content hash would cost a full read of every file on every watcher event | A content hash, rejected for cost; revisit if a coarse-timestamp disk (FAT, HFS+) causes a lost edit |
+| Host-led P2P Live Share (`iroh` + `yrs`) over cloud collaboration | Inspired by VS Code Live Share: the project stays on the Host's disk, compilation runs on the Host, and peers join via ephemeral capability tickets over E2EE QUIC (with LAN dialing and optional self-hosted `iroh-relay` fallback). Needs no central database, no mandatory user accounts, and keeps the webview CSP closed | Central cloud sync server (hosting cost, accounts, data custody) or Git-only async sync (manual merge conflicts during live co-editing) |
+| Local author profile + read-only `policy.json`, no cloud accounts or billing | Preserves the zero-account, zero-telemetry guarantee while attributing comments/templates/commits locally and letting university labs preconfigure relays, engines and template folders | OIDC/SaaS accounts and billing UI: unnecessary without a hosted cloud product |
+| CodeMirror 6 decoration/widget Visual Mode over a separate WYSIWYG AST | Decorating byte-exact `scan` spans inside the existing `EditorState` guarantees zero-byte drift on Source ↔ Visual switches and preserves `%` comments, custom macros, undo history, SyncTeX and Live Share | Separate ProseMirror/AST serializer: risks corrupting custom LaTeX macros and comments on round-trip |
+| Offline BM25 section retrieval for documentation Q&A | Build-time heading index across `en`/`es`/`gl` answers instantly offline, cites exact sections verbatim, abstains cleanly when uncovered, and has zero API cost or hallucination risk | Remote LLM RAG endpoint: requires network, API keys/hosting cost, and risks hallucinated LaTeX flags |

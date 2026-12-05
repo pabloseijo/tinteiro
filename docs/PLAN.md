@@ -376,24 +376,73 @@ Phase 2 completed daily writing parity (SyncTeX, project index, outline, autocom
 - [x] **M28 · Preferences and help**: consolidate language, Light/Dark/System, editor and engine preferences in a local settings screen. Add context links to the portal for library, templates, archive and trash. Expand the template catalogue with preview, original examples and local imports. _Done: added `PreferencesDialog.svelte` consolidating theme, language, autosave, default LaTeX engine (`localStorage`), trash retention, and localized documentation portal links; expanded `TemplateService` with 7 built-in MIT templates (adding Formal letter and Thesis), live `preview` snippets, and `import_template` for local folders in `ProjectList.svelte` (`en`/`es`/`gl`). Verified with `templates.rs` and `npm run check:all`._
 - [x] **R0.4 · Release 0.4.0** _Done: PR #41 merged into `main` (`4624957`), Windows NSIS/MSI bundles built locally, tag `v0.4.0` pushed, and synced back into `develop`._
 
-## Phase 5: optional connected and visual workflows
+## Phase 5: optional connected and visual workflows → release 0.5.0
 
-These follow the local release. Each starts with a product decision, an architecture update and its own acceptance criteria.
+Phase 4 completed the offline workspace and reference library (`v0.4.0`). Phase 5 adds opt-in peer-to-peer live collaboration, local author and institutional configuration, a lossless source-preserving visual editing mode, and offline documentation Q&A.
 
-- [ ] **M29 · Sharing and collaboration design**: incoming links, Shared with you, invites, groups or organizations, permissions and optional sync. Define local offline behaviour, merge conflicts and hosting before live collaboration. Consider self-hosted and institutional installations in that design.
-- [ ] **M30 · Account and organization design**: account settings, sign-in/out, affiliation and managed accounts, security, personal-data handling and deletion. Billing, plans and upgrades, sales contact, and institutional programmes depend on an explicit hosting and business decision.
-- [ ] **M31 · Visual editing design**: evaluate an optional visual editor for ordinary text, figures, tables and symbols. Prove that switching between source and visual editing preserves custom LaTeX and provides a recoverable fallback before committing to a broad WYSIWYG implementation.
-- [ ] **M32 · Documentation questions**: evaluate an optional question box that answers from published guides, cites the relevant sections and directs readers to support when the docs do not cover the question.
+### Product decisions (agreed before Phase 5)
+
+1. **Collaboration (`M29`):** adopt the **VS Code Live Share host-authority model** over peer-to-peer QUIC (`iroh`, MIT/Apache-2.0) and Yjs/Yrs CRDTs (`yrs` + `y-codemirror.next`, MIT). The project stays on the Host's disk; compilation runs on the Host and streams diagnostics, PDF and SyncTeX to Guests; peers connect with ephemeral role-scoped capability tickets (no central cloud database and no mandatory accounts), with direct LAN dialing and optional self-hosted `iroh-relay` support for institutions.
+2. **Identity and institutions (`M30`):** local-only `AuthorProfile` (`name`, `email`, `affiliation`) plus optional read-only institutional defaults (`policy.json`) for university labs and organizations. Zero telemetry, zero cloud sign-in walls, and no billing or upgrade UI.
+3. **Visual editing (`M31`):** integrated **CodeMirror 6 Visual Mode** driven by byte-exact spans from `tinteiro-core::scan` (`Decoration.replace` / `WidgetType` over the same `EditorState`). Toggling Source ↔ Visual mutates zero bytes of the document; custom macros, `%` comments and preambles remain untouched raw LaTeX with cursor-reveal editing.
+4. **Documentation Q&A (`M32`):** 100% offline deterministic **BM25 section retrieval** across `en`, `es` and `gl` bundled in both the desktop app and the web portal, citing exact guide sections verbatim and abstaining to support links when a topic is not covered.
+
+### [ ] M29A · Live Share P2P core and host-authority service (`feature/live-share-core`)
+
+- Update `docs/ARCHITECTURE.md` with the Host/Guest Live Share model, security boundaries, and decision log.
+- Implement `ShareService` (`src-tauri/src/services/share.rs`) using `iroh` (QUIC + TLS 1.3 E2EE, direct UDP hole-punching, LAN address dialing, and configurable DERP relay fallback) and `yrs` (CRDT document rooms):
+  - **Host authority:** starting a session records an automatic `"Before live share"` snapshot (`HistoryService`), generates ephemeral Ed25519 keys and distinct per-role capability secrets (`Editor`, `Commenter`, `Viewer`), and serves project tree, `yrs` text sync, comment sync (`CommentService`), and Host-run compilation (`compile:state`, `compile:diagnostics`, PDF bytes, SyncTeX).
+  - **Safety & sandboxing:** every Guest path is validated through `RelPath` and `!is_ignored`; payload sizes and peer counts are bounded; `Viewer` cannot edit or comment; `Commenter` can only add/resolve comments; `Editor` can edit shared buffers, create files within `RelPath` and trigger Host builds, while `-shell-escape` is unconditionally forced off during active sessions. External disk edits on the Host apply as diffed CRDT transactions (`similar`) so disk and room state never diverge.
+  - **Guest session & offline copy:** Guests join from a `tinteiro-share1:` ticket in memory without needing TeX installed, and can invoke `share_save_copy(destination)` at any time (even after Host disconnect) to save the project locally in `projects.json` with `origin = "shared"`.
+- **Acceptance:** deterministic offline loopback QUIC integration tests (`src-tauri/tests/live_share.rs`, `RelayMode::Disabled`) with a real Host `AppState` and Guest `AppState`: verify concurrent `yrs` text convergence, role enforcement (`Viewer` and `Commenter` write rejections, path-traversal rejection), Host compile + PDF delivery to Guest, token revocation/kick, and `share_save_copy` preserving `origin = "shared"`.
+
+### [ ] M29B · Live Share UI, remote cursors and Shared workspace (`feature/live-share-ui`)
+
+- **Editor collaboration UI:** **Share** control and dialog in `EditorScreen.svelte` to start/stop hosting, copy role-specific invite tickets (`Editor`, `Commenter`, `Viewer`), view connected peers with role badges, kick peers or rotate tokens, and show a clear Guest banner when connected to a remote Host (with one-click **Save local copy**).
+- **Live cursors & awareness:** bind CodeMirror 6 buffers in active sessions to `y-codemirror.next` awareness so peers see live remote cursors, selections and author labels without keeping WebSocket ports open in the webview (all traffic bridged via Tauri IPC).
+- **Workspace integration:** add **Join session…** button and **Shared** filter (`origin === "shared"`) in `ProjectList.svelte`, plus optional custom `iroh` relay URL setting in `PreferencesDialog.svelte`, with `en`/`es`/`gl` translations.
+- **Acceptance:**Vitest unit tests for ticket parsing/role state + workspace `shared` filtering, and end-to-end verification of hosting, joining, live cursor sync, and saving a local copy with `npm run check:all` green.
+
+### [ ] M30 · Author profile and institutional policy (`feature/author-institution`)
+
+- **`ProfileService` (`<config>/tinteiro/profile.json`):** atomic versioned storage for `{ name, email, affiliation }` with `profile_get`, `profile_set`, and one-click `profile_clear` IPC commands.
+- **Local integrations:**
+  - `TemplateService`: substitute `\author{Author Name}` with LaTeX-escaped profile name (and affiliation when set) on new project creation; leave unchanged when profile is empty.
+  - `CommentService` & `ShareService`: attach `#[serde(default)] author: Option<String>` to comments and Live Share peer labels.
+  - `HistoryService`: pass `-c user.name` / `-c user.email` to `git` commits only as fallback when local/global Git user config is unset.
+- **Institutional policy (`policy.json`):** read-only loader from `TINTEIRO_POLICY_PATH` or the OS shared application-support directory (`organization_name`, `default_locale`, `default_engine`, `relay_url`, `extra_template_dirs`). Supplies initial defaults without locking local overrides, displays an institutional badge in `PreferencesDialog.svelte` when present, and sends zero telemetry.
+- **Acceptance:** integration tests (`src-tauri/tests/profile_policy.rs`) verifying LaTeX-escaped author injection on special characters (`&`, `%`, `_`), comment author attribution, profile erasure, and institutional `policy.json` default resolution + extra template discovery.
+
+### [ ] M31 · Source-preserving visual editing (`feature/visual-editor`)
+
+- **Core (`tinteiro-core::visual`):** pure span projection over `tinteiro-core::scan` tokens inside `\begin{document}…\end{document}`, emitting byte-exact descriptors for headings (`\part`–`\subsubsection`), inline formatting (`\textbf`, `\emph`, `\texttt`), lists (`itemize`, `enumerate`), inline/display math, `figure` blocks, and simple `tabular` grids, while classifying preambles, `%` comments, custom macros, `verbatim` environments and malformed constructs as untouched raw spans. Include pure span-splicing helpers for structured table-cell edits that preserve surrounding bytes and CRLF/LF line endings.
+- **Frontend (`src/editor/visualMode.ts` + Source / Visual toggle in `EditorPane.svelte`):**
+  - Viewport-scoped CodeMirror 6 extension (`Decoration.replace`, `Decoration.mark`, `WidgetType`) over the live `.tex` `EditorState` so switching **Source ↔ Visual** changes zero document bytes.
+  - Render inline/display math previews via `katex` (MIT, `throwOnError: false`), interactive `tabular` cell widgets, and inline figure cards (`M17`); reveal underlying raw LaTeX automatically whenever the selection enters a span or when a construct falls back to raw mode.
+- **Acceptance:** corpus & property-style tests in `tinteiro-core` across all `tests/projects/` fixtures, custom macros, `%` comments inside tables, CRLF files and unclosed braces proving 0-byte toggle drift and byte-isolated cell edits; Vitest tests for `visualMode` decoration mapping and cursor-reveal behaviour; `npm run check:all` green.
+
+### [ ] M32 · Offline documentation questions (`feature/docs-qa`)
+
+- **Build-time section index (`scripts/build-docs-index.mjs`):** extract heading-level chunks (`#`, `##`, `###`) from `website/docs` and `website/i18n/{es,gl}` into deterministic per-locale JSON indices, with a freshness check wired into `npm run check:all`.
+- **Pure BM25 retrieval (`src/help/qa.ts`):** accent-folded tokeniser preserving LaTeX commands (`\cite`, `\includegraphics`) and CLI flags, stopword lists for `en`/`es`/`gl`, heading/title field boosts, and a calibrated abstention threshold returning up to 3 verbatim cited sections or `{ covered: false }`.
+- **App & portal UI:** **Ask the guides** dialog in `AppMenu` / `PreferencesDialog` / `CommandPalette` (working 100% offline with inline excerpts plus deep links to portal `#anchor`s, and directing uncovered questions to support/GitHub Discussions), mirrored in the Docusaurus portal (`website/`) in `en`, `es` and `gl`.
+- **Acceptance:** evaluation suite (`src/help/qa.test.ts`) with >= 24 queries across `en`, `es` and `gl` (covered workflows + out-of-scope topics) verifying citation accuracy and 100% abstention on uncovered queries; portal build (`website`) and `npm run check:all` green.
+
+### [ ] R0.5 · Release 0.5.0 (`release/0.5.0`)
+
+- Version bump in `Cargo.toml`, `package.json`, `tauri.conf.json` and lockfiles; update `THIRD_PARTY_NOTICES.md` (`iroh`, `yrs`, `y-codemirror.next`, `katex`), `CHANGELOG.md` and the documentation portal (`en`, `es`, `gl`) for Phase 5 features.
+- Pass `npm run check:all`, build Windows NSIS/MSI bundles (`npm run bundle`), and run the installed-app CDP smoke test covering Phase 5 workflows.
+- Ask maintainer confirmation before merging `release/0.5.0` → `main`, tagging `v0.5.0`, verifying GitHub Release publication, and syncing `main` back into `develop`.
 
 ## Screen-reference coverage
 
 | Reference area | Tinteiro delivery |
 | --- | --- |
 | All projects, search, columns, selection, tags, archive, creation and row actions | M4, M20–M21 and M25 |
-| Workspace, incoming/shared projects, library, Zotero and separate trash counts | M25–M27 locally, M29 for connected sharing |
-| Account settings, affiliation, theme, subscriptions and sign-out | M28 for local settings and themes, M30 for account and business decisions |
-| Help menu, documentation, learning guides, why LaTeX, blog, page feedback, Ask and support links | M9D, with release notes and original learning content, and M32 for questions |
-| Documentation sidebar, search, quick start, writing tools, history, offline help, troubleshooting and accessible PDFs | M9D, M16–M19 and M28 |
+| Workspace, incoming/shared projects, library, Zotero and separate trash counts | M25–M27 locally, M29A–M29B for P2P Live Share |
+| Account settings, affiliation, theme, subscriptions and sign-out | M28 for local settings and themes, M30 for local author profile and institutional `policy.json` |
+| Help menu, documentation, learning guides, why LaTeX, blog, page feedback, Ask and support links | M9D, with release notes and original learning content, and M32 for offline cited Q&A |
+| Documentation sidebar, search, quick start, writing tools, history, offline help, troubleshooting and accessible PDFs | M9D, M16–M19, M28 and M32 |
 | Source and Visual Editor, plain text to PDF, templates and accessible scientific writing | M5–M8, M17A, M20–M21 and M31 |
 
 ## Blocked
