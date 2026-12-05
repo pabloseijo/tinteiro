@@ -396,5 +396,6 @@
   "pdf.search": "Search in PDF",
   "pdf.searchPlaceholder": "Find in PDF…",
   "pdf.prevMatch": "Previous match",
-  "pdf.nextMatch": "Next match"
+  "pdf.nextMatch": "Next match",
+  "tree.upload": "Upload files…"
 }

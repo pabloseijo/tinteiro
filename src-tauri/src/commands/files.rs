@@ -97,3 +97,13 @@ pub async fn move_entry(
 pub async fn trash_entry(state: State<'_, AppState>, id: String, rel: RelPath) -> AppResult<()> {
     state.files.trash(&id, &rel)
 }
+
+#[tauri::command]
+pub async fn import_files(
+    state: State<'_, AppState>,
+    id: String,
+    folder: Option<RelPath>,
+    sources: Vec<std::path::PathBuf>,
+) -> AppResult<Vec<TreeEntry>> {
+    state.files.import_files(&id, folder.as_ref(), &sources)
+}

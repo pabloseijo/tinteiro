@@ -1,13 +1,17 @@
 <script lang="ts">
+  import { open } from "@tauri-apps/plugin-dialog";
   import type { RelPath } from "../ipc/bindings/RelPath";
   import type { TreeEntry } from "../ipc/bindings/TreeEntry";
+  import { importFiles } from "../ipc/files";
   import { openBuffer } from "../state/editor.svelte";
+  import { showError } from "../state/feedback.svelte";
   import { t } from "../i18n/index.svelte";
   import {
     expanded,
     moveEntry,
     newFile,
     newFolder,
+    reloadTree,
     renameEntry,
     session,
     setMainFile,
@@ -71,6 +75,22 @@
     else expanded.add(entry.path);
   }
 
+  async function uploadTo(folder: RelPath | null) {
+    const project = session.project;
+    if (!project) return;
+    try {
+      const picked = await open({ multiple: true });
+      if (!picked) return;
+      const list = Array.isArray(picked) ? picked : [picked];
+      if (!list.length) return;
+      await importFiles(project.id, folder, list);
+      if (folder) expanded.add(folder);
+      await reloadTree();
+    } catch (error) {
+      showError(error);
+    }
+  }
+
   function showMenu(event: MouseEvent, entry: TreeEntry | null) {
     event.preventDefault();
     event.stopPropagation();
@@ -80,6 +100,7 @@
       items.push(
         { label: t("tree.newFile"), icon: "filePlus", onclick: () => newFile(here) },
         { label: t("tree.newFolder"), icon: "folderPlus", onclick: () => newFolder(here) },
+        { label: t("tree.upload"), icon: "upload", onclick: () => void uploadTo(here) },
       );
     }
     if (entry) {
@@ -174,6 +195,11 @@
       icon="folderPlus"
       label={t("tree.newFolder")}
       onclick={() => newFolder(targetFolder())}
+    />
+    <IconButton
+      icon="upload"
+      label={t("tree.upload")}
+      onclick={() => void uploadTo(targetFolder())}
     />
   </span>
 </div>

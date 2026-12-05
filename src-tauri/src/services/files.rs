@@ -207,6 +207,88 @@ impl FileService {
         Ok(())
     }
 
+    /// Copies external files (images, `.tex`, `.bib`, assets) safely into the project root or
+    /// `folder`, auto-disambiguating colliding filenames (`name-1.ext`) without overwriting.
+    pub fn import_files(
+        &self,
+        project: &str,
+        folder: Option<&RelPath>,
+        sources: &[std::path::PathBuf],
+    ) -> AppResult<Vec<TreeEntry>> {
+        const MAX_IMPORT_BYTES: u64 = 50 * 1024 * 1024;
+        let session = self.sessions.get(project)?;
+        let _guard = lock(&session.write_lock);
+        if let Some(dir) = folder {
+            let dir_path = session.resolve_entry(dir)?;
+            if !dir_path.is_dir() {
+                return Err(AppError::new(
+                    ErrorCode::InvalidPath,
+                    format!("`{dir}` is not a folder"),
+                ));
+            }
+        }
+        let mut imported = Vec::with_capacity(sources.len());
+        for src in sources {
+            let meta = fs::metadata(src)?;
+            if !meta.is_file() {
+                return Err(AppError::new(
+                    ErrorCode::InvalidPath,
+                    format!("`{}` is not a regular file", src.display()),
+                ));
+            }
+            if meta.len() > MAX_IMPORT_BYTES {
+                return Err(AppError::new(
+                    ErrorCode::InvalidPath,
+                    format!("`{}` exceeds the 50 MiB import limit", src.display()),
+                ));
+            }
+            let raw_name = src
+                .file_name()
+                .and_then(|n| n.to_str())
+                .ok_or_else(|| AppError::new(ErrorCode::InvalidPath, "invalid source filename"))?;
+            if raw_name.starts_with('.') {
+                return Err(AppError::new(
+                    ErrorCode::InvalidPath,
+                    format!("hidden file `{raw_name}` cannot be imported"),
+                ));
+            }
+            let stem = Path::new(raw_name)
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .unwrap_or(raw_name);
+            let ext = Path::new(raw_name).extension().and_then(|e| e.to_str());
+
+            let mut rel: Option<RelPath> = None;
+            for attempt in 0u32..1000 {
+                let candidate_name = if attempt == 0 {
+                    raw_name.to_owned()
+                } else if let Some(ext) = ext {
+                    format!("{stem}-{attempt}.{ext}")
+                } else {
+                    format!("{stem}-{attempt}")
+                };
+                let candidate_rel = match folder {
+                    Some(dir) => dir.join(&candidate_name)?,
+                    None => RelPath::new(&candidate_name)?,
+                };
+                let candidate_path = session.resolve_entry(&candidate_rel)?;
+                if fs::symlink_metadata(&candidate_path).is_err() {
+                    fs::copy(src, &candidate_path)?;
+                    rel = Some(candidate_rel);
+                    break;
+                }
+            }
+            let final_rel = rel.ok_or_else(|| {
+                AppError::new(
+                    ErrorCode::AlreadyExists,
+                    format!("too many copies of `{raw_name}`"),
+                )
+            })?;
+            imported.push(tree::entry_at(&session.root, &final_rel)?);
+        }
+        Ok(imported)
+    }
+
     fn relocate(&self, project: &str, from: &RelPath, to: &RelPath) -> AppResult<TreeEntry> {
         let session = self.sessions.get(project)?;
         let _guard = lock(&session.write_lock);
