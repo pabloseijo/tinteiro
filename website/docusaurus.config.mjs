@@ -49,7 +49,7 @@ export default {
     colorMode: { respectPrefersColorScheme: true },
     navbar: {
       title: "Tinteiro",
-      logo: { src: "img/tinteiro.png", alt: "" },
+      logo: { src: "img/logo.svg", alt: "" },
       items: [
         { type: "doc", docId: "index", label: "Guide", position: "left" },
         { to: "/templates/", label: "Templates", position: "left" },

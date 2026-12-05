@@ -29,6 +29,7 @@
   import PdfViewer from "../pdf/PdfViewer.svelte";
   import AppMenu from "../ui/AppMenu.svelte";
   import Badge from "../ui/Badge.svelte";
+  import BrandMark from "../ui/BrandMark.svelte";
   import Button from "../ui/Button.svelte";
   import CommandPalette from "../ui/CommandPalette.svelte";
   import DocsQaDialog from "../ui/DocsQaDialog.svelte";
@@ -265,7 +266,15 @@
 <div class="screen">
   <header>
     <AppMenu />
-    <IconButton icon="home" label={t("topbar.home")} onclick={closeProject} />
+    <button
+      type="button"
+      class="brand-home"
+      title={t("topbar.home")}
+      aria-label={t("topbar.home")}
+      onclick={closeProject}
+    >
+      <BrandMark size={18} />
+    </button>
     <div class="title">
       <strong>{project.name}</strong>
       {#if project.main_file}<Badge>{project.main_file}</Badge>{/if}
@@ -466,6 +475,30 @@
     padding: 0 8px;
     background: var(--bg);
     border-bottom: 1px solid var(--border);
+  }
+
+  .brand-home {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+    transition:
+      background-color 120ms ease,
+      transform 120ms ease;
+  }
+
+  .brand-home:hover {
+    background: var(--panel);
+  }
+
+  .brand-home:active {
+    transform: scale(0.95);
   }
 
   .title {
