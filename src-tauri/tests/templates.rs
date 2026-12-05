@@ -12,10 +12,12 @@ fn populates_every_built_in_template_and_refuses_non_empty_targets() {
     let sandbox = TempDir::new().unwrap();
     let service = TemplateService::new(sandbox.path().join("user-templates"));
     let list = service.list();
-    assert_eq!(list.len(), 7);
+    assert_eq!(list.len(), 12);
 
     for template in &list {
         assert!(!template.preview.is_empty(), "{}", template.id);
+        assert!(!template.category.is_empty(), "{}", template.id);
+        assert!(!template.description.is_empty(), "{}", template.id);
         let dest = sandbox.path().join(format!("proj-{}", template.id));
         service.populate(&template.id, &dest).unwrap();
         assert!(dest.join("main.tex").is_file(), "{}", template.id);
