@@ -75,17 +75,23 @@
     }
   }
 
+  let pdfCompareToken = 0;
+
   async function openPdfCompare(): Promise<void> {
     if (!selectedId || compilingPdf) return;
+    const mine = ++pdfCompareToken;
+    const activeProject = project;
     const version = versions.find((v) => v.id === selectedId);
     compilingPdf = true;
     try {
-      const bytes = await historyCompilePdf(project, selectedId);
-      comparePdf = { label: version?.summary ?? selectedId, bytes };
+      const bytes = await historyCompilePdf(activeProject, selectedId);
+      if (mine === pdfCompareToken && project === activeProject) {
+        comparePdf = { label: version?.summary ?? selectedId, bytes };
+      }
     } catch (error) {
-      showError(error);
+      if (mine === pdfCompareToken && project === activeProject) showError(error);
     } finally {
-      compilingPdf = false;
+      if (mine === pdfCompareToken) compilingPdf = false;
     }
   }
 
@@ -142,9 +148,11 @@
   {:else}
     <ul class="versions" role="listbox" aria-label={t("history.title")}>
       {#each versions as version (version.id)}
-        <li>
+        <li role="presentation">
           <button
             type="button"
+            role="option"
+            aria-selected={selectedId === version.id}
             class="version"
             class:selected={selectedId === version.id}
             onclick={() => selectVersion(version.id)}

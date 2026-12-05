@@ -6,7 +6,7 @@ use std::io::{BufRead, BufReader, Read};
 use std::path::PathBuf;
 use std::process::Stdio;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
-use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError, SyncSender};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
@@ -243,7 +243,7 @@ impl CompileService {
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
         let mut child = command.group_spawn()?;
-        let (tx, lines) = mpsc::channel();
+        let (tx, lines) = mpsc::sync_channel(1024);
         let output = child.inner();
         if let Some(stdout) = output.stdout.take() {
             read_lines(stdout, tx.clone());
@@ -668,18 +668,23 @@ fn pdf_path(out_dir: &std::path::Path, main: &RelPath) -> PathBuf {
     out_dir.join(std::path::Path::new(main.file_name()).with_extension("pdf"))
 }
 
-fn read_lines(source: impl Read + Send + 'static, lines: Sender<String>) {
+const MAX_LOG_LINE_BYTES: usize = 64 * 1024;
+
+fn read_lines(source: impl Read + Send + 'static, lines: SyncSender<String>) {
     std::thread::spawn(move || {
         let mut reader = BufReader::new(source);
         let mut bytes = Vec::new();
-        while reader
-            .read_until(b'\n', &mut bytes)
-            .is_ok_and(|read| read > 0)
-        {
-            if lines.send(decode_tex(&bytes).into_owned()).is_err() {
-                break;
-            }
+        loop {
             bytes.clear();
+            let mut limited = (&mut reader).take(MAX_LOG_LINE_BYTES as u64);
+            match limited.read_until(b'\n', &mut bytes) {
+                Ok(0) | Err(_) => break,
+                Ok(_) => {
+                    if lines.send(decode_tex(&bytes).into_owned()).is_err() {
+                        break;
+                    }
+                }
+            }
         }
     });
 }

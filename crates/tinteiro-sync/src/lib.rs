@@ -471,22 +471,28 @@ async fn get_blob(
 
 #[derive(Deserialize)]
 struct WsQuery {
-    token: String,
+    #[serde(default)]
+    token: Option<String>,
 }
 
 async fn ws_room(
     State(server): State<SyncServerState>,
     AxumPath(room_id): AxumPath<String>,
+    headers: HeaderMap,
     Query(query): Query<WsQuery>,
     ws: WebSocketUpgrade,
 ) -> Result<impl IntoResponse, StatusCode> {
+    let token = bearer_token(&headers)
+        .map(str::to_owned)
+        .or(query.token)
+        .ok_or(StatusCode::UNAUTHORIZED)?;
     let room_dir = server.room_dir(&room_id)?;
     let role = {
         let _guard = server.lock.lock().unwrap_or_else(|e| e.into_inner());
         let meta = read_meta(&room_dir)?;
-        verify_token(&meta.verifiers, &query.token).ok_or(StatusCode::FORBIDDEN)?
+        verify_token(&meta.verifiers, &token).ok_or(StatusCode::FORBIDDEN)?
     };
-    Ok(ws.on_upgrade(move |socket| handle_ws(socket, server, room_id, room_dir, role)))
+    Ok(ws.on_upgrade(move |socket| handle_ws(socket, server, room_id, room_dir, token, role)))
 }
 
 async fn handle_ws(
@@ -494,6 +500,7 @@ async fn handle_ws(
     server: SyncServerState,
     room_id: String,
     room_dir: PathBuf,
+    token: String,
     role: VerifiedRole,
 ) {
     let tx = server.broadcast_channel(&room_id);
@@ -522,13 +529,19 @@ async fn handle_ws(
                 }
                 let ok = {
                     let _guard = server.lock.lock().unwrap_or_else(|e| e.into_inner());
-                    if let Ok(meta) = read_meta(&room_dir)
-                        && dir_size(&room_dir).saturating_add(payload_b64.len() as u64)
+                    if let Ok(meta) = read_meta(&room_dir) {
+                        if verify_token(&meta.verifiers, &token).is_none() {
+                            break;
+                        }
+                        if dir_size(&room_dir).saturating_add(payload_b64.len() as u64)
                             <= meta.max_bytes
-                    {
-                        let mut current = read_state(&room_dir);
-                        current.updates_b64.push(payload_b64.clone());
-                        save_state(&room_dir, &current).is_ok()
+                        {
+                            let mut current = read_state(&room_dir);
+                            current.updates_b64.push(payload_b64.clone());
+                            save_state(&room_dir, &current).is_ok()
+                        } else {
+                            false
+                        }
                     } else {
                         false
                     }
@@ -543,13 +556,19 @@ async fn handle_ws(
                 }
                 let ok = {
                     let _guard = server.lock.lock().unwrap_or_else(|e| e.into_inner());
-                    if let Ok(meta) = read_meta(&room_dir)
-                        && dir_size(&room_dir).saturating_add(payload_b64.len() as u64)
+                    if let Ok(meta) = read_meta(&room_dir) {
+                        if verify_token(&meta.verifiers, &token).is_none() {
+                            break;
+                        }
+                        if dir_size(&room_dir).saturating_add(payload_b64.len() as u64)
                             <= meta.max_bytes
-                    {
-                        let mut current = read_state(&room_dir);
-                        current.comments_b64 = Some(payload_b64.clone());
-                        save_state(&room_dir, &current).is_ok()
+                        {
+                            let mut current = read_state(&room_dir);
+                            current.comments_b64 = Some(payload_b64.clone());
+                            save_state(&room_dir, &current).is_ok()
+                        } else {
+                            false
+                        }
                     } else {
                         false
                     }
@@ -564,4 +583,11 @@ async fn handle_ws(
     }
 
     send_task.abort();
+    let _ = send_task.await;
+    if tx.receiver_count() == 0 {
+        let mut map = server.channels.lock().unwrap_or_else(|e| e.into_inner());
+        if map.get(&room_id).is_some_and(|ch| ch.receiver_count() == 0) {
+            map.remove(&room_id);
+        }
+    }
 }

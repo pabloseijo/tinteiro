@@ -5,6 +5,7 @@ use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock};
+use std::time::Duration;
 
 use futures_util::{SinkExt, StreamExt};
 use serde::{Deserialize, Serialize};
@@ -126,6 +127,17 @@ fn ensure_rustls_provider() {
     });
 }
 
+fn http_agent() -> &'static ureq::Agent {
+    static AGENT: OnceLock<ureq::Agent> = OnceLock::new();
+    AGENT.get_or_init(|| {
+        ureq::AgentBuilder::new()
+            .timeout_connect(Duration::from_secs(10))
+            .timeout_read(Duration::from_secs(30))
+            .timeout_write(Duration::from_secs(30))
+            .build()
+    })
+}
+
 struct LiveConn {
     tx: mpsc::UnboundedSender<String>,
     room_key: [u8; 32],
@@ -225,7 +237,8 @@ impl ShareService {
         };
 
         let room_url = format!("{clean_server}/v1/rooms/{room_id}");
-        ureq::put(&room_url)
+        http_agent()
+            .put(&room_url)
             .set("Authorization", &format!("Bearer {admin_token}"))
             .send_json(CreateRoomBody {
                 verifiers,
@@ -236,7 +249,8 @@ impl ShareService {
 
         for (hash, cipher) in pending_blobs {
             let blob_url = format!("{room_url}/blobs/{hash}");
-            ureq::put(&blob_url)
+            http_agent()
+                .put(&blob_url)
                 .set("Authorization", &format!("Bearer {admin_token}"))
                 .set("Content-Type", "application/octet-stream")
                 .send_bytes(&cipher)
@@ -283,7 +297,8 @@ impl ShareService {
         }
 
         let room_url = format!("{}/v1/rooms/{}", invite.server_url, invite.room_id);
-        let remote: RemoteRoomState = ureq::get(&room_url)
+        let remote: RemoteRoomState = http_agent()
+            .get(&room_url)
             .set("Authorization", &format!("Bearer {}", invite.token))
             .call()
             .map_err(http_err)?
@@ -315,7 +330,8 @@ impl ShareService {
                 return Err(AppError::new(ErrorCode::InvalidPath, "invalid blob hash"));
             }
             let blob_url = format!("{room_url}/blobs/{hash}");
-            let reader = ureq::get(&blob_url)
+            let reader = http_agent()
+                .get(&blob_url)
                 .set("Authorization", &format!("Bearer {}", invite.token))
                 .call()
                 .map_err(http_err)?
@@ -372,6 +388,12 @@ impl ShareService {
 
         let room_url = format!("{}/v1/rooms/{}", stored.server_url, stored.room_id);
 
+        let prev_doc_files: HashSet<RelPath> = doc
+            .text_files()
+            .into_keys()
+            .chain(doc.binary_files().into_keys())
+            .collect();
+
         // 1. Capture local disk changes relative to our last synced CRDT state if we can edit.
         let mut local_deltas: Vec<Vec<u8>> = Vec::new();
         let mut new_blobs: Vec<(String, Vec<u8>)> = Vec::new();
@@ -424,7 +446,8 @@ impl ShareService {
         }
 
         // 2. Fetch remote room state.
-        let remote: RemoteRoomState = ureq::get(&room_url)
+        let remote: RemoteRoomState = http_agent()
+            .get(&room_url)
             .set("Authorization", &format!("Bearer {}", stored.token))
             .call()
             .map_err(http_err)?
@@ -454,8 +477,14 @@ impl ShareService {
         }
 
         // Materialize merged CRDT state onto local disk.
-        let fs_changes =
-            materialize_to_session(&session, &doc, &room_url, &stored.token, &room_key)?;
+        let fs_changes = materialize_to_session(
+            &session,
+            &doc,
+            &prev_doc_files,
+            &room_url,
+            &stored.token,
+            &room_key,
+        )?;
         if !fs_changes.is_empty() {
             (self.fs_sink)(FsChanged {
                 project: project_id.to_owned(),
@@ -484,7 +513,8 @@ impl ShareService {
         if stored.role.can_edit() {
             for (hash, cipher) in new_blobs {
                 let blob_url = format!("{room_url}/blobs/{hash}");
-                ureq::put(&blob_url)
+                http_agent()
+                    .put(&blob_url)
                     .set("Authorization", &format!("Bearer {}", stored.token))
                     .set("Content-Type", "application/octet-stream")
                     .send_bytes(&cipher)
@@ -493,7 +523,8 @@ impl ShareService {
             for delta in &local_deltas {
                 let enc = encrypt_blob(&room_key, delta)
                     .map_err(|e| AppError::new(ErrorCode::Io, e.to_string()))?;
-                ureq::post(&format!("{room_url}/updates"))
+                http_agent()
+                    .post(&format!("{room_url}/updates"))
                     .set("Authorization", &format!("Bearer {}", stored.token))
                     .send_json(AppendUpdateBody {
                         update_b64: encode_b64(&enc),
@@ -507,7 +538,8 @@ impl ShareService {
             let plain = serde_json::to_vec(&merged_comments).map_err(std::io::Error::other)?;
             let enc = encrypt_blob(&room_key, &plain)
                 .map_err(|e| AppError::new(ErrorCode::Io, e.to_string()))?;
-            ureq::put(&format!("{room_url}/comments"))
+            http_agent()
+                .put(&format!("{room_url}/comments"))
                 .set("Authorization", &format!("Bearer {}", stored.token))
                 .send_json(PutCommentsBody {
                     comments_b64: encode_b64(&enc),
@@ -549,17 +581,23 @@ impl ShareService {
             .server_url
             .replacen("https://", "wss://", 1)
             .replacen("http://", "ws://", 1);
-        let ws_url = format!(
-            "{ws_base}/v1/rooms/{}/ws?token={}",
-            stored.room_id, stored.token
-        );
+        let ws_url = format!("{ws_base}/v1/rooms/{}/ws", stored.room_id);
+        let ws_token = stored.token.clone();
 
         let (tx, mut rx) = mpsc::unbounded_channel::<String>();
         let sink = self.collab_sink.clone();
         let pid = project_id.to_owned();
         let live_map = self.live_senders.clone();
         let abort = tokio::spawn(async move {
-            let Ok((stream, _)) = tokio_tungstenite::connect_async(&ws_url).await else {
+            use tokio_tungstenite::tungstenite::client::IntoClientRequest;
+            let Ok(mut req) = ws_url.into_client_request() else {
+                lock(&live_map).remove(&pid);
+                return;
+            };
+            if let Ok(val) = format!("Bearer {ws_token}").parse() {
+                req.headers_mut().insert("Authorization", val);
+            }
+            let Ok((stream, _)) = tokio_tungstenite::connect_async(req).await else {
                 lock(&live_map).remove(&pid);
                 return;
             };
@@ -638,6 +676,7 @@ impl ShareService {
 fn materialize_to_session(
     session: &Arc<Session>,
     doc: &CollabDoc,
+    prev_files: &HashSet<RelPath>,
     room_url: &str,
     token: &str,
     room_key: &[u8; 32],
@@ -645,6 +684,21 @@ fn materialize_to_session(
     let mut changes = Vec::new();
     let wanted_texts = doc.text_files();
     let wanted_bins = doc.binary_files();
+
+    // Remove local files that existed in our previous CRDT state and were deleted remotely.
+    for rel in prev_files {
+        if !wanted_texts.contains_key(rel)
+            && !wanted_bins.contains_key(rel)
+            && let Ok(target) = session.resolve_existing(rel)
+            && target.is_file()
+            && fs::remove_file(&target).is_ok()
+        {
+            changes.push(FsChange {
+                rel: rel.clone(),
+                kind: ChangeKind::Removed,
+            });
+        }
+    }
 
     for (rel, content) in &wanted_texts {
         let target = tree::path_of(&session.root, rel);
@@ -671,7 +725,8 @@ fn materialize_to_session(
         let target = tree::path_of(&session.root, rel);
         if !target.is_file() {
             let blob_url = format!("{room_url}/blobs/{hash}");
-            let reader = ureq::get(&blob_url)
+            let reader = http_agent()
+                .get(&blob_url)
                 .set("Authorization", &format!("Bearer {token}"))
                 .call()
                 .map_err(http_err)?
