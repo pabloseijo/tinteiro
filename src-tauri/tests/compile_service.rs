@@ -2,7 +2,7 @@
 //! tests marked `#[ignore]` run the real Tectonic (`cargo test -- --ignored`).
 
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
@@ -365,14 +365,77 @@ fn reading_the_pdf_does_not_leave_an_open_handle() {
     assert_eq!(fixture.service.read_pdf("p", id).unwrap(), b"main.tex:1");
     let run = fs::read_dir(fixture._sandbox.path().join("builds/p"))
         .unwrap()
-        .next()
-        .unwrap()
+        .filter_map(Result::ok)
+        .find(|entry| entry.file_name().to_string_lossy().starts_with("run-"))
         .unwrap();
     fs::OpenOptions::new()
         .read(true)
         .share_mode(0)
         .open(run.path().join("main.pdf"))
         .unwrap();
+}
+
+#[test]
+fn tectonic_reuses_warm_workspace_until_scratch_rebuild() {
+    struct Recorder {
+        out_dirs: Mutex<Vec<PathBuf>>,
+    }
+    impl Compiler for Recorder {
+        fn command(&self, job: &CompileJob) -> Command {
+            self.out_dirs.lock().unwrap().push(job.out_dir.clone());
+            fs::write(job.out_dir.join("main.pdf"), b"ok").unwrap();
+            if cfg!(windows) {
+                let mut command = Command::new("cmd");
+                command.args(["/C", "exit", "0"]);
+                command
+            } else {
+                Command::new("true")
+            }
+        }
+        fn parse(&self, _line: &str) -> Option<Diagnostic> {
+            None
+        }
+    }
+
+    let recorder = Arc::new(Recorder {
+        out_dirs: Mutex::new(Vec::new()),
+    });
+    let fixture = Fixture::new(Some(&project("minimal")), Some(recorder.clone()));
+
+    fixture
+        .service
+        .compile("p", CompileOptions::default())
+        .unwrap();
+    fixture.wait_for_states(2);
+
+    fixture
+        .service
+        .compile("p", CompileOptions::default())
+        .unwrap();
+    fixture.wait_for_states(4);
+
+    fixture
+        .service
+        .compile(
+            "p",
+            CompileOptions {
+                scratch: true,
+                ..CompileOptions::default()
+            },
+        )
+        .unwrap();
+    fixture.wait_for_states(6);
+
+    let dirs = recorder.out_dirs.lock().unwrap();
+    assert_eq!(dirs.len(), 3);
+    assert_eq!(
+        dirs[0], dirs[1],
+        "consecutive Tectonic compiles should reuse the warm workspace"
+    );
+    assert_ne!(
+        dirs[1], dirs[2],
+        "scratch rebuild must create a fresh workspace"
+    );
 }
 
 #[test]

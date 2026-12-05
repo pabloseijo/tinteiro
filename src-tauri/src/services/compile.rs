@@ -179,7 +179,7 @@ impl CompileService {
         if options.scratch {
             workspaces.remove(project);
         }
-        let workspace = if options.engine != CompileEngine::Tectonic && !options.draft {
+        let workspace = if !options.draft {
             if !workspaces.get(project).is_some_and(|workspace| {
                 workspace.engine == options.engine
                     && workspace.main == main
@@ -187,7 +187,7 @@ impl CompileService {
                     && workspace.halt_on_error == options.halt_on_error
             }) {
                 let directory = tempfile::Builder::new()
-                    .prefix("latexmk-")
+                    .prefix("work-")
                     .tempdir_in(&project_builds)?;
                 workspaces.insert(
                     project.clone(),
