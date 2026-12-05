@@ -44,6 +44,10 @@ export function listTemplates(): Promise<TemplateInfo[]> {
   return invoke("list_templates");
 }
 
+export function importTemplate(source: string, name: string): Promise<TemplateInfo> {
+  return invoke("import_template", { source, name });
+}
+
 export function createFromTemplate(
   templateId: string,
   destination: string,

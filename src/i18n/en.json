@@ -277,5 +277,13 @@
   "library.zoteroHint": "Point to a BibTeX file exported from Zotero (for example via Better BibTeX auto-export). Refresh updates Zotero entries without altering your manual entries or project bibliographies.",
   "library.empty": "No references in the library yet.",
   "library.cite": "Cite",
-  "library.remove": "Move reference to Trash"
+  "library.remove": "Move reference to Trash",
+  "prefs.title": "Preferences",
+  "prefs.defaultEngine": "Default LaTeX engine",
+  "prefs.helpLinks": "Documentation portal",
+  "prefs.linkProjects": "Projects & archive",
+  "prefs.linkLibrary": "Reference library",
+  "prefs.linkTemplates": "Templates",
+  "prefs.linkTrash": "Trash & recovery",
+  "templates.importLocal": "Import folder…"
 }

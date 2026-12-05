@@ -55,6 +55,7 @@ pub fn run() {
             commands::projects::set_main_file,
             commands::projects::get_index,
             commands::projects::list_templates,
+            commands::projects::import_template,
             commands::projects::create_from_template,
             commands::projects::export_pdf,
             commands::projects::export_zip,

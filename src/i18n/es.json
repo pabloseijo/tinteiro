@@ -277,5 +277,13 @@
   "library.zoteroHint": "Indica un archivo BibTeX exportado desde Zotero (por ejemplo con autoexportación de Better BibTeX). Actualizar refresca las entradas de Zotero sin alterar las manuales ni las bibliografías de los proyectos.",
   "library.empty": "Todavía no hay referencias en la biblioteca.",
   "library.cite": "Citar",
-  "library.remove": "Mover referencia a la papelera"
+  "library.remove": "Mover referencia a la papelera",
+  "prefs.title": "Preferencias",
+  "prefs.defaultEngine": "Motor LaTeX por defecto",
+  "prefs.helpLinks": "Portal de documentación",
+  "prefs.linkProjects": "Proyectos y archivo",
+  "prefs.linkLibrary": "Biblioteca de referencias",
+  "prefs.linkTemplates": "Plantillas",
+  "prefs.linkTrash": "Papelera y recuperación",
+  "templates.importLocal": "Importar carpeta…"
 }
