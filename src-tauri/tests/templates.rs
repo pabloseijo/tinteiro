@@ -12,9 +12,10 @@ fn populates_every_built_in_template_and_refuses_non_empty_targets() {
     let sandbox = TempDir::new().unwrap();
     let service = TemplateService::new(sandbox.path().join("user-templates"));
     let list = service.list();
-    assert_eq!(list.len(), 5);
+    assert_eq!(list.len(), 7);
 
     for template in &list {
+        assert!(!template.preview.is_empty(), "{}", template.id);
         let dest = sandbox.path().join(format!("proj-{}", template.id));
         service.populate(&template.id, &dest).unwrap();
         assert!(dest.join("main.tex").is_file(), "{}", template.id);
@@ -52,4 +53,21 @@ fn discovers_and_copies_user_template_folders_while_skipping_hidden_files() {
     assert!(dest.join("main.tex").is_file());
     assert!(dest.join("sections").join("ch1.tex").is_file());
     assert!(!dest.join(".secret").exists());
+}
+
+#[test]
+fn imports_local_folder_as_user_template_and_rejects_duplicates() {
+    let sandbox = TempDir::new().unwrap();
+    let source = sandbox.path().join("lab-starter");
+    fs::create_dir_all(&source).unwrap();
+    fs::write(source.join("main.tex"), "\\documentclass{article}\n% lab\n").unwrap();
+
+    let service = TemplateService::new(sandbox.path().join("templates"));
+    let imported = service.import_local(&source, "Lab Starter").unwrap();
+    assert_eq!(imported.id, "user:Lab Starter");
+    assert!(!imported.built_in);
+    assert!(imported.preview.contains("\\documentclass{article}"));
+
+    let dup = service.import_local(&source, "Lab Starter").unwrap_err();
+    assert_eq!(dup.code, ErrorCode::AlreadyExists);
 }

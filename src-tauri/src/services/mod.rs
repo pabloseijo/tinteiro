@@ -5,11 +5,13 @@ pub mod files;
 pub mod history;
 pub mod index;
 pub mod journal;
+pub mod library;
 pub mod projects;
 pub mod search;
 pub mod spelling;
 pub mod store;
 pub mod templates;
+pub mod trash;
 
 use sha2::{Digest, Sha256};
 

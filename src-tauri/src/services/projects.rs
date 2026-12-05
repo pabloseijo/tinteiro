@@ -3,11 +3,13 @@
 use std::fs;
 use std::path::Path;
 use std::sync::Arc;
+use std::time::UNIX_EPOCH;
 
 use tinteiro_core::index::ProjectIndex;
 use tinteiro_core::paths::RelPath;
 use tinteiro_core::project::{FileKind, classify, find_root_documents, has_documentclass};
 
+use super::archive;
 use super::index::IndexDraft;
 use super::store::ProjectStore;
 use super::{now_seconds, short_hash};
@@ -47,16 +49,31 @@ impl ProjectService {
             .store
             .all()
             .into_iter()
-            .map(|stored| ProjectSummary {
-                name: folder_name(Path::new(&stored.path)),
-                main_file: stored
+            .map(|stored| {
+                let root = Path::new(&stored.path);
+                let main_file = stored
                     .main_file
                     .as_deref()
-                    .and_then(|m| RelPath::new(m).ok()),
-                exists: Path::new(&stored.path).is_dir(),
-                path: stored.path,
-                pinned: stored.pinned,
-                last_opened: stored.last_opened,
+                    .and_then(|m| RelPath::new(m).ok());
+                let exists = root.is_dir();
+                let last_modified = if exists {
+                    project_mtime(root, main_file.as_ref())
+                } else {
+                    0
+                };
+                ProjectSummary {
+                    name: folder_name(root),
+                    main_file,
+                    exists,
+                    path: stored.path,
+                    pinned: stored.pinned,
+                    archived: stored.archived,
+                    tags: stored.tags,
+                    origin: stored.origin,
+                    last_opened: stored.last_opened,
+                    last_modified,
+                    trashed_at: stored.trashed_at,
+                }
             })
             .collect();
         summaries.sort_by(|a, b| {
@@ -96,6 +113,7 @@ impl ProjectService {
         self.store.update(&key, |stored| {
             stored.last_opened = now_seconds();
             stored.main_file = main_file.as_ref().map(|main| main.as_str().to_owned());
+            stored.trashed_at = None;
         })?;
         Ok(ProjectSnapshot {
             id,
@@ -129,8 +147,214 @@ impl ProjectService {
         self.store.remove(path)
     }
 
+    /// Moves project records to Tinteiro's Trash without deleting external folders on disk.
+    pub fn trash_projects(&self, paths: &[String]) -> AppResult<()> {
+        let now = now_seconds();
+        for path in paths {
+            self.store
+                .update(path, |stored| stored.trashed_at = Some(now))?;
+        }
+        Ok(())
+    }
+
+    pub fn restore_projects(&self, paths: &[String]) -> AppResult<()> {
+        for path in paths {
+            self.store.update(path, |stored| stored.trashed_at = None)?;
+        }
+        Ok(())
+    }
+
+    /// Permanently removes project records from Tinteiro. Only when `delete_folders` is true
+    /// are the external project folders on disk also removed.
+    pub fn delete_projects_permanently(
+        &self,
+        paths: &[String],
+        delete_folders: bool,
+    ) -> AppResult<()> {
+        for path in paths {
+            self.store.remove(path)?;
+            if delete_folders {
+                let target = Path::new(path);
+                if target.is_dir() {
+                    fs::remove_dir_all(target)?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Removes expired trashed project records when retention is enabled.
+    /// Never deletes external project folders on disk.
+    pub fn purge_expired_trash(&self, retention_days: Option<u32>, now: u64) -> AppResult<usize> {
+        let Some(days) = retention_days.filter(|&d| d > 0) else {
+            return Ok(0);
+        };
+        let cutoff = now.saturating_sub(u64::from(days) * 86_400);
+        let expired: Vec<String> = self
+            .store
+            .all()
+            .into_iter()
+            .filter(|p| p.trashed_at.is_some_and(|ts| ts <= cutoff))
+            .map(|p| p.path)
+            .collect();
+        let count = expired.len();
+        for path in expired {
+            self.store.remove(&path)?;
+        }
+        Ok(count)
+    }
+
     pub fn pin(&self, path: &str, pinned: bool) -> AppResult<()> {
         self.store.update(path, |stored| stored.pinned = pinned)
+    }
+
+    pub fn set_archived(&self, paths: &[String], archived: bool) -> AppResult<()> {
+        for path in paths {
+            self.store
+                .update(path, |stored| stored.archived = archived)?;
+        }
+        Ok(())
+    }
+
+    pub fn add_tag(&self, paths: &[String], tag: &str) -> AppResult<()> {
+        let clean = tag.trim();
+        if clean.is_empty() {
+            return Ok(());
+        }
+        for path in paths {
+            self.store.update(path, |stored| {
+                if !stored.tags.iter().any(|t| t.eq_ignore_ascii_case(clean)) {
+                    stored.tags.push(clean.to_owned());
+                    stored.tags.sort_by_key(|t| t.to_lowercase());
+                }
+            })?;
+        }
+        Ok(())
+    }
+
+    pub fn remove_tag(&self, path: &str, tag: &str) -> AppResult<()> {
+        self.store.update(path, |stored| {
+            stored.tags.retain(|t| !t.eq_ignore_ascii_case(tag));
+        })
+    }
+
+    pub fn set_origin(&self, path: &str, origin: Option<String>) -> AppResult<()> {
+        self.store.update(path, |stored| stored.origin = origin)
+    }
+
+    /// Copies a project folder into a new or empty destination and registers it in the store.
+    pub fn duplicate(&self, source_path: &str, destination: &Path) -> AppResult<ProjectSummary> {
+        let source = dunce::canonicalize(source_path)?;
+        if !source.is_dir() {
+            return Err(AppError::new(
+                ErrorCode::InvalidPath,
+                format!("`{}` is not a folder", source.display()),
+            ));
+        }
+        if destination.exists() {
+            if !destination.is_dir() {
+                return Err(AppError::new(
+                    ErrorCode::AlreadyExists,
+                    "destination path is not a folder",
+                ));
+            }
+            if fs::read_dir(destination)?.next().is_some() {
+                return Err(AppError::new(
+                    ErrorCode::AlreadyExists,
+                    "destination folder must be empty",
+                ));
+            }
+        } else {
+            fs::create_dir_all(destination)?;
+        }
+        copy_dir_contents(&source, destination)?;
+
+        let canonical_dest = dunce::canonicalize(destination)?;
+        let key = canonical_dest.to_string_lossy().into_owned();
+        let source_key = source.to_string_lossy().into_owned();
+        let existing = self.store.get(&source_key);
+        let main_file = existing
+            .as_ref()
+            .and_then(|s| s.main_file.as_deref())
+            .and_then(|m| RelPath::new(m).ok())
+            .or_else(|| detect_direct_root_tex(&canonical_dest));
+        let tags = existing.map(|s| s.tags).unwrap_or_default();
+        let now = now_seconds();
+        self.store.update(&key, |stored| {
+            stored.main_file = main_file.as_ref().map(|m| m.as_str().to_owned());
+            stored.tags = tags.clone();
+            stored.last_opened = now;
+        })?;
+        Ok(ProjectSummary {
+            name: folder_name(&canonical_dest),
+            path: key,
+            main_file: main_file.clone(),
+            pinned: false,
+            archived: false,
+            tags,
+            origin: None,
+            last_opened: now,
+            last_modified: project_mtime(&canonical_dest, main_file.as_ref()),
+            trashed_at: None,
+            exists: true,
+        })
+    }
+
+    pub fn export_project_zip(&self, path: &str, destination: &Path) -> AppResult<()> {
+        let root = dunce::canonicalize(path)?;
+        if !root.is_dir() {
+            return Err(AppError::new(
+                ErrorCode::NotFound,
+                format!("`{}` is not a folder", root.display()),
+            ));
+        }
+        archive::export_zip(&root, destination)
+    }
+
+    pub fn export_project_pdf(&self, path: &str, destination: &Path) -> AppResult<()> {
+        let root = dunce::canonicalize(path)?;
+        if !root.is_dir() {
+            return Err(AppError::new(
+                ErrorCode::NotFound,
+                format!("`{}` is not a folder", root.display()),
+            ));
+        }
+        let key = root.to_string_lossy().into_owned();
+        let main_stem = self
+            .store
+            .get(&key)
+            .and_then(|s| s.main_file)
+            .and_then(|m| Path::new(&m).file_stem().map(|s| s.to_os_string()));
+        let mut candidate = main_stem
+            .map(|stem| {
+                let mut name = stem;
+                name.push(".pdf");
+                root.join(name)
+            })
+            .filter(|p| p.is_file());
+        if candidate.is_none()
+            && let Ok(entries) = fs::read_dir(&root)
+        {
+            for entry in entries.flatten() {
+                let p = entry.path();
+                if p.is_file()
+                    && p.extension()
+                        .and_then(|e| e.to_str())
+                        .is_some_and(|e| e.eq_ignore_ascii_case("pdf"))
+                {
+                    candidate = Some(p);
+                    break;
+                }
+            }
+        }
+        let Some(pdf_path) = candidate else {
+            return Err(AppError::new(
+                ErrorCode::NotFound,
+                "no compiled PDF found in this project folder",
+            ));
+        };
+        let bytes = fs::read(pdf_path)?;
+        archive::export_bytes(destination, &bytes)
     }
 
     /// Walks `root` up to `max_depth` and returns folders containing a root `.tex` document.
@@ -259,9 +483,14 @@ fn walk_for_projects(dir: &Path, depth: usize, max_depth: usize, out: &mut Vec<P
         out.push(ProjectSummary {
             path: dir.to_string_lossy().into_owned(),
             name: folder_name(dir),
-            main_file: Some(main_file),
+            main_file: Some(main_file.clone()),
             pinned: false,
+            archived: false,
+            tags: Vec::new(),
+            origin: None,
             last_opened: 0,
+            last_modified: project_mtime(dir, Some(&main_file)),
+            trashed_at: None,
             exists: true,
         });
         return;
@@ -332,4 +561,42 @@ fn detect_direct_root_tex(dir: &Path) -> Option<RelPath> {
     }
     candidates.sort_by_key(|rel| (rel.file_name() != "main.tex", rel.as_str().to_owned()));
     candidates.into_iter().next()
+}
+
+fn project_mtime(root: &Path, main_file: Option<&RelPath>) -> u64 {
+    let dir_time = file_mtime(root);
+    let main_time = main_file
+        .map(|rel| file_mtime(&tree::path_of(root, rel)))
+        .unwrap_or(0);
+    dir_time.max(main_time)
+}
+
+fn file_mtime(path: &Path) -> u64 {
+    fs::metadata(path)
+        .and_then(|m| m.modified())
+        .ok()
+        .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+        .map_or(0, |d| d.as_secs())
+}
+
+fn copy_dir_contents(src: &Path, dst: &Path) -> AppResult<()> {
+    for entry in fs::read_dir(src)? {
+        let entry = entry?;
+        let ft = entry.file_type()?;
+        if ft.is_symlink() {
+            continue;
+        }
+        let name = entry.file_name();
+        if name == ".git" {
+            continue;
+        }
+        let target = dst.join(&name);
+        if ft.is_dir() {
+            fs::create_dir_all(&target)?;
+            copy_dir_contents(&entry.path(), &target)?;
+        } else if ft.is_file() {
+            fs::copy(entry.path(), target)?;
+        }
+    }
+    Ok(())
 }

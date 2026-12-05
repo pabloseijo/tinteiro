@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.4.0
+
+This release turns the project list into a full local workspace and adds a shared reference library. You can archive projects, organise them with tags, sort by last change or title, select multiple projects for bulk archive/tagging/export, duplicate projects, and distinguish imported copies. **Trash** separates Projects and References with counts, restores records, confirms permanent deletion while distinguishing list removal from deleting external folders on disk, and offers a configurable 30-day retention policy. **Reference library** imports and exports BibTeX, disambiguates duplicate keys, refreshes from a Zotero `.bib` export, and inserts `\cite{}` directly into the editor while keeping project bibliographies independent. A unified **Preferences** dialog consolidates theme, language, autosave, default LaTeX engine, trash retention and documentation links, and **New project** expands to seven MIT templates with live previews and local folder import.
+
+See [Tinteiro 0.4.0 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.4.0) for installers, checksums and release notes.
+
 ## 0.3.0
 
 This release adds local project lifecycle and review tools. A **History** panel tracks commits in Git projects or local snapshots under `.tinteiro/history/`, shows unified diffs, restores files safely, and compares revisions side by side in text or compiled PDF. **New project** creates projects from built-in MIT templates (Blank, Article, Report, Beamer, CVPR-style) or your own local templates. Projects can be exported as `.zip` or PDF and imported from `.zip` archives. Local **Comments** anchor to quotes in `.tinteiro/comments.json` without touching `.tex` files. A **Command palette** (`Ctrl/Cmd+Shift+P`) runs actions and lets you rebind shortcuts with conflict detection, and **Find projects** scans a folder on disk to add existing LaTeX projects in bulk.

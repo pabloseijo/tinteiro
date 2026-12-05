@@ -19,6 +19,10 @@
   let surface = $state<EditorSurface>();
   let menu = $state<{ items: MenuItem[]; x: number; y: number } | null>(null);
 
+  export function insertText(text: string): void {
+    surface?.insert(() => text);
+  }
+
   function openInsert(element: Element) {
     const at = below(element);
     const graphics = active ? (projectIndex(active.project)?.files.graphics ?? []) : [];
