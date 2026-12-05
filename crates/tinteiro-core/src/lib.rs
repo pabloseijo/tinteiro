@@ -15,3 +15,4 @@ pub mod scan;
 pub mod spelling;
 pub mod synctex;
 pub mod text;
+pub mod visual;

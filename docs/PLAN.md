@@ -420,13 +420,14 @@ Phase 4 completed the offline workspace and reference library (`v0.4.0`). Phase 
 - **Acceptance:** integration tests (`src-tauri/tests/identities_policy.rs`) verifying per-project cookie persistence across reopen, isolation between different projects, LaTeX-special-character escaping, comment attribution, one-click cookie clearing, and institutional `policy.json` defaults (`sync_server_url` and `extra_template_dirs`).
 - _Done: implemented `IdentityService` (`project-identities.json`) and read-only `InstitutionPolicy` loader (`policy.json`), added `Comment.author` and LaTeX-escaped `\author{…}` substitution plus institutional `extra_template_dirs` in `TemplateService`, wired first-entry `IdentityPromptDialog` + top-bar user pill in `EditorScreen.svelte` and institution badge + clear-all cookies button in `PreferencesDialog.svelte` (`en`/`es`/`gl`). Verified with `src-tauri/tests/identities_policy.rs` and `npm run check:all`._
 
-### [ ] M31 · Source-preserving visual editing (`feature/visual-editor`)
+### [x] M31 · Source-preserving visual editing (`feature/visual-editor`)
 
 - **Core (`tinteiro-core::visual`):** pure span projection over `tinteiro-core::scan` tokens inside `\begin{document}…\end{document}`, emitting byte-exact descriptors for headings (`\part`–`\subsubsection`), inline formatting (`\textbf`, `\emph`, `\texttt`), lists (`itemize`, `enumerate`), inline/display math, `figure` blocks, and simple `tabular` grids, while classifying preambles, `%` comments, custom macros, `verbatim` environments and malformed constructs as untouched raw spans. Include pure span-splicing helpers for structured table-cell edits that preserve surrounding bytes and CRLF/LF line endings.
 - **Frontend (`src/editor/visualMode.ts` + Source / Visual toggle in `EditorPane.svelte`):**
   - Viewport-scoped CodeMirror 6 extension (`Decoration.replace`, `Decoration.mark`, `WidgetType`) over the live `.tex` `EditorState` so switching **Source ↔ Visual** changes zero document bytes.
   - Render inline/display math previews via `katex` (MIT, `throwOnError: false`), interactive `tabular` cell widgets, and inline figure cards (`M17`); reveal underlying raw LaTeX automatically whenever the selection enters a span or when a construct falls back to raw mode.
 - **Acceptance:** corpus & property-style tests in `tinteiro-core` across all `tests/projects/` fixtures, custom macros, `%` comments inside tables, CRLF files and unclosed braces proving 0-byte toggle drift and byte-isolated cell edits; Vitest tests for `visualMode` decoration mapping and cursor-reveal behaviour; `npm run check:all` green.
+- _Done: implemented `tinteiro-core::visual` (`project_visual_spans` + `splice_table_cell`) with corpus and CRLF/comment-preserving tests in `crates/tinteiro-core/tests/visual.rs`, plus CodeMirror 6 `visualMode.ts` (`KaTeX` inline/display math, heading/inline formatting, figure badges, list bullets, cursor-reveal, 0-byte Source ↔ Visual toggle) wired into `EditorPane.svelte` (`en`/`es`/`gl`). Verified with `visualMode.test.ts` and `npm run check:all`._
 
 ### [ ] M32 · Offline documentation questions (`feature/docs-qa`)
 

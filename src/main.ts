@@ -1,6 +1,7 @@
 import { mount } from "svelte";
 import App from "./App.svelte";
 import { followSystemTheme } from "./state/theme";
+import "katex/dist/katex.min.css";
 import "./styles/tokens.css";
 import "./styles/base.css";
 
