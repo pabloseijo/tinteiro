@@ -5,7 +5,7 @@ export type Comment = { id: string, rel: RelPath,
 /**
  * 1-based line number.
  */
-line: number, quote: string, context_before: string, context_after: string, body: string, resolved: boolean, detached: boolean, 
+line: number, quote: string, context_before: string, context_after: string, body: string, author: string | null, resolved: boolean, detached: boolean, 
 /**
  * Seconds since the Unix epoch.
  */

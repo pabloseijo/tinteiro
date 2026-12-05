@@ -142,6 +142,10 @@ pub fn run() {
             commands::share::share_sync,
             commands::share::share_leave,
             commands::share::share_awareness,
+            commands::identity::project_identity_get,
+            commands::identity::project_identity_set,
+            commands::identity::project_identity_clear,
+            commands::identity::policy_get,
         ])
         .run(tauri::generate_context!())
         .expect("failed to start Tinteiro");

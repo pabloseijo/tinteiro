@@ -305,5 +305,16 @@
   "share.onlinePeers": "Online now",
   "share.join": "Join shared",
   "share.joinTitle": "Join shared project",
-  "share.inviteLink": "Invite link"
+  "share.inviteLink": "Invite link",
+  "identity.promptTitle": "Your name in this project",
+  "identity.promptBody": "Shown on your live cursor and comments in this shared project. Saved locally for this project—no account or email required.",
+  "identity.nameLabel": "Display name",
+  "identity.namePlaceholder": "e.g. Pablo",
+  "identity.save": "Save name",
+  "identity.setName": "Set name",
+  "identity.rename": "Change your name in this project",
+  "identity.institution": "Institution",
+  "identity.savedNames": "Saved project names",
+  "identity.clearAll": "Clear all",
+  "identity.cleared": "Cleared"
 }

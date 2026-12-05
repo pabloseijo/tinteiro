@@ -32,6 +32,7 @@
   import Button from "../ui/Button.svelte";
   import CommandPalette from "../ui/CommandPalette.svelte";
   import IconButton from "../ui/IconButton.svelte";
+  import IdentityPromptDialog from "../ui/IdentityPromptDialog.svelte";
   import ShareDialog from "../ui/ShareDialog.svelte";
   import Splitter from "../ui/Splitter.svelte";
   import EditorPane from "../editor/EditorPane.svelte";
@@ -55,6 +56,7 @@
   let sidebar = $state<"files" | "search" | "history" | "comments" | "library">("files");
   let paletteOpen = $state(false);
   let shareOpen = $state(false);
+  let identityOpen = $state(false);
   let jumpRequest = 0;
   let previousEdits = untrack(() => editor.contentChanges);
   let logChoice = $state<boolean | null>(null);
@@ -258,6 +260,17 @@
       <strong>{project.name}</strong>
       {#if project.main_file}<Badge>{project.main_file}</Badge>{/if}
     </div>
+    {#if collab.status}
+      <button
+        type="button"
+        class="user-pill"
+        title={t("identity.rename")}
+        onclick={() => (identityOpen = true)}
+      >
+        <span class="user-dot" style:background={collab.color}></span>
+        <span>{collab.displayName || t("identity.setName")}</span>
+      </button>
+    {/if}
     <Button onclick={() => (shareOpen = true)}>
       {collab.status ? t("share.shared") : t("share.button")}
     </Button>
@@ -404,6 +417,16 @@
   <ShareDialog onclose={() => (shareOpen = false)} />
 {/if}
 
+{#if identityOpen || collab.needsName}
+  <IdentityPromptDialog
+    initialName={collab.displayName || collab.suggestedName}
+    onclose={() => {
+      identityOpen = false;
+      collab.needsName = false;
+    }}
+  />
+{/if}
+
 <style>
   .screen {
     display: grid;
@@ -426,6 +449,28 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
+  }
+
+  .user-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .user-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
   }
 
   .body,

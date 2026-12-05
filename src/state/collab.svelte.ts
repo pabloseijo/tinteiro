@@ -2,6 +2,7 @@ import { SvelteMap } from "svelte/reactivity";
 import type { CollabPeer } from "../ipc/bindings/CollabPeer";
 import type { RelPath } from "../ipc/bindings/RelPath";
 import type { ShareStatus } from "../ipc/bindings/ShareStatus";
+import { projectIdentityGet, projectIdentitySet } from "../ipc/identity";
 import {
   onCollabAwareness,
   onCollabRemoteUpdate,
@@ -16,7 +17,7 @@ import { showError } from "./feedback.svelte";
 
 const PEER_COLORS = ["#1e66f5", "#40a02b", "#df8e1d", "#8839ef", "#d20f39", "#179299"];
 
-function localPeerId(): string {
+function fallbackPeerId(): string {
   const key = "tinteiro.localPeerId";
   try {
     const existing = localStorage.getItem(key);
@@ -29,22 +30,30 @@ function localPeerId(): string {
   }
 }
 
-export const selfPeerId = localPeerId();
-export const selfColor =
+const defaultPeerId = fallbackPeerId();
+const defaultColor =
   PEER_COLORS[
-    Math.abs([...selfPeerId].reduce((acc, ch) => acc + ch.charCodeAt(0), 0)) % PEER_COLORS.length
+    Math.abs([...defaultPeerId].reduce((acc, ch) => acc + ch.charCodeAt(0), 0)) % PEER_COLORS.length
   ] ?? "#1e66f5";
 
 export const collab = $state<{
   project: string | null;
   status: ShareStatus | null;
   syncing: boolean;
+  peerId: string;
   displayName: string;
+  color: string;
+  needsName: boolean;
+  suggestedName: string;
 }>({
   project: null,
   status: null,
   syncing: false,
-  displayName: "Author",
+  peerId: defaultPeerId,
+  displayName: "",
+  color: defaultColor,
+  needsName: false,
+  suggestedName: "",
 });
 
 export const remotePeers = new SvelteMap<string, CollabPeer>();
@@ -55,10 +64,50 @@ export function isCollabReadOnly(): boolean {
   return !canEditRole(collab.status?.role);
 }
 
+async function resolveProjectIdentity(roomId: string): Promise<void> {
+  try {
+    const lookup = await projectIdentityGet(roomId);
+    if (collab.status?.room_id !== roomId) return;
+    if (lookup.identity) {
+      collab.peerId = lookup.identity.peer_id;
+      collab.displayName = lookup.identity.display_name;
+      collab.color = lookup.identity.color;
+      collab.needsName = false;
+    } else {
+      collab.suggestedName = lookup.last_display_name ?? "";
+      collab.needsName = true;
+    }
+  } catch {
+    // Keep fallback identity if storage is unavailable.
+  }
+}
+
+export async function saveProjectIdentity(displayName: string): Promise<boolean> {
+  const key = collab.status?.room_id ?? collab.project;
+  const trimmed = displayName.trim();
+  if (!key || !trimmed) return false;
+  try {
+    const saved = await projectIdentitySet(key, trimmed);
+    collab.peerId = saved.peer_id;
+    collab.displayName = saved.display_name;
+    collab.color = saved.color;
+    collab.needsName = false;
+    return true;
+  } catch (error) {
+    showError(error);
+    return false;
+  }
+}
+
 export function startCollab(projectId: string): () => void {
   collab.project = projectId;
   collab.status = null;
   collab.syncing = false;
+  collab.peerId = defaultPeerId;
+  collab.displayName = "";
+  collab.color = defaultColor;
+  collab.needsName = false;
+  collab.suggestedName = "";
   remotePeers.clear();
 
   let active = true;
@@ -66,7 +115,10 @@ export function startCollab(projectId: string): () => void {
     .then((status) => {
       if (!active || collab.project !== projectId) return;
       collab.status = status;
-      if (status) void syncCollab();
+      if (status) {
+        void resolveProjectIdentity(status.room_id);
+        void syncCollab();
+      }
     })
     .catch(() => {
       // Non-shared or offline project stays usable locally.
@@ -75,7 +127,7 @@ export function startCollab(projectId: string): () => void {
   const stops = [
     onCollabAwareness(({ project, peer }) => {
       if (!active || project !== collab.project) return;
-      if (peer.peer_id === selfPeerId) return;
+      if (peer.peer_id === collab.peerId) return;
       remotePeers.set(peer.peer_id, peer);
     }),
     onCollabRemoteUpdate(({ project }) => {
@@ -93,6 +145,7 @@ export function startCollab(projectId: string): () => void {
     collab.project = null;
     collab.status = null;
     collab.syncing = false;
+    collab.needsName = false;
     remotePeers.clear();
     for (const stop of stops) void stop.then((unlisten) => unlisten());
   };
@@ -103,7 +156,9 @@ export async function createSharedRoom(serverUrl: string): Promise<boolean> {
   if (!id) return false;
   collab.syncing = true;
   try {
-    collab.status = await shareCreate(id, serverUrl);
+    const status = await shareCreate(id, serverUrl);
+    collab.status = status;
+    void resolveProjectIdentity(status.room_id);
     return true;
   } catch (error) {
     showError(error);
@@ -132,6 +187,7 @@ export async function leaveSharedRoom(): Promise<void> {
   try {
     await shareLeave(id);
     collab.status = null;
+    collab.needsName = false;
     remotePeers.clear();
   } catch (error) {
     showError(error);
@@ -142,9 +198,9 @@ export function publishCursor(file: RelPath | null, head: number, anchor: number
   const id = collab.project;
   if (!id || !collab.status) return;
   void shareAwareness(id, {
-    peer_id: selfPeerId,
-    display_name: collab.displayName,
-    color: selfColor,
+    peer_id: collab.peerId,
+    display_name: collab.displayName || "Author",
+    color: collab.color,
     file,
     head,
     anchor,

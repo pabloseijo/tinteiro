@@ -3,6 +3,7 @@ pub mod comments;
 pub mod compile;
 pub mod files;
 pub mod history;
+pub mod identity;
 pub mod index;
 pub mod journal;
 pub mod library;

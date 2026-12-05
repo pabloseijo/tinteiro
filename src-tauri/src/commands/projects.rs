@@ -77,9 +77,12 @@ pub async fn create_from_template(
     template_id: String,
     destination: String,
 ) -> AppResult<ProjectSnapshot> {
-    state
-        .templates
-        .populate(&template_id, Path::new(&destination))?;
+    let author = state.identities.last_display_name();
+    state.templates.populate_with_author(
+        &template_id,
+        Path::new(&destination),
+        author.as_deref(),
+    )?;
     state.projects.open(&destination)
 }
 

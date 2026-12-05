@@ -11,8 +11,9 @@ export function commentsAdd(
   rel: RelPath,
   line: number,
   body: string,
+  author?: string | null,
 ): Promise<Comment> {
-  return invoke("comments_add", { id, rel, line, body });
+  return invoke("comments_add", { id, rel, line, body, author: author ?? null });
 }
 
 export function commentsToggleResolved(id: string, commentId: string): Promise<void> {

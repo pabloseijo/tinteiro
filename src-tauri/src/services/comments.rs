@@ -44,7 +44,14 @@ impl CommentService {
         Ok(stored.comments)
     }
 
-    pub fn add(&self, project: &str, rel: &RelPath, line: u32, body: &str) -> AppResult<Comment> {
+    pub fn add(
+        &self,
+        project: &str,
+        rel: &RelPath,
+        line: u32,
+        body: &str,
+        author: Option<String>,
+    ) -> AppResult<Comment> {
         let trimmed = body.trim();
         if trimmed.is_empty() {
             return Err(AppError::new(
@@ -69,6 +76,10 @@ impl CommentService {
             context_before,
             context_after,
             body: trimmed.to_owned(),
+            author: author.and_then(|a| {
+                let t = a.trim();
+                (!t.is_empty()).then(|| t.to_owned())
+            }),
             resolved: false,
             detached: false,
             created_at: now,

@@ -1,13 +1,17 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import { openUrl } from "@tauri-apps/plugin-opener";
   import { LANGUAGES, language, setLanguage, t, type Locale } from "../i18n/index.svelte";
   import type { CompileEngine } from "../ipc/bindings/CompileEngine";
+  import type { InstitutionPolicy } from "../ipc/bindings/InstitutionPolicy";
+  import { policyGet, projectIdentityClear } from "../ipc/identity";
   import { compileEngines, readDefaultEngine, setDefaultEngine } from "../state/compile.svelte";
   import { readSyncServerUrl, setSyncServerUrl } from "../state/collabUtils";
   import { editorSettings, toggleAutosave } from "../state/editor.svelte";
   import { showError } from "../state/feedback.svelte";
   import { projects, updateTrashRetention } from "../state/projects.svelte";
   import { readThemeSetting, setTheme, type ThemeSetting } from "../state/theme";
+  import Badge from "./Badge.svelte";
   import Button from "./Button.svelte";
   import Dialog from "./Dialog.svelte";
 
@@ -19,6 +23,31 @@
   let themeChoice = $state<ThemeSetting>(readThemeSetting());
   let defaultEngine = $state<CompileEngine>(readDefaultEngine());
   let syncServer = $state<string>(readSyncServerUrl());
+  let policy = $state<InstitutionPolicy | null>(null);
+  let cookiesCleared = $state(false);
+
+  onMount(() => {
+    void policyGet()
+      .then((loaded) => {
+        policy = loaded;
+        if (!syncServer && loaded?.sync_server_url) {
+          syncServer = loaded.sync_server_url;
+          setSyncServerUrl(loaded.sync_server_url);
+        }
+      })
+      .catch(() => {
+        // Policy is optional.
+      });
+  });
+
+  async function clearCookies(): Promise<void> {
+    try {
+      await projectIdentityClear();
+      cookiesCleared = true;
+    } catch (error) {
+      showError(error);
+    }
+  }
 
   function openPortal(path = ""): void {
     const locale = language.current;
@@ -107,6 +136,20 @@
         placeholder="https://sync.example.org"
       />
     </label>
+
+    {#if policy?.organization_name}
+      <div class="row">
+        <span>{t("identity.institution")}</span>
+        <Badge>{policy.organization_name}</Badge>
+      </div>
+    {/if}
+
+    <div class="row">
+      <span>{t("identity.savedNames")}</span>
+      <Button onclick={() => void clearCookies()}>
+        {cookiesCleared ? t("identity.cleared") : t("identity.clearAll")}
+      </Button>
+    </div>
 
     <label class="check">
       <input type="checkbox" checked={editorSettings.autosave} onchange={toggleAutosave} />
