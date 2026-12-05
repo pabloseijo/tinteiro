@@ -21,6 +21,7 @@
     refreshProjectIndex,
   } from "../state/index.svelte";
   import { closePdf, loadPdf, pdf } from "../state/pdf.svelte";
+  import { collab, startCollab } from "../state/collab.svelte";
   import { closeProject, session } from "../state/session.svelte";
   import { startSpelling } from "../state/spelling.svelte";
   import LogPanel from "../compile/LogPanel.svelte";
@@ -31,6 +32,7 @@
   import Button from "../ui/Button.svelte";
   import CommandPalette from "../ui/CommandPalette.svelte";
   import IconButton from "../ui/IconButton.svelte";
+  import ShareDialog from "../ui/ShareDialog.svelte";
   import Splitter from "../ui/Splitter.svelte";
   import EditorPane from "../editor/EditorPane.svelte";
   import CommentsPanel from "./CommentsPanel.svelte";
@@ -52,6 +54,7 @@
   let search = $state<ProjectSearch>();
   let sidebar = $state<"files" | "search" | "history" | "comments" | "library">("files");
   let paletteOpen = $state(false);
+  let shareOpen = $state(false);
   let jumpRequest = 0;
   let previousEdits = untrack(() => editor.contentChanges);
   let logChoice = $state<boolean | null>(null);
@@ -61,6 +64,7 @@
   $effect(() => loadLayout(projectId));
   $effect(() => saveLayout(projectId));
   $effect(() => startCompile(projectId));
+  $effect(() => startCollab(projectId));
   $effect(() => {
     const id = projectId;
     return untrack(() => startSpelling(id));
@@ -254,6 +258,9 @@
       <strong>{project.name}</strong>
       {#if project.main_file}<Badge>{project.main_file}</Badge>{/if}
     </div>
+    <Button onclick={() => (shareOpen = true)}>
+      {collab.status ? t("share.shared") : t("share.button")}
+    </Button>
     <CompileSettings />
     {#if finished}
       <span class="result {build.state}">{t(`compile.${finished}`)} {seconds}</span>
@@ -391,6 +398,10 @@
 
 {#if paletteOpen}
   <CommandPalette onclose={() => (paletteOpen = false)} />
+{/if}
+
+{#if shareOpen}
+  <ShareDialog onclose={() => (shareOpen = false)} />
 {/if}
 
 <style>

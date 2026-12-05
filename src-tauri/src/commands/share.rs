@@ -12,7 +12,11 @@ pub async fn share_status(
     state: State<'_, AppState>,
     id: String,
 ) -> AppResult<Option<ShareStatus>> {
-    state.share.status(&id)
+    let status = state.share.status(&id)?;
+    if status.is_some() {
+        let _ = state.share.connect_live(&id);
+    }
+    Ok(status)
 }
 
 #[tauri::command]

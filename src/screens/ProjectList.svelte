@@ -15,6 +15,8 @@
     listTemplates,
     scanForProjects,
   } from "../ipc/projects";
+  import { shareJoin } from "../ipc/share";
+  import { parseInviteMeta } from "../state/collabUtils";
   import { showError } from "../state/feedback.svelte";
   import {
     addTag,
@@ -46,7 +48,7 @@
   import LibraryPanel from "./LibraryPanel.svelte";
 
   const PAGE_SIZE = 25;
-  const filters: Filter[] = ["all", "recent", "pinned", "archived", "library", "trash"];
+  const filters: Filter[] = ["all", "recent", "pinned", "shared", "archived", "library", "trash"];
 
   let newOpen = $state(false);
   let templates = $state<TemplateInfo[]>([]);
@@ -69,6 +71,11 @@
   let trashTab = $state<"projects" | "references">("projects");
   let deleteConfirm = $state<ProjectSummary | null>(null);
   let deleteAlsoFolder = $state(false);
+
+  let joinOpen = $state(false);
+  let joinLink = $state("");
+  let joinFolder = $state("");
+  let joining = $state(false);
 
   const tags = $derived(allTags());
   const trashedList = $derived(allTrashedProjects());
@@ -320,6 +327,27 @@
     };
   }
 
+  async function chooseJoinFolder() {
+    const folder = await open({ directory: true });
+    if (folder && !Array.isArray(folder)) joinFolder = folder;
+  }
+
+  async function confirmJoin() {
+    if (!parseInviteMeta(joinLink) || !joinFolder || joining) return;
+    joining = true;
+    try {
+      const snapshot = await shareJoin(joinLink.trim(), joinFolder);
+      joinOpen = false;
+      joinLink = "";
+      joinFolder = "";
+      await openProject(snapshot.root);
+    } catch (error) {
+      showError(error);
+    } finally {
+      joining = false;
+    }
+  }
+
   function askPermanentDelete(project: ProjectSummary) {
     deleteConfirm = project;
     deleteAlsoFolder = false;
@@ -347,6 +375,7 @@
       <Button variant="primary" onclick={openNewDialog}>{t("projects.new")}</Button>
       <Button onclick={chooseFolder}>{t("projects.open")}</Button>
       <Button onclick={importZipProject}>{t("archive.importZip")}</Button>
+      <Button onclick={() => (joinOpen = true)}>{t("share.join")}</Button>
       <Button onclick={findProjectsOnDisk}>{t("projects.find")}</Button>
       {#each filters as filter (filter)}
         <button
@@ -554,6 +583,8 @@
                       </button>
                       {#if project.origin === "imported"}
                         <Badge>{t("projects.origin.imported")}</Badge>
+                      {:else if project.origin === "shared"}
+                        <Badge>{t("projects.origin.shared")}</Badge>
                       {/if}
                       {#if !project.exists}<Badge>{t("projects.missing")}</Badge>{/if}
                       {#each project.tags as tag (tag)}
@@ -716,6 +747,31 @@
       <Button onclick={() => (deleteConfirm = null)}>{t("dialog.cancel")}</Button>
       <Button variant="primary" onclick={() => void confirmPermanentDelete()}>
         {t("trash.deletePermanent")}
+      </Button>
+    {/snippet}
+  </Dialog>
+{/if}
+
+{#if joinOpen}
+  <Dialog title={t("share.joinTitle")} onclose={() => (joinOpen = false)}>
+    <div class="new-form">
+      <label>
+        {t("share.inviteLink")}
+        <input bind:value={joinLink} placeholder="tinteiro://join/..." />
+      </label>
+      <div class="loc">
+        <span class="muted">{joinFolder || t("projects.chooseLocation")}</span>
+        <Button onclick={chooseJoinFolder}>{t("projects.browse")}</Button>
+      </div>
+    </div>
+    {#snippet actions()}
+      <Button onclick={() => (joinOpen = false)}>{t("dialog.cancel")}</Button>
+      <Button
+        variant="primary"
+        disabled={!parseInviteMeta(joinLink) || !joinFolder || joining}
+        onclick={() => void confirmJoin()}
+      >
+        {joining ? t("share.syncing") : t("share.join")}
       </Button>
     {/snippet}
   </Dialog>

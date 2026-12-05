@@ -3,6 +3,7 @@
   import { LANGUAGES, language, setLanguage, t, type Locale } from "../i18n/index.svelte";
   import type { CompileEngine } from "../ipc/bindings/CompileEngine";
   import { compileEngines, readDefaultEngine, setDefaultEngine } from "../state/compile.svelte";
+  import { readSyncServerUrl, setSyncServerUrl } from "../state/collabUtils";
   import { editorSettings, toggleAutosave } from "../state/editor.svelte";
   import { showError } from "../state/feedback.svelte";
   import { projects, updateTrashRetention } from "../state/projects.svelte";
@@ -17,6 +18,7 @@
 
   let themeChoice = $state<ThemeSetting>(readThemeSetting());
   let defaultEngine = $state<CompileEngine>(readDefaultEngine());
+  let syncServer = $state<string>(readSyncServerUrl());
 
   function openPortal(path = ""): void {
     const locale = language.current;
@@ -94,6 +96,18 @@
       </select>
     </label>
 
+    <label class="row">
+      <span>{t("share.serverUrl")}</span>
+      <input
+        value={syncServer}
+        onchange={(e) => {
+          syncServer = (e.currentTarget as HTMLInputElement).value;
+          setSyncServerUrl(syncServer);
+        }}
+        placeholder="https://sync.example.org"
+      />
+    </label>
+
     <label class="check">
       <input type="checkbox" checked={editorSettings.autosave} onchange={toggleAutosave} />
       <span>{t("editor.autosave")}</span>
@@ -134,7 +148,8 @@
     font-size: 13px;
   }
 
-  .row select {
+  .row select,
+  .row input {
     height: 28px;
     padding: 0 8px;
     border: 1px solid var(--border-strong);
