@@ -153,6 +153,15 @@
     "body": "Tinteiro amosa o Esquema do documento baixo a árbore de ficheiros. Escolle un título para abrir o seu ficheiro na liña correspondente. O esquema parte do ficheiro principal, segue as rutas literais de \\input e \\include na orde en que aparecen e actualízase ao editar, mesmo antes de gardar. As inclusións que se calculan mediante macros de LaTeX resólvense durante a compilación e quedan fóra do esquema. Se un ficheiro se inclúe varias veces, o esquema amósao na primeira aparición."
   },
   {
+    "id": "releases#062",
+    "slug": "releases",
+    "anchor": "062",
+    "pageTitle": "Notas da versión",
+    "heading": "0.6.2",
+    "excerpt": "Esta versión engade Subir ficheiros… na árbore de ficheiros do proxecto para importar imaxes e recursos sen sobrescribir, un selector categorizado e buscable de símbolos LaTeX con 76 símbolos matemáticos e gregos accesible dende a barra de formato (Ω), e un…",
+    "body": "Esta versión engade Subir ficheiros… na árbore de ficheiros do proxecto para importar imaxes e recursos sen sobrescribir, un selector categorizado e buscable de símbolos LaTeX con 76 símbolos matemáticos e gregos accesible dende a barra de formato (Ω), e un comprobador de actualizacións baixo demanda en Preferencias sen telemetría. Consulta Tinteiro 0.6.2 en GitHub para obter os instaladores, as súas sumas de verificación e as notas da versión."
+  },
+  {
     "id": "releases#061",
     "slug": "releases",
     "anchor": "061",
