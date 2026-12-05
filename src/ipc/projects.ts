@@ -4,6 +4,7 @@ import type { ProjectIndex } from "./bindings/ProjectIndex";
 import type { ProjectSnapshot } from "./bindings/ProjectSnapshot";
 import type { ProjectSummary } from "./bindings/ProjectSummary";
 import type { RelPath } from "./bindings/RelPath";
+import type { TemplateInfo } from "./bindings/TemplateInfo";
 
 export function listProjects(): Promise<ProjectSummary[]> {
   return invoke("list_projects");
@@ -35,4 +36,35 @@ export function getIndex(
   drafts: IndexDraft[],
 ): Promise<ProjectIndex> {
   return invoke("get_index", { id, files, drafts });
+}
+
+export function listTemplates(): Promise<TemplateInfo[]> {
+  return invoke("list_templates");
+}
+
+export function createFromTemplate(
+  templateId: string,
+  destination: string,
+): Promise<ProjectSnapshot> {
+  return invoke("create_from_template", { templateId, destination });
+}
+
+export function exportPdf(id: string, compile: number, destination: string): Promise<void> {
+  return invoke("export_pdf", { id, compile, destination });
+}
+
+export function exportZip(id: string, destination: string): Promise<void> {
+  return invoke("export_zip", { id, destination });
+}
+
+export function importZip(zipPath: string, destination: string): Promise<ProjectSnapshot> {
+  return invoke("import_zip", { zipPath, destination });
+}
+
+export function scanForProjects(root: string, maxDepth = 4): Promise<ProjectSummary[]> {
+  return invoke("scan_for_projects", { root, maxDepth });
+}
+
+export function addProjects(paths: string[]): Promise<void> {
+  return invoke("add_projects", { paths });
 }

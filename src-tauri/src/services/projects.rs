@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use tinteiro_core::index::ProjectIndex;
 use tinteiro_core::paths::RelPath;
-use tinteiro_core::project::{FileKind, classify, find_root_documents};
+use tinteiro_core::project::{FileKind, classify, find_root_documents, has_documentclass};
 
 use super::index::IndexDraft;
 use super::store::ProjectStore;
@@ -22,6 +22,9 @@ pub type EventSink = Arc<dyn Fn(FsChanged) + Send + Sync>;
 
 /// Files larger than this are not searched for `\documentclass`; a root document is small.
 const MAX_ROOT_CANDIDATE_BYTES: u64 = 1 << 20;
+const MAX_SCAN_DEPTH: usize = 12;
+const MAX_SCAN_RESULTS: usize = 200;
+const SKIP_DIRS: &[&str] = &["node_modules", "target", "build", "dist", "__pycache__"];
 
 pub struct ProjectService {
     sessions: Arc<Sessions>,
@@ -107,6 +110,10 @@ impl ProjectService {
         self.sessions.remove(id);
     }
 
+    pub fn root(&self, id: &str) -> AppResult<std::path::PathBuf> {
+        Ok(self.sessions.get(id)?.root.clone())
+    }
+
     pub fn get_index(
         &self,
         id: &str,
@@ -124,6 +131,48 @@ impl ProjectService {
 
     pub fn pin(&self, path: &str, pinned: bool) -> AppResult<()> {
         self.store.update(path, |stored| stored.pinned = pinned)
+    }
+
+    /// Walks `root` up to `max_depth` and returns folders containing a root `.tex` document.
+    pub fn scan_for_projects(
+        &self,
+        root: &Path,
+        max_depth: usize,
+    ) -> AppResult<Vec<ProjectSummary>> {
+        let canonical = dunce::canonicalize(root)?;
+        if !canonical.is_dir() {
+            return Err(AppError::new(
+                ErrorCode::InvalidPath,
+                format!("`{}` is not a folder", canonical.display()),
+            ));
+        }
+        let mut found = Vec::new();
+        walk_for_projects(&canonical, 0, max_depth.min(MAX_SCAN_DEPTH), &mut found);
+        found.sort_by(|a, b| {
+            a.name
+                .to_lowercase()
+                .cmp(&b.name.to_lowercase())
+                .then_with(|| a.path.cmp(&b.path))
+        });
+        Ok(found)
+    }
+
+    /// Registers discovered project folders in the store without opening editor sessions.
+    pub fn add_projects(&self, paths: &[String]) -> AppResult<()> {
+        for raw in paths {
+            let root = dunce::canonicalize(raw)?;
+            if !root.is_dir() {
+                continue;
+            }
+            let key = root.to_string_lossy().into_owned();
+            let detected = detect_direct_root_tex(&root);
+            self.store.update(&key, |stored| {
+                if stored.main_file.is_none() {
+                    stored.main_file = detected.as_ref().map(|rel| rel.as_str().to_owned());
+                }
+            })?;
+        }
+        Ok(())
     }
 
     pub fn set_main_file(&self, id: &str, rel: &RelPath) -> AppResult<()> {
@@ -200,4 +249,87 @@ fn detect_main(root: &Path, entries: &[crate::model::TreeEntry]) -> Option<RelPa
         .map(|(rel, text)| (rel.clone(), text.as_str()))
         .collect();
     find_root_documents(&borrowed).into_iter().next()
+}
+
+fn walk_for_projects(dir: &Path, depth: usize, max_depth: usize, out: &mut Vec<ProjectSummary>) {
+    if out.len() >= MAX_SCAN_RESULTS {
+        return;
+    }
+    if let Some(main_file) = detect_direct_root_tex(dir) {
+        out.push(ProjectSummary {
+            path: dir.to_string_lossy().into_owned(),
+            name: folder_name(dir),
+            main_file: Some(main_file),
+            pinned: false,
+            last_opened: 0,
+            exists: true,
+        });
+        return;
+    }
+    if depth >= max_depth {
+        return;
+    }
+    let Ok(entries) = fs::read_dir(dir) else {
+        return;
+    };
+    let mut subdirs = Vec::new();
+    for entry in entries.flatten() {
+        let Ok(ft) = entry.file_type() else {
+            continue;
+        };
+        // `file_type()` does not follow symlinks, preventing directory cycles.
+        if !ft.is_dir() {
+            continue;
+        }
+        let name = entry.file_name();
+        let name_str = name.to_string_lossy();
+        if name_str.starts_with('.') || SKIP_DIRS.contains(&name_str.as_ref()) {
+            continue;
+        }
+        subdirs.push(entry.path());
+    }
+    subdirs.sort();
+    for sub in subdirs {
+        if out.len() >= MAX_SCAN_RESULTS {
+            break;
+        }
+        walk_for_projects(&sub, depth + 1, max_depth, out);
+    }
+}
+
+fn detect_direct_root_tex(dir: &Path) -> Option<RelPath> {
+    let entries = fs::read_dir(dir).ok()?;
+    let mut candidates = Vec::new();
+    for entry in entries.flatten() {
+        let Ok(ft) = entry.file_type() else {
+            continue;
+        };
+        if !ft.is_file() {
+            continue;
+        }
+        let name = entry.file_name();
+        let name_str = name.to_string_lossy();
+        if name_str.starts_with('.') {
+            continue;
+        }
+        let Ok(rel) = RelPath::new(&name_str) else {
+            continue;
+        };
+        if classify(&rel) != FileKind::Tex {
+            continue;
+        }
+        let path = entry.path();
+        if fs::metadata(&path).ok()?.len() > MAX_ROOT_CANDIDATE_BYTES {
+            continue;
+        }
+        let Ok(bytes) = fs::read(&path) else {
+            continue;
+        };
+        let text = String::from_utf8_lossy(&bytes);
+        if has_documentclass(&text) {
+            candidates.push(rel);
+        }
+    }
+    candidates.sort_by_key(|rel| (rel.file_name() != "main.tex", rel.as_str().to_owned()));
+    candidates.into_iter().next()
 }

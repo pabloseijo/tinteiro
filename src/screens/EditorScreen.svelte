@@ -1,11 +1,11 @@
 <script lang="ts">
   import { untrack } from "svelte";
+  import { commands } from "../commands/registry";
   import { t } from "../i18n/index.svelte";
   import { synctexForward, synctexInverse } from "../ipc/compile";
   import { layout, loadLayout, saveLayout, setSidebar, setSplit } from "../state/layout.svelte";
   import {
     build,
-    compileShortcut,
     recompile,
     saveCompileSettings,
     scheduleCompile,
@@ -29,10 +29,13 @@
   import AppMenu from "../ui/AppMenu.svelte";
   import Badge from "../ui/Badge.svelte";
   import Button from "../ui/Button.svelte";
+  import CommandPalette from "../ui/CommandPalette.svelte";
   import IconButton from "../ui/IconButton.svelte";
   import Splitter from "../ui/Splitter.svelte";
   import EditorPane from "../editor/EditorPane.svelte";
+  import CommentsPanel from "./CommentsPanel.svelte";
   import FileTree from "./FileTree.svelte";
+  import HistoryPanel from "./HistoryPanel.svelte";
   import ProjectOutline from "./ProjectOutline.svelte";
   import ProjectSearch from "./ProjectSearch.svelte";
 
@@ -45,7 +48,8 @@
   let work: HTMLElement;
   let viewer = $state<PdfViewer>();
   let search = $state<ProjectSearch>();
-  let searchOpen = $state(false);
+  let sidebar = $state<"files" | "search" | "history" | "comments">("files");
+  let paletteOpen = $state(false);
   let jumpRequest = 0;
   let previousEdits = untrack(() => editor.contentChanges);
   let logChoice = $state<boolean | null>(null);
@@ -134,29 +138,107 @@
     }
   }
 
+  $effect(() => {
+    const cleanups = [
+      commands.register({
+        id: "palette.open",
+        titleKey: "palette.title",
+        defaultKeys: "Mod+Shift+P",
+        run: () => {
+          paletteOpen = true;
+        },
+      }),
+      commands.register({
+        id: "compile.saveAndRun",
+        titleKey: "palette.saveAndCompile",
+        defaultKeys: "Mod+S",
+        run: () => recompile(),
+      }),
+      commands.register({
+        id: "compile.run",
+        titleKey: "compile.run",
+        defaultKeys: "Mod+Enter",
+        run: () => recompile(),
+      }),
+      commands.register({
+        id: "compile.stop",
+        titleKey: "compile.stop",
+        defaultKeys: null,
+        when: () => running,
+        run: () => stopCompile(),
+      }),
+      commands.register({
+        id: "compile.logs",
+        titleKey: "compile.logs",
+        defaultKeys: "Mod+Shift+L",
+        run: () => {
+          logChoice = !logsOpen;
+        },
+      }),
+      commands.register({
+        id: "sync.toPdf",
+        titleKey: "sync.toPdf",
+        defaultKeys: "Mod+Alt+J",
+        when: () => Boolean(pdf.current && editor.active),
+        run: () => goToPdf(),
+      }),
+      commands.register({
+        id: "sync.toSource",
+        titleKey: "sync.toSource",
+        defaultKeys: null,
+        when: () => Boolean(pdf.current),
+        run: () => {
+          viewer?.sourceAtCenter();
+        },
+      }),
+      commands.register({
+        id: "sidebar.files",
+        titleKey: "tree.title",
+        defaultKeys: "Mod+Shift+E",
+        run: () => {
+          sidebar = "files";
+        },
+      }),
+      commands.register({
+        id: "sidebar.search",
+        titleKey: "projectSearch.title",
+        defaultKeys: "Mod+Shift+F",
+        run: () => {
+          sidebar = "search";
+          search?.focus();
+        },
+      }),
+      commands.register({
+        id: "sidebar.history",
+        titleKey: "history.title",
+        defaultKeys: "Mod+Shift+H",
+        run: () => {
+          sidebar = sidebar === "history" ? "files" : "history";
+        },
+      }),
+      commands.register({
+        id: "sidebar.comments",
+        titleKey: "comments.title",
+        defaultKeys: "Mod+Shift+M",
+        run: () => {
+          sidebar = sidebar === "comments" ? "files" : "comments";
+        },
+      }),
+      commands.register({
+        id: "project.home",
+        titleKey: "topbar.home",
+        defaultKeys: null,
+        run: () => closeProject(),
+      }),
+    ];
+    return () => {
+      for (const cleanup of cleanups) cleanup();
+    };
+  });
+
   function shortcuts(event: KeyboardEvent): void {
-    if (
-      (event.ctrlKey || event.metaKey) &&
-      event.shiftKey &&
-      !event.altKey &&
-      event.code === "KeyF"
-    ) {
-      event.preventDefault();
-      searchOpen = true;
-      search?.focus();
-      return;
-    }
-    if (
-      (event.ctrlKey || event.metaKey) &&
-      event.altKey &&
-      !event.shiftKey &&
-      event.code === "KeyJ"
-    ) {
-      event.preventDefault();
-      void goToPdf();
-    } else {
-      compileShortcut(event);
-    }
+    if (paletteOpen) return;
+    commands.handleKeydown(event);
   }
 </script>
 
@@ -202,26 +284,48 @@
       <IconButton
         icon="files"
         label={t("tree.title")}
-        active={!searchOpen}
-        onclick={() => (searchOpen = false)}
+        active={sidebar === "files"}
+        onclick={() => (sidebar = "files")}
       />
       <IconButton
         icon="search"
         label={t("projectSearch.title")}
-        active={searchOpen}
-        onclick={() => (searchOpen = !searchOpen)}
+        active={sidebar === "search"}
+        onclick={() => (sidebar = sidebar === "search" ? "files" : "search")}
+      />
+      <IconButton
+        icon="history"
+        label={t("history.title")}
+        active={sidebar === "history"}
+        onclick={() => (sidebar = sidebar === "history" ? "files" : "history")}
+      />
+      <IconButton
+        icon="comment"
+        label={t("comments.title")}
+        active={sidebar === "comments"}
+        onclick={() => (sidebar = sidebar === "comments" ? "files" : "comments")}
       />
     </nav>
     <aside>
-      <div class="sidebar" class:shown={!searchOpen}>
+      <div class="sidebar" class:shown={sidebar === "files"}>
         <FileTree />
         {#key projectId}
           <ProjectOutline outline={projectIndex(projectId)?.data?.outline} />
         {/key}
       </div>
-      <div class="sidebar" class:shown={searchOpen}>
+      <div class="sidebar" class:shown={sidebar === "search"}>
         {#key projectId}
-          <ProjectSearch project={projectId} visible={searchOpen} bind:this={search} />
+          <ProjectSearch project={projectId} visible={sidebar === "search"} bind:this={search} />
+        {/key}
+      </div>
+      <div class="sidebar" class:shown={sidebar === "history"}>
+        {#key projectId}
+          <HistoryPanel project={projectId} visible={sidebar === "history"} />
+        {/key}
+      </div>
+      <div class="sidebar" class:shown={sidebar === "comments"}>
+        {#key projectId}
+          <CommentsPanel project={projectId} visible={sidebar === "comments"} />
         {/key}
       </div>
     </aside>
@@ -273,6 +377,10 @@
     </div>
   </div>
 </div>
+
+{#if paletteOpen}
+  <CommandPalette onclose={() => (paletteOpen = false)} />
+{/if}
 
 <style>
   .screen {

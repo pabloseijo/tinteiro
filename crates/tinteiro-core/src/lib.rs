@@ -2,8 +2,10 @@
 //! depends on the user interface, so every module can be tested with plain data.
 
 pub mod bib;
+pub mod comments;
 pub mod diagnostics;
 pub mod folding;
+pub mod history;
 pub mod index;
 pub mod info;
 pub mod paths;

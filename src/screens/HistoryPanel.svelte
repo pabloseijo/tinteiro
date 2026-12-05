@@ -1,0 +1,369 @@
+<script lang="ts">
+  import { language, t } from "../i18n/index.svelte";
+  import type { FileDiff } from "../ipc/bindings/FileDiff";
+  import type { HistoryVersion } from "../ipc/bindings/HistoryVersion";
+  import {
+    historyCompare,
+    historyCompilePdf,
+    historyDiff,
+    historyList,
+    historyRestore,
+    historySnapshot,
+  } from "../ipc/history";
+  import ComparePdfDialog from "../pdf/ComparePdfDialog.svelte";
+  import { closeForFileOperation } from "../state/editor.svelte";
+  import { confirmAction, promptText, showError } from "../state/feedback.svelte";
+  import { reloadTree } from "../state/session.svelte";
+  import Button from "../ui/Button.svelte";
+  import IconButton from "../ui/IconButton.svelte";
+
+  let { project, visible }: { project: string; visible: boolean } = $props();
+
+  let versions = $state<HistoryVersion[]>([]);
+  let selectedId = $state<string | null>(null);
+  let compareTarget = $state<string>("parent");
+  let diffs = $state<FileDiff[]>([]);
+  let loading = $state(false);
+  let compilingPdf = $state(false);
+  let comparePdf = $state<{ label: string; bytes: ArrayBuffer } | null>(null);
+  let listToken = 0;
+  let diffToken = 0;
+
+  const isGit = $derived(versions[0]?.source === "git");
+
+  function formatDate(seconds: number): string {
+    return new Intl.DateTimeFormat(language.current, {
+      dateStyle: "short",
+      timeStyle: "short",
+    }).format(new Date(seconds * 1000));
+  }
+
+  async function refresh(): Promise<void> {
+    const mine = ++listToken;
+    loading = true;
+    try {
+      const list = await historyList(project);
+      if (mine !== listToken) return;
+      versions = list;
+      if (selectedId && !list.some((v) => v.id === selectedId)) {
+        selectedId = null;
+        diffs = [];
+      }
+      if (!selectedId && list[0]) void selectVersion(list[0].id);
+    } catch (error) {
+      if (mine === listToken) showError(error);
+    } finally {
+      if (mine === listToken) loading = false;
+    }
+  }
+
+  async function selectVersion(versionId: string): Promise<void> {
+    selectedId = versionId;
+    await loadDiff(versionId, compareTarget);
+  }
+
+  async function loadDiff(versionId: string, target: string): Promise<void> {
+    const mine = ++diffToken;
+    try {
+      const result =
+        target === "parent"
+          ? await historyDiff(project, versionId)
+          : await historyCompare(project, versionId, target === "working" ? null : target);
+      if (mine === diffToken) diffs = result;
+    } catch (error) {
+      if (mine === diffToken) showError(error);
+    }
+  }
+
+  async function openPdfCompare(): Promise<void> {
+    if (!selectedId || compilingPdf) return;
+    const version = versions.find((v) => v.id === selectedId);
+    compilingPdf = true;
+    try {
+      const bytes = await historyCompilePdf(project, selectedId);
+      comparePdf = { label: version?.summary ?? selectedId, bytes };
+    } catch (error) {
+      showError(error);
+    } finally {
+      compilingPdf = false;
+    }
+  }
+
+  async function takeSnapshot(): Promise<void> {
+    const label = await promptText(t("history.snapshot"), t("history.save"), "");
+    if (label === null) return;
+    try {
+      const created = await historySnapshot(project, label);
+      await refresh();
+      if (created) await selectVersion(created.id);
+    } catch (error) {
+      showError(error);
+    }
+  }
+
+  async function restore(diff: FileDiff): Promise<void> {
+    if (!selectedId) return;
+    const versionId = selectedId;
+    const confirmed = await confirmAction(
+      t("history.restoreTitle"),
+      t("history.restoreMessage", { path: diff.path }),
+      t("history.restore"),
+    );
+    if (!confirmed || !closeForFileOperation(diff.path)) return;
+    try {
+      await historyRestore(project, versionId, diff.path);
+      await reloadTree();
+      await refresh();
+    } catch (error) {
+      showError(error);
+    }
+  }
+
+  $effect(() => {
+    if (visible) void refresh();
+  });
+</script>
+
+<div class="head">
+  <span>{t("history.title")}</span>
+  <span class="tools">
+    {#if !isGit}
+      <IconButton icon="plus" label={t("history.snapshot")} onclick={takeSnapshot} />
+    {/if}
+    <IconButton icon="refresh" label={t("history.refresh")} onclick={refresh} />
+  </span>
+</div>
+
+<div class="content">
+  {#if loading && versions.length === 0}
+    <p class="empty">{t("history.loading")}</p>
+  {:else if versions.length === 0}
+    <p class="empty">{t("history.empty")}</p>
+  {:else}
+    <ul class="versions" role="listbox" aria-label={t("history.title")}>
+      {#each versions as version (version.id)}
+        <li>
+          <button
+            type="button"
+            class="version"
+            class:selected={selectedId === version.id}
+            onclick={() => selectVersion(version.id)}
+          >
+            <span class="summary">{version.summary}</span>
+            <span class="meta">{formatDate(version.timestamp)}</span>
+          </button>
+        </li>
+      {/each}
+    </ul>
+
+    {#if selectedId}
+      <div class="compare-bar">
+        <select
+          aria-label={t("history.compareWith")}
+          value={compareTarget}
+          onchange={(e) => {
+            compareTarget = e.currentTarget.value;
+            if (selectedId) void loadDiff(selectedId, compareTarget);
+          }}
+        >
+          <option value="parent">{t("history.compareParent")}</option>
+          <option value="working">{t("history.compareWorking")}</option>
+          {#each versions.filter((v) => v.id !== selectedId) as other (other.id)}
+            <option value={other.id}>{other.summary}</option>
+          {/each}
+        </select>
+        <Button disabled={compilingPdf} onclick={openPdfCompare}>
+          {t("history.comparePdf")}
+        </Button>
+      </div>
+      <div class="diffs">
+        {#each diffs as diff (diff.path)}
+          <div class="file">
+            <div class="file-head">
+              <span class="path" title={diff.path}>{diff.path}</span>
+              {#if !diff.removed}
+                <Button onclick={() => restore(diff)}>{t("history.restore")}</Button>
+              {/if}
+            </div>
+            {#if diff.lines.length > 0}
+              <pre class="lines">{#each diff.lines as line, i (i)}<span class="line {line.kind}"
+                    >{line.kind === "added" ? "+" : line.kind === "removed" ? "-" : " "} {line.text}
+</span>{/each}</pre>
+            {:else}
+              <p class="binary">{t("history.binaryOrEmpty")}</p>
+            {/if}
+          </div>
+        {:else}
+          <p class="empty">{t("history.noChanges")}</p>
+        {/each}
+      </div>
+    {/if}
+  {/if}
+</div>
+
+{#if comparePdf}
+  <ComparePdfDialog
+    versionLabel={comparePdf.label}
+    historicalBytes={comparePdf.bytes}
+    onclose={() => (comparePdf = null)}
+  />
+{/if}
+
+<style>
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 36px;
+    padding: 0 8px 0 12px;
+    color: var(--text-muted);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tools {
+    display: flex;
+    gap: 2px;
+  }
+
+  .content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .versions {
+    margin: 0;
+    padding: 4px 0;
+    list-style: none;
+    max-height: 40%;
+    overflow: auto;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .version {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    padding: 6px 12px;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .version:hover {
+    background: var(--accent-soft);
+  }
+
+  .version.selected {
+    background: var(--selection);
+  }
+
+  .summary {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .meta {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .compare-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .compare-bar select {
+    flex: 1;
+    min-width: 0;
+    height: 26px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--editor);
+    color: var(--text);
+    font: inherit;
+    font-size: 12px;
+  }
+
+  .diffs {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .file {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--editor);
+    overflow: hidden;
+  }
+
+  .file-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 4px 8px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .path {
+    font-size: 12px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .lines {
+    margin: 0;
+    padding: 6px 0;
+    overflow-x: auto;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .line {
+    display: block;
+    padding: 0 8px;
+    white-space: pre;
+  }
+
+  .line.added {
+    background: color-mix(in srgb, var(--success) 16%, transparent);
+  }
+
+  .line.removed {
+    background: color-mix(in srgb, var(--error) 16%, transparent);
+  }
+
+  .line.context {
+    color: var(--text-muted);
+  }
+
+  .empty,
+  .binary {
+    margin: 0;
+    padding: 12px;
+    color: var(--text-faint);
+    font-size: 12px;
+  }
+</style>

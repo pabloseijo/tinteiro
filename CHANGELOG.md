@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.3.0]
+
+Phase 3 adds project lifecycle, history, comments, templates, archive exchange, command palette, and project discovery — all working locally without an account or server.
+
+- Local project history using Git when available or content-addressed snapshots under `.tinteiro/history/`, with unified diffs and safe file restore (automatic `"Before restore"` snapshot).
+- Version comparison: compare any two revisions or the working copy in text diff, and compile an older revision into an isolated build directory for side-by-side PDF comparison.
+- Built-in MIT project templates (Blank, Article, Report, Beamer, CVPR-style) plus user templates under the configuration directory, with a **New project** dialog.
+- Export compiled PDFs, export project sources as `.zip` archives, and import `.zip` projects with Zip Slip protection and symlink rejection.
+- Anchored local project comments stored in `.tinteiro/comments.json` (never modifying `.tex` files) that re-anchor across line shifts and surrounding edits.
+- Command palette (`Ctrl/Cmd+Shift+P`) backed by a central command registry with configurable keyboard shortcuts, conflict detection, and reset-to-default.
+- **Find projects** scanner to discover existing LaTeX folders on disk (skipping hidden and dependency folders and directory symlinks) and add them in bulk.
+
+The Windows installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.2.0]
 
 Phase 2 focuses on daily writing with local parity for common LaTeX workflows. Windows x64 installers bundle Tectonic 0.17.0 and offline spell-checking dictionaries for English, Spanish and Galician.

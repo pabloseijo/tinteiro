@@ -1,10 +1,14 @@
+use std::path::Path;
+
 use tauri::State;
 use tinteiro_core::index::ProjectIndex;
 use tinteiro_core::paths::RelPath;
 
 use crate::error::AppResult;
 use crate::model::{ProjectSnapshot, ProjectSummary};
+use crate::services::archive;
 use crate::services::index::IndexDraft;
+use crate::services::templates::TemplateInfo;
 use crate::state::AppState;
 
 #[tauri::command]
@@ -47,4 +51,68 @@ pub async fn get_index(
     drafts: Vec<IndexDraft>,
 ) -> AppResult<ProjectIndex> {
     state.projects.get_index(&id, files, drafts)
+}
+
+#[tauri::command]
+pub async fn list_templates(state: State<'_, AppState>) -> AppResult<Vec<TemplateInfo>> {
+    Ok(state.templates.list())
+}
+
+#[tauri::command]
+pub async fn create_from_template(
+    state: State<'_, AppState>,
+    template_id: String,
+    destination: String,
+) -> AppResult<ProjectSnapshot> {
+    state
+        .templates
+        .populate(&template_id, Path::new(&destination))?;
+    state.projects.open(&destination)
+}
+
+#[tauri::command]
+pub async fn export_pdf(
+    state: State<'_, AppState>,
+    id: String,
+    compile: u32,
+    destination: String,
+) -> AppResult<()> {
+    let bytes = state.compile.read_pdf(&id, compile)?;
+    archive::export_bytes(Path::new(&destination), &bytes)
+}
+
+#[tauri::command]
+pub async fn export_zip(
+    state: State<'_, AppState>,
+    id: String,
+    destination: String,
+) -> AppResult<()> {
+    let root = state.projects.root(&id)?;
+    archive::export_zip(&root, Path::new(&destination))
+}
+
+#[tauri::command]
+pub async fn import_zip(
+    state: State<'_, AppState>,
+    zip_path: String,
+    destination: String,
+) -> AppResult<ProjectSnapshot> {
+    archive::import_zip(Path::new(&zip_path), Path::new(&destination))?;
+    state.projects.open(&destination)
+}
+
+#[tauri::command]
+pub async fn scan_for_projects(
+    state: State<'_, AppState>,
+    root: String,
+    max_depth: Option<usize>,
+) -> AppResult<Vec<ProjectSummary>> {
+    state
+        .projects
+        .scan_for_projects(Path::new(&root), max_depth.unwrap_or(4))
+}
+
+#[tauri::command]
+pub async fn add_projects(state: State<'_, AppState>, paths: Vec<String>) -> AppResult<()> {
+    state.projects.add_projects(&paths)
 }

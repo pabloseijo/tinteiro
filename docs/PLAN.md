@@ -302,18 +302,70 @@ Acceptance for the remaining milestones follows the normal project workflow. M15
 
 ## Phase 3: history and comfort → release 0.3.0
 
-Detailed by a planning session before it starts, like Phase 2.
+Phase 2 completed daily writing parity (SyncTeX, project index, outline, autocompletion, project search/replace, compile modes, offline spell check, word count, figure previews and writing tools). Phase 3 adds local version history, comparison, templates, zip/PDF export and Overleaf import, anchored local comments, a command palette with configurable shortcuts, and local project discovery. Everything remains local, atomic and minimal; any project-owned metadata lives exclusively under `<project>/.tinteiro/`.
 
-- [ ] **M18 · History**:
-  - In a git repository: commits with readable diffs, through the `git` CLI if present.
-  - Otherwise: automatic snapshots in `.tinteiro/history/`, with per-file diffs and restore. The current state is saved before any restore.
-- [ ] **M19 · Compare versions**: source diff between any two versions; PDFs side by side.
-- [ ] **M20 · Templates and new project**: blank, article, report, beamer and CVPR-style. Users can add their own template folders.
-- [ ] **M21 · Export and import**: download PDF, export a zip of the source, and import a zip exported from Overleaf (extract, detect the main file, compile).
-- [ ] **M22 · Comments**: local margin comments in `.tinteiro/comments.json`, anchored to text with resilience to edits, never written into `.tex` files.
-- [ ] **M23 · Command palette and configurable shortcuts**: `Ctrl/Cmd+Shift+P` over the command registry, and a shortcut editor with conflict detection.
-- [ ] **M24 · Find projects on this computer**: scan a chosen folder (bounded depth) for LaTeX projects and add them to the list.
-- [ ] **R0.3 · Release 0.3.0**
+### [x] M18 · History (`feature/history`)
+
+- Core (`tinteiro-core::history`): pure snapshot manifests (`RelPath` to SHA-256 content hash) and line-based diffs using the `similar` crate (Apache-2.0). Unit tests cover unchanged files, added/removed/modified files and multi-hunk diffs.
+- Service (`HistoryService`, IPC `history_list`, `history_diff`, `history_restore`):
+  - **Git mode:** when the project root is inside a git repository and `git` is available on `PATH` (invoked without a shell and with explicit arguments), list commits, read file diffs for a commit, and restore a file from a commit.
+  - **Snapshot mode:** otherwise, store automatic/manual snapshots under `<project>/.tinteiro/history/` (content-addressed blobs + versioned JSON manifest written atomically). Skip `.git`, `.tinteiro` and hidden files.
+  - **No data loss:** always save a pre-restore snapshot of the current state (and refuse if an affected open buffer has unsaved edits) before writing restored files atomically.
+- Frontend: History panel accessible from the left rail and top bar, listing versions with timestamp/summary, per-file diff view, and Restore with confirmation.
+- **Acceptance:** in a non-git temp copy, edit and snapshot twice, inspect the diff, restore the first version, and verify the pre-restore state is preserved as a new snapshot; in a git repo copy, list commits and view a commit diff.
+- _Done: implemented `tinteiro-core::history` (`similar`), `HistoryService` (git CLI and `.tinteiro/history/` content-addressed snapshots with pre-restore safety snapshot), `HistoryPanel.svelte` in the sidebar rail, and `en`/`es`/`gl` translations. Verified both snapshot and git flows with integration tests (`history_service.rs`) and `npm run check:all`._
+
+### [x] M19 · Compare versions (`feature/compare-versions`)
+
+- Source diff between any two selected versions (two snapshots, two commits, or a historical version vs the working tree), reusing `tinteiro-core::history`.
+- Side-by-side PDF comparison: extract/checkout the selected historical version into an isolated temporary directory under `<cache>/tinteiro/builds/`, compile it with the project's engine without touching the working tree, and display both PDFs side by side with page/zoom controls.
+- **Acceptance:** compare two versions of a multi-file project (source diff and side-by-side PDFs) and confirm the project folder stays clean and unmodified.
+- _Done: added `history_compare` (snapshot and git modes, two versions or vs working tree) and `history_compile_pdf` (isolated temp build dir under `<cache>/builds/`), plus the compare selector and `ComparePdfDialog.svelte` side-by-side viewer in `HistoryPanel.svelte`. Verified with `history_service` integration tests and `npm run check:all`._
+
+### [x] M20 · Templates and new project (`feature/templates`)
+
+- Built-in minimal original templates (`blank`, `article`, `report`, `beamer`, `cvpr`-style), all MIT-clean and verified to compile with bundled Tectonic.
+- User template folders under `<config>/tinteiro/templates/` listed alongside built-in templates.
+- IPC `create_from_template(template_id, destination_dir)`: creates into a new or empty folder only (refusing non-empty destinations to prevent overwrites), adds the project to `projects.json` and returns `ProjectSnapshot`.
+- Frontend: **New project** flow in the project list screen (blank or from template).
+- **Acceptance:** create a project from each built-in template and from a custom user template folder in a temp directory, open it, and compile it cleanly with Tectonic.
+- _Done: added `TemplateService` with 5 built-in templates (`blank`, `article`, `report`, `beamer`, `cvpr`) and user template discovery under `<config>/templates/`, non-empty destination guard, `list_templates`/`create_from_template` IPC, and the New project dialog in `ProjectList.svelte`. Verified with `templates.rs` integration tests and `npm run check:all`._
+
+### [x] M21 · Export and import (`feature/export-import`)
+
+- **Download PDF:** save a copy of the last compiled PDF to a user-chosen path via Tauri save dialog (`dialog:allow-save`), using atomic writes.
+- **Export source zip (`export_zip`):** archive project files (skipping `.git`, `.tinteiro`, hidden files, and symlinks resolving outside the project) using the `zip` crate (MIT).
+- **Import zip (`import_zip`):** extract an Overleaf or standard `.zip` safely into a chosen empty folder — validate every entry through `RelPath::new` (rejecting absolute paths, `..`, Windows device names and symlinks, with a bounded uncompressed size limit), detect the main file, and open the project.
+- **Acceptance:** export a project to `.zip`, import it into a new folder (including spaces and accents), verify main-file detection and Tectonic compilation; unit tests reject malicious zip entries (`../escape.tex`, absolute paths).
+- _Done: added `archive` service (`export_bytes`, `export_zip`, `import_zip` with `RelPath` Zip Slip protection, symlink rejection, 200 MiB cap, and non-empty destination guard), `dialog:allow-save` capability, `export_pdf`/`export_zip`/`import_zip` IPC, AppMenu download/export items, and ProjectList Import .zip action. Verified with `archive.rs` integration tests and `npm run check:all`._
+
+### [x] M22 · Comments (`feature/comments`)
+
+- Store local comments in `<project>/.tinteiro/comments.json` (versioned JSON, atomic writes), never modifying `.tex` files.
+- Pure core anchoring (`tinteiro-core::comments`): each comment stores `{ rel, line, quote, context_before, context_after }` and re-anchors across line shifts and surrounding edits, marking comments as detached if the quoted text disappears.
+- Frontend: Comments panel in the left rail, subtle gutter marker on commented lines, add/resolve/delete actions, and click-to-jump.
+- **Acceptance:** add a comment on line 10, insert 5 lines above it, save and reopen; the comment tracks the moved line and the `.tex` file contains no comment metadata.
+- _Done: implemented `tinteiro-core::comments` anchoring, `CommentService` (`.tinteiro/comments.json`, atomic writes, never modifies `.tex`), `CommentsPanel.svelte` in the rail with add/resolve/delete and click-to-jump, and `en`/`es`/`gl` translations. Verified with unit and integration tests (`comments.rs`) and `npm run check:all`._
+
+### [x] M23 · Command palette and configurable shortcuts (`feature/command-palette`)
+
+- Central frontend command registry (`src/commands/registry.ts`) with `{ id, titleKey, run, defaultKeys, when }` driving shortcuts, menus and the command palette (`Ctrl/Cmd+Shift+P`).
+- Persist shortcut overrides with conflict detection and reset-to-default.
+- **Acceptance:** open the palette with `Ctrl/Cmd+Shift+P`, filter and execute at least two commands; rebind a shortcut, verify conflict detection on collision, and confirm the new shortcut triggers the command.
+- _Done: implemented `CommandRegistry` (`src/commands/registry.ts`) with normalization, cross-platform formatting, `localStorage` override persistence, conflict detection, and reset; built `CommandPalette.svelte` (`Ctrl/Cmd+Shift+P`, search/filter, keyboard navigation, shortcut rebinding & reset) wired into `EditorScreen.svelte` and `AppMenu.svelte`, with `en`/`es`/`gl` translations. Verified with `registry.test.ts` and `npm run check:all`._
+
+### [x] M24 · Find projects on this computer (`feature/find-projects`)
+
+- IPC `scan_for_projects(root, max_depth)`: walk `root` up to `max_depth` (skipping `.git`, `node_modules`, `target`, hidden folders and directory symlinks to avoid cycles), detect folders with a root `.tex` file (`\documentclass`), and return `ProjectSummary[]`.
+- Frontend: **Find projects** action in the project list screen with folder picker, selectable list of newly discovered projects, and bulk add.
+- **Acceptance:** scan a temp tree with two LaTeX projects (one under a Unicode path), one non-LaTeX folder and one hidden folder; only the two LaTeX projects are returned and added.
+- _Done: implemented `ProjectService::scan_for_projects` (bounded depth, skips hidden/build/dependency folders and directory symlinks via `file_type()`, detects root `\documentclass` `.tex` files) and `add_projects`, exposed via `scan_for_projects`/`add_projects` IPC commands, added the Find projects folder picker and bulk-add dialog in `ProjectList.svelte` with `en`/`es`/`gl` translations. Verified with `scan_projects.rs` integration test and `npm run check:all`._
+
+### [ ] R0.3 · Release 0.3.0 (`release/0.3.0`)
+
+- Version bump in `Cargo.toml`, `package.json`, `tauri.conf.json` and lockfiles; update `CHANGELOG.md` and the documentation portal (`en`, `es`, `gl`) for Phase 3 features.
+- Pass `npm run check:all`, build Windows NSIS/MSI bundles (`npm run bundle`), and run the installed-app CDP smoke test covering Phase 3 features.
+- Open PR `release/0.3.0` → `main`, merge after CI green, tag `v0.3.0`, verify GitHub Release publication, and sync `main` back into `develop`.
 
 ## Phase 4: local workspace and reference library → release 0.4.0
 
