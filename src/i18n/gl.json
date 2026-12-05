@@ -405,5 +405,11 @@
   "symbolPicker.operators": "Operadores",
   "symbolPicker.relations": "Relacións",
   "symbolPicker.arrows": "Frechas",
-  "symbolPicker.logic": "Lóxica e conxuntos"
+  "symbolPicker.logic": "Lóxica e conxuntos",
+  "prefs.updates": "Actualizacións",
+  "prefs.checkUpdates": "Buscar actualizacións",
+  "prefs.checkingUpdates": "Comprobando…",
+  "prefs.upToDate": "Ao día (v{version})",
+  "prefs.updateAvailable": "v{version} dispoñible",
+  "prefs.downloadUpdate": "Descargar"
 }

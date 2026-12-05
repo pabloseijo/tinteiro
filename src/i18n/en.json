@@ -405,5 +405,11 @@
   "symbolPicker.operators": "Operators",
   "symbolPicker.relations": "Relations",
   "symbolPicker.arrows": "Arrows",
-  "symbolPicker.logic": "Logic & sets"
+  "symbolPicker.logic": "Logic & sets",
+  "prefs.updates": "Updates",
+  "prefs.checkUpdates": "Check for updates",
+  "prefs.checkingUpdates": "Checking…",
+  "prefs.upToDate": "Up to date (v{version})",
+  "prefs.updateAvailable": "v{version} available",
+  "prefs.downloadUpdate": "Download"
 }
