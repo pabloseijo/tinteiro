@@ -153,6 +153,15 @@
     "body": "Tinteiro muestra el Esquema del documento bajo el árbol de archivos. Selecciona un título para abrir su archivo en la línea correspondiente. El esquema parte del archivo principal, sigue las rutas literales de \\input y \\include en el orden en que aparecen y se actualiza al editar, incluso antes de guardar. Las inclusiones que se calculan mediante macros de LaTeX se resuelven durante la compilación y quedan fuera del esquema. Si un archivo se incluye varias veces, el esquema lo muestra en la primera aparición."
   },
   {
+    "id": "releases#061",
+    "slug": "releases",
+    "anchor": "061",
+    "pageTitle": "Notas de versión",
+    "heading": "0.6.1",
+    "excerpt": "Esta versión añade una barra de formato rápido estilo Overleaf y atajos de teclado (Ctrl/Cmd+B, Ctrl/Cmd+I, Ctrl/Cmd+E, Ctrl/Cmd+/) en el editor LaTeX, un constructor visual de tablas con alineación por columna, soporte booktabs y vista previa en directo, y…",
+    "body": "Esta versión añade una barra de formato rápido estilo Overleaf y atajos de teclado (Ctrl/Cmd+B, Ctrl/Cmd+I, Ctrl/Cmd+E, Ctrl/Cmd+/) en el editor LaTeX, un constructor visual de tablas con alineación por columna, soporte booktabs y vista previa en directo, y búsqueda de texto dentro del visor PDF con contador de coincidencias y navegación entre páginas. Consulta Tinteiro 0.6.1 en GitHub para obtener los instaladores, sus sumas de verificación y las notas de versión."
+  },
+  {
     "id": "releases#060",
     "slug": "releases",
     "anchor": "060",

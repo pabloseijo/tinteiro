@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.6.1]
+
+This release adds Overleaf-style daily writing tools to the editor and PDF preview across Windows, macOS, and Linux.
+
+- **Editor formatting toolbar & keyboard shortcuts:** Compact LaTeX formatting toolbar in the editor with Bold (`Ctrl/Cmd+B`), Italic (`Ctrl/Cmd+I`), Monospace (`Ctrl/Cmd+E`), Section/Subsection headings, inline and display math, bulleted/numbered lists, citation/reference insertion, and multi-line `%` comment toggle (`Ctrl/Cmd+/`), with automatic wrap/unwrap toggling.
+- **Interactive visual LaTeX table builder:** Visual grid editor accessible from **Insert → Table** and the toolbar (`⊞`) with row/column steppers, per-column `l`/`c`/`r` alignment toggles, bold header row, `booktabs` mode (auto-adding `\usepackage{booktabs}`), caption/label fields, and live LaTeX preview.
+- **PDF viewer text search:** Toggleable search bar in the PDF preview with per-compilation cached `pdf.js` text extraction, match counter, and `Enter` / `Shift+Enter` / `‹` / `›` navigation across pages.
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.6.0]
 
 This release upgrades the pure-Rust FastTeX engine, registers native `tinteiro://` OS deep links, adds visual page previews to the templates gallery, and ships official installers for Windows, macOS, and Linux.
