@@ -285,7 +285,12 @@
       {collab.status ? t("share.shared") : t("share.button")}
     </Button>
     <CompileSettings />
-    {#if finished}
+    {#if running}
+      <span class="compiling" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>{t("compile.running")}</span>
+      </span>
+    {:else if finished}
       <span class="result {build.state}">{t(`compile.${finished}`)} {seconds}</span>
     {/if}
     <button
@@ -407,6 +412,12 @@
           class:covered={logsOpen && !pdf.current}
           inert={logsOpen && !pdf.current}
         >
+          {#if running}
+            <div class="pdf-compiling" role="status">
+              <span class="spinner" aria-hidden="true"></span>
+              <span>{t("compile.running")}</span>
+            </div>
+          {/if}
           {#if pdf.current}<PdfViewer bind:this={viewer} onsource={goToSource} />{:else}<p>
               {t("pdf.empty")}
             </p>{/if}
@@ -485,6 +496,55 @@
     height: 8px;
     border-radius: 50%;
     flex-shrink: 0;
+  }
+
+  .compiling {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-inline: 4px;
+  }
+
+  .pdf-compiling {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 12px;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+    pointer-events: none;
+  }
+
+  .spinner {
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--border-strong);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: tinteiro-spin 0.75s linear infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes tinteiro-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spinner {
+      animation: none;
+    }
   }
 
   .body,

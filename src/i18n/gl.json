@@ -158,6 +158,7 @@
   "compile.checked": "Borrador comprobado",
   "compile.latexmkMissing": "Non se atopou latexmk. Instala unha distribución de TeX con latexmk e engádea ao PATH.",
   "compile.stop": "Deter",
+  "compile.running": "Compilando…",
   "compile.succeeded": "Compilado",
   "compile.failed": "Con erros",
   "compile.unsaved": "Algúns ficheiros non se puideron gardar, así que non se compilou. Resólveo e téntao de novo.",
