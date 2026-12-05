@@ -44,6 +44,7 @@
   import { openProject } from "../state/session.svelte";
   import AppMenu from "../ui/AppMenu.svelte";
   import Badge from "../ui/Badge.svelte";
+  import BrandMark from "../ui/BrandMark.svelte";
   import Button from "../ui/Button.svelte";
   import CloudVaultDialog from "../ui/CloudVaultDialog.svelte";
   import Dialog from "../ui/Dialog.svelte";
@@ -450,6 +451,10 @@
 <div class="screen">
   <header>
     <AppMenu />
+    <div class="brand">
+      <BrandMark size={20} />
+      <span class="brand-name">Tinteiro</span>
+    </div>
   </header>
   <div class="body">
     <nav>
@@ -885,9 +890,24 @@
   header {
     display: flex;
     align-items: center;
-    padding: 0 8px;
+    gap: 8px;
+    padding: 0 10px;
     background: var(--bg);
     border-bottom: 1px solid var(--border);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    user-select: none;
+  }
+
+  .brand-name {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
   }
 
   .body {
