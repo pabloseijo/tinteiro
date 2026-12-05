@@ -17,8 +17,9 @@ pub async fn comments_add(
     rel: RelPath,
     line: u32,
     body: String,
+    author: Option<String>,
 ) -> AppResult<Comment> {
-    state.comments.add(&id, &rel, line, &body)
+    state.comments.add(&id, &rel, line, &body, author)
 }
 
 #[tauri::command]

@@ -2,6 +2,12 @@
 title: "Notas de versión"
 ---
 
+## 0.5.0
+
+Esta versión incorpora colaboración cifrada de extremo a extremo que funciona incluso cuando los coautores están desconectados, nombres guardados por proyecto sin cuenta ni correo, un modo visual sin pérdida de código y preguntas sin conexión sobre las guías. **Compartir** crea una sala CRDT cifrada (`yrs` + `XChaCha20-Poly1305`) en un servidor `tinteiro-sync` para que los coautores puedan abrir, editar, comentar y sincronizar en cualquier momento, viendo cursores en vivo cuando coinciden conectados. Al entrar en un proyecto compartido solo se pide un nombre visible guardado localmente para ese proyecto, y los ficheros institucionales `policy.json` permiten preconfigurar aulas y laboratorios. El selector **Código / Visual** renderiza títulos, formato, figuras y matemáticas con `KaTeX` sin modificar ningún byte del `.tex` y revela el código al situar el cursor. **Preguntar a las guías** consulta la documentación incluida sin conexión en inglés, español y gallego citando secciones exactas.
+
+Consulta [Tinteiro 0.5.0 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.5.0) para obtener los instaladores, sus sumas de verificación y las notas de versión.
+
 ## 0.4.0
 
 Esta versión convierte la lista de proyectos en un espacio de trabajo local completo y añade una biblioteca de referencias compartida. Permite archivar proyectos, organizarlos con etiquetas, ordenar por último cambio o título, seleccionar varios proyectos para acciones en bloque (archivar, etiquetar o exportar en `.zip`), duplicar proyectos y distinguir copias importadas. La **Papelera** separa Proyectos y Referencias con contadores, restaura registros, confirma el borrado definitivo distinguiendo quitar de la lista frente a borrar la carpeta externa en disco, y ofrece una política configurable de retención de 30 días. La **Biblioteca de referencias** importa y exporta BibTeX, desambigua claves duplicadas, se actualiza desde una exportación `.bib` de Zotero e inserta `\cite{}` directamente en el editor manteniendo independientes las bibliografías de cada proyecto. El diálogo unificado de **Preferencias** reúne tema, idioma, autoguardado, motor LaTeX por defecto, retención de papelera y enlaces al portal, y **Nuevo proyecto** amplía el catálogo a siete plantillas MIT con vista previa e importación de carpetas locales.

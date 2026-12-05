@@ -172,3 +172,11 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
+
+## Phase 5 collaboration and visual editing libraries
+
+- **Yrs (`yrs`)**: Rust port of the Yjs CRDT library (<https://github.com/y-crdt/y-crdt>), MIT licence.
+- **Axum (`axum`)**: Web framework for the optional `tinteiro-sync` relay (<https://github.com/tokio-rs/axum>), MIT licence.
+- **ChaCha20-Poly1305 (`chacha20poly1305`)**: Pure Rust AEAD cipher from the RustCrypto project (<https://github.com/RustCrypto/AEADs>), dual-licensed MIT / Apache-2.0.
+- **tokio-tungstenite**: Asynchronous WebSocket client (<https://github.com/snapview/tokio-tungstenite>), MIT licence.
+- **KaTeX (`katex`)**: Fast math typesetting for Visual Mode previews (<https://katex.org/>), MIT licence.

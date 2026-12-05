@@ -7,16 +7,19 @@
   import { t, type Key } from "../i18n/index.svelte";
   import { spellCheck } from "../ipc/editor";
   import { build } from "../state/compile.svelte";
+  import { isCollabReadOnly, publishCursor, remotePeers } from "../state/collab.svelte";
   import type { Buffer } from "../state/editor.svelte";
   import { showError } from "../state/feedback.svelte";
   import { spell } from "../state/spelling.svelte";
+  import { setRemotePeers } from "./collabCursors";
   import { insertSnippet } from "./insert";
   import { setMisspellings } from "./spelling";
-  import { editing, editingExtensions, phrases, setFoldLines } from "./setup";
+  import { editing, editingExtensions, phrases, setFoldLines, visual } from "./setup";
+  import { visualModeExtension } from "./visualMode";
 
   import { markersFor, setCompileMarkers } from "./compileGutter";
 
-  let { buffer }: { buffer: Buffer } = $props();
+  let { buffer, visualMode = false }: { buffer: Buffer; visualMode?: boolean } = $props();
   let host: HTMLDivElement;
   let view = $state.raw<EditorView>();
 
@@ -55,6 +58,10 @@
       dispatchTransactions(transactions, target) {
         target.update(transactions);
         mounted.update(target.state);
+        if (transactions.some((tr) => tr.selection || tr.docChanged)) {
+          const sel = target.state.selection.main;
+          publishCursor(mounted.path, sel.head, sel.anchor);
+        }
       },
     });
     view = current;
@@ -93,9 +100,24 @@
   });
 
   $effect(() => {
+    const enabled = visualMode && /\.(tex|ltx)$/i.test(buffer.path);
     view?.dispatch({
-      effects: editing.reconfigure(editingExtensions(buffer.readOnly || buffer.locked)),
+      effects: visual.reconfigure(enabled ? visualModeExtension() : []),
     });
+  });
+
+  $effect(() => {
+    view?.dispatch({
+      effects: editing.reconfigure(
+        editingExtensions(buffer.readOnly || buffer.locked || isCollabReadOnly()),
+      ),
+    });
+  });
+
+  $effect(() => {
+    const target = view;
+    const peersForFile = [...remotePeers.values()].filter((p) => p.file === buffer.path);
+    if (target) untrack(() => target.dispatch({ effects: setRemotePeers.of(peersForFile) }));
   });
 
   $effect(() => {
@@ -228,6 +250,26 @@
 
   :global(.cm-compile-gutter .compile-marker.warning) {
     color: var(--warning);
+  }
+
+  :global(.cm-collab-caret) {
+    position: relative;
+    border-left: 2px solid var(--accent);
+    margin-left: -1px;
+    pointer-events: none;
+  }
+
+  :global(.cm-collab-label) {
+    position: absolute;
+    top: -1.35em;
+    left: -1px;
+    padding: 0 4px;
+    border-radius: 3px;
+    color: #fff;
+    font-family: var(--font);
+    font-size: 10px;
+    line-height: 1.4;
+    white-space: nowrap;
   }
 
   .host {

@@ -44,7 +44,14 @@ impl CommentService {
         Ok(stored.comments)
     }
 
-    pub fn add(&self, project: &str, rel: &RelPath, line: u32, body: &str) -> AppResult<Comment> {
+    pub fn add(
+        &self,
+        project: &str,
+        rel: &RelPath,
+        line: u32,
+        body: &str,
+        author: Option<String>,
+    ) -> AppResult<Comment> {
         let trimmed = body.trim();
         if trimmed.is_empty() {
             return Err(AppError::new(
@@ -60,14 +67,19 @@ impl CommentService {
 
         let mut stored = read_comments(&session.root)?;
         let now = now_seconds();
+        let nonce = &tinteiro_core::collab::random_token()[..8];
         let comment = Comment {
-            id: format!("c-{now}-{}", stored.comments.len() + 1),
+            id: format!("c-{now}-{nonce}-{}", stored.comments.len() + 1),
             rel: rel.clone(),
             line,
             quote,
             context_before,
             context_after,
             body: trimmed.to_owned(),
+            author: author.and_then(|a| {
+                let t = a.trim();
+                (!t.is_empty()).then(|| t.to_owned())
+            }),
             resolved: false,
             detached: false,
             created_at: now,

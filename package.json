@@ -1,7 +1,7 @@
 {
   "name": "tinteiro",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.5.0",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -14,9 +14,11 @@
     "typecheck": "svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
     "check:contrast": "node scripts/check-contrast.mjs",
+    "docs:index": "node scripts/build-docs-index.mjs",
+    "check:docs-index": "node scripts/build-docs-index.mjs --check",
     "check:bindings": "node scripts/check-bindings.mjs",
     "check:rust": "cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
-    "check:all": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run check:contrast && npm run build && npm run check:rust && npm run check:bindings",
+    "check:all": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run check:contrast && npm run check:docs-index && npm run build && npm run check:rust && npm run check:bindings",
     "bundle": "node scripts/fetch-tectonic.mjs && node scripts/fetch-dictionaries.mjs && tauri build --config src-tauri/tauri.bundled.conf.json"
   },
   "dependencies": {
@@ -32,12 +34,14 @@
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-dialog": "^2.9.0",
     "@tauri-apps/plugin-opener": "^2.7.3",
+    "katex": "^0.19.1",
     "pdfjs-dist": "5.7.284"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.2",
     "@tauri-apps/cli": "^2.13.0",
+    "@types/katex": "^0.16.8",
     "eslint": "^10.16.0",
     "eslint-plugin-svelte": "^3.24.1",
     "globals": "^17.15.0",

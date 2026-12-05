@@ -7,9 +7,11 @@ use crate::services::comments::CommentService;
 use crate::services::compile::{CompileService, CompileSink};
 use crate::services::files::FileService;
 use crate::services::history::HistoryService;
+use crate::services::identity::{IdentityService, InstitutionPolicy, load_institution_policy};
 use crate::services::journal::JournalService;
 use crate::services::library::LibraryService;
 use crate::services::projects::{EventSink, ProjectService};
+use crate::services::share::{CollabSink, ShareService};
 use crate::services::spelling::SpellService;
 use crate::services::store::ProjectStore;
 use crate::services::templates::TemplateService;
@@ -31,21 +33,44 @@ pub struct AppState {
     pub journal: Arc<JournalService>,
     pub compile: Arc<CompileService>,
     pub spell: SpellService,
-    pub history: HistoryService,
+    pub history: Arc<HistoryService>,
     pub templates: TemplateService,
     pub comments: CommentService,
     pub trash: TrashService,
     pub library: LibraryService,
+    pub share: ShareService,
+    pub identities: IdentityService,
+    pub policy: Option<InstitutionPolicy>,
 }
 
 impl AppState {
     pub fn new(dirs: &AppDirs, sink: EventSink, compile_sink: CompileSink) -> Self {
+        Self::with_collab_sink(dirs, sink, compile_sink, Arc::new(|_| {}))
+    }
+
+    pub fn with_collab_sink(
+        dirs: &AppDirs,
+        sink: EventSink,
+        compile_sink: CompileSink,
+        collab_sink: CollabSink,
+    ) -> Self {
         let sessions = Arc::new(Sessions::default());
         let store = Arc::new(ProjectStore::load(dirs.config.join("projects.json")));
         let journal = Arc::new(JournalService::new(
             sessions.clone(),
             dirs.data.join("journal"),
         ));
+        let history = Arc::new(HistoryService::new(
+            sessions.clone(),
+            dirs.cache.join("builds"),
+        ));
+        let share = ShareService::new(sessions.clone(), history.clone(), sink.clone(), collab_sink);
+        let policy = load_institution_policy(None);
+        let extra_template_dirs = policy
+            .as_ref()
+            .map(|p| p.extra_template_dirs.iter().map(PathBuf::from).collect())
+            .unwrap_or_default();
+        let identities = IdentityService::load(dirs.config.join("project-identities.json"));
         Self {
             compile: CompileService::new(
                 sessions.clone(),
@@ -59,11 +84,17 @@ impl AppState {
                 dirs.dictionaries.clone(),
                 sessions.clone(),
             ),
-            history: HistoryService::new(sessions.clone(), dirs.cache.join("builds")),
-            templates: TemplateService::new(dirs.config.join("templates")),
+            history,
+            templates: TemplateService::with_extra_dirs(
+                dirs.config.join("templates"),
+                extra_template_dirs,
+            ),
             comments: CommentService::new(sessions.clone()),
             trash: TrashService::load(dirs.config.join("trash.json")),
             library: LibraryService::load(dirs.config.join("library.json"), sessions.clone()),
+            share,
+            identities,
+            policy,
             files: FileService::new(sessions, store, journal.clone()),
             journal,
         }

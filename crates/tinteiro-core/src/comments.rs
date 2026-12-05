@@ -18,6 +18,8 @@ pub struct Comment {
     pub context_before: String,
     pub context_after: String,
     pub body: String,
+    #[serde(default)]
+    pub author: Option<String>,
     pub resolved: bool,
     pub detached: bool,
     /// Seconds since the Unix epoch.
@@ -136,6 +138,7 @@ mod tests {
                 context_before: before,
                 context_after: after,
                 body: "Check this second occurrence".into(),
+                author: None,
                 resolved: false,
                 detached: false,
                 created_at: 0,
@@ -148,6 +151,7 @@ mod tests {
                 context_before: "intro".into(),
                 context_after: "common line".into(),
                 body: "Will be deleted".into(),
+                author: None,
                 resolved: false,
                 detached: false,
                 created_at: 0,

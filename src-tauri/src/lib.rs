@@ -15,6 +15,7 @@ use std::sync::Arc;
 use tauri::{Emitter, Manager};
 
 use crate::model::CompileEvent;
+use crate::services::share::CollabEvent;
 use crate::state::{AppDirs, AppState};
 
 pub fn run() {
@@ -42,7 +43,25 @@ pub fn run() {
                     CompileEvent::Log(payload) => window.emit("compile:log", payload),
                 };
             });
-            app.manage(AppState::new(&dirs, sink, compile_sink));
+            let window = app.handle().clone();
+            let collab_sink = Arc::new(move |event| {
+                let _ = match event {
+                    CollabEvent::Awareness { project, peer } => window.emit(
+                        "collab:awareness",
+                        serde_json::json!({ "project": project, "peer": peer }),
+                    ),
+                    CollabEvent::RemoteUpdate { project } => window.emit(
+                        "collab:remote_update",
+                        serde_json::json!({ "project": project }),
+                    ),
+                };
+            });
+            app.manage(AppState::with_collab_sink(
+                &dirs,
+                sink,
+                compile_sink,
+                collab_sink,
+            ));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -117,6 +136,16 @@ pub fn run() {
             commands::library::library_set_zotero_path,
             commands::library::library_refresh_zotero,
             commands::library::library_ensure_project_entry,
+            commands::share::share_status,
+            commands::share::share_create,
+            commands::share::share_join,
+            commands::share::share_sync,
+            commands::share::share_leave,
+            commands::share::share_awareness,
+            commands::identity::project_identity_get,
+            commands::identity::project_identity_set,
+            commands::identity::project_identity_clear,
+            commands::identity::policy_get,
         ])
         .run(tauri::generate_context!())
         .expect("failed to start Tinteiro");

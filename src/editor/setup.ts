@@ -25,6 +25,7 @@ import {
 } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
 
+import { collabCursorsExtension } from "./collabCursors";
 import { compileGutter } from "./compileGutter";
 
 type FoldLines = [number, number][];
@@ -134,6 +135,7 @@ const latex = [
 
 export const phrases = new Compartment();
 export const editing = new Compartment();
+export const visual = new Compartment();
 
 export function editingExtensions(readOnly: boolean) {
   return [EditorState.readOnly.of(readOnly), EditorView.editable.of(!readOnly)];
@@ -192,6 +194,7 @@ export function createEditorState(
       theme,
       history(),
       compileGutter,
+      collabCursorsExtension(),
       lineNumbers(),
       highlightActiveLineGutter(),
       drawSelection(),
@@ -199,6 +202,7 @@ export function createEditorState(
       search({ top: true }),
       phrases.of([]),
       editing.of(editingExtensions(readOnly)),
+      visual.of([]),
 
       braceConfig,
       closeBrackets(),

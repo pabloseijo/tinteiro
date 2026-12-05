@@ -1,6 +1,6 @@
 import type { ProjectSummary } from "../ipc/bindings/ProjectSummary";
 
-export type Filter = "all" | "recent" | "pinned" | "archived" | "library" | "trash";
+export type Filter = "all" | "recent" | "pinned" | "shared" | "archived" | "library" | "trash";
 export type SortBy = "modified" | "title";
 
 const RECENT_COUNT = 10;
@@ -47,6 +47,9 @@ export function filterAndSortProjects(
 
   if (options.filter === "pinned") {
     shown = shown.filter((project) => project.pinned);
+  }
+  if (options.filter === "shared") {
+    shown = shown.filter((project) => project.origin === "shared");
   }
   if (options.tag) {
     const wanted = options.tag.toLowerCase();

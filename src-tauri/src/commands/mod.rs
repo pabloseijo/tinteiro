@@ -7,6 +7,8 @@ pub mod compile;
 pub mod editor;
 pub mod files;
 pub mod history;
+pub mod identity;
 pub mod journal;
 pub mod library;
 pub mod projects;
+pub mod share;

@@ -17,6 +17,7 @@
 
   const active = $derived(editor.active === null ? undefined : buffers.get(editor.active));
   let surface = $state<EditorSurface>();
+  let visualMode = $state(false);
   let menu = $state<{ items: MenuItem[]; x: number; y: number } | null>(null);
 
   export function insertText(text: string): void {
@@ -112,6 +113,26 @@
       </div>
       {#if active}
         <div class="actions">
+          {#if /\.(tex|ltx)$/i.test(active.path)}
+            <div class="mode-toggle" role="group" aria-label={t("editor.mode")}>
+              <button
+                type="button"
+                class:selected={!visualMode}
+                aria-pressed={!visualMode}
+                onclick={() => (visualMode = false)}
+              >
+                {t("editor.source")}
+              </button>
+              <button
+                type="button"
+                class:selected={visualMode}
+                aria-pressed={visualMode}
+                onclick={() => (visualMode = true)}
+              >
+                {t("editor.visual")}
+              </button>
+            </div>
+          {/if}
           <SpellSettings />
           {#if /\.(tex|ltx)$/i.test(active.path) && !active.readOnly}
             <IconButton
@@ -145,7 +166,7 @@
     {/if}
     <div class="document">
       {#key active}
-        <EditorSurface buffer={active} bind:this={surface} />
+        <EditorSurface buffer={active} {visualMode} bind:this={surface} />
       {/key}
     </div>
   {:else}
@@ -227,7 +248,32 @@
   }
 
   .actions {
+    gap: 4px;
     padding: 0 3px;
+  }
+
+  .mode-toggle {
+    display: inline-flex;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .mode-toggle button {
+    height: 24px;
+    padding: 0 8px;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .mode-toggle button.selected {
+    background: var(--accent-soft);
+    color: var(--text);
+    font-weight: 600;
   }
 
   .banner {

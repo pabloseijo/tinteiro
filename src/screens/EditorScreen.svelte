@@ -21,6 +21,7 @@
     refreshProjectIndex,
   } from "../state/index.svelte";
   import { closePdf, loadPdf, pdf } from "../state/pdf.svelte";
+  import { collab, startCollab } from "../state/collab.svelte";
   import { closeProject, session } from "../state/session.svelte";
   import { startSpelling } from "../state/spelling.svelte";
   import LogPanel from "../compile/LogPanel.svelte";
@@ -30,7 +31,10 @@
   import Badge from "../ui/Badge.svelte";
   import Button from "../ui/Button.svelte";
   import CommandPalette from "../ui/CommandPalette.svelte";
+  import DocsQaDialog from "../ui/DocsQaDialog.svelte";
   import IconButton from "../ui/IconButton.svelte";
+  import IdentityPromptDialog from "../ui/IdentityPromptDialog.svelte";
+  import ShareDialog from "../ui/ShareDialog.svelte";
   import Splitter from "../ui/Splitter.svelte";
   import EditorPane from "../editor/EditorPane.svelte";
   import CommentsPanel from "./CommentsPanel.svelte";
@@ -52,6 +56,9 @@
   let search = $state<ProjectSearch>();
   let sidebar = $state<"files" | "search" | "history" | "comments" | "library">("files");
   let paletteOpen = $state(false);
+  let qaOpen = $state(false);
+  let shareOpen = $state(false);
+  let identityOpen = $state(false);
   let jumpRequest = 0;
   let previousEdits = untrack(() => editor.contentChanges);
   let logChoice = $state<boolean | null>(null);
@@ -61,6 +68,7 @@
   $effect(() => loadLayout(projectId));
   $effect(() => saveLayout(projectId));
   $effect(() => startCompile(projectId));
+  $effect(() => startCollab(projectId));
   $effect(() => {
     const id = projectId;
     return untrack(() => startSpelling(id));
@@ -148,6 +156,14 @@
         defaultKeys: "Mod+Shift+P",
         run: () => {
           paletteOpen = true;
+        },
+      }),
+      commands.register({
+        id: "help.askGuides",
+        titleKey: "qa.title",
+        defaultKeys: "",
+        run: () => {
+          qaOpen = true;
         },
       }),
       commands.register({
@@ -254,8 +270,27 @@
       <strong>{project.name}</strong>
       {#if project.main_file}<Badge>{project.main_file}</Badge>{/if}
     </div>
+    {#if collab.status}
+      <button
+        type="button"
+        class="user-pill"
+        title={t("identity.rename")}
+        onclick={() => (identityOpen = true)}
+      >
+        <span class="user-dot" style:background={collab.color}></span>
+        <span>{collab.displayName || t("identity.setName")}</span>
+      </button>
+    {/if}
+    <Button onclick={() => (shareOpen = true)}>
+      {collab.status ? t("share.shared") : t("share.button")}
+    </Button>
     <CompileSettings />
-    {#if finished}
+    {#if running}
+      <span class="compiling" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>{t("compile.running")}</span>
+      </span>
+    {:else if finished}
       <span class="result {build.state}">{t(`compile.${finished}`)} {seconds}</span>
     {/if}
     <button
@@ -377,6 +412,12 @@
           class:covered={logsOpen && !pdf.current}
           inert={logsOpen && !pdf.current}
         >
+          {#if running}
+            <div class="pdf-compiling" role="status">
+              <span class="spinner" aria-hidden="true"></span>
+              <span>{t("compile.running")}</span>
+            </div>
+          {/if}
           {#if pdf.current}<PdfViewer bind:this={viewer} onsource={goToSource} />{:else}<p>
               {t("pdf.empty")}
             </p>{/if}
@@ -391,6 +432,24 @@
 
 {#if paletteOpen}
   <CommandPalette onclose={() => (paletteOpen = false)} />
+{/if}
+
+{#if qaOpen}
+  <DocsQaDialog onclose={() => (qaOpen = false)} />
+{/if}
+
+{#if shareOpen}
+  <ShareDialog onclose={() => (shareOpen = false)} />
+{/if}
+
+{#if identityOpen || collab.needsName}
+  <IdentityPromptDialog
+    initialName={collab.displayName || collab.suggestedName}
+    onclose={() => {
+      identityOpen = false;
+      collab.needsName = false;
+    }}
+  />
 {/if}
 
 <style>
@@ -415,6 +474,77 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
+  }
+
+  .user-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .user-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .compiling {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-inline: 4px;
+  }
+
+  .pdf-compiling {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 12px;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+    pointer-events: none;
+  }
+
+  .spinner {
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--border-strong);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: tinteiro-spin 0.75s linear infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes tinteiro-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spinner {
+      animation: none;
+    }
   }
 
   .body,
