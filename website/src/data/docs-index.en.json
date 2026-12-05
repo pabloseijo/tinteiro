@@ -153,6 +153,15 @@
     "body": "Tinteiro shows Document outline below the file tree. Select a heading to open its source file at that line. The outline starts from the main file and follows literal \\input and \\include paths in source order. It updates as you edit, including before you save. Includes computed by LaTeX macros are resolved by the compiler and are outside the static outline. If a file is included more than once, the outline lists it at its first occurrence."
   },
   {
+    "id": "releases#060",
+    "slug": "releases",
+    "anchor": "060",
+    "pageTitle": "Release notes",
+    "heading": "0.6.0",
+    "excerpt": "This release upgrades the pure-Rust FastTeX engine with mixed-font inline text, stacked fractions, numbered equations, nested lists, vector tables, native JPEG images, BibTeX citation numbering and Beamer frames. It registers native tinteiro:// OS deep link…",
+    "body": "This release upgrades the pure-Rust FastTeX engine with mixed-font inline text, stacked fractions, numbered equations, nested lists, vector tables, native JPEG images, BibTeX citation numbering and Beamer frames. It registers native tinteiro:// OS deep links so Share, Cloud Vault, and Open in Tinteiro template links open directly inside the desktop app, adds visual page thumbnails to the Templates Gallery in both the app and /templates/, and ships official installers for Windows (.exe/.msi), macOS (.dmg), and Linux (.deb/.AppImage). See Tinteiro 0.6.0 on GitHub for installers, checksums and release notes."
+  },
+  {
     "id": "releases#051",
     "slug": "releases",
     "anchor": "051",

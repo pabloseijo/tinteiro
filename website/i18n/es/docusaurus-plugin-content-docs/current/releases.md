@@ -2,6 +2,12 @@
 title: "Notas de versión"
 ---
 
+## 0.6.0
+
+Esta versión mejora el motor **FastTeX** en Rust puro con texto mixto en línea, fracciones apiladas, ecuaciones numeradas, listas anidadas, tablas vectoriales, imágenes JPEG embebidas, resolución de citas BibTeX y diapositivas Beamer. También registra enlaces nativos `tinteiro://` del sistema para abrir enlaces de Compartir, Bóveda en la nube y **Abrir en Tinteiro** directamente en la app, añade miniaturas visuales de página a la galería de plantillas en la app y en `/templates/`, y publica instaladores oficiales para Windows (`.exe`/`.msi`), macOS (`.dmg`) y Linux (`.deb`/`.AppImage`).
+
+Consulta [Tinteiro 0.6.0 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.6.0) para obtener los instaladores, sus sumas de verificación y las notas de versión.
+
 ## 0.5.1
 
 Esta versión acelera la compilación LaTeX, añade sincronización cifrada entre varios ordenadores sin cuenta, incorpora una galería de plantillas LaTeX y refuerza toda la base de código. Tectonic reutiliza ahora espacios intermedios cálidos y evita pasadas redundantes cuando solo cambia el cuerpo del texto, y un nuevo motor **FastTeX** en Rust puro compila borradores a PDF en milisegundos. **Bóveda en la nube** permite enlazar varios equipos con un enlace cifrado en cliente (sin cuentas ni contraseñas) para que tus proyectos aparezcan en todos tus ordenadores. Una galería de **Plantillas** dentro de la app y en `/templates/` reúne 12 plantillas MIT originales en 6 categorías con buscador, vista previa y creación en un clic, junto con 22 mejoras de seguridad, sincronización y estabilidad.

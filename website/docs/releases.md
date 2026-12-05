@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.6.0
+
+This release upgrades the pure-Rust **FastTeX** engine with mixed-font inline text, stacked fractions, numbered equations, nested lists, vector tables, native JPEG images, BibTeX citation numbering and Beamer frames. It registers native `tinteiro://` OS deep links so Share, Cloud Vault, and **Open in Tinteiro** template links open directly inside the desktop app, adds visual page thumbnails to the Templates Gallery in both the app and `/templates/`, and ships official installers for Windows (`.exe`/`.msi`), macOS (`.dmg`), and Linux (`.deb`/`.AppImage`).
+
+See [Tinteiro 0.6.0 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.6.0) for installers, checksums and release notes.
+
 ## 0.5.1
 
 This release accelerates LaTeX compilation, adds zero-account multi-device project sync, introduces a LaTeX templates gallery, and hardens the entire codebase. Tectonic now reuses warm intermediate workspaces and skips redundant reruns when only body text changes, and a new pure-Rust **FastTeX** engine compiles simple drafts to PDF in milliseconds. **Cloud Vault** lets you link multiple computers with a client-side encrypted Vault link (no accounts or passwords) so your projects appear everywhere. A dedicated **Templates** gallery inside the app and on `/templates/` offers 12 original MIT templates across 6 categories with search, previews and one-click project creation, alongside 22 security, sync and stability fixes.
