@@ -59,6 +59,14 @@ export function trashEntry(id: string, rel: RelPath): Promise<void> {
   return invoke("trash_entry", { id, rel });
 }
 
+export function importFiles(
+  id: string,
+  folder: RelPath | null,
+  sources: string[],
+): Promise<TreeEntry[]> {
+  return invoke("import_files", { id, folder, sources });
+}
+
 export function onFsChanged(handler: (event: FsChanged) => void): Promise<UnlistenFn> {
   return listen<FsChanged>("fs:changed", (event) => handler(event.payload));
 }

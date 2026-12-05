@@ -396,5 +396,6 @@
   "pdf.search": "Buscar no PDF",
   "pdf.searchPlaceholder": "Buscar no PDF…",
   "pdf.prevMatch": "Coincidencia anterior",
-  "pdf.nextMatch": "Coincidencia seguinte"
+  "pdf.nextMatch": "Coincidencia seguinte",
+  "tree.upload": "Subir ficheiros…"
 }
