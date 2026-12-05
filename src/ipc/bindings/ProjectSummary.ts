@@ -11,6 +11,10 @@ last_opened: number,
  */
 last_modified: number, 
 /**
+ * Seconds since the Unix epoch when moved to Tinteiro's Trash, or null when active.
+ */
+trashed_at: number | null, 
+/**
  * False when the folder is gone, so the list can offer to forget it.
  */
 exists: boolean, };

@@ -72,6 +72,7 @@ impl ProjectService {
                     origin: stored.origin,
                     last_opened: stored.last_opened,
                     last_modified,
+                    trashed_at: stored.trashed_at,
                 }
             })
             .collect();
@@ -112,6 +113,7 @@ impl ProjectService {
         self.store.update(&key, |stored| {
             stored.last_opened = now_seconds();
             stored.main_file = main_file.as_ref().map(|main| main.as_str().to_owned());
+            stored.trashed_at = None;
         })?;
         Ok(ProjectSnapshot {
             id,
@@ -143,6 +145,63 @@ impl ProjectService {
 
     pub fn forget(&self, path: &str) -> AppResult<()> {
         self.store.remove(path)
+    }
+
+    /// Moves project records to Tinteiro's Trash without deleting external folders on disk.
+    pub fn trash_projects(&self, paths: &[String]) -> AppResult<()> {
+        let now = now_seconds();
+        for path in paths {
+            self.store
+                .update(path, |stored| stored.trashed_at = Some(now))?;
+        }
+        Ok(())
+    }
+
+    pub fn restore_projects(&self, paths: &[String]) -> AppResult<()> {
+        for path in paths {
+            self.store.update(path, |stored| stored.trashed_at = None)?;
+        }
+        Ok(())
+    }
+
+    /// Permanently removes project records from Tinteiro. Only when `delete_folders` is true
+    /// are the external project folders on disk also removed.
+    pub fn delete_projects_permanently(
+        &self,
+        paths: &[String],
+        delete_folders: bool,
+    ) -> AppResult<()> {
+        for path in paths {
+            self.store.remove(path)?;
+            if delete_folders {
+                let target = Path::new(path);
+                if target.is_dir() {
+                    fs::remove_dir_all(target)?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Removes expired trashed project records when retention is enabled.
+    /// Never deletes external project folders on disk.
+    pub fn purge_expired_trash(&self, retention_days: Option<u32>, now: u64) -> AppResult<usize> {
+        let Some(days) = retention_days.filter(|&d| d > 0) else {
+            return Ok(0);
+        };
+        let cutoff = now.saturating_sub(u64::from(days) * 86_400);
+        let expired: Vec<String> = self
+            .store
+            .all()
+            .into_iter()
+            .filter(|p| p.trashed_at.is_some_and(|ts| ts <= cutoff))
+            .map(|p| p.path)
+            .collect();
+        let count = expired.len();
+        for path in expired {
+            self.store.remove(&path)?;
+        }
+        Ok(count)
     }
 
     pub fn pin(&self, path: &str, pinned: bool) -> AppResult<()> {
@@ -236,6 +295,7 @@ impl ProjectService {
             origin: None,
             last_opened: now,
             last_modified: project_mtime(&canonical_dest, main_file.as_ref()),
+            trashed_at: None,
             exists: true,
         })
     }
@@ -430,6 +490,7 @@ fn walk_for_projects(dir: &Path, depth: usize, max_depth: usize, out: &mut Vec<P
             origin: None,
             last_opened: 0,
             last_modified: project_mtime(dir, Some(&main_file)),
+            trashed_at: None,
             exists: true,
         });
         return;

@@ -5,6 +5,8 @@ import type { ProjectSnapshot } from "./bindings/ProjectSnapshot";
 import type { ProjectSummary } from "./bindings/ProjectSummary";
 import type { RelPath } from "./bindings/RelPath";
 import type { TemplateInfo } from "./bindings/TemplateInfo";
+import type { TrashState } from "./bindings/TrashState";
+import type { TrashedReference } from "./bindings/TrashedReference";
 
 export function listProjects(): Promise<ProjectSummary[]> {
   return invoke("list_projects");
@@ -91,4 +93,32 @@ export function exportProjectZip(path: string, destination: string): Promise<voi
 
 export function exportProjectPdf(path: string, destination: string): Promise<void> {
   return invoke("export_project_pdf", { path, destination });
+}
+
+export function trashProjects(paths: string[]): Promise<void> {
+  return invoke("trash_projects", { paths });
+}
+
+export function restoreProjects(paths: string[]): Promise<void> {
+  return invoke("restore_projects", { paths });
+}
+
+export function deleteProjectsPermanently(paths: string[], deleteFolders: boolean): Promise<void> {
+  return invoke("delete_projects_permanently", { paths, deleteFolders });
+}
+
+export function getTrashState(): Promise<TrashState> {
+  return invoke("get_trash_state");
+}
+
+export function setTrashRetention(days: number | null): Promise<TrashState> {
+  return invoke("set_trash_retention", { days });
+}
+
+export function restoreTrashedReference(id: string): Promise<TrashedReference | null> {
+  return invoke("restore_trashed_reference", { id });
+}
+
+export function deleteTrashedReference(id: string): Promise<void> {
+  return invoke("delete_trashed_reference", { id });
 }

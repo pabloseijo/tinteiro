@@ -1,6 +1,6 @@
 import type { ProjectSummary } from "../ipc/bindings/ProjectSummary";
 
-export type Filter = "all" | "recent" | "pinned" | "archived";
+export type Filter = "all" | "recent" | "pinned" | "archived" | "trash";
 export type SortBy = "modified" | "title";
 
 const RECENT_COUNT = 10;
@@ -8,12 +8,19 @@ const RECENT_COUNT = 10;
 export function collectTags(list: readonly ProjectSummary[]): string[] {
   const seen = new Map<string, string>();
   for (const project of list) {
+    if (project.trashed_at !== null) continue;
     for (const tag of project.tags) {
       const key = tag.toLowerCase();
       if (!seen.has(key)) seen.set(key, tag);
     }
   }
   return [...seen.values()].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+}
+
+export function trashedProjects(list: readonly ProjectSummary[]): ProjectSummary[] {
+  return list
+    .filter((project) => project.trashed_at !== null)
+    .sort((a, b) => (b.trashed_at ?? 0) - (a.trashed_at ?? 0));
 }
 
 export function projectTimestamp(project: ProjectSummary): number {
@@ -29,9 +36,14 @@ export function filterAndSortProjects(
     sort: SortBy;
   },
 ): ProjectSummary[] {
-  let shown = list.filter((project) =>
-    options.filter === "archived" ? project.archived : !project.archived,
-  );
+  if (options.filter === "trash") {
+    return trashedProjects(list);
+  }
+
+  let shown = list.filter((project) => {
+    if (project.trashed_at !== null) return false;
+    return options.filter === "archived" ? project.archived : !project.archived;
+  });
 
   if (options.filter === "pinned") {
     shown = shown.filter((project) => project.pinned);

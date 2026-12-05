@@ -246,5 +246,19 @@
   "projects.origin.imported": "Imported",
   "projects.moreActions": "Project actions",
   "projects.exportZipBulk": "Export .zip",
-  "projects.clearSelection": "Clear"
+  "projects.clearSelection": "Clear",
+  "projects.filter.trash": "Trash",
+  "trash.projectsTab": "Projects ({count})",
+  "trash.referencesTab": "References ({count})",
+  "trash.projectsEmpty": "No trashed projects.",
+  "trash.referencesEmpty": "No trashed references.",
+  "trash.restore": "Restore",
+  "trash.deletePermanent": "Delete permanently",
+  "trash.deleteTitle": "Delete permanently",
+  "trash.deleteMessage": "Permanently remove “{name}” from Tinteiro? This cannot be undone.",
+  "trash.deleteAlsoFolder": "Also delete the external project folder from disk (permanent)",
+  "trash.retentionLabel": "Automatic cleanup",
+  "trash.retention30": "Remove records after 30 days",
+  "trash.retentionOff": "Keep until deleted manually",
+  "trash.retentionNote": "The 30-day policy only removes Tinteiro records; external project folders on disk are never deleted automatically."
 }

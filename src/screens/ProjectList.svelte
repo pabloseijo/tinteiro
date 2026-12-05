@@ -18,14 +18,20 @@
   import {
     addTag,
     allTags,
+    allTrashedProjects,
+    deletePermanently,
+    deleteReferencePermanently,
     type Filter,
     projects,
     refreshProjects,
     removeFromList,
     removeTag,
+    restoreFromTrash,
+    restoreReferenceFromTrash,
     setArchived,
     type SortBy,
     togglePin,
+    updateTrashRetention,
     visibleProjects,
   } from "../state/projects.svelte";
   import { projectTimestamp } from "../state/workspace";
@@ -38,7 +44,7 @@
   import Menu, { below, type MenuItem } from "../ui/Menu.svelte";
 
   const PAGE_SIZE = 25;
-  const filters: Filter[] = ["all", "recent", "pinned", "archived"];
+  const filters: Filter[] = ["all", "recent", "pinned", "archived", "trash"];
 
   let newOpen = $state(false);
   let templates = $state<TemplateInfo[]>([]);
@@ -57,7 +63,13 @@
   let tagDialogPaths = $state<string[] | null>(null);
   let tagDraft = $state("");
 
+  let trashTab = $state<"projects" | "references">("projects");
+  let deleteConfirm = $state<ProjectSummary | null>(null);
+  let deleteAlsoFolder = $state(false);
+
   const tags = $derived(allTags());
+  const trashedList = $derived(allTrashedProjects());
+  const trashCount = $derived(trashedList.length + projects.trash.references.length);
   const shown = $derived(visibleProjects());
   const paged = $derived(shown.slice(0, limit));
   const remaining = $derived(Math.max(0, shown.length - paged.length));
@@ -288,6 +300,19 @@
     };
   }
 
+  function askPermanentDelete(project: ProjectSummary) {
+    deleteConfirm = project;
+    deleteAlsoFolder = false;
+  }
+
+  async function confirmPermanentDelete() {
+    if (!deleteConfirm) return;
+    const target = deleteConfirm;
+    const wipeFolder = deleteAlsoFolder;
+    deleteConfirm = null;
+    await deletePermanently([target.path], wipeFolder);
+  }
+
   const reveal = (path: string) => revealItemInDir(path).catch(showError);
   const day = (seconds: number) =>
     seconds ? new Date(seconds * 1000).toLocaleDateString(language.current) : "";
@@ -309,7 +334,8 @@
           class:active={projects.filter === filter && !projects.tag}
           onclick={() => selectFilter(filter)}
         >
-          {t(`projects.filter.${filter}`)}
+          {t(`projects.filter.${filter}`)}{#if filter === "trash" && trashCount > 0}
+            ({trashCount}){/if}
         </button>
       {/each}
       {#if tags.length > 0}
@@ -322,133 +348,238 @@
       {/if}
     </nav>
     <main>
-      <div class="toolbar">
-        <input
-          type="search"
-          placeholder={t("projects.search")}
-          aria-label={t("projects.search")}
-          bind:value={projects.search}
-        />
-        <label class="sort">
-          <span>{t("projects.sort.label")}</span>
-          <select
-            value={projects.sort}
-            onchange={(e) =>
-              (projects.sort = (e.currentTarget as HTMLSelectElement).value as SortBy)}
-          >
-            <option value="modified">{t("projects.sort.modified")}</option>
-            <option value="title">{t("projects.sort.title")}</option>
-          </select>
-        </label>
-      </div>
-
-      {#if selected.length > 0}
-        <div class="bulk-bar">
-          <span>{t("projects.selected", { count: selected.length })}</span>
-          <Button onclick={() => openTagDialog([...selected])}>{t("projects.tagAdd")}</Button>
-          <Button onclick={() => void bulkArchive(projects.filter !== "archived")}>
-            {projects.filter === "archived" ? t("projects.unarchive") : t("projects.archive")}
-          </Button>
-          <Button onclick={() => void bulkExportZip()}>{t("projects.exportZipBulk")}</Button>
-          <Button onclick={() => (selected = [])}>{t("projects.clearSelection")}</Button>
+      {#if projects.filter === "trash"}
+        <div class="trash-header">
+          <div class="trash-tabs" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={trashTab === "projects"}
+              class:active={trashTab === "projects"}
+              onclick={() => (trashTab = "projects")}
+            >
+              {t("trash.projectsTab", { count: trashedList.length })}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={trashTab === "references"}
+              class:active={trashTab === "references"}
+              onclick={() => (trashTab = "references")}
+            >
+              {t("trash.referencesTab", { count: projects.trash.references.length })}
+            </button>
+          </div>
+          <label class="sort">
+            <span>{t("trash.retentionLabel")}</span>
+            <select
+              value={projects.trash.retention_days ? "30" : "off"}
+              onchange={(e) =>
+                void updateTrashRetention(
+                  (e.currentTarget as HTMLSelectElement).value === "30" ? 30 : null,
+                )}
+            >
+              <option value="30">{t("trash.retention30")}</option>
+              <option value="off">{t("trash.retentionOff")}</option>
+            </select>
+          </label>
         </div>
-      {/if}
+        {#if projects.trash.retention_days}
+          <p class="muted retention-note">{t("trash.retentionNote")}</p>
+        {/if}
 
-      {#if projects.list.length === 0}
-        <div class="empty">
-          <h2>{t("projects.empty.title")}</h2>
-          <p>{t("projects.empty.hint")}</p>
-        </div>
-      {:else if shown.length === 0}
-        <p class="empty">{t("projects.noMatch")}</p>
-      {:else}
-        <table>
-          <thead>
-            <tr>
-              <th class="check-col">
-                <input
-                  type="checkbox"
-                  checked={allPagedSelected}
-                  onchange={toggleSelectAll}
-                  aria-label={t("projects.selected", { count: paged.length })}
-                />
-              </th>
-              <th>{t("projects.col.name")}</th>
-              <th>{t("projects.col.location")}</th>
-              <th>{t("projects.col.modified")}</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {#each paged as project (project.path)}
+        {#if trashTab === "projects"}
+          {#if trashedList.length === 0}
+            <p class="empty">{t("trash.projectsEmpty")}</p>
+          {:else}
+            <table>
+              <thead>
+                <tr>
+                  <th>{t("projects.col.name")}</th>
+                  <th>{t("projects.col.location")}</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {#each trashedList as project (project.path)}
+                  <tr>
+                    <td>
+                      <strong>{project.name}</strong>
+                      {#if !project.exists}<Badge>{t("projects.missing")}</Badge>{/if}
+                    </td>
+                    <td class="muted">{project.path}</td>
+                    <td class="actions">
+                      <Button onclick={() => void restoreFromTrash([project.path])}>
+                        {t("trash.restore")}
+                      </Button>
+                      <Button onclick={() => askPermanentDelete(project)}>
+                        {t("trash.deletePermanent")}
+                      </Button>
+                    </td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          {/if}
+        {:else if projects.trash.references.length === 0}
+          <p class="empty">{t("trash.referencesEmpty")}</p>
+        {:else}
+          <table>
+            <thead>
               <tr>
-                <td class="check-col">
+                <th>{t("projects.col.name")}</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {#each projects.trash.references as item (item.id)}
+                <tr>
+                  <td>
+                    <strong>{item.title || item.key}</strong>
+                    <span class="muted">({item.key})</span>
+                  </td>
+                  <td class="actions">
+                    <Button onclick={() => void restoreReferenceFromTrash(item.id)}>
+                      {t("trash.restore")}
+                    </Button>
+                    <Button onclick={() => void deleteReferencePermanently(item.id)}>
+                      {t("trash.deletePermanent")}
+                    </Button>
+                  </td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        {/if}
+      {:else}
+        <div class="toolbar">
+          <input
+            type="search"
+            placeholder={t("projects.search")}
+            aria-label={t("projects.search")}
+            bind:value={projects.search}
+          />
+          <label class="sort">
+            <span>{t("projects.sort.label")}</span>
+            <select
+              value={projects.sort}
+              onchange={(e) =>
+                (projects.sort = (e.currentTarget as HTMLSelectElement).value as SortBy)}
+            >
+              <option value="modified">{t("projects.sort.modified")}</option>
+              <option value="title">{t("projects.sort.title")}</option>
+            </select>
+          </label>
+        </div>
+
+        {#if selected.length > 0}
+          <div class="bulk-bar">
+            <span>{t("projects.selected", { count: selected.length })}</span>
+            <Button onclick={() => openTagDialog([...selected])}>{t("projects.tagAdd")}</Button>
+            <Button onclick={() => void bulkArchive(projects.filter !== "archived")}>
+              {projects.filter === "archived" ? t("projects.unarchive") : t("projects.archive")}
+            </Button>
+            <Button onclick={() => void bulkExportZip()}>{t("projects.exportZipBulk")}</Button>
+            <Button onclick={() => (selected = [])}>{t("projects.clearSelection")}</Button>
+          </div>
+        {/if}
+
+        {#if projects.list.length === 0}
+          <div class="empty">
+            <h2>{t("projects.empty.title")}</h2>
+            <p>{t("projects.empty.hint")}</p>
+          </div>
+        {:else if shown.length === 0}
+          <p class="empty">{t("projects.noMatch")}</p>
+        {:else}
+          <table>
+            <thead>
+              <tr>
+                <th class="check-col">
                   <input
                     type="checkbox"
-                    checked={selected.includes(project.path)}
-                    onchange={() => toggleRow(project.path)}
-                    aria-label={project.name}
+                    checked={allPagedSelected}
+                    onchange={toggleSelectAll}
+                    aria-label={t("projects.selected", { count: paged.length })}
                   />
-                </td>
-                <td>
-                  <div class="name-cell">
-                    <button
-                      type="button"
-                      class="name"
-                      disabled={!project.exists}
-                      onclick={() => openProject(project.path)}
-                    >
-                      {project.name}
-                    </button>
-                    {#if project.origin === "imported"}
-                      <Badge>{t("projects.origin.imported")}</Badge>
-                    {/if}
-                    {#if !project.exists}<Badge>{t("projects.missing")}</Badge>{/if}
-                    {#each project.tags as tag (tag)}
-                      <span class="tag-chip">
-                        {tag}
-                        <button
-                          type="button"
-                          class="tag-x"
-                          aria-label={t("projects.tagRemove", { tag })}
-                          onclick={() => void removeTag(project.path, tag)}
-                        >
-                          ×
-                        </button>
-                      </span>
-                    {/each}
-                  </div>
-                </td>
-                <td class="muted">{project.path}</td>
-                <td class="muted">{day(projectTimestamp(project))}</td>
-                <td class="actions">
-                  <IconButton
-                    icon="folderSearch"
-                    label={t("projects.reveal")}
-                    onclick={() => reveal(project.path)}
-                  />
-                  <IconButton
-                    icon={project.pinned ? "pinOff" : "pin"}
-                    label={project.pinned ? t("projects.unpin") : t("projects.pin")}
-                    active={project.pinned}
-                    onclick={() => togglePin(project)}
-                  />
-                  <IconButton
-                    icon="menu"
-                    label={t("projects.moreActions")}
-                    onclick={(e) => openRowMenu(e, project)}
-                  />
-                </td>
+                </th>
+                <th>{t("projects.col.name")}</th>
+                <th>{t("projects.col.location")}</th>
+                <th>{t("projects.col.modified")}</th>
+                <th></th>
               </tr>
-            {/each}
-          </tbody>
-        </table>
-        {#if remaining > 0}
-          <div class="show-more">
-            <Button onclick={() => (limit += PAGE_SIZE)}>
-              {t("projects.showMore", { remaining })}
-            </Button>
-          </div>
+            </thead>
+            <tbody>
+              {#each paged as project (project.path)}
+                <tr>
+                  <td class="check-col">
+                    <input
+                      type="checkbox"
+                      checked={selected.includes(project.path)}
+                      onchange={() => toggleRow(project.path)}
+                      aria-label={project.name}
+                    />
+                  </td>
+                  <td>
+                    <div class="name-cell">
+                      <button
+                        type="button"
+                        class="name"
+                        disabled={!project.exists}
+                        onclick={() => openProject(project.path)}
+                      >
+                        {project.name}
+                      </button>
+                      {#if project.origin === "imported"}
+                        <Badge>{t("projects.origin.imported")}</Badge>
+                      {/if}
+                      {#if !project.exists}<Badge>{t("projects.missing")}</Badge>{/if}
+                      {#each project.tags as tag (tag)}
+                        <span class="tag-chip">
+                          {tag}
+                          <button
+                            type="button"
+                            class="tag-x"
+                            aria-label={t("projects.tagRemove", { tag })}
+                            onclick={() => void removeTag(project.path, tag)}
+                          >
+                            ×
+                          </button>
+                        </span>
+                      {/each}
+                    </div>
+                  </td>
+                  <td class="muted">{project.path}</td>
+                  <td class="muted">{day(projectTimestamp(project))}</td>
+                  <td class="actions">
+                    <IconButton
+                      icon="folderSearch"
+                      label={t("projects.reveal")}
+                      onclick={() => reveal(project.path)}
+                    />
+                    <IconButton
+                      icon={project.pinned ? "pinOff" : "pin"}
+                      label={project.pinned ? t("projects.unpin") : t("projects.pin")}
+                      active={project.pinned}
+                      onclick={() => togglePin(project)}
+                    />
+                    <IconButton
+                      icon="menu"
+                      label={t("projects.moreActions")}
+                      onclick={(e) => openRowMenu(e, project)}
+                    />
+                  </td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+          {#if remaining > 0}
+            <div class="show-more">
+              <Button onclick={() => (limit += PAGE_SIZE)}>
+                {t("projects.showMore", { remaining })}
+              </Button>
+            </div>
+          {/if}
         {/if}
       {/if}
     </main>
@@ -539,6 +670,24 @@
       <Button onclick={() => (tagDialogPaths = null)}>{t("dialog.cancel")}</Button>
       <Button variant="primary" disabled={!tagDraft.trim()} onclick={() => void submitTag()}>
         {t("projects.tagAdd")}
+      </Button>
+    {/snippet}
+  </Dialog>
+{/if}
+
+{#if deleteConfirm}
+  <Dialog title={t("trash.deleteTitle")} onclose={() => (deleteConfirm = null)}>
+    <p>{t("trash.deleteMessage", { name: deleteConfirm.name })}</p>
+    {#if deleteConfirm.exists}
+      <label class="found-item">
+        <input type="checkbox" bind:checked={deleteAlsoFolder} />
+        <span>{t("trash.deleteAlsoFolder")}</span>
+      </label>
+    {/if}
+    {#snippet actions()}
+      <Button onclick={() => (deleteConfirm = null)}>{t("dialog.cancel")}</Button>
+      <Button variant="primary" onclick={() => void confirmPermanentDelete()}>
+        {t("trash.deletePermanent")}
       </Button>
     {/snippet}
   </Dialog>
@@ -821,5 +970,39 @@
     gap: 2px;
     font-size: 12px;
     word-break: break-all;
+  }
+
+  .trash-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .trash-tabs {
+    display: flex;
+    gap: 6px;
+  }
+
+  .trash-tabs button {
+    height: 30px;
+    padding: 0 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    background: var(--panel);
+    color: var(--text-muted);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .trash-tabs button.active {
+    background: var(--accent-soft);
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .retention-note {
+    margin: 0;
   }
 </style>
