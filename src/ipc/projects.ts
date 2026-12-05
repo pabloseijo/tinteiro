@@ -60,3 +60,11 @@ export function exportZip(id: string, destination: string): Promise<void> {
 export function importZip(zipPath: string, destination: string): Promise<ProjectSnapshot> {
   return invoke("import_zip", { zipPath, destination });
 }
+
+export function scanForProjects(root: string, maxDepth = 4): Promise<ProjectSummary[]> {
+  return invoke("scan_for_projects", { root, maxDepth });
+}
+
+export function addProjects(paths: string[]): Promise<void> {
+  return invoke("add_projects", { paths });
+}

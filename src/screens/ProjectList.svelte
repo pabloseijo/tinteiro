@@ -2,12 +2,20 @@
   import { open } from "@tauri-apps/plugin-dialog";
   import { revealItemInDir } from "@tauri-apps/plugin-opener";
   import { language, t } from "../i18n/index.svelte";
+  import type { ProjectSummary } from "../ipc/bindings/ProjectSummary";
   import type { TemplateInfo } from "../ipc/bindings/TemplateInfo";
-  import { createFromTemplate, importZip, listTemplates } from "../ipc/projects";
+  import {
+    addProjects,
+    createFromTemplate,
+    importZip,
+    listTemplates,
+    scanForProjects,
+  } from "../ipc/projects";
   import { showError } from "../state/feedback.svelte";
   import {
     type Filter,
     projects,
+    refreshProjects,
     removeFromList,
     togglePin,
     visibleProjects,
@@ -25,6 +33,9 @@
   let templateId = $state("article");
   let projectName = $state("");
   let parentFolder = $state("");
+  let foundOpen = $state(false);
+  let foundProjects = $state<ProjectSummary[]>([]);
+  let selectedFound = $state<string[]>([]);
 
   async function openNewDialog() {
     try {
@@ -77,6 +88,39 @@
     }
   }
 
+  async function findProjectsOnDisk() {
+    try {
+      const folder = await open({ directory: true });
+      if (!folder || Array.isArray(folder)) return;
+      const existing = new Set(projects.list.map((p) => p.path));
+      const discovered = (await scanForProjects(folder, 4)).filter((p) => !existing.has(p.path));
+      foundProjects = discovered;
+      selectedFound = discovered.map((p) => p.path);
+      foundOpen = true;
+    } catch (error) {
+      showError(error);
+    }
+  }
+
+  function toggleFound(path: string) {
+    if (selectedFound.includes(path)) {
+      selectedFound = selectedFound.filter((item) => item !== path);
+    } else {
+      selectedFound = [...selectedFound, path];
+    }
+  }
+
+  async function confirmAddFound() {
+    if (!selectedFound.length) return;
+    try {
+      await addProjects(selectedFound);
+      foundOpen = false;
+      await refreshProjects();
+    } catch (error) {
+      showError(error);
+    }
+  }
+
   const reveal = (path: string) => revealItemInDir(path).catch(showError);
   const day = (seconds: number) =>
     seconds ? new Date(seconds * 1000).toLocaleDateString(language.current) : "";
@@ -91,6 +135,7 @@
       <Button variant="primary" onclick={openNewDialog}>{t("projects.new")}</Button>
       <Button onclick={chooseFolder}>{t("projects.open")}</Button>
       <Button onclick={importZipProject}>{t("archive.importZip")}</Button>
+      <Button onclick={findProjectsOnDisk}>{t("projects.find")}</Button>
       {#each filters as filter (filter)}
         <button
           type="button"
@@ -196,6 +241,40 @@
       <Button variant="primary" disabled={!parentFolder} onclick={createProject}>
         {t("dialog.create")}
       </Button>
+    {/snippet}
+  </Dialog>
+{/if}
+
+{#if foundOpen}
+  <Dialog title={t("projects.findTitle")} onclose={() => (foundOpen = false)}>
+    {#if foundProjects.length === 0}
+      <p class="muted">{t("projects.findEmpty")}</p>
+    {:else}
+      <ul class="found-list">
+        {#each foundProjects as item (item.path)}
+          <li>
+            <label class="found-item">
+              <input
+                type="checkbox"
+                checked={selectedFound.includes(item.path)}
+                onchange={() => toggleFound(item.path)}
+              />
+              <span class="found-meta">
+                <strong>{item.name}</strong>
+                <span class="muted">{item.path}</span>
+              </span>
+            </label>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+    {#snippet actions()}
+      <Button onclick={() => (foundOpen = false)}>{t("dialog.cancel")}</Button>
+      {#if foundProjects.length > 0}
+        <Button variant="primary" disabled={selectedFound.length === 0} onclick={confirmAddFound}>
+          {t("projects.findAdd", { count: selectedFound.length })}
+        </Button>
+      {/if}
     {/snippet}
   </Dialog>
 {/if}
@@ -356,5 +435,29 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+  }
+
+  .found-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 260px;
+    overflow: auto;
+    display: grid;
+    gap: 6px;
+  }
+
+  .found-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    cursor: pointer;
+  }
+
+  .found-meta {
+    display: grid;
+    gap: 2px;
+    font-size: 12px;
+    word-break: break-all;
   }
 </style>

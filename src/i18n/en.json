@@ -223,5 +223,9 @@
   "palette.reset": "Reset",
   "palette.resetAll": "Reset all shortcuts",
   "palette.conflict": "Shortcut already used by “{command}”.",
-  "palette.saveAndCompile": "Save and compile"
+  "palette.saveAndCompile": "Save and compile",
+  "projects.find": "Find projects",
+  "projects.findTitle": "Projects found",
+  "projects.findEmpty": "No new LaTeX projects were found in this folder.",
+  "projects.findAdd": "Add selected ({count})"
 }
