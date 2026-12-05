@@ -437,11 +437,12 @@ Phase 4 completed the offline workspace and reference library (`v0.4.0`). Phase 
 - **Acceptance:** evaluation suite (`src/help/qa.test.ts`) with >= 24 queries across `en`, `es` and `gl` (covered workflows + out-of-scope topics) verifying citation accuracy and 100% abstention on uncovered queries; portal build (`website`) and `npm run check:all` green.
 - _Done: implemented `scripts/build-docs-index.mjs` (`docs:index` + `check:docs-index` in `check:all`), pure BM25 engine `src/help/qa.ts` with 27-query evaluation suite `src/help/qa.test.ts` (18 covered across `en`/`es`/`gl` + 9 out-of-scope abstentions), `DocsQaDialog.svelte` wired into `AppMenu`, `PreferencesDialog`, and `CommandPalette`, and matching `website/src/pages/ask.js` in the Docusaurus portal. Verified with `npm --prefix website run build` and `npm run check:all`._
 
-### [ ] R0.5 · Release 0.5.0 (`release/0.5.0`)
+### [x] R0.5 · Release 0.5.0 (`release/0.5.0`)
 
 - Version bump in `Cargo.toml`, `package.json`, `tauri.conf.json` and lockfiles; update `THIRD_PARTY_NOTICES.md` (`axum`, `chacha20poly1305`, `yrs`, `y-codemirror.next`, `katex`), `CHANGELOG.md` and the documentation portal (`en`, `es`, `gl`) for Phase 5 features and `tinteiro-sync` self-hosting guide.
 - Pass `npm run check:all`, build Windows NSIS/MSI bundles (`npm run bundle`), and run the installed-app CDP smoke test covering Phase 5 workflows.
 - Ask maintainer confirmation before merging `release/0.5.0` → `main`, tagging `v0.5.0`, verifying GitHub Release publication, and syncing `main` back into `develop`.
+- _Prepared: bumped version to `0.5.0`, updated `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`, `website/` release notes (`en`/`es`/`gl`) and offline docs indices, verified `npm run check:all`, `website` build, and Windows NSIS/MSI installers (`npm run bundle`). Ready for maintainer confirmation to merge into `main` and tag `v0.5.0`._
 
 ## Screen-reference coverage
 

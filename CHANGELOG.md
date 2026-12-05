@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.0]
+
+Phase 5 brings end-to-end encrypted collaboration that works even when co-authors are offline, zero-credential per-project display-name cookies, institutional configuration, a source-preserving visual editor mode, and offline documentation Q&A.
+
+- **Always-available E2EE collaboration:** New `tinteiro-sync` zero-knowledge store-and-forward server (`axum` + WebSocket + `Dockerfile`) paired with `yrs` multi-file CRDTs and `XChaCha20-Poly1305` encryption (encryption keys stay in the client-side `#fragment` of role-specific invite links). Share rooms, copy `Editor` / `Commenter` / `Viewer` links, join shared projects even when the host is offline, see live coloured remote cursors and selections in CodeMirror 6, filter by **Shared** in the workspace, and configure a default sync server URL in Preferences.
+- **Zero-credential per-project cookies & institutional policy:** Entering a shared project for the first time prompts only for a display name stored locally per project in `project-identities.json` (no accounts, emails, or passwords), automatically attributing live cursors, margin comments, and LaTeX-escaped `\author{…}` template fields. Optional read-only `policy.json` preconfigures institutional sync server URLs, defaults, and extra template directories.
+- **Source-preserving Visual Mode:** Instant **Source / Visual** toggle in the editor powered by `tinteiro-core::visual` and CodeMirror 6 decorations + `KaTeX` math rendering. Toggling mutates zero bytes of the `.tex` file, reveals raw LaTeX automatically when the cursor enters a construct, and leaves preambles, `%` comments, custom macros, and `verbatim` blocks untouched.
+- **Offline documentation Q&A:** Build-time heading indexer and deterministic BM25 retrieval across English, Spanish, and Galician in both the desktop app (**Ask the guides** in Menu, Preferences, and Command Palette) and the web portal (`/ask`), citing exact sections verbatim and abstaining to support links when a topic is uncovered.
+- **Compile status feedback:** Animated compiling spinner and status indicator in the top bar and PDF preview corner while a build is running.
+
+The Windows installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.4.0]
 
 Phase 4 completes the local workspace and reference library workflow, still 100% offline with no account or server required.
