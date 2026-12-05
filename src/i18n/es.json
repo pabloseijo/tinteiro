@@ -356,6 +356,8 @@
   "templates.allTemplates": "Todas las plantillas",
   "templates.empty": "Ninguna plantilla coincide con tu búsqueda.",
   "templates.use": "Usar plantilla",
+  "templates.showCode": "Ver LaTeX",
+  "templates.showPreview": "Ver vista previa",
   "templates.folderNamePrompt": "Nombre de carpeta para «{name}»",
   "templates.cat.articles": "Artículos académicos",
   "templates.cat.theses": "Tesis y libros",

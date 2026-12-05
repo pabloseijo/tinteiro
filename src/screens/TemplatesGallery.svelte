@@ -24,6 +24,11 @@
   let templates = $state<TemplateInfo[]>([]);
   let loading = $state(true);
   let creating = $state<string | null>(null);
+  let codeOpen = $state<Record<string, boolean>>({});
+
+  function toggleCode(id: string) {
+    codeOpen = { ...codeOpen, [id]: !codeOpen[id] };
+  }
   let query = $state("");
   let activeCategory = $state<CategoryId | null>(null);
 
@@ -218,7 +223,125 @@
       <div class="grid">
         {#each filtered as tpl (tpl.id)}
           <article class="card">
-            <pre class="preview"><code>{tpl.preview}</code></pre>
+            {#if codeOpen[tpl.id]}
+              <pre class="preview"><code>{tpl.preview}</code></pre>
+            {:else}
+              <div class="sheet-stage" aria-hidden="true">
+                <svg
+                  class="sheet"
+                  class:wide={tpl.id === "beamer" || tpl.id === "poster"}
+                  viewBox={tpl.id === "beamer" || tpl.id === "poster"
+                    ? "0 0 180 112"
+                    : "0 0 120 156"}
+                >
+                  {#if tpl.id === "beamer"}
+                    <rect width="180" height="112" rx="4" fill="#ffffff" />
+                    <rect width="180" height="26" rx="4" fill="#2563eb" />
+                    <rect x="14" y="9" width="84" height="8" rx="2" fill="#ffffff" />
+                    <circle cx="20" cy="46" r="3" fill="#2563eb" />
+                    <rect x="30" y="43" width="110" height="5" rx="2" fill="#334155" />
+                    <circle cx="20" cy="62" r="3" fill="#2563eb" />
+                    <rect x="30" y="59" width="94" height="5" rx="2" fill="#64748b" />
+                    <circle cx="20" cy="78" r="3" fill="#2563eb" />
+                    <rect x="30" y="75" width="122" height="5" rx="2" fill="#64748b" />
+                    <rect x="14" y="96" width="44" height="4" rx="2" fill="#cbd5e1" />
+                  {:else if tpl.id === "poster"}
+                    <rect width="180" height="112" rx="4" fill="#ffffff" />
+                    <rect width="180" height="24" rx="4" fill="#0f766e" />
+                    <rect x="30" y="8" width="120" height="8" rx="2" fill="#ffffff" />
+                    <rect x="10" y="32" width="48" height="70" rx="3" fill="#f1f5f9" />
+                    <rect x="66" y="32" width="48" height="70" rx="3" fill="#f1f5f9" />
+                    <rect x="122" y="32" width="48" height="70" rx="3" fill="#f1f5f9" />
+                    <rect x="15" y="38" width="34" height="5" rx="2" fill="#0f766e" />
+                    <rect x="71" y="38" width="38" height="24" rx="2" fill="#99f6e4" />
+                    <rect x="127" y="38" width="34" height="5" rx="2" fill="#0f766e" />
+                  {:else if tpl.id === "cvpr"}
+                    <rect width="120" height="156" rx="3" fill="#ffffff" />
+                    <rect x="16" y="14" width="88" height="8" rx="2" fill="#0f172a" />
+                    <rect x="34" y="26" width="52" height="4" rx="2" fill="#64748b" />
+                    <rect x="12" y="38" width="44" height="32" rx="2" fill="#e2e8f0" />
+                    <rect x="64" y="38" width="44" height="5" rx="1.5" fill="#1e293b" />
+                    <rect x="64" y="47" width="44" height="3" rx="1" fill="#94a3b8" />
+                    <rect x="64" y="54" width="40" height="3" rx="1" fill="#94a3b8" />
+                    <rect x="64" y="61" width="44" height="3" rx="1" fill="#94a3b8" />
+                    <rect x="12" y="78" width="44" height="4" rx="1" fill="#94a3b8" />
+                    <rect x="12" y="86" width="40" height="4" rx="1" fill="#94a3b8" />
+                    <rect x="12" y="94" width="44" height="4" rx="1" fill="#94a3b8" />
+                    <rect x="64" y="78" width="44" height="4" rx="1" fill="#94a3b8" />
+                    <rect x="64" y="86" width="44" height="24" rx="2" fill="#dbeafe" />
+                  {:else if tpl.id === "cv"}
+                    <rect width="120" height="156" rx="3" fill="#ffffff" />
+                    <rect width="120" height="32" rx="3" fill="#1e293b" />
+                    <rect x="14" y="10" width="60" height="7" rx="2" fill="#ffffff" />
+                    <rect x="14" y="21" width="42" height="4" rx="1.5" fill="#94a3b8" />
+                    <rect x="14" y="42" width="38" height="5" rx="1.5" fill="#2563eb" />
+                    <rect x="14" y="52" width="92" height="4" rx="1" fill="#cbd5e1" />
+                    <rect x="14" y="60" width="76" height="4" rx="1" fill="#cbd5e1" />
+                    <rect x="14" y="74" width="44" height="5" rx="1.5" fill="#2563eb" />
+                    <rect x="14" y="84" width="92" height="4" rx="1" fill="#cbd5e1" />
+                    <rect x="14" y="92" width="84" height="4" rx="1" fill="#cbd5e1" />
+                    <rect x="14" y="106" width="36" height="5" rx="1.5" fill="#2563eb" />
+                    <rect x="14" y="116" width="70" height="4" rx="1" fill="#cbd5e1" />
+                  {:else if tpl.id === "thesis" || tpl.id === "book"}
+                    <rect width="120" height="156" rx="3" fill="#ffffff" />
+                    <rect x="20" y="28" width="80" height="2" fill="#334155" />
+                    <rect x="18" y="40" width="84" height="9" rx="2" fill="#0f172a" />
+                    <rect x="30" y="54" width="60" height="6" rx="2" fill="#475569" />
+                    <rect x="20" y="68" width="80" height="2" fill="#334155" />
+                    <rect x="38" y="96" width="44" height="5" rx="1.5" fill="#64748b" />
+                    <rect x="44" y="128" width="32" height="4" rx="1.5" fill="#94a3b8" />
+                  {:else if tpl.id === "letter"}
+                    <rect width="120" height="156" rx="3" fill="#ffffff" />
+                    <rect x="74" y="14" width="34" height="4" rx="1" fill="#475569" />
+                    <rect x="74" y="21" width="28" height="3" rx="1" fill="#94a3b8" />
+                    <rect x="14" y="34" width="40" height="4" rx="1" fill="#334155" />
+                    <rect x="14" y="48" width="92" height="4" rx="1" fill="#cbd5e1" />
+                    <rect x="14" y="56" width="92" height="4" rx="1" fill="#cbd5e1" />
+                    <rect x="14" y="64" width="76" height="4" rx="1" fill="#cbd5e1" />
+                    <rect x="14" y="78" width="92" height="4" rx="1" fill="#cbd5e1" />
+                    <rect x="14" y="86" width="82" height="4" rx="1" fill="#cbd5e1" />
+                    <rect x="14" y="110" width="38" height="4" rx="1" fill="#334155" />
+                  {:else if tpl.id === "homework"}
+                    <rect width="120" height="156" rx="3" fill="#ffffff" />
+                    <rect x="14" y="14" width="92" height="12" rx="2" fill="#eef2ff" />
+                    <rect x="20" y="18" width="54" height="4" rx="1" fill="#4338ca" />
+                    <rect x="14" y="36" width="42" height="5" rx="1.5" fill="#1e293b" />
+                    <rect
+                      x="14"
+                      y="46"
+                      width="92"
+                      height="18"
+                      rx="2"
+                      fill="#f8fafc"
+                      stroke="#cbd5e1"
+                    />
+                    <rect x="14" y="74" width="46" height="5" rx="1.5" fill="#1e293b" />
+                    <rect
+                      x="14"
+                      y="84"
+                      width="92"
+                      height="22"
+                      rx="2"
+                      fill="#f8fafc"
+                      stroke="#cbd5e1"
+                    />
+                    <rect x="14" y="116" width="76" height="4" rx="1" fill="#94a3b8" />
+                  {:else}
+                    <rect width="120" height="156" rx="3" fill="#ffffff" />
+                    <rect x="22" y="18" width="76" height="8" rx="2" fill="#0f172a" />
+                    <rect x="38" y="30" width="44" height="4" rx="1.5" fill="#64748b" />
+                    <rect x="14" y="44" width="92" height="1" fill="#e2e8f0" />
+                    <rect x="14" y="54" width="46" height="5" rx="1.5" fill="#1e293b" />
+                    <rect x="14" y="64" width="92" height="4" rx="1" fill="#cbd5e1" />
+                    <rect x="14" y="72" width="92" height="4" rx="1" fill="#cbd5e1" />
+                    <rect x="14" y="80" width="72" height="4" rx="1" fill="#cbd5e1" />
+                    <rect x="14" y="96" width="52" height="5" rx="1.5" fill="#1e293b" />
+                    <rect x="14" y="106" width="92" height="4" rx="1" fill="#cbd5e1" />
+                    <rect x="14" y="114" width="84" height="4" rx="1" fill="#cbd5e1" />
+                  {/if}
+                </svg>
+              </div>
+            {/if}
             <div class="card-body">
               <div class="card-head">
                 <strong>{tpl.name}</strong>
@@ -226,6 +349,9 @@
               </div>
               <p class="desc">{tpl.description}</p>
               <div class="card-actions">
+                <Button onclick={() => toggleCode(tpl.id)}>
+                  {codeOpen[tpl.id] ? t("templates.showPreview") : t("templates.showCode")}
+                </Button>
                 <Button
                   variant="primary"
                   disabled={creating !== null}
@@ -376,6 +502,27 @@
     border-radius: 8px;
     background: var(--editor);
     overflow: hidden;
+  }
+
+  .sheet-stage {
+    height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border);
+    padding: 10px;
+  }
+
+  .sheet {
+    height: 128px;
+    width: auto;
+    border-radius: 3px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.16);
+  }
+
+  .sheet.wide {
+    height: 108px;
   }
 
   .preview {

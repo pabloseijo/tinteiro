@@ -218,6 +218,7 @@ const COPY = {
     search: "Search templates…",
     categories: "Categories",
     all: "All templates",
+    openInApp: "Open in Tinteiro",
     copy: "Copy LaTeX",
     copied: "Copied",
     cats: {
@@ -235,6 +236,7 @@ const COPY = {
     search: "Buscar plantillas…",
     categories: "Categorías",
     all: "Todas las plantillas",
+    openInApp: "Abrir en Tinteiro",
     copy: "Copiar LaTeX",
     copied: "Copiado",
     cats: {
@@ -252,6 +254,7 @@ const COPY = {
     search: "Buscar modelos…",
     categories: "Categorías",
     all: "Todos os modelos",
+    openInApp: "Abrir en Tinteiro",
     copy: "Copiar LaTeX",
     copied: "Copiado",
     cats: {
@@ -263,6 +266,85 @@ const COPY = {
     },
   },
 };
+
+function TemplateThumb({ id }) {
+  const wide = id === "beamer" || id === "poster";
+  return (
+    <div
+      style={{
+        height: 132,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        background: "var(--ifm-background-surface-color)",
+        borderRadius: 6,
+        marginBottom: 10,
+        border: "1px solid var(--ifm-color-emphasis-200)",
+      }}
+    >
+      <svg
+        viewBox={wide ? "0 0 180 112" : "0 0 120 156"}
+        style={{
+          height: wide ? 96 : 112,
+          borderRadius: 3,
+          boxShadow: "0 2px 8px rgba(15, 23, 42, 0.15)",
+        }}
+        aria-hidden="true"
+      >
+        {id === "beamer" ? (
+          <>
+            <rect width="180" height="112" rx="4" fill="#ffffff" />
+            <rect width="180" height="26" rx="4" fill="#2563eb" />
+            <rect x="14" y="9" width="84" height="8" rx="2" fill="#ffffff" />
+            <circle cx="20" cy="46" r="3" fill="#2563eb" />
+            <rect x="30" y="43" width="110" height="5" rx="2" fill="#334155" />
+            <circle cx="20" cy="64" r="3" fill="#2563eb" />
+            <rect x="30" y="61" width="94" height="5" rx="2" fill="#64748b" />
+          </>
+        ) : id === "poster" ? (
+          <>
+            <rect width="180" height="112" rx="4" fill="#ffffff" />
+            <rect width="180" height="24" rx="4" fill="#0f766e" />
+            <rect x="10" y="32" width="48" height="70" rx="3" fill="#f1f5f9" />
+            <rect x="66" y="32" width="48" height="70" rx="3" fill="#f1f5f9" />
+            <rect x="122" y="32" width="48" height="70" rx="3" fill="#f1f5f9" />
+          </>
+        ) : id === "cvpr" ? (
+          <>
+            <rect width="120" height="156" rx="3" fill="#ffffff" />
+            <rect x="16" y="14" width="88" height="8" rx="2" fill="#0f172a" />
+            <rect x="12" y="38" width="44" height="32" rx="2" fill="#e2e8f0" />
+            <rect x="64" y="38" width="44" height="5" rx="1.5" fill="#1e293b" />
+            <rect x="64" y="48" width="44" height="3" rx="1" fill="#94a3b8" />
+            <rect x="12" y="80" width="44" height="4" rx="1" fill="#94a3b8" />
+            <rect x="64" y="80" width="44" height="24" rx="2" fill="#dbeafe" />
+          </>
+        ) : id === "cv" ? (
+          <>
+            <rect width="120" height="156" rx="3" fill="#ffffff" />
+            <rect width="120" height="32" rx="3" fill="#1e293b" />
+            <rect x="14" y="11" width="58" height="7" rx="2" fill="#ffffff" />
+            <rect x="14" y="44" width="38" height="5" rx="1.5" fill="#2563eb" />
+            <rect x="14" y="54" width="92" height="4" rx="1" fill="#cbd5e1" />
+            <rect x="14" y="76" width="44" height="5" rx="1.5" fill="#2563eb" />
+            <rect x="14" y="86" width="86" height="4" rx="1" fill="#cbd5e1" />
+          </>
+        ) : (
+          <>
+            <rect width="120" height="156" rx="3" fill="#ffffff" />
+            <rect x="22" y="18" width="76" height="8" rx="2" fill="#0f172a" />
+            <rect x="38" y="30" width="44" height="4" rx="1.5" fill="#64748b" />
+            <rect x="14" y="52" width="46" height="5" rx="1.5" fill="#1e293b" />
+            <rect x="14" y="62" width="92" height="4" rx="1" fill="#cbd5e1" />
+            <rect x="14" y="70" width="84" height="4" rx="1" fill="#cbd5e1" />
+            <rect x="14" y="92" width="52" height="5" rx="1.5" fill="#1e293b" />
+            <rect x="14" y="102" width="92" height="4" rx="1" fill="#cbd5e1" />
+          </>
+        )}
+      </svg>
+    </div>
+  );
+}
 
 export default function TemplatesPage() {
   const { i18n } = useDocusaurusContext();
@@ -353,18 +435,27 @@ export default function TemplatesPage() {
         >
           {filtered.map((item) => (
             <article key={item.id} className="card padding--md">
+              <TemplateThumb id={item.id} />
               <h3>{item.name[locale]}</h3>
               <p style={{ fontSize: "0.9rem", opacity: 0.85 }}>{item.desc[locale]}</p>
-              <pre style={{ fontSize: "0.75rem", maxHeight: 140, overflow: "auto" }}>
+              <pre style={{ fontSize: "0.75rem", maxHeight: 120, overflow: "auto" }}>
                 <code>{item.tex}</code>
               </pre>
-              <button
-                type="button"
-                className="button button--primary button--sm"
-                onClick={() => handleCopy(item.id, item.tex)}
-              >
-                {copiedId === item.id ? copy.copied : copy.copy}
-              </button>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <a
+                  href={`tinteiro://template/${item.id}`}
+                  className="button button--primary button--sm"
+                >
+                  {copy.openInApp}
+                </a>
+                <button
+                  type="button"
+                  className="button button--secondary button--sm"
+                  onClick={() => handleCopy(item.id, item.tex)}
+                >
+                  {copiedId === item.id ? copy.copied : copy.copy}
+                </button>
+              </div>
             </article>
           ))}
         </div>

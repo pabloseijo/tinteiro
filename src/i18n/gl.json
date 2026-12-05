@@ -356,6 +356,8 @@
   "templates.allTemplates": "Todos os modelos",
   "templates.empty": "Ningún modelo coincide coa túa busca.",
   "templates.use": "Usar modelo",
+  "templates.showCode": "Ver LaTeX",
+  "templates.showPreview": "Ver vista previa",
   "templates.folderNamePrompt": "Nome do cartafol para «{name}»",
   "templates.cat.articles": "Artigos académicos",
   "templates.cat.theses": "Teses e libros",
