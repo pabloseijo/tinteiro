@@ -378,40 +378,44 @@ Phase 2 completed daily writing parity (SyncTeX, project index, outline, autocom
 
 ## Phase 5: optional connected and visual workflows → release 0.5.0
 
-Phase 4 completed the offline workspace and reference library (`v0.4.0`). Phase 5 adds opt-in peer-to-peer live collaboration, local author and institutional configuration, a lossless source-preserving visual editing mode, and offline documentation Q&A.
+Phase 4 completed the offline workspace and reference library (`v0.4.0`). Phase 5 adds Overleaf-style asynchronous + real-time collaboration that works even when co-authors are offline, zero-credential per-project display-name cookies + institutional configuration, a lossless source-preserving visual editing mode, and offline documentation Q&A.
 
 ### Product decisions (agreed before Phase 5)
 
-1. **Collaboration (`M29`):** adopt the **VS Code Live Share host-authority model** over peer-to-peer QUIC (`iroh`, MIT/Apache-2.0) and Yjs/Yrs CRDTs (`yrs` + `y-codemirror.next`, MIT). The project stays on the Host's disk; compilation runs on the Host and streams diagnostics, PDF and SyncTeX to Guests; peers connect with ephemeral role-scoped capability tickets (no central cloud database and no mandatory accounts), with direct LAN dialing and optional self-hosted `iroh-relay` support for institutions.
-2. **Identity and institutions (`M30`):** local-only `AuthorProfile` (`name`, `email`, `affiliation`) plus optional read-only institutional defaults (`policy.json`) for university labs and organizations. Zero telemetry, zero cloud sign-in walls, and no billing or upgrade UI.
+1. **Always-available collaboration (`M29`):** unlike VS Code Live Share (which requires the host laptop to stay online), shared projects use a **local-first replica + end-to-end encrypted store-and-forward sync server (`crates/tinteiro-sync` + `yrs` CRDTs + `XChaCha20-Poly1305`)**. Every co-author gets a full local project folder on disk (compiling locally and working offline at any time), while `tinteiro-sync` holds encrypted CRDT snapshots, deltas and content-addressed binary blobs so any invited user can join, pull updates or push edits **even when all other participants are offline**, and see live cursors/typing over WebSocket when online together. The encryption key lives in the client-side `#fragment` of the invite link, so the server never sees plaintext `.tex` files or user data.
+2. **Zero-credential per-project user cookies & institutions (`M30`):** no accounts, no emails, no passwords. Entering a shared project for the first time prompts only for a **display name** (for example `"Pablo"`), stored locally per project/room in `<config>/tinteiro/project-identities.json` (like a per-project cookie) so subsequent opens never prompt again. Optional read-only institutional `policy.json` preconfigures `sync_server_url`, default engine, locale and template folders for university labs, with zero telemetry and no billing UI.
 3. **Visual editing (`M31`):** integrated **CodeMirror 6 Visual Mode** driven by byte-exact spans from `tinteiro-core::scan` (`Decoration.replace` / `WidgetType` over the same `EditorState`). Toggling Source ↔ Visual mutates zero bytes of the document; custom macros, `%` comments and preambles remain untouched raw LaTeX with cursor-reveal editing.
 4. **Documentation Q&A (`M32`):** 100% offline deterministic **BM25 section retrieval** across `en`, `es` and `gl` bundled in both the desktop app and the web portal, citing exact guide sections verbatim and abstaining to support links when a topic is not covered.
 
-### [ ] M29A · Live Share P2P core and host-authority service (`feature/live-share-core`)
+### [ ] M29A · E2EE sync server (`tinteiro-sync`) and local-first CRDT client (`feature/collab-sync-core`)
 
-- Update `docs/ARCHITECTURE.md` with the Host/Guest Live Share model, security boundaries, and decision log.
-- Implement `ShareService` (`src-tauri/src/services/share.rs`) using `iroh` (QUIC + TLS 1.3 E2EE, direct UDP hole-punching, LAN address dialing, and configurable DERP relay fallback) and `yrs` (CRDT document rooms):
-  - **Host authority:** starting a session records an automatic `"Before live share"` snapshot (`HistoryService`), generates ephemeral Ed25519 keys and distinct per-role capability secrets (`Editor`, `Commenter`, `Viewer`), and serves project tree, `yrs` text sync, comment sync (`CommentService`), and Host-run compilation (`compile:state`, `compile:diagnostics`, PDF bytes, SyncTeX).
-  - **Safety & sandboxing:** every Guest path is validated through `RelPath` and `!is_ignored`; payload sizes and peer counts are bounded; `Viewer` cannot edit or comment; `Commenter` can only add/resolve comments; `Editor` can edit shared buffers, create files within `RelPath` and trigger Host builds, while `-shell-escape` is unconditionally forced off during active sessions. External disk edits on the Host apply as diffed CRDT transactions (`similar`) so disk and room state never diverge.
-  - **Guest session & offline copy:** Guests join from a `tinteiro-share1:` ticket in memory without needing TeX installed, and can invoke `share_save_copy(destination)` at any time (even after Host disconnect) to save the project locally in `projects.json` with `origin = "shared"`.
-- **Acceptance:** deterministic offline loopback QUIC integration tests (`src-tauri/tests/live_share.rs`, `RelayMode::Disabled`) with a real Host `AppState` and Guest `AppState`: verify concurrent `yrs` text convergence, role enforcement (`Viewer` and `Commenter` write rejections, path-traversal rejection), Host compile + PDF delivery to Guest, token revocation/kick, and `share_save_copy` preserving `origin = "shared"`.
+- Add `crates/tinteiro-sync` to the Cargo workspace (MIT, `axum` + `tokio`, single static binary + `Dockerfile` for self-hosted or public deployment):
+  - Stores only ciphertext (`XChaCha20-Poly1305`) and SHA-256 role-token verifiers (`Admin`, `Editor`, `Commenter`, `Viewer`) with configurable per-room size caps; zero user database and zero plaintext inspection.
+  - Durable room endpoints for compacted `yrs` snapshot + incremental update log, content-addressed encrypted binary blobs (`BLAKE3` ciphertext hash for figures/assets), encrypted `comments.json` updates, and WebSocket live broadcast (`WS /v1/rooms/:id/ws`) for instant keystrokes and encrypted cursor/awareness frames.
+- Implement `ShareService` (`src-tauri/src/services/share.rs`) using `yrs` (MIT), `chacha20poly1305` and `rustls` WebSocket/HTTPS inside Rust (keeping the webview CSP closed):
+  - **Share & Join:** `share_create` encrypts and uploads the project into a new room and emits role-specific invite links (`tinteiro://join/<server>/<room_id>#<role>:<secret>`). `share_join` downloads and decrypts the room into a local folder on disk (`origin = "shared"`), persisting room sync state in `<project>/.tinteiro/collab.json` even when the creator is completely offline.
+  - **Offline/online resilience & safety:** edits made while offline persist locally in `.tinteiro/collab.json` and `.tex` files, and merge automatically via `yrs` CRDTs on reconnect (recording a `"Before sync"` snapshot via `HistoryService` when reconciling offline divergence). Every incoming path is validated through `RelPath` and `!is_ignored`, and `Viewer`/`Commenter` role limits are enforced both by server token verifiers and client cryptographic checks.
+- **Acceptance:** deterministic local integration test (`src-tauri/tests/collab_sync.rs`) spinning up an in-process `tinteiro-sync` server on `127.0.0.1:0` with two separate `AppState` clients (Alice and Bob):
+  1. Alice shares a multi-file project and **disconnects/closes** her session;
+  2. While Alice is offline, Bob joins via the invite link, edits `main.tex`, adds an anchored comment, and **disconnects**;
+  3. While Bob is offline, Alice reconnects and automatically receives Bob's text and comment merged cleanly;
+  4. Both connect simultaneously and converge on concurrent edits; `Viewer` write attempts and `../` path payloads are rejected; server storage inspection confirms zero plaintext LaTeX strings on the server disk.
 
-### [ ] M29B · Live Share UI, remote cursors and Shared workspace (`feature/live-share-ui`)
+### [ ] M29B · Collaboration UI, live cursors and Shared workspace (`feature/collab-sync-ui`)
 
-- **Editor collaboration UI:** **Share** control and dialog in `EditorScreen.svelte` to start/stop hosting, copy role-specific invite tickets (`Editor`, `Commenter`, `Viewer`), view connected peers with role badges, kick peers or rotate tokens, and show a clear Guest banner when connected to a remote Host (with one-click **Save local copy**).
-- **Live cursors & awareness:** bind CodeMirror 6 buffers in active sessions to `y-codemirror.next` awareness so peers see live remote cursors, selections and author labels without keeping WebSocket ports open in the webview (all traffic bridged via Tauri IPC).
-- **Workspace integration:** add **Join session…** button and **Shared** filter (`origin === "shared"`) in `ProjectList.svelte`, plus optional custom `iroh` relay URL setting in `PreferencesDialog.svelte`, with `en`/`es`/`gl` translations.
-- **Acceptance:**Vitest unit tests for ticket parsing/role state + workspace `shared` filtering, and end-to-end verification of hosting, joining, live cursor sync, and saving a local copy with `npm run check:all` green.
+- **Share & Join flows:** **Share** button/dialog in `EditorScreen.svelte` (create shared room, copy `Editor` / `Commenter` / `Viewer` invite links, see online/offline sync status and active participants, rotate/leave room) and **Join shared project…** action + **Shared** filter (`origin === "shared"`) in `ProjectList.svelte`.
+- **Live cursors & awareness:** bind CodeMirror 6 buffers in shared projects to `y-codemirror.next` (MIT) bridged over Tauri IPC so co-authors online at the same time see live coloured cursors and participant name tags, while `Viewer` mode sets buffers read-only and `Commenter` mode enables only `CommentsPanel`.
+- **Sync server setting:** configurable default `sync_server_url` in `PreferencesDialog.svelte` (with `en`/`es`/`gl` translations).
+- **Acceptance:** Vitest unit tests for invite-URL `#fragment` parsing/redaction (ensuring secrets never leak into logs or server URLs) and workspace `shared` filtering, plus full `npm run check:all` green.
 
-### [ ] M30 · Author profile and institutional policy (`feature/author-institution`)
+### [ ] M30 · Per-project user cookies and institutional policy (`feature/project-identities`)
 
-- **`ProfileService` (`<config>/tinteiro/profile.json`):** atomic versioned storage for `{ name, email, affiliation }` with `profile_get`, `profile_set`, and one-click `profile_clear` IPC commands.
-- **Local integrations:**
-  - `TemplateService`: substitute `\author{Author Name}` with LaTeX-escaped profile name (and affiliation when set) on new project creation; leave unchanged when profile is empty.
-  - `CommentService` & `ShareService`: attach `#[serde(default)] author: Option<String>` to comments and Live Share peer labels.
-  - `HistoryService`: pass `-c user.name` / `-c user.email` to `git` commits only as fallback when local/global Git user config is unset.
-- **Institutional policy (`policy.json`):** read-only loader from `TINTEIRO_POLICY_PATH` or the OS shared application-support directory (`organization_name`, `default_locale`, `default_engine`, `relay_url`, `extra_template_dirs`). Supplies initial defaults without locking local overrides, displays an institutional badge in `PreferencesDialog.svelte` when present, and sends zero telemetry.
-- **Acceptance:** integration tests (`src-tauri/tests/profile_policy.rs`) verifying LaTeX-escaped author injection on special characters (`&`, `%`, `_`), comment author attribution, profile erasure, and institutional `policy.json` default resolution + extra template discovery.
+- **`IdentityService` (`<config>/tinteiro/project-identities.json`):** stores `{ peer_id, display_name, color }` per `project_id` / `room_id` (plus optional last-used nickname suggestion) with atomic writes and zero email, password or cloud sign-up:
+  - Entering or sharing a collaborative project for the first time opens a minimal one-field prompt (*"Your name in this project"*); once saved, subsequent opens of that project restore the user's name and cursor colour automatically without asking again.
+  - Clicking the user pill in the top bar lets the user rename their display name for that project or clear saved project cookies in `PreferencesDialog.svelte`.
+  - Automatically attributes comments (`#[serde(default)] author: Option<String>` in `tinteiro-core::comments`), live cursors (`M29B`), LaTeX-escaped `\author{…}` template placeholders when known, and fallback Git commit author when local `git config user.name` is unset.
+- **Institutional policy (`policy.json`):** read-only loader from `TINTEIRO_POLICY_PATH` or the OS shared application-support directory (`organization_name`, `sync_server_url`, `default_locale`, `default_engine`, `extra_template_dirs`). Preconfigures lab/university installations (including an institutional `tinteiro-sync` server URL) with zero telemetry and no billing UI.
+- **Acceptance:** integration tests (`src-tauri/tests/identities_policy.rs`) verifying per-project cookie persistence across reopen, isolation between different projects, LaTeX-special-character escaping, comment attribution, one-click cookie clearing, and institutional `policy.json` defaults (`sync_server_url` and `extra_template_dirs`).
 
 ### [ ] M31 · Source-preserving visual editing (`feature/visual-editor`)
 
@@ -430,7 +434,7 @@ Phase 4 completed the offline workspace and reference library (`v0.4.0`). Phase 
 
 ### [ ] R0.5 · Release 0.5.0 (`release/0.5.0`)
 
-- Version bump in `Cargo.toml`, `package.json`, `tauri.conf.json` and lockfiles; update `THIRD_PARTY_NOTICES.md` (`iroh`, `yrs`, `y-codemirror.next`, `katex`), `CHANGELOG.md` and the documentation portal (`en`, `es`, `gl`) for Phase 5 features.
+- Version bump in `Cargo.toml`, `package.json`, `tauri.conf.json` and lockfiles; update `THIRD_PARTY_NOTICES.md` (`axum`, `chacha20poly1305`, `yrs`, `y-codemirror.next`, `katex`), `CHANGELOG.md` and the documentation portal (`en`, `es`, `gl`) for Phase 5 features and `tinteiro-sync` self-hosting guide.
 - Pass `npm run check:all`, build Windows NSIS/MSI bundles (`npm run bundle`), and run the installed-app CDP smoke test covering Phase 5 workflows.
 - Ask maintainer confirmation before merging `release/0.5.0` → `main`, tagging `v0.5.0`, verifying GitHub Release publication, and syncing `main` back into `develop`.
 
@@ -439,8 +443,8 @@ Phase 4 completed the offline workspace and reference library (`v0.4.0`). Phase 
 | Reference area | Tinteiro delivery |
 | --- | --- |
 | All projects, search, columns, selection, tags, archive, creation and row actions | M4, M20–M21 and M25 |
-| Workspace, incoming/shared projects, library, Zotero and separate trash counts | M25–M27 locally, M29A–M29B for P2P Live Share |
-| Account settings, affiliation, theme, subscriptions and sign-out | M28 for local settings and themes, M30 for local author profile and institutional `policy.json` |
+| Workspace, incoming/shared projects, library, Zotero and separate trash counts | M25–M27 locally, M29A–M29B for E2EE async + live shared rooms |
+| Account settings, affiliation, theme, subscriptions and sign-out | M28 for local settings and themes, M30 for per-project display-name cookies and institutional `policy.json` |
 | Help menu, documentation, learning guides, why LaTeX, blog, page feedback, Ask and support links | M9D, with release notes and original learning content, and M32 for offline cited Q&A |
 | Documentation sidebar, search, quick start, writing tools, history, offline help, troubleshooting and accessible PDFs | M9D, M16–M19, M28 and M32 |
 | Source and Visual Editor, plain text to PDF, templates and accessible scientific writing | M5–M8, M17A, M20–M21 and M31 |
