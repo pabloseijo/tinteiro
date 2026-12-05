@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.6.2]
+
+This release adds project file upload, a categorized searchable LaTeX symbol picker, and an on-demand zero-telemetry update checker across Windows, macOS, and Linux.
+
+- **Upload files to project:** Toolbar button and context menu action (**Upload files…**) in the file tree to copy images, `.tex`, `.bib`, and assets from disk into the project root or any subfolder with automatic `name-1.ext` collision disambiguation and no overwrites.
+- **Categorized searchable LaTeX symbol picker:** Visual picker with 76 LaTeX math symbols organized into Greek, Operators, Relations, Arrows, and Logic & Sets, with live filtering and automatic `$…$` wrapping outside math mode, accessible from **Insert → Symbol** and the `Ω` toolbar button.
+- **On-demand zero-telemetry update checker:** **Check for updates** button in Preferences querying the latest GitHub Release only when requested and offering a direct download link when a newer version is available.
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.6.1]
 
 This release adds Overleaf-style daily writing tools to the editor and PDF preview across Windows, macOS, and Linux.
