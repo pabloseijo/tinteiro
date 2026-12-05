@@ -2,6 +2,7 @@
 //! depends on the user interface, so every module can be tested with plain data.
 
 pub mod bib;
+pub mod collab;
 pub mod comments;
 pub mod diagnostics;
 pub mod folding;
