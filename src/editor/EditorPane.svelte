@@ -11,14 +11,16 @@
   import Button from "../ui/Button.svelte";
   import IconButton from "../ui/IconButton.svelte";
   import Menu, { below, type MenuItem } from "../ui/Menu.svelte";
+  import TableBuilderDialog from "../ui/TableBuilderDialog.svelte";
   import EditorSurface from "./EditorSurface.svelte";
   import type { FormatAction } from "./format";
-  import { figureTemplate, symbolText, symbols, tableTemplate } from "./insert";
+  import { figureTemplate, symbolText, symbols } from "./insert";
   import SpellSettings from "./SpellSettings.svelte";
 
   const active = $derived(editor.active === null ? undefined : buffers.get(editor.active));
   let surface = $state<EditorSurface>();
   let visualMode = $state(false);
+  let tableBuilderOpen = $state(false);
   let menu = $state<{ items: MenuItem[]; x: number; y: number } | null>(null);
 
   export function insertText(text: string): void {
@@ -38,7 +40,7 @@
       items: [
         {
           label: t("insert.table"),
-          onclick: () => surface?.insert((selected) => tableTemplate(selected)),
+          onclick: () => (tableBuilderOpen = true),
         },
         {
           label: t("insert.figure"),
@@ -254,6 +256,15 @@
       >
         %
       </button>
+      <span class="fmt-sep" aria-hidden="true"></span>
+      <button
+        type="button"
+        class="fmt-btn"
+        title={t("insert.table")}
+        onclick={() => (tableBuilderOpen = true)}
+      >
+        ⊞
+      </button>
     </div>
   {/if}
   {#if active}
@@ -284,6 +295,15 @@
 </section>
 {#if menu}
   <Menu {...menu} onclose={() => (menu = null)} />
+{/if}
+{#if tableBuilderOpen}
+  <TableBuilderDialog
+    onclose={() => (tableBuilderOpen = false)}
+    oninsert={(latex, useBooktabs) => {
+      tableBuilderOpen = false;
+      surface?.insert(() => latex, useBooktabs ? "booktabs" : undefined);
+    }}
+  />
 {/if}
 
 <style>

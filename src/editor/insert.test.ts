@@ -2,6 +2,7 @@ import { EditorState, type TransactionSpec, type Transaction } from "@codemirror
 import type { EditorView } from "@codemirror/view";
 import { describe, expect, it } from "vitest";
 import {
+  buildLatexTable,
   figureTemplate,
   inMath,
   insertSnippet,
@@ -73,5 +74,27 @@ describe("writing tools", () => {
     expect(inMath("\\begin{align*}\n x &= ")).toBe(true);
     expect(inMath("\\[ a \\] % \\[ \n")).toBe(false);
     expect(inMath("\\begin{align}\n a \\\\[2pt] b ")).toBe(true);
+  });
+
+  it("builds a booktabs LaTeX table with escaped cells and bold header", () => {
+    const tex = buildLatexTable({
+      rows: [
+        ["Method", "Score %"],
+        ["FastTeX", "99_1"],
+      ],
+      alignments: ["l", "r"],
+      booktabs: true,
+      headerRow: true,
+      caption: "Results & metrics",
+      label: "results",
+    });
+    expect(tex).toContain("\\begin{tabular}{lr}");
+    expect(tex).toContain("\\toprule");
+    expect(tex).toContain("\\textbf{Method} & \\textbf{Score \\%} \\\\");
+    expect(tex).toContain("\\midrule");
+    expect(tex).toContain("FastTeX & 99\\_1 \\\\");
+    expect(tex).toContain("\\bottomrule");
+    expect(tex).toContain("\\caption{Results \\& metrics}");
+    expect(tex).toContain("\\label{tab:results}");
   });
 });
