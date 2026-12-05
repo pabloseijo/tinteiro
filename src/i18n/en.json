@@ -392,5 +392,9 @@
   "tableBuilder.caption": "Caption",
   "tableBuilder.captionHint": "Optional table caption",
   "tableBuilder.label": "Label",
-  "tableBuilder.insert": "Insert table"
+  "tableBuilder.insert": "Insert table",
+  "pdf.search": "Search in PDF",
+  "pdf.searchPlaceholder": "Find in PDF…",
+  "pdf.prevMatch": "Previous match",
+  "pdf.nextMatch": "Next match"
 }
