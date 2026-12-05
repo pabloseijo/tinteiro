@@ -2,6 +2,12 @@
 title: "Notas de versión"
 ---
 
+## 0.6.1
+
+Esta versión añade una **barra de formato rápido** estilo Overleaf y atajos de teclado (`Ctrl/Cmd+B`, `Ctrl/Cmd+I`, `Ctrl/Cmd+E`, `Ctrl/Cmd+/`) en el editor LaTeX, un **constructor visual de tablas** con alineación por columna, soporte `booktabs` y vista previa en directo, y **búsqueda de texto** dentro del visor PDF con contador de coincidencias y navegación entre páginas.
+
+Consulta [Tinteiro 0.6.1 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.6.1) para obtener los instaladores, sus sumas de verificación y las notas de versión.
+
 ## 0.6.0
 
 Esta versión mejora el motor **FastTeX** en Rust puro con texto mixto en línea, fracciones apiladas, ecuaciones numeradas, listas anidadas, tablas vectoriales, imágenes JPEG embebidas, resolución de citas BibTeX y diapositivas Beamer. También registra enlaces nativos `tinteiro://` del sistema para abrir enlaces de Compartir, Bóveda en la nube y **Abrir en Tinteiro** directamente en la app, añade miniaturas visuales de página a la galería de plantillas en la app y en `/templates/`, y publica instaladores oficiales para Windows (`.exe`/`.msi`), macOS (`.dmg`) y Linux (`.deb`/`.AppImage`).
