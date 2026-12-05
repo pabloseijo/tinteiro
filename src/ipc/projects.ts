@@ -68,3 +68,27 @@ export function scanForProjects(root: string, maxDepth = 4): Promise<ProjectSumm
 export function addProjects(paths: string[]): Promise<void> {
   return invoke("add_projects", { paths });
 }
+
+export function archiveProjects(paths: string[], archived: boolean): Promise<void> {
+  return invoke("archive_projects", { paths, archived });
+}
+
+export function addProjectTag(paths: string[], tag: string): Promise<void> {
+  return invoke("add_project_tag", { paths, tag });
+}
+
+export function removeProjectTag(path: string, tag: string): Promise<void> {
+  return invoke("remove_project_tag", { path, tag });
+}
+
+export function duplicateProject(path: string, destination: string): Promise<ProjectSummary> {
+  return invoke("duplicate_project", { path, destination });
+}
+
+export function exportProjectZip(path: string, destination: string): Promise<void> {
+  return invoke("export_project_zip", { path, destination });
+}
+
+export function exportProjectPdf(path: string, destination: string): Promise<void> {
+  return invoke("export_project_pdf", { path, destination });
+}

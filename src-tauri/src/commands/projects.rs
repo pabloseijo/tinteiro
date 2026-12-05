@@ -98,7 +98,11 @@ pub async fn import_zip(
     destination: String,
 ) -> AppResult<ProjectSnapshot> {
     archive::import_zip(Path::new(&zip_path), Path::new(&destination))?;
-    state.projects.open(&destination)
+    let snapshot = state.projects.open(&destination)?;
+    let _ = state
+        .projects
+        .set_origin(&snapshot.root, Some("imported".to_owned()));
+    Ok(snapshot)
 }
 
 #[tauri::command]
@@ -115,4 +119,62 @@ pub async fn scan_for_projects(
 #[tauri::command]
 pub async fn add_projects(state: State<'_, AppState>, paths: Vec<String>) -> AppResult<()> {
     state.projects.add_projects(&paths)
+}
+
+#[tauri::command]
+pub async fn archive_projects(
+    state: State<'_, AppState>,
+    paths: Vec<String>,
+    archived: bool,
+) -> AppResult<()> {
+    state.projects.set_archived(&paths, archived)
+}
+
+#[tauri::command]
+pub async fn add_project_tag(
+    state: State<'_, AppState>,
+    paths: Vec<String>,
+    tag: String,
+) -> AppResult<()> {
+    state.projects.add_tag(&paths, &tag)
+}
+
+#[tauri::command]
+pub async fn remove_project_tag(
+    state: State<'_, AppState>,
+    path: String,
+    tag: String,
+) -> AppResult<()> {
+    state.projects.remove_tag(&path, &tag)
+}
+
+#[tauri::command]
+pub async fn duplicate_project(
+    state: State<'_, AppState>,
+    path: String,
+    destination: String,
+) -> AppResult<ProjectSummary> {
+    state.projects.duplicate(&path, Path::new(&destination))
+}
+
+#[tauri::command]
+pub async fn export_project_zip(
+    state: State<'_, AppState>,
+    path: String,
+    destination: String,
+) -> AppResult<()> {
+    state
+        .projects
+        .export_project_zip(&path, Path::new(&destination))
+}
+
+#[tauri::command]
+pub async fn export_project_pdf(
+    state: State<'_, AppState>,
+    path: String,
+    destination: String,
+) -> AppResult<()> {
+    state
+        .projects
+        .export_project_pdf(&path, Path::new(&destination))
 }

@@ -64,9 +64,15 @@ pub struct ProjectSummary {
     pub path: String,
     pub main_file: Option<RelPath>,
     pub pinned: bool,
+    pub archived: bool,
+    pub tags: Vec<String>,
+    pub origin: Option<String>,
     /// Seconds since the Unix epoch.
     #[ts(type = "number")]
     pub last_opened: u64,
+    /// Latest modification time on disk in seconds since the Unix epoch, or 0 if unavailable.
+    #[ts(type = "number")]
+    pub last_modified: u64,
     /// False when the folder is gone, so the list can offer to forget it.
     pub exists: bool,
 }
