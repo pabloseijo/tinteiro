@@ -411,5 +411,8 @@
   "prefs.checkingUpdates": "Comprobando…",
   "prefs.upToDate": "Al día (v{version})",
   "prefs.updateAvailable": "v{version} disponible",
-  "prefs.downloadUpdate": "Descargar"
+  "prefs.downloadUpdate": "Descargar",
+  "library.doiPlaceholder": "Pega un DOI (p. ej. 10.1145/3290605.3300233)…",
+  "library.fetchDoi": "Importar DOI",
+  "library.fetchingDoi": "Buscando…"
 }

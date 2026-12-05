@@ -181,6 +181,7 @@ pub fn run() {
             commands::library::library_set_zotero_path,
             commands::library::library_refresh_zotero,
             commands::library::library_ensure_project_entry,
+            commands::library::library_fetch_doi,
             commands::share::share_status,
             commands::share::share_create,
             commands::share::share_join,
