@@ -27,10 +27,18 @@ tauri-plugin-opener = "2.7.3"
 tempfile = "3.27.0"
 thiserror = "2.0.21"
 tinteiro-core = { path = "../crates/tinteiro-core" }
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "net"] }
+tokio-tungstenite = { version = "0.26", features = ["rustls-tls-webpki-roots"] }
 trash = "5.4.0"
 ts-rs = "12.0.1"
 unicode-normalization = "0.1.26"
+ureq = { version = "2.12", default-features = false, features = ["tls", "json"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+futures-util = "0.3"
 zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+tinteiro-sync = { path = "../crates/tinteiro-sync" }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61.2", features = ["Win32_Globalization"] }

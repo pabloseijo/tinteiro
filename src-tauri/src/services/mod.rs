@@ -8,6 +8,7 @@ pub mod journal;
 pub mod library;
 pub mod projects;
 pub mod search;
+pub mod share;
 pub mod spelling;
 pub mod store;
 pub mod templates;

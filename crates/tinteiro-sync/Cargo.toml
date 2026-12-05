@@ -1,0 +1,23 @@
+[package]
+name = "tinteiro-sync"
+description = "Zero-knowledge end-to-end encrypted sync server for Tinteiro shared projects."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "tinteiro_sync"
+path = "src/lib.rs"
+
+[[bin]]
+name = "tinteiro-sync"
+path = "src/main.rs"
+
+[dependencies]
+axum = { version = "0.8", features = ["ws"] }
+futures-util = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tempfile = "3"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "signal"] }

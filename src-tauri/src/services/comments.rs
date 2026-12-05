@@ -60,8 +60,9 @@ impl CommentService {
 
         let mut stored = read_comments(&session.root)?;
         let now = now_seconds();
+        let nonce = &tinteiro_core::collab::random_token()[..8];
         let comment = Comment {
-            id: format!("c-{now}-{}", stored.comments.len() + 1),
+            id: format!("c-{now}-{nonce}-{}", stored.comments.len() + 1),
             rel: rel.clone(),
             line,
             quote,
