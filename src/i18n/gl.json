@@ -316,5 +316,8 @@
   "identity.institution": "Institución",
   "identity.savedNames": "Nomes gardados por proxecto",
   "identity.clearAll": "Borrar todos",
-  "identity.cleared": "Borrados"
+  "identity.cleared": "Borrados",
+  "editor.mode": "Modo do editor",
+  "editor.source": "Código",
+  "editor.visual": "Visual"
 }

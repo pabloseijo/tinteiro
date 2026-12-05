@@ -14,11 +14,12 @@
   import { setRemotePeers } from "./collabCursors";
   import { insertSnippet } from "./insert";
   import { setMisspellings } from "./spelling";
-  import { editing, editingExtensions, phrases, setFoldLines } from "./setup";
+  import { editing, editingExtensions, phrases, setFoldLines, visual } from "./setup";
+  import { visualModeExtension } from "./visualMode";
 
   import { markersFor, setCompileMarkers } from "./compileGutter";
 
-  let { buffer }: { buffer: Buffer } = $props();
+  let { buffer, visualMode = false }: { buffer: Buffer; visualMode?: boolean } = $props();
   let host: HTMLDivElement;
   let view = $state.raw<EditorView>();
 
@@ -96,6 +97,13 @@
       mounted.scroll.left = current.scrollDOM.scrollLeft;
       current.destroy();
     };
+  });
+
+  $effect(() => {
+    const enabled = visualMode && /\.(tex|ltx)$/i.test(buffer.path);
+    view?.dispatch({
+      effects: visual.reconfigure(enabled ? visualModeExtension() : []),
+    });
   });
 
   $effect(() => {

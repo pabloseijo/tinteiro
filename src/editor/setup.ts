@@ -135,6 +135,7 @@ const latex = [
 
 export const phrases = new Compartment();
 export const editing = new Compartment();
+export const visual = new Compartment();
 
 export function editingExtensions(readOnly: boolean) {
   return [EditorState.readOnly.of(readOnly), EditorView.editable.of(!readOnly)];
@@ -201,6 +202,7 @@ export function createEditorState(
       search({ top: true }),
       phrases.of([]),
       editing.of(editingExtensions(readOnly)),
+      visual.of([]),
 
       braceConfig,
       closeBrackets(),
