@@ -464,15 +464,15 @@
 <style>
   .screen {
     display: grid;
-    grid-template-rows: 40px minmax(0, 1fr);
+    grid-template-rows: 42px minmax(0, 1fr);
     height: 100vh;
   }
 
   header {
     display: flex;
     align-items: center;
-    gap: 4px;
-    padding: 0 8px;
+    gap: 6px;
+    padding: 0 10px;
     background: var(--bg);
     border-bottom: 1px solid var(--border);
   }
@@ -593,8 +593,10 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    gap: 4px;
     padding-top: 8px;
     background: var(--bg);
+    border-right: 1px solid var(--border);
   }
 
   aside {
@@ -642,9 +644,10 @@
     left: 50%;
     transform: translate(-50%, -50%);
     display: grid;
-    background: var(--panel);
+    background: var(--surface-elevated);
     border: 1px solid var(--border-strong);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
   }
 
   p {
@@ -675,17 +678,27 @@
     align-items: center;
     gap: 6px;
     height: 28px;
-    padding: 0 8px;
+    padding: 0 9px;
     border: 1px solid var(--border-strong);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     background: var(--editor);
     color: var(--text);
     font: inherit;
+    font-weight: 500;
     cursor: pointer;
+    box-shadow: var(--shadow-xs);
+    transition:
+      background-color var(--ease),
+      border-color var(--ease);
+  }
+
+  .logs:hover {
+    background: var(--bg-subtle);
   }
 
   .logs[aria-pressed="true"] {
     background: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--border-strong));
   }
   .error-badge {
     border-radius: 999px;
@@ -699,5 +712,6 @@
   .result {
     color: var(--text-muted);
     font-size: 12px;
+    font-variant-numeric: tabular-nums;
   }
 </style>

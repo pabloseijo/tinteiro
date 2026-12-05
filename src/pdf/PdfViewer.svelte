@@ -441,8 +441,10 @@
     height: 36px;
     flex-shrink: 0;
     padding: 0 8px;
+    background: var(--bg);
     border-bottom: 1px solid var(--border);
     color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
   }
 
   .pdf-search {
@@ -492,11 +494,12 @@
   input,
   select {
     height: 24px;
-    border: 1px solid var(--border);
-    border-radius: 4px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
     background: var(--editor);
     color: var(--text);
     font: inherit;
+    font-variant-numeric: tabular-nums;
   }
 
   input {
@@ -534,7 +537,10 @@
     position: relative;
     flex: none;
     background: #fff;
-    box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+    border-radius: 2px;
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.14),
+      0 6px 20px rgb(0 0 0 / 0.16);
   }
 
   .canvas {

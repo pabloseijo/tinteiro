@@ -70,4 +70,21 @@
   --accent-hover: color-mix(in srgb, var(--accent) 88%, var(--text));
   --accent-soft: color-mix(in srgb, var(--accent) 14%, var(--editor));
   --selection: color-mix(in srgb, var(--text-faint) 35%, transparent);
+  --bg-subtle: color-mix(in srgb, var(--panel) 72%, var(--editor));
+  --hover: color-mix(in srgb, var(--text) 7%, transparent);
+  --surface-elevated: color-mix(in srgb, var(--editor) 96%, var(--bg));
+
+  --mono:
+    ui-monospace, "Cascadia Code", "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.08);
+  --shadow-sm: 0 2px 6px rgb(0 0 0 / 0.1), 0 1px 2px rgb(0 0 0 / 0.06);
+  --shadow-md: 0 8px 24px rgb(0 0 0 / 0.18), 0 2px 6px rgb(0 0 0 / 0.08);
+  --shadow-lg: 0 18px 48px rgb(0 0 0 / 0.28), 0 4px 14px rgb(0 0 0 / 0.12);
+
+  --ease: 140ms cubic-bezier(0.2, 0, 0, 1);
 }
