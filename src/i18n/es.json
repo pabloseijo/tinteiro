@@ -383,5 +383,14 @@
   "format.enumerate": "Lista numerada",
   "format.cite": "Insertar cita",
   "format.ref": "Insertar referencia",
-  "format.comment": "Comentar / descomentar"
+  "format.comment": "Comentar / descomentar",
+  "tableBuilder.title": "Insertar tabla",
+  "tableBuilder.rows": "Filas",
+  "tableBuilder.cols": "Columnas",
+  "tableBuilder.headerRow": "Fila de cabecera",
+  "tableBuilder.align": "Cambiar alineación de columna",
+  "tableBuilder.caption": "Título",
+  "tableBuilder.captionHint": "Título opcional de la tabla",
+  "tableBuilder.label": "Etiqueta",
+  "tableBuilder.insert": "Insertar tabla"
 }
