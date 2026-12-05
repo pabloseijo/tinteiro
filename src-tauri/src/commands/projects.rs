@@ -100,3 +100,19 @@ pub async fn import_zip(
     archive::import_zip(Path::new(&zip_path), Path::new(&destination))?;
     state.projects.open(&destination)
 }
+
+#[tauri::command]
+pub async fn scan_for_projects(
+    state: State<'_, AppState>,
+    root: String,
+    max_depth: Option<usize>,
+) -> AppResult<Vec<ProjectSummary>> {
+    state
+        .projects
+        .scan_for_projects(Path::new(&root), max_depth.unwrap_or(4))
+}
+
+#[tauri::command]
+pub async fn add_projects(state: State<'_, AppState>, paths: Vec<String>) -> AppResult<()> {
+    state.projects.add_projects(&paths)
+}

@@ -354,11 +354,12 @@ Phase 2 completed daily writing parity (SyncTeX, project index, outline, autocom
 - **Acceptance:** open the palette with `Ctrl/Cmd+Shift+P`, filter and execute at least two commands; rebind a shortcut, verify conflict detection on collision, and confirm the new shortcut triggers the command.
 - _Done: implemented `CommandRegistry` (`src/commands/registry.ts`) with normalization, cross-platform formatting, `localStorage` override persistence, conflict detection, and reset; built `CommandPalette.svelte` (`Ctrl/Cmd+Shift+P`, search/filter, keyboard navigation, shortcut rebinding & reset) wired into `EditorScreen.svelte` and `AppMenu.svelte`, with `en`/`es`/`gl` translations. Verified with `registry.test.ts` and `npm run check:all`._
 
-### [ ] M24 · Find projects on this computer (`feature/find-projects`)
+### [x] M24 · Find projects on this computer (`feature/find-projects`)
 
 - IPC `scan_for_projects(root, max_depth)`: walk `root` up to `max_depth` (skipping `.git`, `node_modules`, `target`, hidden folders and directory symlinks to avoid cycles), detect folders with a root `.tex` file (`\documentclass`), and return `ProjectSummary[]`.
 - Frontend: **Find projects** action in the project list screen with folder picker, selectable list of newly discovered projects, and bulk add.
 - **Acceptance:** scan a temp tree with two LaTeX projects (one under a Unicode path), one non-LaTeX folder and one hidden folder; only the two LaTeX projects are returned and added.
+- _Done: implemented `ProjectService::scan_for_projects` (bounded depth, skips hidden/build/dependency folders and directory symlinks via `file_type()`, detects root `\documentclass` `.tex` files) and `add_projects`, exposed via `scan_for_projects`/`add_projects` IPC commands, added the Find projects folder picker and bulk-add dialog in `ProjectList.svelte` with `en`/`es`/`gl` translations. Verified with `scan_projects.rs` integration test and `npm run check:all`._
 
 ### [ ] R0.3 · Release 0.3.0 (`release/0.3.0`)
 

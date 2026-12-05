@@ -223,5 +223,9 @@
   "palette.reset": "Restablecer",
   "palette.resetAll": "Restablecer todos os atallos",
   "palette.conflict": "Atallo xa usado por «{command}».",
-  "palette.saveAndCompile": "Gardar e compilar"
+  "palette.saveAndCompile": "Gardar e compilar",
+  "projects.find": "Buscar proxectos",
+  "projects.findTitle": "Proxectos atopados",
+  "projects.findEmpty": "Non se atoparon proxectos LaTeX novos neste cartafol.",
+  "projects.findAdd": "Engadir seleccionados ({count})"
 }

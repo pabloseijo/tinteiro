@@ -59,6 +59,8 @@ pub fn run() {
             commands::projects::export_pdf,
             commands::projects::export_zip,
             commands::projects::import_zip,
+            commands::projects::scan_for_projects,
+            commands::projects::add_projects,
             commands::compile::compile,
             commands::compile::cancel_compile,
             commands::compile::read_output_pdf,
