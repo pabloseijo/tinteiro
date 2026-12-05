@@ -414,5 +414,6 @@
   "prefs.downloadUpdate": "Download",
   "library.doiPlaceholder": "Paste DOI (e.g. 10.1145/3290605.3300233)…",
   "library.fetchDoi": "Fetch DOI",
-  "library.fetchingDoi": "Fetching…"
+  "library.fetchingDoi": "Fetching…",
+  "pdf.twoPage": "Two-page view"
 }
