@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.6.1
+
+This release adds an Overleaf-style **formatting toolbar** and keyboard shortcuts (`Ctrl/Cmd+B`, `Ctrl/Cmd+I`, `Ctrl/Cmd+E`, `Ctrl/Cmd+/`) to the LaTeX editor, an **interactive visual table builder** with column alignment, `booktabs` support and live LaTeX preview, and **text search** inside the PDF viewer with match counting and page navigation.
+
+See [Tinteiro 0.6.1 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.6.1) for installers, checksums and release notes.
+
 ## 0.6.0
 
 This release upgrades the pure-Rust **FastTeX** engine with mixed-font inline text, stacked fractions, numbered equations, nested lists, vector tables, native JPEG images, BibTeX citation numbering and Beamer frames. It registers native `tinteiro://` OS deep links so Share, Cloud Vault, and **Open in Tinteiro** template links open directly inside the desktop app, adds visual page thumbnails to the Templates Gallery in both the app and `/templates/`, and ships official installers for Windows (`.exe`/`.msi`), macOS (`.dmg`), and Linux (`.deb`/`.AppImage`).

@@ -8,6 +8,7 @@
   import { pdf } from "../state/pdf.svelte";
   import IconButton from "../ui/IconButton.svelte";
   import { capture, restore, scaleFor, stack, visible, type Position } from "./position";
+  import { findPdfMatches, type PdfSearchMatch } from "./search";
 
   const PRESETS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
   let { onsource }: { onsource: (page: number, x: number, y: number) => void } = $props();
@@ -21,6 +22,14 @@
   let anchor: Position = { page: 0, offset: 0 };
   let measured: number | undefined;
   let highlight = $state<{ compile: number; regions: PdfRect[] }>();
+  let searchOpen = $state(false);
+  let searchQuery = $state("");
+  let searchMatches = $state<PdfSearchMatch[]>([]);
+  let searchIndex = $state(0);
+  let searchInput = $state<HTMLInputElement>();
+  let cachedTextCompile: number | undefined;
+  let cachedPageTexts: string[] = [];
+  let searchToken = 0;
   const drawing: ({ key: string; task: RenderTask; done: Promise<void> } | undefined)[] = [];
   const drawn: (string | undefined)[] = [];
 
@@ -92,6 +101,67 @@
 
   function zoomBy(factor: number): void {
     setZoom(scale * factor);
+  }
+
+  async function ensurePageTexts(): Promise<string[]> {
+    const preview = pdf.current;
+    if (!preview) return [];
+    if (cachedTextCompile === preview.compile && cachedPageTexts.length === preview.pages.length) {
+      return cachedPageTexts;
+    }
+    const texts: string[] = [];
+    for (const page of preview.pages) {
+      const tc = await page.getTextContent();
+      const line = tc.items.map((item) => ("str" in item ? item.str : "")).join(" ");
+      texts.push(line);
+    }
+    if (pdf.current?.compile === preview.compile) {
+      cachedTextCompile = preview.compile;
+      cachedPageTexts = texts;
+    }
+    return texts;
+  }
+
+  function jumpToPage(pageNumber: number): void {
+    const idx = Math.min(tops.length - 1, Math.max(0, pageNumber - 1));
+    if (tops[idx] === undefined) return;
+    anchor = { page: idx, offset: 0 };
+    box.scrollTop = tops[idx];
+    recordScroll();
+  }
+
+  async function runPdfSearch(): Promise<void> {
+    const token = ++searchToken;
+    const q = searchQuery.trim();
+    if (!q) {
+      searchMatches = [];
+      searchIndex = 0;
+      return;
+    }
+    const texts = await ensurePageTexts();
+    if (token !== searchToken) return;
+    const found = findPdfMatches(texts, q);
+    searchMatches = found;
+    searchIndex = 0;
+    if (found[0]) jumpToPage(found[0].page);
+  }
+
+  function stepMatch(delta: number): void {
+    if (!searchMatches.length) return;
+    searchIndex = (searchIndex + delta + searchMatches.length) % searchMatches.length;
+    const target = searchMatches[searchIndex];
+    if (target) jumpToPage(target.page);
+  }
+
+  function toggleSearch(): void {
+    searchOpen = !searchOpen;
+    if (searchOpen) {
+      void tick().then(() => searchInput?.focus());
+    } else {
+      searchQuery = "";
+      searchMatches = [];
+      searchIndex = 0;
+    }
   }
 
   function renderKey(): string {
@@ -256,6 +326,7 @@
       {/each}
     </select>
     <IconButton icon="zoomIn" label={t("pdf.zoomIn")} onclick={() => zoomBy(1.25)} />
+    <IconButton icon="search" label={t("pdf.search")} active={searchOpen} onclick={toggleSearch} />
     <IconButton
       icon="contrast"
       label={t("pdf.dim")}
@@ -263,6 +334,44 @@
       onclick={() => (layout.dim = !layout.dim)}
     />
   </div>
+  {#if searchOpen}
+    <div class="pdf-search" role="search">
+      <input
+        bind:this={searchInput}
+        type="search"
+        class="pdf-search-input"
+        placeholder={t("pdf.searchPlaceholder")}
+        bind:value={searchQuery}
+        oninput={() => void runPdfSearch()}
+        onkeydown={(e) => {
+          if (e.key === "Enter") stepMatch(e.shiftKey ? -1 : 1);
+          else if (e.key === "Escape") toggleSearch();
+        }}
+      />
+      <span class="pdf-search-count">
+        {searchMatches.length ? `${searchIndex + 1} / ${searchMatches.length}` : "0 / 0"}
+      </span>
+      <button
+        type="button"
+        class="pdf-search-btn"
+        title={t("pdf.prevMatch")}
+        disabled={!searchMatches.length}
+        onclick={() => stepMatch(-1)}
+      >
+        ‹
+      </button>
+      <button
+        type="button"
+        class="pdf-search-btn"
+        title={t("pdf.nextMatch")}
+        disabled={!searchMatches.length}
+        onclick={() => stepMatch(1)}
+      >
+        ›
+      </button>
+      <IconButton icon="x" label={t("cm.close")} onclick={toggleSearch} />
+    </div>
+  {/if}
   <div
     class="scroll"
     class:dim={layout.dim}
@@ -299,8 +408,8 @@
 
 <style>
   .viewer {
-    display: grid;
-    grid-template-rows: 36px 1fr;
+    display: flex;
+    flex-direction: column;
     height: 100%;
     min-height: 0;
   }
@@ -309,9 +418,51 @@
     display: flex;
     align-items: center;
     gap: 4px;
+    height: 36px;
+    flex-shrink: 0;
     padding: 0 8px;
     border-bottom: 1px solid var(--border);
     color: var(--text-muted);
+  }
+
+  .pdf-search {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .pdf-search-input {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    text-align: left;
+    padding: 0 8px;
+  }
+
+  .pdf-search-count {
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .pdf-search-btn {
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--editor);
+    color: var(--text);
+    cursor: pointer;
+    font: inherit;
+  }
+
+  .pdf-search-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
   }
 
   .grow {

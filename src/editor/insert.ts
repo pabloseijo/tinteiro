@@ -59,6 +59,52 @@ export function tableTemplate(caption: string): string {
   ].join("\n");
 }
 
+export type TableAlign = "l" | "c" | "r";
+
+export interface TableBuilderOptions {
+  rows: string[][];
+  alignments: TableAlign[];
+  booktabs: boolean;
+  headerRow: boolean;
+  caption: string;
+  label: string;
+}
+
+function escapeCell(text: string): string {
+  return text.replace(/([%&_#])/g, "\\$1").trim();
+}
+
+/** Builds a clean LaTeX `table`/`tabular` environment from the visual table builder. */
+export function buildLatexTable(opts: TableBuilderOptions): string {
+  const cols = Math.max(1, opts.alignments.length);
+  const spec = opts.alignments.slice(0, cols).join("");
+  const top = opts.booktabs ? "    \\toprule" : "    \\hline";
+  const mid = opts.booktabs ? "    \\midrule" : "    \\hline";
+  const bottom = opts.booktabs ? "    \\bottomrule" : "    \\hline";
+
+  const lines = ["\\begin{table}[htbp]", "  \\centering", `  \\begin{tabular}{${spec}}`, top];
+  opts.rows.forEach((row, rIdx) => {
+    const cells = Array.from({ length: cols }, (_, cIdx) => {
+      const raw = escapeCell(row[cIdx] ?? "");
+      return opts.headerRow && rIdx === 0 && raw ? `\\textbf{${raw}}` : raw;
+    });
+    lines.push(`    ${cells.join(" & ")} \\\\`);
+    if (opts.headerRow && rIdx === 0 && opts.rows.length > 1) {
+      lines.push(mid);
+    }
+  });
+  lines.push(bottom, "  \\end{tabular}");
+  if (opts.caption.trim()) {
+    lines.push(`  \\caption{${escapeCell(opts.caption)}}`);
+  }
+  const cleanLabel = opts.label.trim().replace(/[^\w:-]/g, "-");
+  if (cleanLabel) {
+    lines.push(`  \\label{${cleanLabel.startsWith("tab:") ? cleanLabel : `tab:${cleanLabel}`}}`);
+  }
+  lines.push("\\end{table}");
+  return lines.join("\n");
+}
+
 /** Whether `before` (text up to the cursor) leaves the cursor inside math. */
 const withoutComments = (text: string) => text.replace(/(^|[^\\])%.*$/gm, "$1");
 

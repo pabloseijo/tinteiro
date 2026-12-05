@@ -153,6 +153,15 @@
     "body": "Tinteiro amosa o Esquema do documento baixo a árbore de ficheiros. Escolle un título para abrir o seu ficheiro na liña correspondente. O esquema parte do ficheiro principal, segue as rutas literais de \\input e \\include na orde en que aparecen e actualízase ao editar, mesmo antes de gardar. As inclusións que se calculan mediante macros de LaTeX resólvense durante a compilación e quedan fóra do esquema. Se un ficheiro se inclúe varias veces, o esquema amósao na primeira aparición."
   },
   {
+    "id": "releases#061",
+    "slug": "releases",
+    "anchor": "061",
+    "pageTitle": "Notas da versión",
+    "heading": "0.6.1",
+    "excerpt": "Esta versión engade unha barra de formato rápido estilo Overleaf e atallos de teclado (Ctrl/Cmd+B, Ctrl/Cmd+I, Ctrl/Cmd+E, Ctrl/Cmd+/) no editor LaTeX, un construtor visual de táboas con aliñamento por columna, soporte booktabs e vista previa en directo, e…",
+    "body": "Esta versión engade unha barra de formato rápido estilo Overleaf e atallos de teclado (Ctrl/Cmd+B, Ctrl/Cmd+I, Ctrl/Cmd+E, Ctrl/Cmd+/) no editor LaTeX, un construtor visual de táboas con aliñamento por columna, soporte booktabs e vista previa en directo, e busca de texto dentro do visor PDF con contador de coincidencias e navegación entre páxinas. Consulta Tinteiro 0.6.1 en GitHub para obter os instaladores, as súas sumas de verificación e as notas da versión."
+  },
+  {
     "id": "releases#060",
     "slug": "releases",
     "anchor": "060",
