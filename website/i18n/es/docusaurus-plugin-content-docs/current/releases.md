@@ -2,6 +2,12 @@
 title: "Notas de versión"
 ---
 
+## 0.4.0
+
+Esta versión convierte la lista de proyectos en un espacio de trabajo local completo y añade una biblioteca de referencias compartida. Permite archivar proyectos, organizarlos con etiquetas, ordenar por último cambio o título, seleccionar varios proyectos para acciones en bloque (archivar, etiquetar o exportar en `.zip`), duplicar proyectos y distinguir copias importadas. La **Papelera** separa Proyectos y Referencias con contadores, restaura registros, confirma el borrado definitivo distinguiendo quitar de la lista frente a borrar la carpeta externa en disco, y ofrece una política configurable de retención de 30 días. La **Biblioteca de referencias** importa y exporta BibTeX, desambigua claves duplicadas, se actualiza desde una exportación `.bib` de Zotero e inserta `\cite{}` directamente en el editor manteniendo independientes las bibliografías de cada proyecto. El diálogo unificado de **Preferencias** reúne tema, idioma, autoguardado, motor LaTeX por defecto, retención de papelera y enlaces al portal, y **Nuevo proyecto** amplía el catálogo a siete plantillas MIT con vista previa e importación de carpetas locales.
+
+Consulta [Tinteiro 0.4.0 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.4.0) para obtener los instaladores, sus sumas de verificación y las notas de versión.
+
 ## 0.3.0
 
 Esta versión incorpora herramientas locales para el ciclo de vida y la revisión de proyectos. Un panel de **Historial** sigue los commits en proyectos Git o instantáneas locales en `.tinteiro/history/`, muestra diferencias, restaura archivos de forma segura y compara revisiones en texto o en PDF lado a lado. **Nuevo proyecto** crea proyectos a partir de plantillas MIT integradas (en blanco, artículo, informe, Beamer, estilo CVPR) o plantillas locales propias. Los proyectos se pueden exportar en `.zip` o PDF e importar desde archivos `.zip`. Los **Comentarios** locales se anclan al texto en `.tinteiro/comments.json` sin modificar los archivos `.tex`. La **Paleta de comandos** (`Ctrl/Cmd+Shift+P`) ejecuta acciones y permite cambiar atajos con detección de conflictos, y **Buscar proyectos** explora una carpeta local para añadir proyectos LaTeX en bloque.
