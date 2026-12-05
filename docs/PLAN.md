@@ -387,7 +387,7 @@ Phase 4 completed the offline workspace and reference library (`v0.4.0`). Phase 
 3. **Visual editing (`M31`):** integrated **CodeMirror 6 Visual Mode** driven by byte-exact spans from `tinteiro-core::scan` (`Decoration.replace` / `WidgetType` over the same `EditorState`). Toggling Source ↔ Visual mutates zero bytes of the document; custom macros, `%` comments and preambles remain untouched raw LaTeX with cursor-reveal editing.
 4. **Documentation Q&A (`M32`):** 100% offline deterministic **BM25 section retrieval** across `en`, `es` and `gl` bundled in both the desktop app and the web portal, citing exact guide sections verbatim and abstaining to support links when a topic is not covered.
 
-### [ ] M29A · E2EE sync server (`tinteiro-sync`) and local-first CRDT client (`feature/collab-sync-core`)
+### [x] M29A · E2EE sync server (`tinteiro-sync`) and local-first CRDT client (`feature/collab-sync-core`)
 
 - Add `crates/tinteiro-sync` to the Cargo workspace (MIT, `axum` + `tokio`, single static binary + `Dockerfile` for self-hosted or public deployment):
   - Stores only ciphertext (`XChaCha20-Poly1305`) and SHA-256 role-token verifiers (`Admin`, `Editor`, `Commenter`, `Viewer`) with configurable per-room size caps; zero user database and zero plaintext inspection.
@@ -400,6 +400,7 @@ Phase 4 completed the offline workspace and reference library (`v0.4.0`). Phase 
   2. While Alice is offline, Bob joins via the invite link, edits `main.tex`, adds an anchored comment, and **disconnects**;
   3. While Bob is offline, Alice reconnects and automatically receives Bob's text and comment merged cleanly;
   4. Both connect simultaneously and converge on concurrent edits; `Viewer` write attempts and `../` path payloads are rejected; server storage inspection confirms zero plaintext LaTeX strings on the server disk.
+- _Done: implemented `tinteiro-core::collab` (`yrs` CRDT multi-file document + `XChaCha20-Poly1305` E2EE + `InviteLink`), `crates/tinteiro-sync` (`axum` store-and-forward + WebSocket server + `Dockerfile`), `ShareService` (`share_create`, `share_join`, `share_sync`, `share_leave`, `share_awareness`) and `src/ipc/share.ts`. Verified with `collab.rs` unit tests, `collab_sync.rs` integration test (offline join/sync while host is offline, concurrent CRDT merge, binary blobs, comment sync, `Viewer` 403 rejection, and zero plaintext on server disk) and `npm run check:all`._
 
 ### [ ] M29B · Collaboration UI, live cursors and Shared workspace (`feature/collab-sync-ui`)
 
