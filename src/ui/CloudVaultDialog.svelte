@@ -17,7 +17,11 @@
   import Button from "./Button.svelte";
   import Dialog from "./Dialog.svelte";
 
-  let { onclose, onupdated }: { onclose: () => void; onupdated?: () => void } = $props();
+  let {
+    onclose,
+    onupdated,
+    initialLink = "",
+  }: { onclose: () => void; onupdated?: () => void; initialLink?: string } = $props();
 
   let status = $state<VaultStatus | null>(null);
   let loading = $state(true);
@@ -26,6 +30,13 @@
   let serverUrl = $state(readSyncServerUrl());
   let syncLinkInput = $state("");
   let copied = $state(false);
+
+  $effect(() => {
+    if (initialLink) {
+      mode = "connect";
+      syncLinkInput = initialLink;
+    }
+  });
 
   async function refresh(): Promise<void> {
     loading = true;

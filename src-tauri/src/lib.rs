@@ -13,6 +13,9 @@ pub mod tree;
 use std::sync::Arc;
 
 use tauri::{Emitter, Manager};
+use tauri_plugin_deep_link::DeepLinkExt;
+
+use crate::commands::app::PendingDeepLink;
 
 use crate::model::CompileEvent;
 use crate::services::share::CollabEvent;
@@ -20,6 +23,7 @@ use crate::state::{AppDirs, AppState};
 
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
@@ -62,10 +66,48 @@ pub fn run() {
                 compile_sink,
                 collab_sink,
             ));
+
+            let initial_link = app
+                .deep_link()
+                .get_current()
+                .ok()
+                .flatten()
+                .and_then(|urls| {
+                    urls.into_iter()
+                        .map(|u| u.to_string())
+                        .find(|u| u.starts_with("tinteiro://"))
+                })
+                .or_else(|| {
+                    std::env::args()
+                        .skip(1)
+                        .find(|arg| arg.starts_with("tinteiro://"))
+                });
+            app.manage(PendingDeepLink(std::sync::Mutex::new(initial_link)));
+
+            let handle = app.handle().clone();
+            app.deep_link().on_open_url(move |event| {
+                for url in event.urls() {
+                    let raw = url.to_string();
+                    if raw.starts_with("tinteiro://") {
+                        if let Some(pending) = handle.try_state::<PendingDeepLink>()
+                            && let Ok(mut slot) = pending.0.lock()
+                        {
+                            *slot = Some(raw.clone());
+                        }
+                        let _ = handle.emit("app:deep-link", raw);
+                        if let Some(win) = handle.get_webview_window("main") {
+                            let _ = win.unminimize();
+                            let _ = win.set_focus();
+                        }
+                        break;
+                    }
+                }
+            });
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             commands::app::app_info,
+            commands::app::take_pending_deep_link,
             commands::projects::list_projects,
             commands::projects::open_project,
             commands::projects::close_project,
