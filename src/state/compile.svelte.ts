@@ -17,6 +17,26 @@ export const build = $state<{
 
 let project: string | null = null;
 export const compileEngines: CompileEngine[] = ["tectonic", "pdflatex", "xelatex", "lualatex"];
+const defaultEngineKey = "tinteiro.defaultEngine";
+
+export function readDefaultEngine(): CompileEngine {
+  try {
+    const stored = localStorage.getItem(defaultEngineKey) as CompileEngine | null;
+    if (stored && compileEngines.includes(stored)) return stored;
+  } catch {
+    // Fallback to Tectonic if storage is unavailable.
+  }
+  return "tectonic";
+}
+
+export function setDefaultEngine(engine: CompileEngine): void {
+  try {
+    localStorage.setItem(defaultEngineKey, engine);
+  } catch {
+    // Still applies for the current session.
+  }
+}
+
 const defaults = { engine: "tectonic" as CompileEngine, auto: false, draft: false, halt: true };
 export const compileSettings = $state({ ...defaults });
 const settingsKey = (id: string) => `tinteiro.compile.${id}`;
@@ -36,7 +56,7 @@ export function saveCompileSettings(id: string): void {
 }
 
 function loadCompileSettings(id: string): void {
-  Object.assign(compileSettings, defaults);
+  Object.assign(compileSettings, { ...defaults, engine: readDefaultEngine() });
   try {
     const stored = JSON.parse(localStorage.getItem(settingsKey(id)) ?? "{}") as Partial<
       typeof defaults

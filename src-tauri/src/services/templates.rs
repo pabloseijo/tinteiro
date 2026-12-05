@@ -18,6 +18,7 @@ pub struct TemplateInfo {
     pub id: String,
     pub name: String,
     pub built_in: bool,
+    pub preview: String,
 }
 
 type BuiltIn = (
@@ -166,6 +167,61 @@ const BUILT_INS: &[BuiltIn] = &[
             ),
         ],
     ),
+    (
+        "letter",
+        "Formal letter",
+        &[(
+            "main.tex",
+            concat!(
+                "\\documentclass[11pt,a4paper]{letter}\n",
+                "\\usepackage[utf8]{inputenc}\n",
+                "\\signature{Your Name}\n",
+                "\\address{Street Address \\\\ City, Country}\n\n",
+                "\\begin{document}\n",
+                "\\begin{letter}{Recipient Name \\\\ Organization}\n",
+                "\\opening{Dear Recipient,}\n\n",
+                "Write the body of your letter here.\n\n",
+                "\\closing{Sincerely,}\n",
+                "\\end{letter}\n",
+                "\\end{document}\n",
+            ),
+        )],
+    ),
+    (
+        "thesis",
+        "Thesis",
+        &[
+            (
+                "main.tex",
+                concat!(
+                    "\\documentclass[12pt,a4paper,oneside]{book}\n",
+                    "\\usepackage[utf8]{inputenc}\n",
+                    "\\usepackage{amsmath,graphicx}\n\n",
+                    "\\title{Thesis Title}\n",
+                    "\\author{Author Name}\n",
+                    "\\date{\\today}\n\n",
+                    "\\begin{document}\n",
+                    "\\frontmatter\n",
+                    "\\maketitle\n",
+                    "\\tableofcontents\n\n",
+                    "\\mainmatter\n",
+                    "\\include{chapters/chapter1}\n\n",
+                    "\\backmatter\n",
+                    "\\bibliographystyle{plain}\n",
+                    "\\bibliography{references}\n",
+                    "\\end{document}\n",
+                ),
+            ),
+            (
+                "chapters/chapter1.tex",
+                "\\chapter{Introduction}\n\nIntroduce the research problem here.\n",
+            ),
+            (
+                "references.bib",
+                "@book{knuth1984,\n  author = {Donald E. Knuth},\n  title = {The TeXbook},\n  publisher = {Addison-Wesley},\n  year = {1984}\n}\n",
+            ),
+        ],
+    ),
 ];
 
 pub struct TemplateService {
@@ -180,10 +236,17 @@ impl TemplateService {
     pub fn list(&self) -> Vec<TemplateInfo> {
         let mut items: Vec<TemplateInfo> = BUILT_INS
             .iter()
-            .map(|(id, name, _)| TemplateInfo {
-                id: (*id).to_owned(),
-                name: (*name).to_owned(),
-                built_in: true,
+            .map(|(id, name, files)| {
+                let preview = files
+                    .first()
+                    .map(|(_, body)| snippet_preview(body))
+                    .unwrap_or_default();
+                TemplateInfo {
+                    id: (*id).to_owned(),
+                    name: (*name).to_owned(),
+                    built_in: true,
+                    preview,
+                }
             })
             .collect();
 
@@ -196,10 +259,12 @@ impl TemplateService {
                     if name.starts_with('.') || RelPath::new(&name).is_err() {
                         return None;
                     }
+                    let preview = read_folder_preview(&entry.path());
                     Some(TemplateInfo {
                         id: format!("user:{name}"),
                         name,
                         built_in: false,
+                        preview,
                     })
                 })
                 .collect();
@@ -207,6 +272,41 @@ impl TemplateService {
             items.extend(user_items);
         }
         items
+    }
+
+    /// Imports a local folder into `<config>/templates/<name>/` as a reusable user template.
+    pub fn import_local(&self, source_folder: &Path, name: &str) -> AppResult<TemplateInfo> {
+        let trimmed = name.trim();
+        let rel = RelPath::new(trimmed)?;
+        if trimmed.starts_with('.') || rel.parent().is_some() {
+            return Err(AppError::new(
+                ErrorCode::InvalidPath,
+                "invalid template name",
+            ));
+        }
+        let source = dunce::canonicalize(source_folder)?;
+        if !source.is_dir() {
+            return Err(AppError::new(
+                ErrorCode::InvalidPath,
+                format!("`{}` is not a folder", source.display()),
+            ));
+        }
+        fs::create_dir_all(&self.user_dir)?;
+        let dest = self.user_dir.join(rel.as_str());
+        if dest.exists() {
+            return Err(AppError::new(
+                ErrorCode::AlreadyExists,
+                format!("template `{trimmed}` already exists"),
+            ));
+        }
+        fs::create_dir_all(&dest)?;
+        copy_template_dir(&source, &source, None, &dest)?;
+        Ok(TemplateInfo {
+            id: format!("user:{trimmed}"),
+            name: trimmed.to_owned(),
+            built_in: false,
+            preview: read_folder_preview(&dest),
+        })
     }
 
     /// Populates `destination` with `template_id`. Refuses non-empty existing folders so nothing
@@ -310,4 +410,30 @@ fn copy_template_dir(
         }
     }
     Ok(())
+}
+
+fn snippet_preview(text: &str) -> String {
+    text.lines().take(10).collect::<Vec<_>>().join("\n")
+}
+
+fn read_folder_preview(dir: &Path) -> String {
+    let main = dir.join("main.tex");
+    if let Ok(content) = fs::read_to_string(&main) {
+        return snippet_preview(&content);
+    }
+    if let Ok(entries) = fs::read_dir(dir) {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.is_file()
+                && path
+                    .extension()
+                    .and_then(|e| e.to_str())
+                    .is_some_and(|e| e.eq_ignore_ascii_case("tex"))
+                && let Ok(content) = fs::read_to_string(&path)
+            {
+                return snippet_preview(&content);
+            }
+        }
+    }
+    String::new()
 }

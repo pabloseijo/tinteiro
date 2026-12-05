@@ -14,8 +14,10 @@
   import Dialog from "./Dialog.svelte";
   import IconButton from "./IconButton.svelte";
   import Menu, { below, type MenuItem } from "./Menu.svelte";
+  import PreferencesDialog from "./PreferencesDialog.svelte";
 
   let menu = $state<{ x: number; y: number; items: MenuItem[] } | null>(null);
+  let prefsOpen = $state(false);
   let wordsOpen = $state(false);
   const counted = $derived(session.project ? projectIndex(session.project.id)?.data : undefined);
   const beforeSections = $derived(
@@ -79,6 +81,7 @@ Hello from Tinteiro!
               } as const,
             ]
           : []),
+        { label: t("prefs.title"), icon: "settings", onclick: () => (prefsOpen = true) },
         { label: t("help.docs"), icon: "book", onclick: openDocs },
         { label: t("help.offline"), icon: "fileText", onclick: () => (guideOpen = true) },
         ...(counted
@@ -133,6 +136,10 @@ Hello from Tinteiro!
 </script>
 
 <IconButton icon="menu" label={t("topbar.menu")} onclick={open} />
+{#if prefsOpen}
+  <PreferencesDialog onclose={() => (prefsOpen = false)} />
+{/if}
+
 {#if menu}
   <Menu {...menu} onclose={() => (menu = null)} />
 {/if}

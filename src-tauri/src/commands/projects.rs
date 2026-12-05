@@ -63,6 +63,15 @@ pub async fn list_templates(state: State<'_, AppState>) -> AppResult<Vec<Templat
 }
 
 #[tauri::command]
+pub async fn import_template(
+    state: State<'_, AppState>,
+    source: String,
+    name: String,
+) -> AppResult<TemplateInfo> {
+    state.templates.import_local(Path::new(&source), &name)
+}
+
+#[tauri::command]
 pub async fn create_from_template(
     state: State<'_, AppState>,
     template_id: String,

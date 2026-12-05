@@ -10,6 +10,7 @@
     duplicateProject,
     exportProjectPdf,
     exportProjectZip,
+    importTemplate,
     importZip,
     listTemplates,
     scanForProjects,
@@ -52,6 +53,7 @@
   let templateId = $state("article");
   let projectName = $state("");
   let parentFolder = $state("");
+  const selectedTemplate = $derived(templates.find((item) => item.id === templateId));
 
   let foundOpen = $state(false);
   let foundProjects = $state<ProjectSummary[]>([]);
@@ -116,6 +118,23 @@
   async function chooseParent() {
     const folder = await open({ directory: true });
     if (folder && !Array.isArray(folder)) parentFolder = folder;
+  }
+
+  async function importLocalTemplate() {
+    try {
+      const folder = await open({ directory: true });
+      if (!folder || Array.isArray(folder)) return;
+      const base =
+        folder
+          .replace(/[\\/]+$/, "")
+          .split(/[\\/]/)
+          .at(-1) ?? "Custom";
+      const imported = await importTemplate(folder, base);
+      templates = await listTemplates();
+      templateId = imported.id;
+    } catch (error) {
+      showError(error);
+    }
   }
 
   async function createProject() {
@@ -598,12 +617,18 @@
     <div class="new-form">
       <label>
         {t("projects.template")}
-        <select bind:value={templateId}>
-          {#each templates as item (item.id)}
-            <option value={item.id}>{item.name}</option>
-          {/each}
-        </select>
+        <div class="loc">
+          <select bind:value={templateId}>
+            {#each templates as item (item.id)}
+              <option value={item.id}>{item.name}</option>
+            {/each}
+          </select>
+          <Button onclick={() => void importLocalTemplate()}>{t("templates.importLocal")}</Button>
+        </div>
       </label>
+      {#if selectedTemplate?.preview}
+        <pre class="tpl-preview">{selectedTemplate.preview}</pre>
+      {/if}
       <label>
         {t("projects.folderName")}
         <input bind:value={projectName} placeholder={t("projects.folderNameHint")} />
@@ -1007,5 +1032,19 @@
 
   .retention-note {
     margin: 0;
+  }
+
+  .tpl-preview {
+    margin: 0;
+    padding: 8px;
+    max-height: 120px;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg);
+    color: var(--text-muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    white-space: pre-wrap;
   }
 </style>
