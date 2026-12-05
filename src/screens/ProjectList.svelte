@@ -933,21 +933,34 @@
   }
 
   nav > button:not(:first-child) {
-    height: 28px;
-    padding: 0 8px;
+    height: 30px;
+    padding: 0 10px;
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     background: transparent;
     color: var(--text-muted);
     font: inherit;
+    font-weight: 500;
     text-align: left;
     cursor: pointer;
+    transition:
+      background-color var(--ease),
+      color var(--ease);
+  }
+
+  nav > button:not(:first-child):hover {
+    background: var(--hover);
+    color: var(--text);
   }
 
   nav > button.active {
     background: var(--accent-soft);
     color: var(--text);
     font-weight: 600;
+  }
+
+  nav > button.active:hover {
+    background: var(--accent-soft);
   }
 
   .section-label {
@@ -975,14 +988,22 @@
 
   .toolbar input[type="search"] {
     flex: 1;
-    max-width: 360px;
+    max-width: 380px;
     height: 32px;
-    padding: 0 10px;
+    padding: 0 11px;
     border: 1px solid var(--border-strong);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     background: var(--editor);
     color: var(--text);
     font: inherit;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color var(--ease),
+      box-shadow var(--ease);
+  }
+
+  .toolbar input[type="search"]:focus {
+    border-color: var(--accent);
   }
 
   .sort {
@@ -994,13 +1015,15 @@
   }
 
   .sort select {
-    height: 30px;
+    height: 32px;
     padding: 0 8px;
     border: 1px solid var(--border-strong);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     background: var(--editor);
     color: var(--text);
     font: inherit;
+    box-shadow: var(--shadow-xs);
+    cursor: pointer;
   }
 
   .bulk-bar {
@@ -1010,8 +1033,9 @@
     gap: 8px;
     padding: 8px 12px;
     border: 1px solid var(--border-strong);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     background: var(--panel);
+    box-shadow: var(--shadow-xs);
     font-size: 13px;
   }
 
@@ -1022,7 +1046,7 @@
 
   th,
   td {
-    padding: 8px;
+    padding: 10px 10px;
     border-bottom: 1px solid var(--border);
     text-align: left;
     vertical-align: middle;
@@ -1030,8 +1054,18 @@
 
   th {
     color: var(--text-muted);
-    font-size: 12px;
-    font-weight: 500;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  tbody tr {
+    transition: background-color var(--ease);
+  }
+
+  tbody tr:hover {
+    background: var(--hover);
   }
 
   .check-col {
@@ -1109,7 +1143,11 @@
 
   .empty {
     margin: 48px auto;
-    max-width: 380px;
+    max-width: 400px;
+    padding: 28px 24px;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--bg-subtle);
     color: var(--text-muted);
     text-align: center;
   }

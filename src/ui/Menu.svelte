@@ -60,12 +60,13 @@
   .menu {
     position: fixed;
     z-index: 30;
-    min-width: 200px;
+    min-width: 208px;
     padding: 4px;
     border: 1px solid var(--border-strong);
-    border-radius: 8px;
-    background: var(--editor);
-    box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
+    border-radius: var(--radius-md);
+    background: var(--surface-elevated);
+    box-shadow: var(--shadow-md);
+    backdrop-filter: blur(8px);
   }
 
   button {
@@ -76,12 +77,13 @@
     height: 28px;
     padding: 0 8px;
     border: 0;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     background: transparent;
     color: var(--text);
     font: inherit;
     text-align: left;
     cursor: pointer;
+    transition: background-color var(--ease);
   }
 
   button:hover {
@@ -96,7 +98,7 @@
   }
 
   hr {
-    margin: 4px 0;
+    margin: 4px 2px;
     border: 0;
     border-top: 1px solid var(--border);
   }
