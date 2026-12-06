@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.7.1
+
+This release adds a **bottom editor status bar** with live cursor line/column, selection count, and **LaTeX-aware word & character counts** (ignoring preamble, comments, citations, and raw commands while tracking math expressions separately), **smart `\item` list continuation** on `Enter` (auto-continuing items and exiting cleanly on empty items), and **drag-and-drop figure insertion** (drop PNG, JPEG, WebP, or PDF files onto the editor to save them in `figures/` and insert a `\begin{figure}` block at the drop position).
+
+See [Tinteiro 0.7.1 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.7.1) for installers, checksums and release notes.
+
 ## 0.7.0
 
 This release introduces the new **Tinteiro fountain-pen logo & desktop icons** and a comprehensive **UX & visual design polish pass** across both Catppuccin Latte and Mocha themes (slim scrollbars, elevated modals with backdrop blur, refined buttons/tabs/tables, and crisp PDF page shadows). It also adds **clipboard image pasting** (`Ctrl/Cmd+V` saves PNG/JPEG/WebP into `figures/` and inserts a `\begin{figure}` block), **DOI → BibTeX quick import** in the Reference Library, and a **two-page spread toggle** in the PDF viewer.

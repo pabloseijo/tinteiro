@@ -61,6 +61,33 @@ export function tableTemplate(caption: string): string {
 
 export type TableAlign = "l" | "c" | "r";
 
+const SUPPORTED_FIGURE_EXTS = new Set(["png", "jpg", "jpeg", "webp", "pdf"]);
+
+/** Builds a safe relative path under `figures/` for a dropped or pasted image/PDF file. */
+export function safeFigurePath(filename: string, mime: string, suffix: string): string | null {
+  const extFromName = filename.match(/\.([a-z0-9]+)$/i)?.[1]?.toLowerCase() ?? "";
+  let ext = SUPPORTED_FIGURE_EXTS.has(extFromName) ? extFromName : "";
+  if (!ext) {
+    if (mime === "image/png") ext = "png";
+    else if (mime === "image/jpeg") ext = "jpg";
+    else if (mime === "image/webp") ext = "webp";
+    else if (mime === "application/pdf") ext = "pdf";
+  }
+  if (!ext) return null;
+  if (ext === "jpeg") ext = "jpg";
+
+  const stem = filename
+    .replace(/\.[^.]+$/, "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 48);
+  const cleanStem = stem || "figure";
+  return `figures/${cleanStem}-${suffix}.${ext}`;
+}
+
 export interface TableBuilderOptions {
   rows: string[][];
   alignments: TableAlign[];

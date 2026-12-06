@@ -153,6 +153,15 @@
     "body": "Tinteiro amosa o Esquema do documento baixo a árbore de ficheiros. Escolle un título para abrir o seu ficheiro na liña correspondente. O esquema parte do ficheiro principal, segue as rutas literais de \\input e \\include na orde en que aparecen e actualízase ao editar, mesmo antes de gardar. As inclusións que se calculan mediante macros de LaTeX resólvense durante a compilación e quedan fóra do esquema. Se un ficheiro se inclúe varias veces, o esquema amósao na primeira aparición."
   },
   {
+    "id": "releases#071",
+    "slug": "releases",
+    "anchor": "071",
+    "pageTitle": "Notas da versión",
+    "heading": "0.7.1",
+    "excerpt": "Esta versión engade unha barra de estado inferior no editor con liña/columna ao vivo, lonxitude da selección e reconto de palabras e caracteres adaptado a LaTeX (ignorando preámbulo, comentarios, citas e comandos mentres contabiliza expresións matemáticas á…",
+    "body": "Esta versión engade unha barra de estado inferior no editor con liña/columna ao vivo, lonxitude da selección e reconto de palabras e caracteres adaptado a LaTeX (ignorando preámbulo, comentarios, citas e comandos mentres contabiliza expresións matemáticas á parte), continuación intelixente de listas \\item ao premer Enter (e saída limpa en elementos baleiros), e arrastrar e soltar figuras (solta PNG, JPEG, WebP ou PDF sobre o editor para gardalos en figures/ e inserir un bloque \\begin{figure} no punto exacto). Consulta Tinteiro 0.7.1 en GitHub para obter os instaladores, as súas sumas de verificación e as notas da versión."
+  },
+  {
     "id": "releases#070",
     "slug": "releases",
     "anchor": "070",

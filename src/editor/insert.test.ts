@@ -7,6 +7,7 @@ import {
   inMath,
   insertSnippet,
   missingPackage,
+  safeFigurePath,
   symbolText,
   tableTemplate,
 } from "./insert";
@@ -96,5 +97,15 @@ describe("writing tools", () => {
     expect(tex).toContain("\\bottomrule");
     expect(tex).toContain("\\caption{Results \\& metrics}");
     expect(tex).toContain("\\label{tab:results}");
+  });
+
+  it("sanitizes dropped figure filenames and rejects unsupported types", () => {
+    expect(safeFigurePath("Gráfica Final (2026).PNG", "image/png", "ab12")).toBe(
+      "figures/grafica-final-2026-ab12.png",
+    );
+    expect(safeFigurePath("diagram.pdf", "application/pdf", "cd34")).toBe(
+      "figures/diagram-cd34.pdf",
+    );
+    expect(safeFigurePath("notes.txt", "text/plain", "ef56")).toBeNull();
   });
 });

@@ -96,6 +96,51 @@ const environments = Prec.high(
   }),
 );
 
+/** Continues or exits a LaTeX `\item` line when pressing Enter. */
+export function continueListItem(state: EditorState) {
+  if (state.readOnly || state.selection.ranges.length !== 1) return null;
+  const sel = state.selection.main;
+  if (!sel.empty) return null;
+  const line = state.doc.lineAt(sel.head);
+  const match = /^(\s*)(\\item(?:\[[^\]]*\])?)([ \t]*)(.*)$/.exec(line.text);
+  if (!match) return null;
+  const [, indent, token, space, body] = match;
+  const prefixEnd = line.from + indent!.length + token!.length;
+  if (sel.head < prefixEnd) return null;
+
+  // Pressing Enter on an empty `\item ` clears the marker to exit the list cleanly.
+  if (body!.trim() === "" && sel.head >= prefixEnd + space!.length) {
+    return {
+      changes: { from: line.from, to: line.to, insert: indent! },
+      selection: { anchor: line.from + indent!.length },
+      scrollIntoView: true,
+      userEvent: "input",
+    };
+  }
+
+  const insert = "\n" + indent! + "\\item ";
+  return {
+    changes: { from: sel.head, to: sel.head, insert },
+    selection: { anchor: sel.head + insert.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}
+
+const listContinuation = Prec.high(
+  keymap.of([
+    {
+      key: "Enter",
+      run(view) {
+        const spec = continueListItem(view.state);
+        if (!spec) return false;
+        view.dispatch(spec);
+        return true;
+      },
+    },
+  ]),
+);
+
 const referenceCommand = tags.special(tags.tagName);
 const environmentCommand = tags.definition(tags.tagName);
 const language = StreamLanguage.define({
@@ -132,6 +177,7 @@ const latex = [
   ),
   latexFolding,
   environments,
+  listContinuation,
 ];
 
 export const phrases = new Compartment();
