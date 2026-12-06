@@ -421,5 +421,7 @@
   "status.words": "{count} words",
   "status.chars": "{count} chars",
   "status.statsTitle": "{words} words · {chars} characters · {math} math expressions · {lines} lines",
-  "editor.dropFigure": "Drop image or PDF to insert into figures/"
+  "editor.dropFigure": "Drop image or PDF to insert into figures/",
+  "status.wrapOn": "Wrap: On",
+  "status.wrapOff": "Wrap: Off"
 }

@@ -11,13 +11,14 @@
   import { isCollabReadOnly, publishCursor, remotePeers } from "../state/collab.svelte";
   import type { Buffer } from "../state/editor.svelte";
   import { showError } from "../state/feedback.svelte";
+  import { layout } from "../state/layout.svelte";
   import { reloadTree } from "../state/session.svelte";
   import { spell } from "../state/spelling.svelte";
   import { setRemotePeers } from "./collabCursors";
   import { applyFormat, type FormatAction } from "./format";
   import { figureTemplate, insertSnippet, safeFigurePath } from "./insert";
   import { setMisspellings } from "./spelling";
-  import { editing, editingExtensions, phrases, setFoldLines, visual } from "./setup";
+  import { editing, editingExtensions, phrases, setFoldLines, visual, wrapping } from "./setup";
   import { visualModeExtension } from "./visualMode";
   import { countLatexStats, type LatexStats } from "./wordCount";
 
@@ -252,6 +253,12 @@
     const enabled = visualMode && /\.(tex|ltx)$/i.test(buffer.path);
     view?.dispatch({
       effects: visual.reconfigure(enabled ? visualModeExtension() : []),
+    });
+  });
+
+  $effect(() => {
+    view?.dispatch({
+      effects: wrapping.reconfigure(layout.wrap ? EditorView.lineWrapping : []),
     });
   });
 
