@@ -433,5 +433,8 @@
   "quickOpen.placeholder": "Escribe el nombre de un archivo…",
   "quickOpen.empty": "No hay archivos que coincidan en este proyecto.",
   "compile.nextError": "Siguiente error de compilación",
-  "compile.prevError": "Error de compilación anterior"
+  "compile.prevError": "Error de compilación anterior",
+  "outlineJump.title": "Ir a sección",
+  "outlineJump.placeholder": "Filtrar secciones por título o archivo…",
+  "outlineJump.empty": "No hay secciones que coincidan en este proyecto."
 }

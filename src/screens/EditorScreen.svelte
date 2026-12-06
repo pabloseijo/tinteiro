@@ -35,6 +35,7 @@
   import DocsQaDialog from "../ui/DocsQaDialog.svelte";
   import IconButton from "../ui/IconButton.svelte";
   import IdentityPromptDialog from "../ui/IdentityPromptDialog.svelte";
+  import OutlineJumpDialog from "../ui/OutlineJumpDialog.svelte";
   import QuickOpenDialog from "../ui/QuickOpenDialog.svelte";
   import ShareDialog from "../ui/ShareDialog.svelte";
   import Splitter from "../ui/Splitter.svelte";
@@ -59,6 +60,7 @@
   let sidebar = $state<"files" | "search" | "history" | "comments" | "library">("files");
   let paletteOpen = $state(false);
   let quickOpen = $state(false);
+  let outlineJumpOpen = $state(false);
   let qaOpen = $state(false);
   let shareOpen = $state(false);
   let identityOpen = $state(false);
@@ -288,6 +290,14 @@
         },
       }),
       commands.register({
+        id: "outline.jump",
+        titleKey: "outlineJump.title",
+        defaultKeys: "Mod+Shift+O",
+        run: () => {
+          outlineJumpOpen = true;
+        },
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
@@ -306,7 +316,7 @@
   });
 
   function shortcuts(event: KeyboardEvent): void {
-    if (paletteOpen || quickOpen) return;
+    if (paletteOpen || quickOpen || outlineJumpOpen) return;
     commands.handleKeydown(event);
   }
 </script>
@@ -506,6 +516,13 @@
 
 {#if quickOpen}
   <QuickOpenDialog onclose={() => (quickOpen = false)} />
+{/if}
+
+{#if outlineJumpOpen}
+  <OutlineJumpDialog
+    outline={projectIndex(projectId)?.data?.outline}
+    onclose={() => (outlineJumpOpen = false)}
+  />
 {/if}
 
 {#if qaOpen}
