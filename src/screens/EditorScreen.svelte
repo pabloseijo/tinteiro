@@ -63,6 +63,25 @@
   let shareOpen = $state(false);
   let identityOpen = $state(false);
   let focusMode = $state(false);
+  let diagIndex = -1;
+
+  function jumpDiagnostic(delta: number): void {
+    const errorsWithFile = build.diagnostics.filter(
+      (d) => d.file !== null && d.severity === "error",
+    );
+    const list = errorsWithFile.length
+      ? errorsWithFile
+      : build.diagnostics.filter((d) => d.file !== null);
+    if (!list.length) return;
+    diagIndex =
+      diagIndex < 0
+        ? delta > 0
+          ? 0
+          : list.length - 1
+        : (diagIndex + delta + list.length) % list.length;
+    const item = list[diagIndex];
+    if (item?.file) void openSource(item.file, item.line);
+  }
   let jumpRequest = 0;
   let previousEdits = untrack(() => editor.contentChanges);
   let logChoice = $state<boolean | null>(null);
@@ -267,6 +286,18 @@
         run: () => {
           quickOpen = true;
         },
+      }),
+      commands.register({
+        id: "compile.nextError",
+        titleKey: "compile.nextError",
+        defaultKeys: "F8",
+        run: () => jumpDiagnostic(1),
+      }),
+      commands.register({
+        id: "compile.prevError",
+        titleKey: "compile.prevError",
+        defaultKeys: "Shift+F8",
+        run: () => jumpDiagnostic(-1),
       }),
     ];
     return () => {
