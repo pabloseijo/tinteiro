@@ -153,6 +153,15 @@
     "body": "Tinteiro muestra el Esquema del documento bajo el árbol de archivos. Selecciona un título para abrir su archivo en la línea correspondiente. El esquema parte del archivo principal, sigue las rutas literales de \\input y \\include en el orden en que aparecen y se actualiza al editar, incluso antes de guardar. Las inclusiones que se calculan mediante macros de LaTeX se resuelven durante la compilación y quedan fuera del esquema. Si un archivo se incluye varias veces, el esquema lo muestra en la primera aparición."
   },
   {
+    "id": "releases#080",
+    "slug": "releases",
+    "anchor": "080",
+    "pageTitle": "Notas de versión",
+    "heading": "0.8.0",
+    "excerpt": "Esta versión añade Ir a sección (Ctrl/Cmd+Shift+O) para buscar y saltar por todo el esquema LaTeX del proyecto, autocompletado de entornos y paquetes LaTeX dentro de \\begin{…}, \\end{…} y \\usepackage{…}, y las acciones Recompilar desde cero, Descargar PDF y…",
+    "body": "Esta versión añade Ir a sección (Ctrl/Cmd+Shift+O) para buscar y saltar por todo el esquema LaTeX del proyecto, autocompletado de entornos y paquetes LaTeX dentro de \\begin{…}, \\end{…} y \\usepackage{…}, y las acciones Recompilar desde cero, Descargar PDF y Exportar proyecto como ZIP directamente en la Paleta de comandos. Consulta Tinteiro 0.8.0 en GitHub para obtener los instaladores, sus sumas de verificación y las notas de versión."
+  },
+  {
     "id": "releases#074",
     "slug": "releases",
     "anchor": "074",

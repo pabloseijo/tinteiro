@@ -2,6 +2,12 @@
 title: "Notas de versión"
 ---
 
+## 0.8.0
+
+Esta versión añade **Ir a sección** (`Ctrl/Cmd+Shift+O`) para buscar y saltar por todo el esquema LaTeX del proyecto, **autocompletado de entornos y paquetes LaTeX** dentro de `\begin{…}`, `\end{…}` y `\usepackage{…}`, y las acciones **Recompilar desde cero**, **Descargar PDF** y **Exportar proyecto como ZIP** directamente en la Paleta de comandos.
+
+Consulta [Tinteiro 0.8.0 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.8.0) para obtener los instaladores, sus sumas de verificación y las notas de versión.
+
 ## 0.7.4
 
 Esta versión añade un **selector rápido de archivos** con búsqueda difusa (`Ctrl/Cmd+P`) para abrir cualquier archivo del proyecto al instante, **resaltado de llaves/paréntesis emparejados y línea activa** adaptado a Catppuccin Latte y Mocha, y navegación por teclado al **siguiente/anterior error de compilación** (`F8` / `Shift+F8`).
