@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.7.4
+
+This release adds a fuzzy **Quick File Switcher** (`Ctrl/Cmd+P`) across all files in the open project, **matching bracket & active-line highlighting** tuned for both Catppuccin Latte and Mocha, and keyboard **Next / Previous Compiler Error** navigation (`F8` / `Shift+F8`) to jump straight to error lines across files.
+
+See [Tinteiro 0.7.4 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.7.4) for installers, checksums and release notes.
+
 ## 0.7.3
 
 This release adds **persisted editor font-size zoom** (`Ctrl/Cmd+=`, `Ctrl/Cmd+-`, `Ctrl/Cmd+0` and compact status-bar controls from `11px` to `24px`), **90° PDF page rotation** in the viewer toolbar with aligned SyncTeX coordinates, and a **distraction-free Focus Mode** (`Ctrl/Cmd+\`) that collapses the sidebar and rail to give the editor and PDF preview 100% of the window width.

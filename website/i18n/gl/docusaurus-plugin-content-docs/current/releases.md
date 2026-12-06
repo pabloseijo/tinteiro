@@ -2,6 +2,12 @@
 title: "Notas da versión"
 ---
 
+## 0.7.4
+
+Esta versión engade un **selector rápido de ficheiros** con busca difusa (`Ctrl/Cmd+P`) para abrir calquera ficheiro do proxecto ao instante, **resaltado de chaves/parénteses emparellados e liña activa** adaptado a Catppuccin Latte e Mocha, e navegación por teclado ao **seguinte/anterior erro de compilación** (`F8` / `Shift+F8`).
+
+Consulta [Tinteiro 0.7.4 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.7.4) para obter os instaladores, as súas sumas de verificación e as notas da versión.
+
 ## 0.7.3
 
 Esta versión engade **zoom de tamaño de fonte do editor** gardado por proxecto (`Ctrl/Cmd+=`, `Ctrl/Cmd+-`, `Ctrl/Cmd+0` e controis compactos na barra de estado entre `11px` e `24px`), **rotación de páxinas PDF en 90°** dende a barra do visor mantendo SyncTeX aliñado, e un **modo concentración** (`Ctrl/Cmd+\`) que oculta a barra lateral para dedicar o 100 % da xanela ao editor e ao PDF.

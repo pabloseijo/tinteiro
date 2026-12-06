@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.7.4]
+
+This release adds a fuzzy Quick File Switcher (`Ctrl/Cmd+P`), matching bracket & active line highlighting, and keyboard error jumping (`F8` / `Shift+F8`) across Windows, macOS, and Linux.
+
+- **Quick File Switcher (`Ctrl/Cmd+P`):** Fuzzy file switcher across every file in the open project (prioritizing `.tex`/`.bib` sources) with arrow-key navigation and instant opening, also available from the Command Palette.
+- **Bracket matching & active line highlight:** CodeMirror `bracketMatching()` with crisp accent/error pair outlines plus subtle active-line tinting tuned for both Catppuccin Latte and Mocha.
+- **Next / Previous Compiler Error (`F8` / `Shift+F8`):** Cycle straight through compiler errors (or warnings when no errors are present) and jump to the exact file and line without touching the mouse.
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.7.3]
 
 This release adds editor font-size zoom controls, 90° PDF page rotation, and a distraction-free Focus Mode across Windows, macOS, and Linux.
