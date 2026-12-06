@@ -8,6 +8,7 @@ import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import {
   HighlightStyle,
   StreamLanguage,
+  bracketMatching,
   foldGutter,
   foldKeymap,
   foldService,
@@ -19,6 +20,7 @@ import { Compartment, EditorState, Prec, StateEffect, StateField } from "@codemi
 import {
   EditorView,
   drawSelection,
+  highlightActiveLine,
   highlightActiveLineGutter,
   keymap,
   lineNumbers,
@@ -213,6 +215,19 @@ const theme = EditorView.theme({
     borderRight: "1px solid var(--border)",
   },
   ".cm-activeLineGutter, .cm-foldPlaceholder": { backgroundColor: "var(--bg)" },
+  ".cm-activeLine": {
+    backgroundColor: "color-mix(in srgb, var(--text) 4%, transparent)",
+  },
+  "&.cm-focused .cm-matchingBracket": {
+    backgroundColor: "color-mix(in srgb, var(--accent) 20%, transparent)",
+    outline: "1px solid color-mix(in srgb, var(--accent) 55%, transparent)",
+    borderRadius: "2px",
+  },
+  "&.cm-focused .cm-nonmatchingBracket": {
+    backgroundColor: "color-mix(in srgb, var(--error) 22%, transparent)",
+    outline: "1px solid var(--error)",
+    borderRadius: "2px",
+  },
   ".cm-panels, .cm-panel": { backgroundColor: "var(--panel)", color: "var(--text)" },
   ".cm-tooltip": {
     backgroundColor: "var(--editor)",
@@ -246,7 +261,9 @@ export function createEditorState(
       compileGutter,
       collabCursorsExtension(),
       lineNumbers(),
+      highlightActiveLine(),
       highlightActiveLineGutter(),
+      bracketMatching(),
       drawSelection(),
       wrapping.of(EditorView.lineWrapping),
       search({ top: true }),
