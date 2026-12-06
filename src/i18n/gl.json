@@ -441,5 +441,14 @@
   "goToLine.placeholder": "Número de liña (1–{total})…",
   "goToLine.hint": "Liña actual: {current} de {total}. Preme Enter para ir.",
   "editor.foldAll": "Pregar todas as seccións",
-  "editor.unfoldAll": "Despregar todas as seccións"
+  "editor.unfoldAll": "Despregar todas as seccións",
+  "editor.tabClose": "Pechar",
+  "editor.tabCloseOthers": "Pechar as demais",
+  "editor.tabCloseAll": "Pechar todas",
+  "editor.tabCopyPath": "Copiar ruta relativa",
+  "editor.sortLines": "Ordenar liñas seleccionadas",
+  "editor.trimWhitespace": "Eliminar espazos ao final da liña",
+  "editor.insertDate": "Inserir data de hoxe (AAAA-MM-DD)",
+  "editor.unresolvedLabel": "Etiqueta sen definir: {key}",
+  "editor.unresolvedCite": "Cita sen definir: {key}"
 }

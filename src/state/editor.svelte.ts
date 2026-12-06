@@ -4,6 +4,7 @@ import { createEditorState, setFoldLines } from "../editor/setup";
 import { citeHoverExtension } from "../editor/citeHover";
 import { latexCompletion } from "../editor/completion";
 import { figurePreview } from "../editor/figurePreview";
+import { refDiagnosticsExtension } from "../editor/refDiagnostics";
 import { refNavigationExtension } from "../editor/refHover";
 import { spellingExtension } from "../editor/spelling";
 import { t } from "../i18n/index.svelte";
@@ -106,6 +107,7 @@ export class Buffer {
         spellingExtension(this.project),
         figurePreview(this.project),
         citeHoverExtension(() => projectIndex(this.project)?.data?.bibliography ?? []),
+        refDiagnosticsExtension(),
         refNavigationExtension({
           getLabels: () => projectIndex(this.project)?.data?.labels ?? [],
           getTexFiles: () => projectIndex(this.project)?.files.tex ?? [],

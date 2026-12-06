@@ -329,6 +329,24 @@
         run: () => editorPane?.unfoldAll(),
       }),
       commands.register({
+        id: "editor.sortLines",
+        titleKey: "editor.sortLines",
+        defaultKeys: null,
+        run: () => editorPane?.sortLines(),
+      }),
+      commands.register({
+        id: "editor.trimWhitespace",
+        titleKey: "editor.trimWhitespace",
+        defaultKeys: null,
+        run: () => editorPane?.trimWhitespace(),
+      }),
+      commands.register({
+        id: "editor.insertDate",
+        titleKey: "editor.insertDate",
+        defaultKeys: null,
+        run: () => editorPane?.insertDate(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

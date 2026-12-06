@@ -12,13 +12,16 @@
   import type { Buffer } from "../state/editor.svelte";
   import { showError } from "../state/feedback.svelte";
   import { layout } from "../state/layout.svelte";
+  import { projectIndex } from "../state/index.svelte";
   import { reloadTree } from "../state/session.svelte";
   import { spell } from "../state/spelling.svelte";
   import { setRemotePeers } from "./collabCursors";
   import { applyFormat, type FormatAction } from "./format";
   import { figureTemplate, insertSnippet, safeFigurePath } from "./insert";
+  import { findUnresolvedRefs, setUnresolvedRefs } from "./refDiagnostics";
   import { setMisspellings } from "./spelling";
   import { editing, editingExtensions, phrases, setFoldLines, visual, wrapping } from "./setup";
+  import { insertTodayDate, sortSelectedLines, trimTrailingWhitespace } from "./textActions";
   import { visualModeExtension } from "./visualMode";
   import { countLatexStats, type LatexStats } from "./wordCount";
 
@@ -324,6 +327,26 @@
 
   $effect(() => {
     const target = view;
+    const data = projectIndex(buffer.project)?.data;
+    const doc = buffer.indexText;
+    if (!target || !/\.(tex|ltx)$/i.test(buffer.path)) return;
+    if (!data) {
+      untrack(() => target.dispatch({ effects: setUnresolvedRefs.of([]) }));
+      return;
+    }
+    const labels = new Set(data.labels.map((item) => item.value));
+    const citations = new Set(data.bibliography.map((item) => item.key));
+    const timer = setTimeout(() => {
+      if (target.state.doc !== doc) return;
+      target.dispatch({
+        effects: setUnresolvedRefs.of(findUnresolvedRefs(doc.toString(), labels, citations)),
+      });
+    }, 200);
+    return () => clearTimeout(timer);
+  });
+
+  $effect(() => {
+    const target = view;
     const requested = buffer.jumpLine;
     if (!target || requested === null) return;
     buffer.jumpLine = null;
@@ -354,6 +377,24 @@
 
   export function unfoldAllSections(): void {
     if (view) unfoldAll(view);
+  }
+
+  export function sortLines(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = sortSelectedLines(view.state);
+    if (spec) view.dispatch(spec);
+  }
+
+  export function trimWhitespace(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = trimTrailingWhitespace(view.state);
+    if (spec) view.dispatch(spec);
+  }
+
+  export function insertDate(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = insertTodayDate(view.state);
+    if (spec) view.dispatch(spec);
   }
 
   export function format(action: FormatAction): void {
@@ -453,6 +494,11 @@
 
   :global(.cm-misspelling) {
     text-decoration: underline wavy var(--error);
+    text-underline-offset: 3px;
+  }
+
+  :global(.cm-unresolved-ref) {
+    text-decoration: underline dashed var(--warning);
     text-underline-offset: 3px;
   }
 

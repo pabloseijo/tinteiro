@@ -6,6 +6,7 @@
     editor,
     recoverBuffer,
     selectBuffer,
+    type Buffer,
   } from "../state/editor.svelte";
   import { projectIndex } from "../state/index.svelte";
   import { layout, setFontSize } from "../state/layout.svelte";
@@ -37,6 +38,18 @@
 
   export function unfoldAll(): void {
     surface?.unfoldAllSections();
+  }
+
+  export function sortLines(): void {
+    surface?.sortLines();
+  }
+
+  export function trimWhitespace(): void {
+    surface?.trimWhitespace();
+  }
+
+  export function insertDate(): void {
+    surface?.insertDate();
   }
 
   function runFormat(action: FormatAction): void {
@@ -99,6 +112,45 @@
       setFontSize(14);
     }
   }
+
+  async function closeBuffers(targets: Buffer[]): Promise<void> {
+    for (const target of targets) {
+      await closeBuffer(target);
+    }
+  }
+
+  function openTabMenu(event: MouseEvent, target: Buffer): void {
+    event.preventDefault();
+    const others = [...buffers.values()].filter((item) => item !== target);
+    const all = [...buffers.values()];
+    const items: MenuItem[] = [
+      {
+        label: t("editor.tabClose"),
+        onclick: () => void closeBuffer(target),
+      },
+      ...(others.length
+        ? [
+            {
+              label: t("editor.tabCloseOthers"),
+              onclick: () => void closeBuffers(others),
+            },
+          ]
+        : []),
+      {
+        label: t("editor.tabCloseAll"),
+        onclick: () => void closeBuffers(all),
+      },
+      {
+        label: t("editor.tabCopyPath"),
+        onclick: () => void navigator.clipboard?.writeText(target.path),
+      },
+    ];
+    menu = {
+      x: event.clientX,
+      y: event.clientY,
+      items,
+    };
+  }
 </script>
 
 <svelte:window onkeydown={onZoomKey} />
@@ -119,7 +171,18 @@
     <div class="bar">
       <div class="tabs" role="group" aria-label={t("editor.openFiles")}>
         {#each buffers.values() as buffer (buffer.path)}
-          <div class="tab" class:current={buffer === active}>
+          <div
+            class="tab"
+            class:current={buffer === active}
+            role="presentation"
+            oncontextmenu={(event) => openTabMenu(event, buffer)}
+            onauxclick={(event) => {
+              if (event.button === 1) {
+                event.preventDefault();
+                void closeBuffer(buffer);
+              }
+            }}
+          >
             <button
               type="button"
               class="file"
