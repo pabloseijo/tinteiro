@@ -2,6 +2,12 @@
 title: "Notas da versión"
 ---
 
+## 0.7.3
+
+Esta versión engade **zoom de tamaño de fonte do editor** gardado por proxecto (`Ctrl/Cmd+=`, `Ctrl/Cmd+-`, `Ctrl/Cmd+0` e controis compactos na barra de estado entre `11px` e `24px`), **rotación de páxinas PDF en 90°** dende a barra do visor mantendo SyncTeX aliñado, e un **modo concentración** (`Ctrl/Cmd+\`) que oculta a barra lateral para dedicar o 100 % da xanela ao editor e ao PDF.
+
+Consulta [Tinteiro 0.7.3 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.7.3) para obter os instaladores, as súas sumas de verificación e as notas da versión.
+
 ## 0.7.2
 
 Esta versión engade un botón de **Descargar PDF** nun clic directamente na barra do visor PDF, **vista previa flotante con KaTeX ao pasar o rato** sobre fórmulas matemáticas en modo Código, e un selector de **Axuste de liña** (`Axuste: Si / Non`) gardado por proxecto na barra de estado do editor.

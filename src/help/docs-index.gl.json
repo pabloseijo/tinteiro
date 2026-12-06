@@ -153,6 +153,15 @@
     "body": "Tinteiro amosa o Esquema do documento baixo a árbore de ficheiros. Escolle un título para abrir o seu ficheiro na liña correspondente. O esquema parte do ficheiro principal, segue as rutas literais de \\input e \\include na orde en que aparecen e actualízase ao editar, mesmo antes de gardar. As inclusións que se calculan mediante macros de LaTeX resólvense durante a compilación e quedan fóra do esquema. Se un ficheiro se inclúe varias veces, o esquema amósao na primeira aparición."
   },
   {
+    "id": "releases#073",
+    "slug": "releases",
+    "anchor": "073",
+    "pageTitle": "Notas da versión",
+    "heading": "0.7.3",
+    "excerpt": "Esta versión engade zoom de tamaño de fonte do editor gardado por proxecto (Ctrl/Cmd+=, Ctrl/Cmd+-, Ctrl/Cmd+0 e controis compactos na barra de estado entre 11px e 24px), rotación de páxinas PDF en 90° dende a barra do visor mantendo SyncTeX aliñado, e un m…",
+    "body": "Esta versión engade zoom de tamaño de fonte do editor gardado por proxecto (Ctrl/Cmd+=, Ctrl/Cmd+-, Ctrl/Cmd+0 e controis compactos na barra de estado entre 11px e 24px), rotación de páxinas PDF en 90° dende a barra do visor mantendo SyncTeX aliñado, e un modo concentración (Ctrl/Cmd+\\) que oculta a barra lateral para dedicar o 100 % da xanela ao editor e ao PDF. Consulta Tinteiro 0.7.3 en GitHub para obter os instaladores, as súas sumas de verificación e as notas da versión."
+  },
+  {
     "id": "releases#072",
     "slug": "releases",
     "anchor": "072",
