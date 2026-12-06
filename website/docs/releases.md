@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.8.3
+
+This release adds a **right-click context menu on editor tabs** (**Close**, **Close others**, **Close all**, **Copy relative path**) plus middle-click close, **Sort selected lines**, **Trim trailing whitespace**, and **Insert today's date (`YYYY-MM-DD`)** commands in the Command Palette, and **live inline warnings for unresolved `\ref` labels and `\cite` keys**.
+
+See [Tinteiro 0.8.3 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.8.3) for installers, checksums and release notes.
+
 ## 0.8.2
 
 This release adds **label & include hover previews with `Ctrl/Cmd+Click` navigation** across `\ref`/`\eqref`/`\cref` and `\input`/`\include`, a **Go to Line modal (`Ctrl/Cmd+G`)**, **85+ LaTeX math symbol & operator autocompletions** with Unicode glyph previews, and **Fold all / Unfold all sections** commands in the Command Palette.
