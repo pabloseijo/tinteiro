@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.8.2]
+
+This release adds live `\ref`/`\input` hover previews with `Ctrl/Cmd+Click` navigation, a Go to Line modal (`Ctrl/Cmd+G`), curated LaTeX math symbol completions with Unicode previews, and Fold/Unfold All commands across Windows, macOS, and Linux.
+
+- **Label & include hover preview + `Ctrl/Cmd+Click` Go-to-Definition:** Hover over any `\ref`, `\eqref`, `\pageref`, `\autoref`, `\nameref`, `\cref`, or `\input`/`\include` target to inspect its destination `file:line` and jump with a click — or `Ctrl/Cmd+Click` straight from the editor.
+- **Go to Line (`Ctrl/Cmd+G`):** Keyboard-driven modal showing current and total lines with instant jump on `Enter`, also available in the Command Palette.
+- **Math symbol completions & Fold/Unfold All:** Added 85+ curated Greek letters, operators, relations, and math typography commands with inline Unicode glyph previews (`\alpha` → `α`, `\infty` → `∞`, `\sum` → `∑`, etc.), plus **Fold all sections** and **Unfold all sections** in the Command Palette.
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.8.1]
 
 This release adds 2-space `Tab` / `Shift+Tab` editor indentation, live BibTeX citation hover tooltips, PDF fit/dim Command Palette actions, and a split KaTeX bundle across Windows, macOS, and Linux.

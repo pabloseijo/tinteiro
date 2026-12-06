@@ -153,6 +153,15 @@
     "body": "Tinteiro shows Document outline below the file tree. Select a heading to open its source file at that line. The outline starts from the main file and follows literal \\input and \\include paths in source order. It updates as you edit, including before you save. Includes computed by LaTeX macros are resolved by the compiler and are outside the static outline. If a file is included more than once, the outline lists it at its first occurrence."
   },
   {
+    "id": "releases#082",
+    "slug": "releases",
+    "anchor": "082",
+    "pageTitle": "Release notes",
+    "heading": "0.8.2",
+    "excerpt": "This release adds label & include hover previews with Ctrl/Cmd+Click navigation across \\ref/\\eqref/\\cref and \\input/\\include, a Go to Line modal (Ctrl/Cmd+G), 85+ LaTeX math symbol & operator autocompletions with Unicode glyph previews, and Fold all / Unfol…",
+    "body": "This release adds label & include hover previews with Ctrl/Cmd+Click navigation across \\ref/\\eqref/\\cref and \\input/\\include, a Go to Line modal (Ctrl/Cmd+G), 85+ LaTeX math symbol & operator autocompletions with Unicode glyph previews, and Fold all / Unfold all sections commands in the Command Palette. See Tinteiro 0.8.2 on GitHub for installers, checksums and release notes."
+  },
+  {
     "id": "releases#081",
     "slug": "releases",
     "anchor": "081",
