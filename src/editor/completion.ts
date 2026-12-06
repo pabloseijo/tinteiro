@@ -74,6 +74,90 @@ const citations = new Set([
   "nocite",
 ]);
 const paths = new Set(["input", "include", "includegraphics"]);
+const envCommands = new Set(["begin", "end"]);
+const packageCommands = new Set(["usepackage", "RequirePackage"]);
+
+const environments: Completion[] = [
+  "abstract",
+  "algorithm",
+  "algorithmic",
+  "align",
+  "align*",
+  "block",
+  "bmatrix",
+  "cases",
+  "center",
+  "column",
+  "columns",
+  "corollary",
+  "definition",
+  "description",
+  "document",
+  "enumerate",
+  "equation",
+  "equation*",
+  "example",
+  "figure",
+  "figure*",
+  "frame",
+  "gather",
+  "gather*",
+  "itemize",
+  "lemma",
+  "lstlisting",
+  "minipage",
+  "minted",
+  "pmatrix",
+  "proof",
+  "quote",
+  "subfigure",
+  "table",
+  "table*",
+  "tabular",
+  "thebibliography",
+  "theorem",
+  "tikzpicture",
+  "verbatim",
+  "vmatrix",
+].map((label): Completion => ({ label, type: "class" }));
+
+const packages: Completion[] = [
+  "algorithm2e",
+  "algpseudocode",
+  "amsmath",
+  "amssymb",
+  "amsthm",
+  "babel",
+  "biblatex",
+  "booktabs",
+  "caption",
+  "cleveref",
+  "csquotes",
+  "enumitem",
+  "fancyhdr",
+  "float",
+  "fontspec",
+  "geometry",
+  "graphicx",
+  "hyperref",
+  "lipsum",
+  "listings",
+  "longtable",
+  "mathtools",
+  "microtype",
+  "minted",
+  "multirow",
+  "natbib",
+  "pgfplots",
+  "setspace",
+  "siunitx",
+  "subcaption",
+  "tabularx",
+  "tikz",
+  "todonotes",
+  "url",
+  "xcolor",
+].map((label): Completion => ({ label, type: "namespace" }));
 
 function isEscaped(text: string, at: number): boolean {
   let backslashes = 0;
@@ -129,11 +213,13 @@ export function latexCompletion(data: () => CompletionData): CompletionSource {
       const isReference = references.has(name);
       const isCitation = citations.has(name);
       const isPath = paths.has(name);
-      if (isReference || isCitation || isPath) {
+      const isEnv = envCommands.has(name);
+      const isPackage = packageCommands.has(name);
+      if (isReference || isCitation || isPath || isEnv || isPackage) {
         const values = data();
         const raw = argument[2]!;
-        const segment = isPath ? raw : raw.slice(raw.lastIndexOf(",") + 1);
-        const suffix = isPath ? /^[^{}%]*/ : /^[^,{}%\s]*/;
+        const segment = isPath || isEnv ? raw : raw.slice(raw.lastIndexOf(",") + 1);
+        const suffix = isPath || isEnv ? /^[^{}%]*/ : /^[^,{}%\s]*/;
         const right = (suffix.exec(after)?.[0] ?? "").trimEnd();
         let options: Completion[];
         if (isReference) {
@@ -149,6 +235,10 @@ export function latexCompletion(data: () => CompletionData): CompletionSource {
             info: title || undefined,
             type: "reference",
           }));
+        } else if (isEnv) {
+          options = environments;
+        } else if (isPackage) {
+          options = packages;
         } else {
           options = (name === "includegraphics" ? values.graphics : values.tex).map((label) => ({
             label,

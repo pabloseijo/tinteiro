@@ -69,4 +69,12 @@ describe("LaTeX completions", () => {
       "capítulos/datos.tex",
     ]);
   });
+
+  it("completes LaTeX environments in \\begin and \\end and packages in \\usepackage", () => {
+    expect(complete("\\begin{ali|}")?.options).toContainEqual({ label: "align*", type: "class" });
+    expect(complete("\\end{fig|}")?.options).toContainEqual({ label: "figure", type: "class" });
+    const pkg = complete("\\usepackage[utf8]{amsmath, book|}");
+    expect(pkg?.options).toContainEqual({ label: "booktabs", type: "namespace" });
+    expect("\\usepackage[utf8]{amsmath, book}".slice(pkg?.from, pkg?.to)).toBe("book");
+  });
 });
