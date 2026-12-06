@@ -415,5 +415,10 @@
   "library.doiPlaceholder": "Paste DOI (e.g. 10.1145/3290605.3300233)…",
   "library.fetchDoi": "Fetch DOI",
   "library.fetchingDoi": "Fetching…",
-  "pdf.twoPage": "Two-page view"
+  "pdf.twoPage": "Two-page view",
+  "status.position": "Ln {line}, Col {col}",
+  "status.selected": "{count} selected",
+  "status.words": "{count} words",
+  "status.chars": "{count} chars",
+  "status.statsTitle": "{words} words · {chars} characters · {math} math expressions · {lines} lines"
 }
