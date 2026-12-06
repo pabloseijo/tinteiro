@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.8.1]
+
+This release adds 2-space `Tab` / `Shift+Tab` editor indentation, live BibTeX citation hover tooltips, PDF fit/dim Command Palette actions, and a split KaTeX bundle across Windows, macOS, and Linux.
+
+- **2-space `Tab` / `Shift+Tab` indentation:** Indent and unindent lines or selections with `Tab` and `Shift+Tab` using clean 2-space LaTeX indentation.
+- **Live BibTeX citation hover tooltips:** Hover over any citation key inside `\cite`, `\parencite`, `\textcite`, `\autocite`, `\citep`, `\citet`, and related BibLaTeX/natbib commands to inspect the entry's title, authors, year, and `.bib` key inline.
+- **PDF fit/dim Command Palette commands & KaTeX code splitting:** Added **Fit width**, **Fit page**, and **Dim page** actions to the Command Palette, and split KaTeX into its own production chunk to keep the main app bundle lean.
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.8.0]
 
 This release adds Quick Section Jump (`Ctrl/Cmd+Shift+O`), smart LaTeX environment & package autocompletions, and expanded Command Palette actions across Windows, macOS, and Linux.

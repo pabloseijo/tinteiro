@@ -1,6 +1,7 @@
 import { StateEffect, Transaction, type EditorState, type Text } from "@codemirror/state";
 import { SvelteMap } from "svelte/reactivity";
 import { createEditorState, setFoldLines } from "../editor/setup";
+import { citeHoverExtension } from "../editor/citeHover";
 import { latexCompletion } from "../editor/completion";
 import { figurePreview } from "../editor/figurePreview";
 import { spellingExtension } from "../editor/spelling";
@@ -103,6 +104,7 @@ export class Buffer {
       effects: StateEffect.appendConfig.of([
         spellingExtension(this.project),
         figurePreview(this.project),
+        citeHoverExtension(() => projectIndex(this.project)?.data?.bibliography ?? []),
       ]),
     }).state;
   }

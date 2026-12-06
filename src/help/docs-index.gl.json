@@ -153,6 +153,15 @@
     "body": "Tinteiro amosa o Esquema do documento baixo a árbore de ficheiros. Escolle un título para abrir o seu ficheiro na liña correspondente. O esquema parte do ficheiro principal, segue as rutas literais de \\input e \\include na orde en que aparecen e actualízase ao editar, mesmo antes de gardar. As inclusións que se calculan mediante macros de LaTeX resólvense durante a compilación e quedan fóra do esquema. Se un ficheiro se inclúe varias veces, o esquema amósao na primeira aparición."
   },
   {
+    "id": "releases#081",
+    "slug": "releases",
+    "anchor": "081",
+    "pageTitle": "Notas da versión",
+    "heading": "0.8.1",
+    "excerpt": "Esta versión engade sangría de 2 espazos con Tab / Shift+Tab no editor, vista previa flotante de citas BibTeX ao pasar o rato sobre calquera clave dentro de \\cite, \\parencite, \\textcite e comandos relacionados, as accións Axustar ao ancho, Axustar á páxina…",
+    "body": "Esta versión engade sangría de 2 espazos con Tab / Shift+Tab no editor, vista previa flotante de citas BibTeX ao pasar o rato sobre calquera clave dentro de \\cite, \\parencite, \\textcite e comandos relacionados, as accións Axustar ao ancho, Axustar á páxina e Atenuar páxina na Paleta de comandos, e separación do paquete KaTeX para un inicio máis lixeiro. Consulta Tinteiro 0.8.1 en GitHub para obter os instaladores, as súas sumas de verificación e as notas da versión."
+  },
+  {
     "id": "releases#080",
     "slug": "releases",
     "anchor": "080",
