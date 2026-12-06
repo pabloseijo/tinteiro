@@ -19,10 +19,26 @@
   import { setMisspellings } from "./spelling";
   import { editing, editingExtensions, phrases, setFoldLines, visual } from "./setup";
   import { visualModeExtension } from "./visualMode";
+  import { countLatexStats, type LatexStats } from "./wordCount";
 
   import { markersFor, setCompileMarkers } from "./compileGutter";
 
-  let { buffer, visualMode = false }: { buffer: Buffer; visualMode?: boolean } = $props();
+  export interface EditorStatus {
+    line: number;
+    col: number;
+    selected: number;
+    stats: LatexStats;
+  }
+
+  let {
+    buffer,
+    visualMode = false,
+    onstatus,
+  }: {
+    buffer: Buffer;
+    visualMode?: boolean;
+    onstatus?: (status: EditorStatus) => void;
+  } = $props();
   let host: HTMLDivElement;
   let view = $state.raw<EditorView>();
 
@@ -55,19 +71,43 @@
 
   onMount(() => {
     const mounted = buffer;
+    let cachedStats = countLatexStats(mounted.state.doc.toString());
+    let statsTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const emitStatus = (state: EditorState, recount: boolean) => {
+      if (!onstatus) return;
+      const sel = state.selection.main;
+      const lineInfo = state.doc.lineAt(sel.head);
+      const line = lineInfo.number;
+      const col = sel.head - lineInfo.from + 1;
+      const selected = Math.abs(sel.to - sel.from);
+      if (recount) {
+        clearTimeout(statsTimer);
+        statsTimer = setTimeout(() => {
+          cachedStats = countLatexStats(state.doc.toString());
+          onstatus({ line, col, selected, stats: cachedStats });
+        }, 180);
+      }
+      onstatus({ line, col, selected, stats: cachedStats });
+    };
+
     const current = new EditorView({
       state: mounted.state,
       parent: host,
       dispatchTransactions(transactions, target) {
         target.update(transactions);
         mounted.update(target.state);
-        if (transactions.some((tr) => tr.selection || tr.docChanged)) {
+        const docChanged = transactions.some((tr) => tr.docChanged);
+        const selChanged = transactions.some((tr) => tr.selection);
+        if (selChanged || docChanged) {
           const sel = target.state.selection.main;
           publishCursor(mounted.path, sel.head, sel.anchor);
+          emitStatus(target.state, docChanged);
         }
       },
     });
     view = current;
+    emitStatus(current.state, false);
     mounted.publishFolds = (lines) => current.dispatch({ effects: setFoldLines.of(lines) });
     mounted.publishReload = () => {
       const before = current.state.doc.length;
@@ -128,6 +168,7 @@
     host.addEventListener("paste", onPaste);
 
     return () => {
+      clearTimeout(statsTimer);
       host.removeEventListener("paste", onPaste);
       mounted.publishFolds = undefined;
       mounted.publishReload = undefined;

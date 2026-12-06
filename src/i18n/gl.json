@@ -415,5 +415,10 @@
   "library.doiPlaceholder": "Pega un DOI (p. ex. 10.1145/3290605.3300233)…",
   "library.fetchDoi": "Importar DOI",
   "library.fetchingDoi": "Buscando…",
-  "pdf.twoPage": "Vista a dobre páxina"
+  "pdf.twoPage": "Vista a dobre páxina",
+  "status.position": "Ln {line}, Col {col}",
+  "status.selected": "{count} sel.",
+  "status.words": "{count} palabras",
+  "status.chars": "{count} car.",
+  "status.statsTitle": "{words} palabras · {chars} caracteres · {math} expresións matemáticas · {lines} liñas"
 }

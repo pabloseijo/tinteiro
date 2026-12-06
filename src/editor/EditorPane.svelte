@@ -13,7 +13,7 @@
   import Menu, { below, type MenuItem } from "../ui/Menu.svelte";
   import SymbolPickerDialog from "../ui/SymbolPickerDialog.svelte";
   import TableBuilderDialog from "../ui/TableBuilderDialog.svelte";
-  import EditorSurface from "./EditorSurface.svelte";
+  import EditorSurface, { type EditorStatus } from "./EditorSurface.svelte";
   import type { FormatAction } from "./format";
   import { figureTemplate, symbolText } from "./insert";
   import SpellSettings from "./SpellSettings.svelte";
@@ -24,6 +24,7 @@
   let tableBuilderOpen = $state(false);
   let symbolPickerOpen = $state(false);
   let menu = $state<{ items: MenuItem[]; x: number; y: number } | null>(null);
+  let status = $state<EditorStatus | null>(null);
 
   export function insertText(text: string): void {
     surface?.insert(() => text);
@@ -290,9 +291,38 @@
     {/if}
     <div class="document">
       {#key active}
-        <EditorSurface buffer={active} {visualMode} bind:this={surface} />
+        <EditorSurface
+          buffer={active}
+          {visualMode}
+          onstatus={(next) => (status = next)}
+          bind:this={surface}
+        />
       {/key}
     </div>
+    {#if status}
+      <div class="status-bar" aria-live="off">
+        <span class="status-group">
+          <span>{t("status.position", { line: status.line, col: status.col })}</span>
+          {#if status.selected > 0}
+            <span class="status-sep" aria-hidden="true">·</span>
+            <span>{t("status.selected", { count: status.selected })}</span>
+          {/if}
+        </span>
+        <span
+          class="status-group"
+          title={t("status.statsTitle", {
+            words: status.stats.words,
+            chars: status.stats.chars,
+            math: status.stats.mathBlocks,
+            lines: status.stats.lines,
+          })}
+        >
+          <span>{t("status.words", { count: status.stats.words })}</span>
+          <span class="status-sep" aria-hidden="true">·</span>
+          <span>{t("status.chars", { count: status.stats.chars })}</span>
+        </span>
+      </div>
+    {/if}
   {:else}
     <p class="empty">{t("editor.empty")}</p>
   {/if}
@@ -509,6 +539,33 @@
   .document {
     flex: 1;
     min-height: 0;
+  }
+
+  .status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 24px;
+    padding: 0 10px;
+    flex-shrink: 0;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+  }
+
+  .status-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .status-sep {
+    opacity: 0.55;
   }
 
   .empty {
