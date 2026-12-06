@@ -387,6 +387,31 @@
     font-size: 14px;
   }
 
+  :global(.cm-cite-hover) {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    max-width: 380px;
+    padding: 8px 11px;
+    color: var(--text);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  :global(.cm-cite-hover-title) {
+    font-weight: 600;
+  }
+
+  :global(.cm-cite-hover-meta) {
+    color: var(--text-muted);
+  }
+
+  :global(.cm-cite-hover-key) {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+  }
+
   :global(.cm-misspelling) {
     text-decoration: underline wavy var(--error);
     text-underline-offset: 3px;
