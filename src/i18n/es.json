@@ -420,5 +420,6 @@
   "status.selected": "{count} sel.",
   "status.words": "{count} palabras",
   "status.chars": "{count} car.",
-  "status.statsTitle": "{words} palabras · {chars} caracteres · {math} expresiones matemáticas · {lines} líneas"
+  "status.statsTitle": "{words} palabras · {chars} caracteres · {math} expresiones matemáticas · {lines} líneas",
+  "editor.dropFigure": "Suelta una imagen o PDF para insertarlo en figures/"
 }

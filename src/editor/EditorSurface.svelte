@@ -15,7 +15,7 @@
   import { spell } from "../state/spelling.svelte";
   import { setRemotePeers } from "./collabCursors";
   import { applyFormat, type FormatAction } from "./format";
-  import { figureTemplate, insertSnippet } from "./insert";
+  import { figureTemplate, insertSnippet, safeFigurePath } from "./insert";
   import { setMisspellings } from "./spelling";
   import { editing, editingExtensions, phrases, setFoldLines, visual } from "./setup";
   import { visualModeExtension } from "./visualMode";
@@ -41,6 +41,7 @@
   } = $props();
   let host: HTMLDivElement;
   let view = $state.raw<EditorView>();
+  let dragging = $state(false);
 
   const labels = {
     Find: "cm.find",
@@ -167,9 +168,78 @@
     };
     host.addEventListener("paste", onPaste);
 
+    let dragDepth = 0;
+    const hasFiles = (event: DragEvent) =>
+      !mounted.readOnly &&
+      /\.(tex|ltx)$/i.test(mounted.path) &&
+      Array.from(event.dataTransfer?.types ?? []).includes("Files");
+
+    const onDragEnter = (event: DragEvent) => {
+      if (!hasFiles(event)) return;
+      event.preventDefault();
+      dragDepth += 1;
+      dragging = true;
+    };
+
+    const onDragOver = (event: DragEvent) => {
+      if (!hasFiles(event)) return;
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+    };
+
+    const onDragLeave = () => {
+      if (dragDepth <= 0) return;
+      dragDepth -= 1;
+      if (dragDepth === 0) dragging = false;
+    };
+
+    const onDrop = (event: DragEvent) => {
+      dragDepth = 0;
+      dragging = false;
+      if (!hasFiles(event)) return;
+      const dropped = Array.from(event.dataTransfer?.files ?? []);
+      const targets = dropped
+        .map((file) => {
+          const suffix = Math.random().toString(36).slice(2, 6);
+          const rel = safeFigurePath(file.name, file.type, suffix);
+          return rel ? { file, rel } : null;
+        })
+        .filter((item): item is { file: File; rel: string } => item !== null);
+      if (!targets.length) return;
+      event.preventDefault();
+      const dropPos = current.posAtCoords({ x: event.clientX, y: event.clientY });
+      if (dropPos !== null) {
+        current.dispatch({ selection: { anchor: dropPos } });
+      }
+      void (async () => {
+        try {
+          for (const { file, rel } of targets) {
+            const buf = await file.arrayBuffer();
+            await saveBinary(mounted.project, rel, new Uint8Array(buf));
+            if (view === current) {
+              const caption = file.name.replace(/\.[^.]+$/, "");
+              insertSnippet(current, figureTemplate(rel, caption), "graphicx");
+            }
+          }
+          void reloadTree();
+        } catch (error: unknown) {
+          showError(error);
+        }
+      })();
+    };
+
+    host.addEventListener("dragenter", onDragEnter);
+    host.addEventListener("dragover", onDragOver);
+    host.addEventListener("dragleave", onDragLeave);
+    host.addEventListener("drop", onDrop);
+
     return () => {
       clearTimeout(statsTimer);
       host.removeEventListener("paste", onPaste);
+      host.removeEventListener("dragenter", onDragEnter);
+      host.removeEventListener("dragover", onDragOver);
+      host.removeEventListener("dragleave", onDragLeave);
+      host.removeEventListener("drop", onDrop);
       mounted.publishFolds = undefined;
       mounted.publishReload = undefined;
       mounted.scroll.top = current.scrollDOM.scrollTop;
@@ -287,7 +357,13 @@
   }
 </script>
 
-<div class="host" bind:this={host}></div>
+<div class="host" bind:this={host}>
+  {#if dragging}
+    <div class="drop-overlay" aria-hidden="true">
+      <span>{t("editor.dropFigure")}</span>
+    </div>
+  {/if}
+</div>
 
 <style>
   :global(.cm-figure-preview) {
@@ -356,8 +432,24 @@
   }
 
   .host {
+    position: relative;
     height: 100%;
     min-width: 0;
     min-height: 0;
+  }
+
+  .drop-overlay {
+    position: absolute;
+    inset: 8px;
+    z-index: 10;
+    display: grid;
+    place-items: center;
+    border: 2px dashed var(--accent);
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--accent-soft) 85%, var(--editor));
+    color: var(--text);
+    font-weight: 600;
+    pointer-events: none;
+    backdrop-filter: blur(2px);
   }
 </style>
