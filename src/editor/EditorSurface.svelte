@@ -19,6 +19,7 @@
   import { figureTemplate, insertSnippet, safeFigurePath } from "./insert";
   import { setMisspellings } from "./spelling";
   import { editing, editingExtensions, phrases, setFoldLines, visual, wrapping } from "./setup";
+  import { insertTodayDate, sortSelectedLines, trimTrailingWhitespace } from "./textActions";
   import { visualModeExtension } from "./visualMode";
   import { countLatexStats, type LatexStats } from "./wordCount";
 
@@ -354,6 +355,24 @@
 
   export function unfoldAllSections(): void {
     if (view) unfoldAll(view);
+  }
+
+  export function sortLines(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = sortSelectedLines(view.state);
+    if (spec) view.dispatch(spec);
+  }
+
+  export function trimWhitespace(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = trimTrailingWhitespace(view.state);
+    if (spec) view.dispatch(spec);
+  }
+
+  export function insertDate(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = insertTodayDate(view.state);
+    if (spec) view.dispatch(spec);
   }
 
   export function format(action: FormatAction): void {
