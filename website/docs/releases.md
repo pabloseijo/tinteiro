@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.8.0
+
+This release adds **Quick Section Jump** (`Ctrl/Cmd+Shift+O`) to search and jump across your project's full LaTeX outline, curated **environment & package autocompletions** inside `\begin{…}`, `\end{…}`, and `\usepackage{…}`, and **Recompile from scratch**, **Download PDF**, and **Export project as ZIP** actions in the Command Palette.
+
+See [Tinteiro 0.8.0 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.8.0) for installers, checksums and release notes.
+
 ## 0.7.4
 
 This release adds a fuzzy **Quick File Switcher** (`Ctrl/Cmd+P`) across all files in the open project, **matching bracket & active-line highlighting** tuned for both Catppuccin Latte and Mocha, and keyboard **Next / Previous Compiler Error** navigation (`F8` / `Shift+F8`) to jump straight to error lines across files.
