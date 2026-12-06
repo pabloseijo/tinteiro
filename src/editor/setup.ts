@@ -28,6 +28,7 @@ import { tags } from "@lezer/highlight";
 import { collabCursorsExtension } from "./collabCursors";
 import { compileGutter } from "./compileGutter";
 import { latexFormattingKeymap } from "./format";
+import { mathHoverExtension } from "./mathHover";
 
 type FoldLines = [number, number][];
 export const setFoldLines = StateEffect.define<FoldLines>();
@@ -178,6 +179,7 @@ const latex = [
   latexFolding,
   environments,
   listContinuation,
+  mathHoverExtension(),
 ];
 
 export const phrases = new Compartment();

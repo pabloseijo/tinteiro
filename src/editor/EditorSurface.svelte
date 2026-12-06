@@ -372,6 +372,14 @@
     background: #fff;
   }
 
+  :global(.cm-math-hover) {
+    max-width: 460px;
+    padding: 8px 12px;
+    overflow-x: auto;
+    color: var(--text);
+    font-size: 14px;
+  }
+
   :global(.cm-misspelling) {
     text-decoration: underline wavy var(--error);
     text-underline-offset: 3px;
