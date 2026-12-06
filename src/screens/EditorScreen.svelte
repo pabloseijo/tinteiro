@@ -426,6 +426,36 @@
           layout.dim = !layout.dim;
         },
       }),
+      commands.register({
+        id: "pdf.zoomIn",
+        titleKey: "pdf.zoomIn",
+        defaultKeys: null,
+        run: () => viewer?.zoomIn(),
+      }),
+      commands.register({
+        id: "pdf.zoomOut",
+        titleKey: "pdf.zoomOut",
+        defaultKeys: null,
+        run: () => viewer?.zoomOut(),
+      }),
+      commands.register({
+        id: "pdf.rotate",
+        titleKey: "pdf.rotate",
+        defaultKeys: null,
+        run: () => viewer?.rotatePage(),
+      }),
+      commands.register({
+        id: "pdf.twoPage",
+        titleKey: "pdf.twoPage",
+        defaultKeys: null,
+        run: () => viewer?.toggleTwoPage(),
+      }),
+      commands.register({
+        id: "pdf.search",
+        titleKey: "pdf.search",
+        defaultKeys: null,
+        run: () => viewer?.openSearch(),
+      }),
     ];
     return () => {
       for (const cleanup of cleanups) cleanup();
