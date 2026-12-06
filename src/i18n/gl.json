@@ -428,5 +428,8 @@
   "status.fontLarger": "Aumentar tamaño de fonte (Ctrl+=)",
   "status.fontReset": "Restablecer tamaño de fonte (Ctrl+0)",
   "pdf.rotate": "Rotar PDF 90°",
-  "topbar.focusMode": "Activar/desactivar modo concentración (Ctrl+\\)"
+  "topbar.focusMode": "Activar/desactivar modo concentración (Ctrl+\\)",
+  "quickOpen.title": "Abrir ficheiro rápido",
+  "quickOpen.placeholder": "Escribe o nome dun ficheiro…",
+  "quickOpen.empty": "Non hai ficheiros que coincidan neste proxecto."
 }

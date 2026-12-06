@@ -35,6 +35,7 @@
   import DocsQaDialog from "../ui/DocsQaDialog.svelte";
   import IconButton from "../ui/IconButton.svelte";
   import IdentityPromptDialog from "../ui/IdentityPromptDialog.svelte";
+  import QuickOpenDialog from "../ui/QuickOpenDialog.svelte";
   import ShareDialog from "../ui/ShareDialog.svelte";
   import Splitter from "../ui/Splitter.svelte";
   import EditorPane from "../editor/EditorPane.svelte";
@@ -57,6 +58,7 @@
   let search = $state<ProjectSearch>();
   let sidebar = $state<"files" | "search" | "history" | "comments" | "library">("files");
   let paletteOpen = $state(false);
+  let quickOpen = $state(false);
   let qaOpen = $state(false);
   let shareOpen = $state(false);
   let identityOpen = $state(false);
@@ -258,6 +260,14 @@
           focusMode = !focusMode;
         },
       }),
+      commands.register({
+        id: "file.quickOpen",
+        titleKey: "quickOpen.title",
+        defaultKeys: "Mod+P",
+        run: () => {
+          quickOpen = true;
+        },
+      }),
     ];
     return () => {
       for (const cleanup of cleanups) cleanup();
@@ -265,7 +275,7 @@
   });
 
   function shortcuts(event: KeyboardEvent): void {
-    if (paletteOpen) return;
+    if (paletteOpen || quickOpen) return;
     commands.handleKeydown(event);
   }
 </script>
@@ -461,6 +471,10 @@
 
 {#if paletteOpen}
   <CommandPalette onclose={() => (paletteOpen = false)} />
+{/if}
+
+{#if quickOpen}
+  <QuickOpenDialog onclose={() => (quickOpen = false)} />
 {/if}
 
 {#if qaOpen}
