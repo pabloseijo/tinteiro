@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.8.1
+
+This release adds 2-space **`Tab` / `Shift+Tab` indentation** in the editor, **live BibTeX citation hover tooltips** when hovering over keys inside `\cite`, `\parencite`, `\textcite`, and related citation commands, **Fit width**, **Fit page**, and **Dim page** commands in the Command Palette, and KaTeX bundle code-splitting for faster startup.
+
+See [Tinteiro 0.8.1 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.8.1) for installers, checksums and release notes.
+
 ## 0.8.0
 
 This release adds **Quick Section Jump** (`Ctrl/Cmd+Shift+O`) to search and jump across your project's full LaTeX outline, curated **environment & package autocompletions** inside `\begin{…}`, `\end{…}`, and `\usepackage{…}`, and **Recompile from scratch**, **Download PDF**, and **Export project as ZIP** actions in the Command Palette.

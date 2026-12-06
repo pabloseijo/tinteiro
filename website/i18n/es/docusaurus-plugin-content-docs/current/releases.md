@@ -2,6 +2,12 @@
 title: "Notas de versión"
 ---
 
+## 0.8.1
+
+Esta versión añade **sangría de 2 espacios con `Tab` / `Shift+Tab`** en el editor, **vista previa flotante de citas BibTeX al pasar el ratón** sobre cualquier clave dentro de `\cite`, `\parencite`, `\textcite` y comandos relacionados, las acciones **Ajustar al ancho**, **Ajustar a la página** y **Atenuar página** en la Paleta de comandos, y separación del paquete KaTeX para un arranque más ligero.
+
+Consulta [Tinteiro 0.8.1 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.8.1) para obtener los instaladores, sus sumas de verificación y las notas de versión.
+
 ## 0.8.0
 
 Esta versión añade **Ir a sección** (`Ctrl/Cmd+Shift+O`) para buscar y saltar por todo el esquema LaTeX del proyecto, **autocompletado de entornos y paquetes LaTeX** dentro de `\begin{…}`, `\end{…}` y `\usepackage{…}`, y las acciones **Recompilar desde cero**, **Descargar PDF** y **Exportar proyecto como ZIP** directamente en la Paleta de comandos.

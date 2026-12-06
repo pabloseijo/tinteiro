@@ -153,6 +153,15 @@
     "body": "Tinteiro shows Document outline below the file tree. Select a heading to open its source file at that line. The outline starts from the main file and follows literal \\input and \\include paths in source order. It updates as you edit, including before you save. Includes computed by LaTeX macros are resolved by the compiler and are outside the static outline. If a file is included more than once, the outline lists it at its first occurrence."
   },
   {
+    "id": "releases#081",
+    "slug": "releases",
+    "anchor": "081",
+    "pageTitle": "Release notes",
+    "heading": "0.8.1",
+    "excerpt": "This release adds 2-space Tab / Shift+Tab indentation in the editor, live BibTeX citation hover tooltips when hovering over keys inside \\cite, \\parencite, \\textcite, and related citation commands, Fit width, Fit page, and Dim page commands in the Command Pa…",
+    "body": "This release adds 2-space Tab / Shift+Tab indentation in the editor, live BibTeX citation hover tooltips when hovering over keys inside \\cite, \\parencite, \\textcite, and related citation commands, Fit width, Fit page, and Dim page commands in the Command Palette, and KaTeX bundle code-splitting for faster startup. See Tinteiro 0.8.1 on GitHub for installers, checksums and release notes."
+  },
+  {
     "id": "releases#080",
     "slug": "releases",
     "anchor": "080",
