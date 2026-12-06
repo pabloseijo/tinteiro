@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.8.0]
+
+This release adds Quick Section Jump (`Ctrl/Cmd+Shift+O`), smart LaTeX environment & package autocompletions, and expanded Command Palette actions across Windows, macOS, and Linux.
+
+- **Quick Section Jump (`Ctrl/Cmd+Shift+O`):** Searchable modal over the project's full LaTeX outline with hierarchical indentation and `file:line` locations — filter by section title or filename and jump on `Enter`.
+- **LaTeX environment & package completions:** Curated autocompletion inside `\begin{…}` / `\end{…}` (41 common environments including `align*`, `figure`, `table`, `frame`, `tikzpicture`, `lstlisting`) and `\usepackage{…}` / `\RequirePackage{…}` (35 common packages, supporting comma-separated lists).
+- **Command Palette export & clean actions:** Added **Recompile from scratch**, **Download PDF**, and **Export project as ZIP** directly to the editor Command Palette, and updated the README keyboard shortcuts table.
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.7.4]
 
 This release adds a fuzzy Quick File Switcher (`Ctrl/Cmd+P`), matching bracket & active line highlighting, and keyboard error jumping (`F8` / `Shift+F8`) across Windows, macOS, and Linux.

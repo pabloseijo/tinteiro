@@ -1,8 +1,10 @@
 <script lang="ts">
   import { untrack } from "svelte";
+  import { save } from "@tauri-apps/plugin-dialog";
   import { commands } from "../commands/registry";
   import { t } from "../i18n/index.svelte";
   import { synctexForward, synctexInverse } from "../ipc/compile";
+  import { exportProjectPdf, exportProjectZip } from "../ipc/projects";
   import { layout, loadLayout, saveLayout, setSidebar, setSplit } from "../state/layout.svelte";
   import {
     build,
@@ -35,6 +37,7 @@
   import DocsQaDialog from "../ui/DocsQaDialog.svelte";
   import IconButton from "../ui/IconButton.svelte";
   import IdentityPromptDialog from "../ui/IdentityPromptDialog.svelte";
+  import OutlineJumpDialog from "../ui/OutlineJumpDialog.svelte";
   import QuickOpenDialog from "../ui/QuickOpenDialog.svelte";
   import ShareDialog from "../ui/ShareDialog.svelte";
   import Splitter from "../ui/Splitter.svelte";
@@ -59,6 +62,7 @@
   let sidebar = $state<"files" | "search" | "history" | "comments" | "library">("files");
   let paletteOpen = $state(false);
   let quickOpen = $state(false);
+  let outlineJumpOpen = $state(false);
   let qaOpen = $state(false);
   let shareOpen = $state(false);
   let identityOpen = $state(false);
@@ -288,6 +292,14 @@
         },
       }),
       commands.register({
+        id: "outline.jump",
+        titleKey: "outlineJump.title",
+        defaultKeys: "Mod+Shift+O",
+        run: () => {
+          outlineJumpOpen = true;
+        },
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
@@ -299,6 +311,44 @@
         defaultKeys: "Shift+F8",
         run: () => jumpDiagnostic(-1),
       }),
+      commands.register({
+        id: "compile.scratch",
+        titleKey: "compile.scratch",
+        defaultKeys: null,
+        run: () => recompile(true),
+      }),
+      commands.register({
+        id: "archive.downloadPdf",
+        titleKey: "archive.downloadPdf",
+        defaultKeys: null,
+        run: async () => {
+          try {
+            const dest = await save({
+              defaultPath: `${project.name}.pdf`,
+              filters: [{ name: "PDF", extensions: ["pdf"] }],
+            });
+            if (dest) await exportProjectPdf(project.root, dest);
+          } catch (error) {
+            showError(error);
+          }
+        },
+      }),
+      commands.register({
+        id: "archive.exportZip",
+        titleKey: "archive.exportZip",
+        defaultKeys: null,
+        run: async () => {
+          try {
+            const dest = await save({
+              defaultPath: `${project.name}.zip`,
+              filters: [{ name: "ZIP", extensions: ["zip"] }],
+            });
+            if (dest) await exportProjectZip(project.root, dest);
+          } catch (error) {
+            showError(error);
+          }
+        },
+      }),
     ];
     return () => {
       for (const cleanup of cleanups) cleanup();
@@ -306,7 +356,7 @@
   });
 
   function shortcuts(event: KeyboardEvent): void {
-    if (paletteOpen || quickOpen) return;
+    if (paletteOpen || quickOpen || outlineJumpOpen) return;
     commands.handleKeydown(event);
   }
 </script>
@@ -506,6 +556,13 @@
 
 {#if quickOpen}
   <QuickOpenDialog onclose={() => (quickOpen = false)} />
+{/if}
+
+{#if outlineJumpOpen}
+  <OutlineJumpDialog
+    outline={projectIndex(projectId)?.data?.outline}
+    onclose={() => (outlineJumpOpen = false)}
+  />
 {/if}
 
 {#if qaOpen}
