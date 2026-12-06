@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.7.3
+
+This release adds **persisted editor font-size zoom** (`Ctrl/Cmd+=`, `Ctrl/Cmd+-`, `Ctrl/Cmd+0` and compact status-bar controls from `11px` to `24px`), **90° PDF page rotation** in the viewer toolbar with aligned SyncTeX coordinates, and a **distraction-free Focus Mode** (`Ctrl/Cmd+\`) that collapses the sidebar and rail to give the editor and PDF preview 100% of the window width.
+
+See [Tinteiro 0.7.3 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.7.3) for installers, checksums and release notes.
+
 ## 0.7.2
 
 This release adds a one-click **Download PDF** button directly in the PDF viewer toolbar, **live KaTeX math hover tooltips** when hovering over inline or display formulas in Source mode, and a per-project **Word Wrap toggle** (`Wrap: On / Off`) in the editor status bar.

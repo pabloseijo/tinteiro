@@ -153,6 +153,15 @@
     "body": "Tinteiro shows Document outline below the file tree. Select a heading to open its source file at that line. The outline starts from the main file and follows literal \\input and \\include paths in source order. It updates as you edit, including before you save. Includes computed by LaTeX macros are resolved by the compiler and are outside the static outline. If a file is included more than once, the outline lists it at its first occurrence."
   },
   {
+    "id": "releases#073",
+    "slug": "releases",
+    "anchor": "073",
+    "pageTitle": "Release notes",
+    "heading": "0.7.3",
+    "excerpt": "This release adds persisted editor font-size zoom (Ctrl/Cmd+=, Ctrl/Cmd+-, Ctrl/Cmd+0 and compact status-bar controls from 11px to 24px), 90° PDF page rotation in the viewer toolbar with aligned SyncTeX coordinates, and a distraction-free Focus Mode (Ctrl/C…",
+    "body": "This release adds persisted editor font-size zoom (Ctrl/Cmd+=, Ctrl/Cmd+-, Ctrl/Cmd+0 and compact status-bar controls from 11px to 24px), 90° PDF page rotation in the viewer toolbar with aligned SyncTeX coordinates, and a distraction-free Focus Mode (Ctrl/Cmd+\\) that collapses the sidebar and rail to give the editor and PDF preview 100% of the window width. See Tinteiro 0.7.3 on GitHub for installers, checksums and release notes."
+  },
+  {
     "id": "releases#072",
     "slug": "releases",
     "anchor": "072",
