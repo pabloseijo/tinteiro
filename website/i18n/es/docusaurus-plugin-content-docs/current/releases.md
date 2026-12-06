@@ -2,6 +2,12 @@
 title: "Notas de versión"
 ---
 
+## 0.7.0
+
+Esta versión estrena el nuevo **logotipo e iconos de escritorio de Tinteiro** junto con un **pulido visual y de UX completo** en ambos temas Catppuccin Latte y Mocha (barras de desplazamiento finas, diálogos elevados con desenfoque de fondo, botones/pestañas/tablas refinados y sombras de página más nítidas en el visor PDF). También añade **pegado de imágenes desde el portapapeles** (`Ctrl/Cmd+V` guarda PNG/JPEG/WebP en `figures/` e inserta un bloque `\begin{figure}`), **importación rápida DOI → BibTeX** en la Biblioteca de referencias y **vista a doble página** en el visor PDF.
+
+Consulta [Tinteiro 0.7.0 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.7.0) para obtener los instaladores, sus sumas de verificación y las notas de versión.
+
 ## 0.6.2
 
 Esta versión añade **Subir archivos…** en el árbol de archivos del proyecto para importar imágenes y recursos sin sobrescribir, un **selector categorizado y buscable de símbolos LaTeX** con 76 símbolos matemáticos y griegos accesible desde la barra de formato (`Ω`), y un **comprobador de actualizaciones bajo demanda** en Preferencias sin telemetría.
