@@ -77,4 +77,17 @@ describe("LaTeX completions", () => {
     expect(pkg?.options).toContainEqual({ label: "booktabs", type: "namespace" });
     expect("\\usepackage[utf8]{amsmath, book}".slice(pkg?.from, pkg?.to)).toBe("book");
   });
+
+  it("completes LaTeX math symbols and operators with Unicode previews", () => {
+    expect(complete("\\alp|")?.options).toContainEqual({
+      label: "\\alpha",
+      detail: "α",
+      type: "constant",
+    });
+    expect(complete("\\inft|")?.options).toContainEqual({
+      label: "\\infty",
+      detail: "∞",
+      type: "constant",
+    });
+  });
 });

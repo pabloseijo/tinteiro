@@ -1,6 +1,6 @@
 <script lang="ts">
   import { ChangeSet, EditorState } from "@codemirror/state";
-  import { foldedRanges, unfoldEffect } from "@codemirror/language";
+  import { foldAll, foldedRanges, unfoldAll, unfoldEffect } from "@codemirror/language";
   import { openSearchPanel } from "@codemirror/search";
   import { EditorView, closeHoverTooltips } from "@codemirror/view";
   import { onMount, untrack } from "svelte";
@@ -346,6 +346,14 @@
 
   export function search(): void {
     if (view) openSearchPanel(view);
+  }
+
+  export function foldAllSections(): void {
+    if (view) foldAll(view);
+  }
+
+  export function unfoldAllSections(): void {
+    if (view) unfoldAll(view);
   }
 
   export function format(action: FormatAction): void {

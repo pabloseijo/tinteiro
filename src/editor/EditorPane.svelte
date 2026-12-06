@@ -31,6 +31,14 @@
     surface?.insert(() => text);
   }
 
+  export function foldAll(): void {
+    surface?.foldAllSections();
+  }
+
+  export function unfoldAll(): void {
+    surface?.unfoldAllSections();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

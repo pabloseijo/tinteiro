@@ -439,5 +439,7 @@
   "outlineJump.empty": "No matching sections in this project.",
   "goToLine.title": "Go to line",
   "goToLine.placeholder": "Line number (1–{total})…",
-  "goToLine.hint": "Current line: {current} of {total}. Press Enter to jump."
+  "goToLine.hint": "Current line: {current} of {total}. Press Enter to jump.",
+  "editor.foldAll": "Fold all sections",
+  "editor.unfoldAll": "Unfold all sections"
 }
