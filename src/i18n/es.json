@@ -427,5 +427,6 @@
   "status.fontSmaller": "Reducir tamaño de fuente (Ctrl+-)",
   "status.fontLarger": "Aumentar tamaño de fuente (Ctrl+=)",
   "status.fontReset": "Restablecer tamaño de fuente (Ctrl+0)",
-  "pdf.rotate": "Rotar PDF 90°"
+  "pdf.rotate": "Rotar PDF 90°",
+  "topbar.focusMode": "Activar/desactivar modo concentración (Ctrl+\\)"
 }
