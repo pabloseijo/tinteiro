@@ -27,6 +27,7 @@
   let highlight = $state<{ compile: number; regions: PdfRect[] }>();
   let searchOpen = $state(false);
   let twoPage = $state(false);
+  let rotation = $state(0);
   let searchQuery = $state("");
   let searchMatches = $state<PdfSearchMatch[]>([]);
   let searchIndex = $state(0);
@@ -38,7 +39,7 @@
   const drawn: (string | undefined)[] = [];
 
   const pages = $derived(pdf.current?.pages ?? []);
-  const sizes = $derived(pages.map((page) => page.getViewport({ scale: 1 })));
+  const sizes = $derived(pages.map((page) => page.getViewport({ scale: 1, rotation })));
   const scale = $derived(
     sizes[0]
       ? scaleFor(layout.zoom, sizes[0], {
@@ -182,7 +183,7 @@
   }
 
   function renderKey(): string {
-    return `${pdf.current?.compile}:${scale}`;
+    return `${pdf.current?.compile}:${scale}:${rotation}`;
   }
 
   /** Draws the pages near the viewport and frees the rest, including any removed pages. */
@@ -215,7 +216,10 @@
     const page = pages[index];
     if (!page || drawn[index] === key) return Promise.resolve();
 
-    const viewport = page.getViewport({ scale: scale * (window.devicePixelRatio || 1) });
+    const viewport = page.getViewport({
+      scale: scale * (window.devicePixelRatio || 1),
+      rotation,
+    });
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.floor(viewport.width));
     canvas.height = Math.max(1, Math.floor(viewport.height));
@@ -265,7 +269,7 @@
     const page = pages[rect.page - 1];
     if (!page || scale <= 0) return null;
     const top = page.view[3] ?? 0;
-    const viewport = page.getViewport({ scale });
+    const viewport = page.getViewport({ scale, rotation });
     const [x1, y1] = viewport.convertToViewportPoint(rect.x, top - rect.y);
     const [x2, y2] = viewport.convertToViewportPoint(
       rect.x + rect.width,
@@ -303,7 +307,7 @@
     const element = elements[index];
     if (!page || !element || drawn[index] !== renderKey()) return;
     const box = element.getBoundingClientRect();
-    const viewport = page.getViewport({ scale });
+    const viewport = page.getViewport({ scale, rotation });
     const [x, y] = viewport.convertToPdfPoint(clientX - box.left, clientY - box.top);
     if (x !== undefined && y !== undefined) onsource(index + 1, x, (page.view[3] ?? 0) - y);
   }
@@ -362,6 +366,12 @@
       label={t("pdf.twoPage")}
       active={twoPage}
       onclick={() => (twoPage = !twoPage)}
+    />
+    <IconButton
+      icon="rotate"
+      label={t("pdf.rotate")}
+      active={rotation !== 0}
+      onclick={() => (rotation = (rotation + 90) % 360)}
     />
     <IconButton
       icon="contrast"
