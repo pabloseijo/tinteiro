@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findUnresolvedRefs } from "./refDiagnostics";
+import { findDuplicateLabels, findUnresolvedRefs } from "./refDiagnostics";
 
 describe("findUnresolvedRefs", () => {
   it("flags undefined label keys while accepting known ones", () => {
@@ -19,5 +19,19 @@ describe("findUnresolvedRefs", () => {
     expect(hits[0]?.kind).toBe("cite");
     expect(hits[0]?.key).toBe("ghost2026");
     expect(doc.slice(hits[0]!.from, hits[0]!.to)).toBe("ghost2026");
+  });
+
+  it("detects and flags duplicate \\label definitions", () => {
+    const dups = findDuplicateLabels([
+      { value: "eq:one" },
+      { value: "eq:two" },
+      { value: "eq:one" },
+    ]);
+    expect([...dups]).toEqual(["eq:one"]);
+    const doc = "\\label{eq:one}\n\\label{eq:two}\n\\label{eq:one}";
+    const hits = findUnresolvedRefs(doc, new Set(["eq:one", "eq:two"]), new Set(), dups);
+    expect(hits).toHaveLength(2);
+    expect(hits.every((h) => h.kind === "duplicateLabel" && h.key === "eq:one")).toBe(true);
+    expect(doc.slice(hits[0]!.from, hits[0]!.to)).toBe("eq:one");
   });
 });

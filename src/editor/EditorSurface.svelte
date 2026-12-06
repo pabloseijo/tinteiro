@@ -18,7 +18,7 @@
   import { setRemotePeers } from "./collabCursors";
   import { applyFormat, type FormatAction } from "./format";
   import { figureTemplate, insertSnippet, safeFigurePath } from "./insert";
-  import { findUnresolvedRefs, setUnresolvedRefs } from "./refDiagnostics";
+  import { findDuplicateLabels, findUnresolvedRefs, setUnresolvedRefs } from "./refDiagnostics";
   import { setMisspellings } from "./spelling";
   import { editing, editingExtensions, phrases, setFoldLines, visual, wrapping } from "./setup";
   import {
@@ -340,11 +340,14 @@
       return;
     }
     const labels = new Set(data.labels.map((item) => item.value));
+    const duplicates = findDuplicateLabels(data.labels);
     const citations = new Set(data.bibliography.map((item) => item.key));
     const timer = setTimeout(() => {
       if (target.state.doc !== doc) return;
       target.dispatch({
-        effects: setUnresolvedRefs.of(findUnresolvedRefs(doc.toString(), labels, citations)),
+        effects: setUnresolvedRefs.of(
+          findUnresolvedRefs(doc.toString(), labels, citations, duplicates),
+        ),
       });
     }, 200);
     return () => clearTimeout(timer);
