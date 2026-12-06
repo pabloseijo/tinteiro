@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { layout, loadLayout, setSidebar, setSplit, setZoom } from "./layout.svelte";
+import { layout, loadLayout, setFontSize, setSidebar, setSplit, setZoom } from "./layout.svelte";
 
 describe("layout", () => {
   it("starts a project with no saved layout from the defaults, not from the previous project", () => {
@@ -35,5 +35,14 @@ describe("layout", () => {
     expect(layout.zoom).toBe(1.23);
     setZoom("page");
     expect(layout.zoom).toBe("page");
+  });
+
+  it("clamps editor font size between 11 and 24 px", () => {
+    setFontSize(6);
+    expect(layout.fontSize).toBe(11);
+    setFontSize(40);
+    expect(layout.fontSize).toBe(24);
+    setFontSize(16.4);
+    expect(layout.fontSize).toBe(16);
   });
 });

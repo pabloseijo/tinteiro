@@ -423,5 +423,8 @@
   "status.statsTitle": "{words} palabras · {chars} caracteres · {math} expresións matemáticas · {lines} liñas",
   "editor.dropFigure": "Solta unha imaxe ou PDF para inserilo en figures/",
   "status.wrapOn": "Axuste: Si",
-  "status.wrapOff": "Axuste: Non"
+  "status.wrapOff": "Axuste: Non",
+  "status.fontSmaller": "Reducir tamaño de fonte (Ctrl+-)",
+  "status.fontLarger": "Aumentar tamaño de fonte (Ctrl+=)",
+  "status.fontReset": "Restablecer tamaño de fonte (Ctrl+0)"
 }
