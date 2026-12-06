@@ -63,7 +63,12 @@ Always verify downloaded installers against the release's `SHA256SUMS.txt`.
 | --- | --- | --- |
 | Save open files and recompile | `Ctrl+S` | `⌘S` |
 | Recompile | `Ctrl+Enter` | `⌘Enter` |
-| Command palette | `Ctrl+K` | `⌘K` |
+| Command palette | `Ctrl+Shift+P` | `⇧⌘P` |
+| Quick open file | `Ctrl+P` | `⌘P` |
+| Go to section | `Ctrl+Shift+O` | `⇧⌘O` |
+| Toggle Focus Mode (hide sidebar) | `Ctrl+\` | `⌘\` |
+| Next / Previous compiler error | `F8` / `Shift+F8` | `F8` / `⇧F8` |
+| Editor font size (+ / - / reset) | `Ctrl+=` / `Ctrl+-` / `Ctrl+0` | `⌘=` / `⌘-` / `⌘0` |
 | Bold / Italic / Monospace | `Ctrl+B` / `Ctrl+I` / `Ctrl+E` | `⌘B` / `⌘I` / `⌘E` |
 | Toggle LaTeX comment (`%`) | `Ctrl+/` | `⌘/` |
 | Paste clipboard image into `figures/` | `Ctrl+V` | `⌘V` |

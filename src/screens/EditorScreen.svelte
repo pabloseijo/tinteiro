@@ -1,8 +1,10 @@
 <script lang="ts">
   import { untrack } from "svelte";
+  import { save } from "@tauri-apps/plugin-dialog";
   import { commands } from "../commands/registry";
   import { t } from "../i18n/index.svelte";
   import { synctexForward, synctexInverse } from "../ipc/compile";
+  import { exportProjectPdf, exportProjectZip } from "../ipc/projects";
   import { layout, loadLayout, saveLayout, setSidebar, setSplit } from "../state/layout.svelte";
   import {
     build,
@@ -308,6 +310,44 @@
         titleKey: "compile.prevError",
         defaultKeys: "Shift+F8",
         run: () => jumpDiagnostic(-1),
+      }),
+      commands.register({
+        id: "compile.scratch",
+        titleKey: "compile.scratch",
+        defaultKeys: null,
+        run: () => recompile(true),
+      }),
+      commands.register({
+        id: "archive.downloadPdf",
+        titleKey: "archive.downloadPdf",
+        defaultKeys: null,
+        run: async () => {
+          try {
+            const dest = await save({
+              defaultPath: `${project.name}.pdf`,
+              filters: [{ name: "PDF", extensions: ["pdf"] }],
+            });
+            if (dest) await exportProjectPdf(project.root, dest);
+          } catch (error) {
+            showError(error);
+          }
+        },
+      }),
+      commands.register({
+        id: "archive.exportZip",
+        titleKey: "archive.exportZip",
+        defaultKeys: null,
+        run: async () => {
+          try {
+            const dest = await save({
+              defaultPath: `${project.name}.zip`,
+              filters: [{ name: "ZIP", extensions: ["zip"] }],
+            });
+            if (dest) await exportProjectZip(project.root, dest);
+          } catch (error) {
+            showError(error);
+          }
+        },
       }),
     ];
     return () => {
