@@ -317,6 +317,18 @@
         },
       }),
       commands.register({
+        id: "editor.foldAll",
+        titleKey: "editor.foldAll",
+        defaultKeys: null,
+        run: () => editorPane?.foldAll(),
+      }),
+      commands.register({
+        id: "editor.unfoldAll",
+        titleKey: "editor.unfoldAll",
+        defaultKeys: null,
+        run: () => editorPane?.unfoldAll(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
