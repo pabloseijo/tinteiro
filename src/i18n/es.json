@@ -448,5 +448,7 @@
   "editor.tabCopyPath": "Copiar ruta relativa",
   "editor.sortLines": "Ordenar líneas seleccionadas",
   "editor.trimWhitespace": "Eliminar espacios al final de línea",
-  "editor.insertDate": "Insertar fecha de hoy (AAAA-MM-DD)"
+  "editor.insertDate": "Insertar fecha de hoy (AAAA-MM-DD)",
+  "editor.unresolvedLabel": "Etiqueta sin definir: {key}",
+  "editor.unresolvedCite": "Cita sin definir: {key}"
 }
