@@ -153,6 +153,15 @@
     "body": "Tinteiro amosa o Esquema do documento baixo a árbore de ficheiros. Escolle un título para abrir o seu ficheiro na liña correspondente. O esquema parte do ficheiro principal, segue as rutas literais de \\input e \\include na orde en que aparecen e actualízase ao editar, mesmo antes de gardar. As inclusións que se calculan mediante macros de LaTeX resólvense durante a compilación e quedan fóra do esquema. Se un ficheiro se inclúe varias veces, o esquema amósao na primeira aparición."
   },
   {
+    "id": "releases#083",
+    "slug": "releases",
+    "anchor": "083",
+    "pageTitle": "Notas da versión",
+    "heading": "0.8.3",
+    "excerpt": "Esta versión engade un menú contextual nas lapelas do editor (Pechar, Pechar as demais, Pechar todas, Copiar ruta relativa) e peche con clic central, os comandos Ordenar liñas seleccionadas, Eliminar espazos ao final da liña e Inserir data de hoxe (AAAA-MM-…",
+    "body": "Esta versión engade un menú contextual nas lapelas do editor (Pechar, Pechar as demais, Pechar todas, Copiar ruta relativa) e peche con clic central, os comandos Ordenar liñas seleccionadas, Eliminar espazos ao final da liña e Inserir data de hoxe (AAAA-MM-DD) na Paleta de comandos, e avisos en vivo para etiquetas \\ref e citas \\cite sen definir. Consulta Tinteiro 0.8.3 en GitHub para obter os instaladores, as súas sumas de verificación e as notas da versión."
+  },
+  {
     "id": "releases#082",
     "slug": "releases",
     "anchor": "082",

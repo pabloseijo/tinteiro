@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.8.3]
+
+This release adds an editor tab context menu with middle-click close, new text utility commands in the Command Palette, and live inline warnings for unresolved LaTeX labels and citations across Windows, macOS, and Linux.
+
+- **Editor tab context menu & middle-click close:** Right-click any editor tab to **Close**, **Close others**, **Close all**, or **Copy relative path**, or middle-click a tab to close it immediately.
+- **Text utility commands in Command Palette:** Added **Sort selected lines** (natural case-insensitive sort), **Trim trailing whitespace**, and **Insert today's date (`YYYY-MM-DD`)**.
+- **Live unresolved `\ref` and `\cite` warnings:** Undefined `\ref`/`\eqref`/`\cref` labels and missing `\cite`/`\parencite` keys are underlined live with a subtle dashed warning indicator and localized hover message backed by the project index.
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.8.2]
 
 This release adds live `\ref`/`\input` hover previews with `Ctrl/Cmd+Click` navigation, a Go to Line modal (`Ctrl/Cmd+G`), curated LaTeX math symbol completions with Unicode previews, and Fold/Unfold All commands across Windows, macOS, and Linux.

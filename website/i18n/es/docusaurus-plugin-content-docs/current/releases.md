@@ -2,6 +2,12 @@
 title: "Notas de versión"
 ---
 
+## 0.8.3
+
+Esta versión añade un **menú contextual en las pestañas del editor** (**Cerrar**, **Cerrar las demás**, **Cerrar todas**, **Copiar ruta relativa**) y cierre con clic central, los comandos **Ordenar líneas seleccionadas**, **Eliminar espacios al final de línea** e **Insertar fecha de hoy (`AAAA-MM-DD`)** en la Paleta de comandos, y **avisos en vivo para etiquetas `\ref` y citas `\cite` sin definir**.
+
+Consulta [Tinteiro 0.8.3 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.8.3) para obtener los instaladores, sus sumas de verificación y las notas de versión.
+
 ## 0.8.2
 
 Esta versión añade **vista previa flotante y navegación `Ctrl/Cmd+Click`** en referencias `\ref`/`\eqref`/`\cref` e inclusiones `\input`/`\include`, el modal **Ir a línea (`Ctrl/Cmd+G`)**, **más de 85 autocompletados de símbolos y operadores matemáticos LaTeX** con vista previa Unicode, y los comandos **Plegar/Desplegar todas las secciones** en la Paleta de comandos.
