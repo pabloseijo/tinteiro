@@ -325,6 +325,33 @@
         Math.min(page.bottom, Math.max(page.top, y)),
       );
   }
+  export function zoomIn(): void {
+    zoomBy(1.25);
+  }
+
+  export function zoomOut(): void {
+    zoomBy(1 / 1.25);
+  }
+
+  export function rotatePage(): void {
+    rotation = (rotation + 90) % 360;
+  }
+
+  export function toggleTwoPage(): void {
+    twoPage = !twoPage;
+  }
+
+  export function openSearch(): void {
+    if (!searchOpen) toggleSearch();
+    else searchInput?.focus();
+  }
+
+  function onwheel(event: WheelEvent): void {
+    if (!(event.ctrlKey || event.metaKey) || event.deltaY === 0) return;
+    event.preventDefault();
+    zoomBy(event.deltaY < 0 ? 1.15 : 1 / 1.15);
+  }
+
   async function downloadPdf(): Promise<void> {
     const project = session.project;
     if (!project) return;
@@ -430,6 +457,7 @@
     bind:clientWidth={boxWidth}
     bind:clientHeight={boxHeight}
     {onscroll}
+    {onwheel}
   >
     <div class="pages" class:spread={twoPage}>
       {#each sizes as size, index (index)}
