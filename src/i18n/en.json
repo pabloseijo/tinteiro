@@ -436,5 +436,8 @@
   "compile.prevError": "Previous compiler error",
   "outlineJump.title": "Go to section",
   "outlineJump.placeholder": "Filter sections by title or file…",
-  "outlineJump.empty": "No matching sections in this project."
+  "outlineJump.empty": "No matching sections in this project.",
+  "goToLine.title": "Go to line",
+  "goToLine.placeholder": "Line number (1–{total})…",
+  "goToLine.hint": "Current line: {current} of {total}. Press Enter to jump."
 }
