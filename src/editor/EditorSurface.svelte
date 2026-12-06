@@ -6,14 +6,16 @@
   import { onMount, untrack } from "svelte";
   import { t, type Key } from "../i18n/index.svelte";
   import { spellCheck } from "../ipc/editor";
+  import { saveBinary } from "../ipc/files";
   import { build } from "../state/compile.svelte";
   import { isCollabReadOnly, publishCursor, remotePeers } from "../state/collab.svelte";
   import type { Buffer } from "../state/editor.svelte";
   import { showError } from "../state/feedback.svelte";
+  import { reloadTree } from "../state/session.svelte";
   import { spell } from "../state/spelling.svelte";
   import { setRemotePeers } from "./collabCursors";
   import { applyFormat, type FormatAction } from "./format";
-  import { insertSnippet } from "./insert";
+  import { figureTemplate, insertSnippet } from "./insert";
   import { setMisspellings } from "./spelling";
   import { editing, editingExtensions, phrases, setFoldLines, visual } from "./setup";
   import { visualModeExtension } from "./visualMode";
@@ -91,7 +93,42 @@
     current.scrollDOM.scrollTop = mounted.scroll.top;
     current.scrollDOM.scrollLeft = mounted.scroll.left;
     current.focus();
+
+    const onPaste = (event: ClipboardEvent) => {
+      if (mounted.readOnly || !/\.(tex|ltx)$/i.test(mounted.path)) return;
+      const items = event.clipboardData?.items;
+      if (!items) return;
+      const imageItem = Array.from(items).find(
+        (item) =>
+          item.kind === "file" &&
+          (item.type === "image/png" || item.type === "image/jpeg" || item.type === "image/webp"),
+      );
+      if (!imageItem) return;
+      const file = imageItem.getAsFile();
+      if (!file) return;
+      event.preventDefault();
+      const ext = file.type === "image/jpeg" ? "jpg" : file.type === "image/webp" ? "webp" : "png";
+      const now = new Date();
+      const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}-${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}${String(now.getSeconds()).padStart(2, "0")}`;
+      const suffix = Math.random().toString(36).slice(2, 6);
+      const rel = `figures/pasted-${stamp}-${suffix}.${ext}`;
+      void file
+        .arrayBuffer()
+        .then((buf) => saveBinary(mounted.project, rel, new Uint8Array(buf)))
+        .then(() => {
+          void reloadTree();
+          if (view === current) {
+            const { from, to } = current.state.selection.main;
+            const caption = current.state.doc.sliceString(from, to);
+            insertSnippet(current, figureTemplate(rel, caption), "graphicx");
+          }
+        })
+        .catch((error: unknown) => showError(error));
+    };
+    host.addEventListener("paste", onPaste);
+
     return () => {
+      host.removeEventListener("paste", onPaste);
       mounted.publishFolds = undefined;
       mounted.publishReload = undefined;
       mounted.scroll.top = current.scrollDOM.scrollTop;

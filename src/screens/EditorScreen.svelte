@@ -29,6 +29,7 @@
   import PdfViewer from "../pdf/PdfViewer.svelte";
   import AppMenu from "../ui/AppMenu.svelte";
   import Badge from "../ui/Badge.svelte";
+  import BrandMark from "../ui/BrandMark.svelte";
   import Button from "../ui/Button.svelte";
   import CommandPalette from "../ui/CommandPalette.svelte";
   import DocsQaDialog from "../ui/DocsQaDialog.svelte";
@@ -265,7 +266,15 @@
 <div class="screen">
   <header>
     <AppMenu />
-    <IconButton icon="home" label={t("topbar.home")} onclick={closeProject} />
+    <button
+      type="button"
+      class="brand-home"
+      title={t("topbar.home")}
+      aria-label={t("topbar.home")}
+      onclick={closeProject}
+    >
+      <BrandMark size={18} />
+    </button>
     <div class="title">
       <strong>{project.name}</strong>
       {#if project.main_file}<Badge>{project.main_file}</Badge>{/if}
@@ -455,17 +464,41 @@
 <style>
   .screen {
     display: grid;
-    grid-template-rows: 40px minmax(0, 1fr);
+    grid-template-rows: 42px minmax(0, 1fr);
     height: 100vh;
   }
 
   header {
     display: flex;
     align-items: center;
-    gap: 4px;
-    padding: 0 8px;
+    gap: 6px;
+    padding: 0 10px;
     background: var(--bg);
     border-bottom: 1px solid var(--border);
+  }
+
+  .brand-home {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+    transition:
+      background-color 120ms ease,
+      transform 120ms ease;
+  }
+
+  .brand-home:hover {
+    background: var(--panel);
+  }
+
+  .brand-home:active {
+    transform: scale(0.95);
   }
 
   .title {
@@ -560,8 +593,10 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    gap: 4px;
     padding-top: 8px;
     background: var(--bg);
+    border-right: 1px solid var(--border);
   }
 
   aside {
@@ -609,9 +644,10 @@
     left: 50%;
     transform: translate(-50%, -50%);
     display: grid;
-    background: var(--panel);
+    background: var(--surface-elevated);
     border: 1px solid var(--border-strong);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
   }
 
   p {
@@ -642,17 +678,27 @@
     align-items: center;
     gap: 6px;
     height: 28px;
-    padding: 0 8px;
+    padding: 0 9px;
     border: 1px solid var(--border-strong);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     background: var(--editor);
     color: var(--text);
     font: inherit;
+    font-weight: 500;
     cursor: pointer;
+    box-shadow: var(--shadow-xs);
+    transition:
+      background-color var(--ease),
+      border-color var(--ease);
+  }
+
+  .logs:hover {
+    background: var(--bg-subtle);
   }
 
   .logs[aria-pressed="true"] {
     background: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--border-strong));
   }
   .error-badge {
     border-radius: 999px;
@@ -666,5 +712,6 @@
   .result {
     color: var(--text-muted);
     font-size: 12px;
+    font-variant-numeric: tabular-nums;
   }
 </style>

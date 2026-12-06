@@ -38,3 +38,7 @@ export function libraryEnsureProjectEntry(
 ): Promise<string> {
   return invoke("library_ensure_project_entry", { projectId, bibRel, referenceId });
 }
+
+export function libraryFetchDoi(doi: string): Promise<string> {
+  return invoke("library_fetch_doi", { doi });
+}

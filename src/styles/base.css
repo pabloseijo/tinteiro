@@ -14,6 +14,7 @@ body {
   background: var(--editor);
   color: var(--text);
   font-family:
+    "Inter",
     system-ui,
     -apple-system,
     "Segoe UI",
@@ -22,7 +23,9 @@ body {
     sans-serif;
   font-size: 13px;
   line-height: 1.5;
+  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 :focus-visible {
@@ -32,4 +35,30 @@ body {
 
 ::selection {
   background: var(--selection);
+}
+
+/* Slim, unobtrusive scrollbars that blend with both Latte and Mocha themes. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text-faint) 45%, transparent) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--text-faint) 40%, transparent);
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--text-muted) 65%, transparent);
 }

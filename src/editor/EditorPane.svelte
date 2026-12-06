@@ -348,7 +348,7 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 2px;
-    padding: 3px 8px;
+    padding: 4px 8px;
     background: var(--bg-subtle);
     border-bottom: 1px solid var(--border);
   }
@@ -358,17 +358,26 @@
     height: 24px;
     padding: 0 6px;
     border: 1px solid transparent;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     background: transparent;
     color: var(--text);
     font: inherit;
     font-size: 12px;
     cursor: pointer;
+    transition:
+      background-color var(--ease),
+      border-color var(--ease),
+      transform var(--ease);
   }
 
   .fmt-btn:hover {
     background: var(--editor);
     border-color: var(--border);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .fmt-btn:active {
+    transform: scale(0.95);
   }
 
   .fmt-btn.bold {
@@ -404,6 +413,11 @@
     border-right: 1px solid var(--border);
     border-bottom: 2px solid transparent;
     padding-right: 3px;
+    transition: background-color var(--ease);
+  }
+
+  .tab:hover:not(.current) {
+    background: var(--hover);
   }
 
   .current {
@@ -445,26 +459,38 @@
 
   .mode-toggle {
     display: inline-flex;
+    padding: 2px;
     border: 1px solid var(--border-strong);
-    border-radius: 4px;
-    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--panel);
+    gap: 2px;
   }
 
   .mode-toggle button {
-    height: 24px;
+    height: 22px;
     padding: 0 8px;
     border: 0;
+    border-radius: 3px;
     background: transparent;
     color: var(--text-muted);
     font: inherit;
-    font-size: 12px;
+    font-size: 11px;
+    font-weight: 500;
     cursor: pointer;
+    transition:
+      background-color var(--ease),
+      color var(--ease);
+  }
+
+  .mode-toggle button:hover:not(.selected) {
+    color: var(--text);
   }
 
   .mode-toggle button.selected {
-    background: var(--accent-soft);
+    background: var(--editor);
     color: var(--text);
     font-weight: 600;
+    box-shadow: var(--shadow-xs);
   }
 
   .banner {

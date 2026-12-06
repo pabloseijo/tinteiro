@@ -153,6 +153,15 @@
     "body": "Tinteiro amosa o Esquema do documento baixo a árbore de ficheiros. Escolle un título para abrir o seu ficheiro na liña correspondente. O esquema parte do ficheiro principal, segue as rutas literais de \\input e \\include na orde en que aparecen e actualízase ao editar, mesmo antes de gardar. As inclusións que se calculan mediante macros de LaTeX resólvense durante a compilación e quedan fóra do esquema. Se un ficheiro se inclúe varias veces, o esquema amósao na primeira aparición."
   },
   {
+    "id": "releases#070",
+    "slug": "releases",
+    "anchor": "070",
+    "pageTitle": "Notas da versión",
+    "heading": "0.7.0",
+    "excerpt": "Esta versión estrea o novo logotipo e iconas de escritorio de Tinteiro xunto cun pulido visual e de UX completo en ambos temas Catppuccin Latte e Mocha (barras de desprazamento finas, diálogos elevados con desenfoque de fondo, botóns/pestanas/táboas refinad…",
+    "body": "Esta versión estrea o novo logotipo e iconas de escritorio de Tinteiro xunto cun pulido visual e de UX completo en ambos temas Catppuccin Latte e Mocha (barras de desprazamento finas, diálogos elevados con desenfoque de fondo, botóns/pestanas/táboas refinados e sombras de páxina máis nítidas no visor PDF). Tamén engade pegado de imaxes dende o portapapeis (Ctrl/Cmd+V garda PNG/JPEG/WebP en figures/ e insire un bloque \\begin{figure}), importación rápida DOI → BibTeX na Biblioteca de referencias e vista a dobre páxina no visor PDF. Consulta Tinteiro 0.7.0 en GitHub para obter os instaladores, as súas sumas de verificación e as notas da versión."
+  },
+  {
     "id": "releases#062",
     "slug": "releases",
     "anchor": "062",

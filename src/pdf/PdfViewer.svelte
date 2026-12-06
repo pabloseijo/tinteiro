@@ -23,6 +23,7 @@
   let measured: number | undefined;
   let highlight = $state<{ compile: number; regions: PdfRect[] }>();
   let searchOpen = $state(false);
+  let twoPage = $state(false);
   let searchQuery = $state("");
   let searchMatches = $state<PdfSearchMatch[]>([]);
   let searchIndex = $state(0);
@@ -36,10 +37,23 @@
   const pages = $derived(pdf.current?.pages ?? []);
   const sizes = $derived(pages.map((page) => page.getViewport({ scale: 1 })));
   const scale = $derived(
-    sizes[0] ? scaleFor(layout.zoom, sizes[0], { width: boxWidth, height: boxHeight }) : 1,
+    sizes[0]
+      ? scaleFor(layout.zoom, sizes[0], {
+          width: twoPage && layout.zoom === "width" ? Math.max(120, (boxWidth - 24) / 2) : boxWidth,
+          height: boxHeight,
+        })
+      : 1,
   );
   const heights = $derived(sizes.map((size) => size.height * scale));
-  const tops = $derived(stack(heights));
+  const tops = $derived.by(() => {
+    if (!twoPage) return stack(heights);
+    const rowHeights: number[] = [];
+    for (let i = 0; i < heights.length; i += 2) {
+      rowHeights.push(Math.max(heights[i] ?? 0, heights[i + 1] ?? 0));
+    }
+    const rowTops = stack(rowHeights);
+    return heights.map((_, i) => rowTops[Math.floor(i / 2)] ?? 0);
+  });
   const current = $derived(sizes.length ? capture(tops, heights, scrollTop).page + 1 : 0);
   const marks = $derived.by(() => {
     const groups: Record<number, NonNullable<ReturnType<typeof viewportRect>>[]> = {};
@@ -328,6 +342,12 @@
     <IconButton icon="zoomIn" label={t("pdf.zoomIn")} onclick={() => zoomBy(1.25)} />
     <IconButton icon="search" label={t("pdf.search")} active={searchOpen} onclick={toggleSearch} />
     <IconButton
+      icon="book"
+      label={t("pdf.twoPage")}
+      active={twoPage}
+      onclick={() => (twoPage = !twoPage)}
+    />
+    <IconButton
       icon="contrast"
       label={t("pdf.dim")}
       active={layout.dim}
@@ -380,7 +400,7 @@
     bind:clientHeight={boxHeight}
     {onscroll}
   >
-    <div class="pages">
+    <div class="pages" class:spread={twoPage}>
       {#each sizes as size, index (index)}
         <div
           class="page"
@@ -421,8 +441,10 @@
     height: 36px;
     flex-shrink: 0;
     padding: 0 8px;
+    background: var(--bg);
     border-bottom: 1px solid var(--border);
     color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
   }
 
   .pdf-search {
@@ -472,11 +494,12 @@
   input,
   select {
     height: 24px;
-    border: 1px solid var(--border);
-    border-radius: 4px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
     background: var(--editor);
     color: var(--text);
     font: inherit;
+    font-variant-numeric: tabular-nums;
   }
 
   input {
@@ -514,7 +537,10 @@
     position: relative;
     flex: none;
     background: #fff;
-    box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+    border-radius: 2px;
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.14),
+      0 6px 20px rgb(0 0 0 / 0.16);
   }
 
   .canvas {
@@ -539,5 +565,11 @@
 
   .dim .page {
     filter: brightness(0.8);
+  }
+  .pages.spread {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    justify-content: center;
+    gap: 16px;
   }
 </style>

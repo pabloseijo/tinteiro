@@ -289,6 +289,33 @@ impl FileService {
         Ok(imported)
     }
 
+    /// Writes a new binary file (such as a pasted clipboard screenshot) into the project,
+    /// creating missing parent directories inside the project and refusing to overwrite.
+    pub fn save_binary(&self, project: &str, rel: &RelPath, bytes: &[u8]) -> AppResult<TreeEntry> {
+        const MAX_BINARY_WRITE_BYTES: usize = 25 * 1024 * 1024;
+        if bytes.len() > MAX_BINARY_WRITE_BYTES {
+            return Err(AppError::new(
+                ErrorCode::InvalidPath,
+                "pasted binary exceeds the 25 MiB limit",
+            ));
+        }
+        let session = self.sessions.get(project)?;
+        let _guard = lock(&session.write_lock);
+        if let Some(parent) = rel.parent() {
+            let parent_path = session.resolve_entry(&parent)?;
+            fs::create_dir_all(&parent_path)?;
+        }
+        let path = session.resolve_entry(rel)?;
+        if fs::symlink_metadata(&path).is_ok() {
+            return Err(AppError::new(
+                ErrorCode::AlreadyExists,
+                format!("`{rel}` already exists"),
+            ));
+        }
+        fs::write(&path, bytes)?;
+        Ok(tree::entry_at(&session.root, rel)?)
+    }
+
     fn relocate(&self, project: &str, from: &RelPath, to: &RelPath) -> AppResult<TreeEntry> {
         let session = self.sessions.get(project)?;
         let _guard = lock(&session.write_lock);
