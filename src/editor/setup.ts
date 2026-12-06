@@ -4,7 +4,7 @@ import {
   closeBracketsKeymap,
   type CompletionSource,
 } from "@codemirror/autocomplete";
-import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
+import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import {
   HighlightStyle,
   StreamLanguage,
@@ -12,6 +12,7 @@ import {
   foldGutter,
   foldKeymap,
   foldService,
+  indentUnit,
   syntaxHighlighting,
 } from "@codemirror/language";
 import { stex } from "@codemirror/legacy-modes/mode/stex";
@@ -272,6 +273,7 @@ export function createEditorState(
       visual.of([]),
 
       braceConfig,
+      indentUnit.of("  "),
       closeBrackets(),
       keymap.of([
         ...(tex ? latexFormattingKeymap : []),
@@ -280,6 +282,7 @@ export function createEditorState(
         ...foldKeymap,
         ...historyKeymap,
         ...defaultKeymap,
+        indentWithTab,
       ]),
       tex ? latex : [],
       completion ? autocompletion({ override: [completion] }) : [],
