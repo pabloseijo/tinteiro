@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.7.1]
+
+This release adds daily LaTeX writing ergonomics to the editor across Windows, macOS, and Linux.
+
+- **Editor status bar & live LaTeX-aware word count:** Sleek bottom status bar showing live cursor line/column (`Ln X, Col Y`), selection length, and prose word/character counts (ignoring preamble, `%` comments, citations/refs, and raw command names while counting Unicode words and math expressions separately in the tooltip).
+- **Smart `\item` list continuation on `Enter`:** Pressing `Enter` on a non-empty `\item` line automatically inserts an indented `\item ` on the next line; pressing `Enter` on an empty `\item ` clears the marker to exit the list cleanly.
+- **Drag-and-drop images & PDFs onto the editor:** Drag PNG, JPEG, WebP, or PDF figures from your file manager onto a `.tex` buffer (with a drop-zone overlay) to sanitize and save them under `figures/`, auto-add `\usepackage{graphicx}`, and insert a `\begin{figure}` block at the drop position.
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.7.0]
 
 This release introduces a brand-new Tinteiro logo and desktop UX polish pass alongside clipboard image pasting, DOI → BibTeX import, and two-page spread mode in the PDF reader.
