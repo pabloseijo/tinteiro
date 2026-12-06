@@ -428,5 +428,10 @@
   "status.fontLarger": "Increase editor font size (Ctrl+=)",
   "status.fontReset": "Reset editor font size (Ctrl+0)",
   "pdf.rotate": "Rotate PDF 90°",
-  "topbar.focusMode": "Toggle Focus Mode (Ctrl+\\)"
+  "topbar.focusMode": "Toggle Focus Mode (Ctrl+\\)",
+  "quickOpen.title": "Quick open file",
+  "quickOpen.placeholder": "Type a file name to open…",
+  "quickOpen.empty": "No matching files in this project.",
+  "compile.nextError": "Next compiler error",
+  "compile.prevError": "Previous compiler error"
 }
