@@ -431,5 +431,7 @@
   "topbar.focusMode": "Activar/desactivar modo concentración (Ctrl+\\)",
   "quickOpen.title": "Abrir archivo rápido",
   "quickOpen.placeholder": "Escribe el nombre de un archivo…",
-  "quickOpen.empty": "No hay archivos que coincidan en este proyecto."
+  "quickOpen.empty": "No hay archivos que coincidan en este proyecto.",
+  "compile.nextError": "Siguiente error de compilación",
+  "compile.prevError": "Error de compilación anterior"
 }

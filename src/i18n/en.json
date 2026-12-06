@@ -431,5 +431,7 @@
   "topbar.focusMode": "Toggle Focus Mode (Ctrl+\\)",
   "quickOpen.title": "Quick open file",
   "quickOpen.placeholder": "Type a file name to open…",
-  "quickOpen.empty": "No matching files in this project."
+  "quickOpen.empty": "No matching files in this project.",
+  "compile.nextError": "Next compiler error",
+  "compile.prevError": "Previous compiler error"
 }
