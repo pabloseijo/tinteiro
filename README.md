@@ -73,6 +73,8 @@ Always verify downloaded installers against the release's `SHA256SUMS.txt`.
 | Toggle LaTeX comment (`%`) | `Ctrl+/` | `⌘/` |
 | Paste clipboard image into `figures/` | `Ctrl+V` | `⌘V` |
 | Find in current file | `Ctrl+F` | `⌘F` |
+| Go to line | `Ctrl+G` | `⌘G` |
+| Go to label / included file | `Ctrl+Click` | `⌘Click` |
 | Undo / Redo | `Ctrl+Z` / `Ctrl+Y` | `⌘Z` / `⇧⌘Z` |
 
 ## Self-Hosting `tinteiro-sync`

@@ -436,5 +436,10 @@
   "compile.prevError": "Error de compilación anterior",
   "outlineJump.title": "Ir a sección",
   "outlineJump.placeholder": "Filtrar secciones por título o archivo…",
-  "outlineJump.empty": "No hay secciones que coincidan en este proyecto."
+  "outlineJump.empty": "No hay secciones que coincidan en este proyecto.",
+  "goToLine.title": "Ir a línea",
+  "goToLine.placeholder": "Número de línea (1–{total})…",
+  "goToLine.hint": "Línea actual: {current} de {total}. Pulsa Enter para ir.",
+  "editor.foldAll": "Plegar todas las secciones",
+  "editor.unfoldAll": "Desplegar todas las secciones"
 }

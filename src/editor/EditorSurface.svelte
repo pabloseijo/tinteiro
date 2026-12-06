@@ -1,6 +1,6 @@
 <script lang="ts">
   import { ChangeSet, EditorState } from "@codemirror/state";
-  import { foldedRanges, unfoldEffect } from "@codemirror/language";
+  import { foldAll, foldedRanges, unfoldAll, unfoldEffect } from "@codemirror/language";
   import { openSearchPanel } from "@codemirror/search";
   import { EditorView, closeHoverTooltips } from "@codemirror/view";
   import { onMount, untrack } from "svelte";
@@ -348,6 +348,14 @@
     if (view) openSearchPanel(view);
   }
 
+  export function foldAllSections(): void {
+    if (view) foldAll(view);
+  }
+
+  export function unfoldAllSections(): void {
+    if (view) unfoldAll(view);
+  }
+
   export function format(action: FormatAction): void {
     if (view && !buffer.readOnly) applyFormat(view, action);
   }
@@ -410,6 +418,37 @@
     font-family: var(--mono);
     font-size: 11px;
     color: var(--accent);
+  }
+
+  :global(.cm-ref-hover) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  :global(.cm-ref-hover-key) {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  :global(.cm-ref-hover-link) {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  :global(.cm-ref-hover-link:hover) {
+    opacity: 0.85;
   }
 
   :global(.cm-misspelling) {

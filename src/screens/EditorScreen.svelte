@@ -42,6 +42,7 @@
   import Button from "../ui/Button.svelte";
   import CommandPalette from "../ui/CommandPalette.svelte";
   import DocsQaDialog from "../ui/DocsQaDialog.svelte";
+  import GoToLineDialog from "../ui/GoToLineDialog.svelte";
   import IconButton from "../ui/IconButton.svelte";
   import IdentityPromptDialog from "../ui/IdentityPromptDialog.svelte";
   import OutlineJumpDialog from "../ui/OutlineJumpDialog.svelte";
@@ -70,6 +71,7 @@
   let paletteOpen = $state(false);
   let quickOpen = $state(false);
   let outlineJumpOpen = $state(false);
+  let goToLineOpen = $state(false);
   let qaOpen = $state(false);
   let shareOpen = $state(false);
   let identityOpen = $state(false);
@@ -307,6 +309,26 @@
         },
       }),
       commands.register({
+        id: "editor.goToLine",
+        titleKey: "goToLine.title",
+        defaultKeys: "Mod+G",
+        run: () => {
+          if (editor.active) goToLineOpen = true;
+        },
+      }),
+      commands.register({
+        id: "editor.foldAll",
+        titleKey: "editor.foldAll",
+        defaultKeys: null,
+        run: () => editorPane?.foldAll(),
+      }),
+      commands.register({
+        id: "editor.unfoldAll",
+        titleKey: "editor.unfoldAll",
+        defaultKeys: null,
+        run: () => editorPane?.unfoldAll(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
@@ -383,7 +405,7 @@
   });
 
   function shortcuts(event: KeyboardEvent): void {
-    if (paletteOpen || quickOpen || outlineJumpOpen) return;
+    if (paletteOpen || quickOpen || outlineJumpOpen || goToLineOpen) return;
     commands.handleKeydown(event);
   }
 </script>
@@ -590,6 +612,10 @@
     outline={projectIndex(projectId)?.data?.outline}
     onclose={() => (outlineJumpOpen = false)}
   />
+{/if}
+
+{#if goToLineOpen}
+  <GoToLineDialog onclose={() => (goToLineOpen = false)} />
 {/if}
 
 {#if qaOpen}

@@ -2,6 +2,12 @@
 title: "Notas de versión"
 ---
 
+## 0.8.2
+
+Esta versión añade **vista previa flotante y navegación `Ctrl/Cmd+Click`** en referencias `\ref`/`\eqref`/`\cref` e inclusiones `\input`/`\include`, el modal **Ir a línea (`Ctrl/Cmd+G`)**, **más de 85 autocompletados de símbolos y operadores matemáticos LaTeX** con vista previa Unicode, y los comandos **Plegar/Desplegar todas las secciones** en la Paleta de comandos.
+
+Consulta [Tinteiro 0.8.2 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.8.2) para obtener los instaladores, sus sumas de verificación y las notas de versión.
+
 ## 0.8.1
 
 Esta versión añade **sangría de 2 espacios con `Tab` / `Shift+Tab`** en el editor, **vista previa flotante de citas BibTeX al pasar el ratón** sobre cualquier clave dentro de `\cite`, `\parencite`, `\textcite` y comandos relacionados, las acciones **Ajustar al ancho**, **Ajustar a la página** y **Atenuar página** en la Paleta de comandos, y separación del paquete KaTeX para un arranque más ligero.
