@@ -2,6 +2,12 @@
 title: "Notas da versión"
 ---
 
+## 0.7.2
+
+Esta versión engade un botón de **Descargar PDF** nun clic directamente na barra do visor PDF, **vista previa flotante con KaTeX ao pasar o rato** sobre fórmulas matemáticas en modo Código, e un selector de **Axuste de liña** (`Axuste: Si / Non`) gardado por proxecto na barra de estado do editor.
+
+Consulta [Tinteiro 0.7.2 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.7.2) para obter os instaladores, as súas sumas de verificación e as notas da versión.
+
 ## 0.7.1
 
 Esta versión engade unha **barra de estado inferior no editor** con liña/columna ao vivo, lonxitude da selección e **reconto de palabras e caracteres adaptado a LaTeX** (ignorando preámbulo, comentarios, citas e comandos mentres contabiliza expresións matemáticas á parte), **continuación intelixente de listas `\item`** ao premer `Enter` (e saída limpa en elementos baleiros), e **arrastrar e soltar figuras** (solta PNG, JPEG, WebP ou PDF sobre o editor para gardalos en `figures/` e inserir un bloque `\begin{figure}` no punto exacto).

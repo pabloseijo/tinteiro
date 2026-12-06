@@ -8,6 +8,7 @@
     selectBuffer,
   } from "../state/editor.svelte";
   import { projectIndex } from "../state/index.svelte";
+  import { layout } from "../state/layout.svelte";
   import Button from "../ui/Button.svelte";
   import IconButton from "../ui/IconButton.svelte";
   import Menu, { below, type MenuItem } from "../ui/Menu.svelte";
@@ -320,6 +321,15 @@
           <span>{t("status.words", { count: status.stats.words })}</span>
           <span class="status-sep" aria-hidden="true">·</span>
           <span>{t("status.chars", { count: status.stats.chars })}</span>
+          <span class="status-sep" aria-hidden="true">·</span>
+          <button
+            type="button"
+            class="status-toggle"
+            aria-pressed={layout.wrap}
+            onclick={() => (layout.wrap = !layout.wrap)}
+          >
+            {layout.wrap ? t("status.wrapOn") : t("status.wrapOff")}
+          </button>
         </span>
       </div>
     {/if}
@@ -566,6 +576,24 @@
 
   .status-sep {
     opacity: 0.55;
+  }
+
+  .status-toggle {
+    border: 0;
+    border-radius: 3px;
+    padding: 1px 5px;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    cursor: pointer;
+    transition:
+      background-color var(--ease),
+      color var(--ease);
+  }
+
+  .status-toggle:hover {
+    background: var(--hover);
+    color: var(--text);
   }
 
   .empty {

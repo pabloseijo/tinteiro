@@ -11,13 +11,14 @@
   import { isCollabReadOnly, publishCursor, remotePeers } from "../state/collab.svelte";
   import type { Buffer } from "../state/editor.svelte";
   import { showError } from "../state/feedback.svelte";
+  import { layout } from "../state/layout.svelte";
   import { reloadTree } from "../state/session.svelte";
   import { spell } from "../state/spelling.svelte";
   import { setRemotePeers } from "./collabCursors";
   import { applyFormat, type FormatAction } from "./format";
   import { figureTemplate, insertSnippet, safeFigurePath } from "./insert";
   import { setMisspellings } from "./spelling";
-  import { editing, editingExtensions, phrases, setFoldLines, visual } from "./setup";
+  import { editing, editingExtensions, phrases, setFoldLines, visual, wrapping } from "./setup";
   import { visualModeExtension } from "./visualMode";
   import { countLatexStats, type LatexStats } from "./wordCount";
 
@@ -257,6 +258,12 @@
 
   $effect(() => {
     view?.dispatch({
+      effects: wrapping.reconfigure(layout.wrap ? EditorView.lineWrapping : []),
+    });
+  });
+
+  $effect(() => {
+    view?.dispatch({
       effects: editing.reconfigure(
         editingExtensions(buffer.readOnly || buffer.locked || isCollabReadOnly()),
       ),
@@ -370,6 +377,14 @@
     display: block;
     padding: 4px;
     background: #fff;
+  }
+
+  :global(.cm-math-hover) {
+    max-width: 460px;
+    padding: 8px 12px;
+    overflow-x: auto;
+    color: var(--text);
+    font-size: 14px;
   }
 
   :global(.cm-misspelling) {
