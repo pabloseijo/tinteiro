@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.7.2]
+
+This release adds one-click PDF export from the preview toolbar, live KaTeX math hover tooltips in Source mode, and a per-project word-wrap toggle in the editor status bar.
+
+- **One-click Export PDF in PDF viewer:** Download button right in the PDF preview toolbar to save the compiled PDF anywhere on disk via the native Save dialog.
+- **Live KaTeX math hover preview:** Hover over any inline (`$…$`, `\(…\)`) or display (`$$…$$`, `\[…\]`, `equation`/`align`/`gather`) LaTeX math expression in Source mode to see a crisp floating KaTeX preview tooltip without switching modes.
+- **Persisted editor word-wrap toggle:** Click **Wrap: On / Off** in the editor bottom status bar to toggle soft line wrapping on the fly, persisted per project in layout state.
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.7.1]
 
 This release adds daily LaTeX writing ergonomics to the editor across Windows, macOS, and Linux.
