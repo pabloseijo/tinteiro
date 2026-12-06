@@ -21,7 +21,12 @@
   import { findUnresolvedRefs, setUnresolvedRefs } from "./refDiagnostics";
   import { setMisspellings } from "./spelling";
   import { editing, editingExtensions, phrases, setFoldLines, visual, wrapping } from "./setup";
-  import { insertTodayDate, sortSelectedLines, trimTrailingWhitespace } from "./textActions";
+  import {
+    insertTodayDate,
+    sortSelectedLines,
+    trimTrailingWhitespace,
+    wrapInEnvironment,
+  } from "./textActions";
   import { visualModeExtension } from "./visualMode";
   import { countLatexStats, type LatexStats } from "./wordCount";
 
@@ -395,6 +400,15 @@
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = insertTodayDate(view.state);
     if (spec) view.dispatch(spec);
+  }
+
+  export function wrapEnvironment(env: string): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = wrapInEnvironment(view.state, env);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
   }
 
   export function format(action: FormatAction): void {

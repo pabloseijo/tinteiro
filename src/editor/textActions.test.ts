@@ -1,6 +1,11 @@
 import { EditorState } from "@codemirror/state";
 import { describe, expect, it } from "vitest";
-import { insertTodayDate, sortSelectedLines, trimTrailingWhitespace } from "./textActions";
+import {
+  insertTodayDate,
+  sortSelectedLines,
+  trimTrailingWhitespace,
+  wrapInEnvironment,
+} from "./textActions";
 
 describe("editor text actions", () => {
   it("sorts selected lines case-insensitively and preserves surrounding lines", () => {
@@ -31,5 +36,20 @@ describe("editor text actions", () => {
     const tr = insertTodayDate(state, new Date(2026, 11, 7));
     expect(tr).not.toBeNull();
     expect(state.update(tr!).state.doc.toString()).toBe("\\date{2026-12-07}");
+  });
+
+  it("wraps selected text or inserts an empty LaTeX environment block", () => {
+    const empty = EditorState.create({ doc: "", selection: { anchor: 0 } });
+    const trEmpty = wrapInEnvironment(empty, "equation*");
+    expect(trEmpty).not.toBeNull();
+    const nextEmpty = empty.update(trEmpty!).state;
+    expect(nextEmpty.doc.toString()).toBe("\\begin{equation*}\n  \n\\end{equation*}");
+    expect(nextEmpty.selection.main.head).toBe("\\begin{equation*}\n  ".length);
+
+    const sel = EditorState.create({ doc: "a + b = c\nd = e", selection: { anchor: 0, head: 15 } });
+    const trSel = wrapInEnvironment(sel, "align");
+    expect(sel.update(trSel!).state.doc.toString()).toBe(
+      "\\begin{align}\n  a + b = c\n  d = e\n\\end{align}",
+    );
   });
 });
