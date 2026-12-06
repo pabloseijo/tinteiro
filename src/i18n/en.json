@@ -452,5 +452,6 @@
   "editor.unresolvedLabel": "Unresolved label: {key}",
   "editor.unresolvedCite": "Unresolved citation: {key}",
   "wrapEnv.title": "Wrap in LaTeX environment",
-  "wrapEnv.placeholder": "Environment name (e.g. equation*, align, figure)…"
+  "wrapEnv.placeholder": "Environment name (e.g. equation*, align, figure)…",
+  "editor.duplicateLabel": "Duplicate label: {key}"
 }

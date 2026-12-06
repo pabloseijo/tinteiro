@@ -5,7 +5,7 @@ import { t } from "../i18n/index.svelte";
 export interface UnresolvedRef {
   from: number;
   to: number;
-  kind: "ref" | "cite";
+  kind: "ref" | "cite" | "duplicateLabel";
   key: string;
 }
 
@@ -13,6 +13,18 @@ const REF_RE =
   /\\(?:ref|eqref|pageref|autoref|nameref|cref|Cref|vref|Vref|subref)\*?\s*\{([^{}%]+)\}/g;
 const CITE_RE =
   /\\(?:cite|citep|citet|citealt|citealp|parencite|textcite|autocite|footcite|nocite)\*?(?:\s*\[[^\]]*\]){0,2}\s*\{([^{}%]+)\}/g;
+const LABEL_RE = /\\label\s*\{([^{}%]+)\}/g;
+
+/** Returns the set of label names that are defined more than once across the project. */
+export function findDuplicateLabels(labels: Iterable<{ value: string }>): Set<string> {
+  const seen = new Set<string>();
+  const duplicates = new Set<string>();
+  for (const { value } of labels) {
+    if (seen.has(value)) duplicates.add(value);
+    else seen.add(value);
+  }
+  return duplicates;
+}
 
 function stripComment(lineText: string): string {
   const commentMatch = /(^|[^\\])%/.exec(lineText);
@@ -56,9 +68,11 @@ export function findUnresolvedRefs(
   text: string,
   knownLabels: ReadonlySet<string>,
   knownCitations: ReadonlySet<string>,
+  duplicateLabels?: ReadonlySet<string>,
 ): UnresolvedRef[] {
   const results: UnresolvedRef[] = [];
   const checkCitations = knownCitations.size > 0;
+  const checkDuplicates = (duplicateLabels?.size ?? 0) > 0;
   let lineOffset = 0;
   const lines = text.split("\n");
 
@@ -67,6 +81,20 @@ export function findUnresolvedRefs(
     collectMissing(code, lineOffset, REF_RE, "ref", knownLabels, results);
     if (checkCitations) {
       collectMissing(code, lineOffset, CITE_RE, "cite", knownCitations, results);
+    }
+    if (checkDuplicates && duplicateLabels) {
+      LABEL_RE.lastIndex = 0;
+      let match: RegExpExecArray | null;
+      while ((match = LABEL_RE.exec(code)) !== null) {
+        const braceStart = code.indexOf("{", match.index);
+        const raw = match[1]!;
+        const leading = raw.length - raw.trimStart().length;
+        const trimmed = raw.trim();
+        if (trimmed && duplicateLabels.has(trimmed)) {
+          const from = lineOffset + braceStart + 1 + leading;
+          results.push({ from, to: from + trimmed.length, kind: "duplicateLabel", key: trimmed });
+        }
+      }
     }
     lineOffset += rawLine.length + 1;
   }
@@ -95,7 +123,9 @@ const unresolvedField = StateField.define<UnresolvedRef[]>({
               title:
                 kind === "ref"
                   ? t("editor.unresolvedLabel", { key })
-                  : t("editor.unresolvedCite", { key }),
+                  : kind === "cite"
+                    ? t("editor.unresolvedCite", { key })
+                    : t("editor.duplicateLabel", { key }),
             },
           }).range(from, to),
         ),
