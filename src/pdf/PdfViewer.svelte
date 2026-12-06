@@ -1,11 +1,14 @@
 <script lang="ts">
   import { tick, untrack } from "svelte";
+  import { save } from "@tauri-apps/plugin-dialog";
   import type { RenderTask } from "pdfjs-dist";
   import { t } from "../i18n/index.svelte";
   import type { PdfRect } from "../ipc/bindings/PdfRect";
+  import { exportProjectPdf } from "../ipc/projects";
   import { showError } from "../state/feedback.svelte";
   import { layout, setZoom } from "../state/layout.svelte";
   import { pdf } from "../state/pdf.svelte";
+  import { session } from "../state/session.svelte";
   import IconButton from "../ui/IconButton.svelte";
   import { capture, restore, scaleFor, stack, visible, type Position } from "./position";
   import { findPdfMatches, type PdfSearchMatch } from "./search";
@@ -318,6 +321,19 @@
         Math.min(page.bottom, Math.max(page.top, y)),
       );
   }
+  async function downloadPdf(): Promise<void> {
+    const project = session.project;
+    if (!project) return;
+    try {
+      const dest = await save({
+        defaultPath: `${project.name}.pdf`,
+        filters: [{ name: "PDF", extensions: ["pdf"] }],
+      });
+      if (dest) await exportProjectPdf(project.root, dest);
+    } catch (error) {
+      showError(error);
+    }
+  }
 </script>
 
 <div class="viewer">
@@ -352,6 +368,11 @@
       label={t("pdf.dim")}
       active={layout.dim}
       onclick={() => (layout.dim = !layout.dim)}
+    />
+    <IconButton
+      icon="download"
+      label={t("archive.downloadPdf")}
+      onclick={() => void downloadPdf()}
     />
   </div>
   {#if searchOpen}
