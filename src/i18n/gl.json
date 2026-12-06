@@ -445,5 +445,8 @@
   "editor.tabClose": "Pechar",
   "editor.tabCloseOthers": "Pechar as demais",
   "editor.tabCloseAll": "Pechar todas",
-  "editor.tabCopyPath": "Copiar ruta relativa"
+  "editor.tabCopyPath": "Copiar ruta relativa",
+  "editor.sortLines": "Ordenar liñas seleccionadas",
+  "editor.trimWhitespace": "Eliminar espazos ao final da liña",
+  "editor.insertDate": "Inserir data de hoxe (AAAA-MM-DD)"
 }

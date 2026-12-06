@@ -40,6 +40,18 @@
     surface?.unfoldAllSections();
   }
 
+  export function sortLines(): void {
+    surface?.sortLines();
+  }
+
+  export function trimWhitespace(): void {
+    surface?.trimWhitespace();
+  }
+
+  export function insertDate(): void {
+    surface?.insertDate();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }
