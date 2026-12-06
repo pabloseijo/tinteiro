@@ -195,7 +195,7 @@ const theme = EditorView.theme({
   "&": { height: "100%", color: "var(--text)", backgroundColor: "var(--editor)" },
   ".cm-scroller": {
     fontFamily: '"JetBrains Mono", Consolas, monospace',
-    fontSize: "14px",
+    fontSize: "var(--editor-font-size, 14px)",
     fontVariantLigatures: "none",
     lineHeight: "1.55",
   },
