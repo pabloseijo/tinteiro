@@ -441,5 +441,9 @@
   "goToLine.placeholder": "Número de liña (1–{total})…",
   "goToLine.hint": "Liña actual: {current} de {total}. Preme Enter para ir.",
   "editor.foldAll": "Pregar todas as seccións",
-  "editor.unfoldAll": "Despregar todas as seccións"
+  "editor.unfoldAll": "Despregar todas as seccións",
+  "editor.tabClose": "Pechar",
+  "editor.tabCloseOthers": "Pechar as demais",
+  "editor.tabCloseAll": "Pechar todas",
+  "editor.tabCopyPath": "Copiar ruta relativa"
 }
