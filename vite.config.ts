@@ -8,7 +8,10 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         codeSplitting: {
-          groups: [{ name: "codemirror", test: /node_modules\/(?:@codemirror|@lezer)\// }],
+          groups: [
+            { name: "codemirror", test: /node_modules\/(?:@codemirror|@lezer)\// },
+            { name: "katex", test: /node_modules\/katex\// },
+          ],
         },
       },
     },

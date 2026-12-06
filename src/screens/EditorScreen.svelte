@@ -5,7 +5,14 @@
   import { t } from "../i18n/index.svelte";
   import { synctexForward, synctexInverse } from "../ipc/compile";
   import { exportProjectPdf, exportProjectZip } from "../ipc/projects";
-  import { layout, loadLayout, saveLayout, setSidebar, setSplit } from "../state/layout.svelte";
+  import {
+    layout,
+    loadLayout,
+    saveLayout,
+    setSidebar,
+    setSplit,
+    setZoom,
+  } from "../state/layout.svelte";
   import {
     build,
     recompile,
@@ -347,6 +354,26 @@
           } catch (error) {
             showError(error);
           }
+        },
+      }),
+      commands.register({
+        id: "pdf.fitWidth",
+        titleKey: "pdf.fitWidth",
+        defaultKeys: null,
+        run: () => setZoom("width"),
+      }),
+      commands.register({
+        id: "pdf.fitPage",
+        titleKey: "pdf.fitPage",
+        defaultKeys: null,
+        run: () => setZoom("page"),
+      }),
+      commands.register({
+        id: "pdf.dim",
+        titleKey: "pdf.dim",
+        defaultKeys: null,
+        run: () => {
+          layout.dim = !layout.dim;
         },
       }),
     ];
