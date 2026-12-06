@@ -421,5 +421,7 @@
   "status.words": "{count} palabras",
   "status.chars": "{count} car.",
   "status.statsTitle": "{words} palabras · {chars} caracteres · {math} expresiones matemáticas · {lines} líneas",
-  "editor.dropFigure": "Suelta una imagen o PDF para insertarlo en figures/"
+  "editor.dropFigure": "Suelta una imagen o PDF para insertarlo en figures/",
+  "status.wrapOn": "Ajuste: Sí",
+  "status.wrapOff": "Ajuste: No"
 }
