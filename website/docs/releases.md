@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.8.2
+
+This release adds **label & include hover previews with `Ctrl/Cmd+Click` navigation** across `\ref`/`\eqref`/`\cref` and `\input`/`\include`, a **Go to Line modal (`Ctrl/Cmd+G`)**, **85+ LaTeX math symbol & operator autocompletions** with Unicode glyph previews, and **Fold all / Unfold all sections** commands in the Command Palette.
+
+See [Tinteiro 0.8.2 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.8.2) for installers, checksums and release notes.
+
 ## 0.8.1
 
 This release adds 2-space **`Tab` / `Shift+Tab` indentation** in the editor, **live BibTeX citation hover tooltips** when hovering over keys inside `\cite`, `\parencite`, `\textcite`, and related citation commands, **Fit width**, **Fit page**, and **Dim page** commands in the Command Palette, and KaTeX bundle code-splitting for faster startup.

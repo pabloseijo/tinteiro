@@ -153,6 +153,15 @@
     "body": "Tinteiro amosa o Esquema do documento baixo a árbore de ficheiros. Escolle un título para abrir o seu ficheiro na liña correspondente. O esquema parte do ficheiro principal, segue as rutas literais de \\input e \\include na orde en que aparecen e actualízase ao editar, mesmo antes de gardar. As inclusións que se calculan mediante macros de LaTeX resólvense durante a compilación e quedan fóra do esquema. Se un ficheiro se inclúe varias veces, o esquema amósao na primeira aparición."
   },
   {
+    "id": "releases#082",
+    "slug": "releases",
+    "anchor": "082",
+    "pageTitle": "Notas da versión",
+    "heading": "0.8.2",
+    "excerpt": "Esta versión engade vista previa flotante e navegación Ctrl/Cmd+Click en referencias \\ref/\\eqref/\\cref e inclusións \\input/\\include, o modal Ir á liña (Ctrl/Cmd+G), máis de 85 autocompletados de símbolos e operadores matemáticos LaTeX con vista previa Unico…",
+    "body": "Esta versión engade vista previa flotante e navegación Ctrl/Cmd+Click en referencias \\ref/\\eqref/\\cref e inclusións \\input/\\include, o modal Ir á liña (Ctrl/Cmd+G), máis de 85 autocompletados de símbolos e operadores matemáticos LaTeX con vista previa Unicode, e os comandos Pregar/Despregar todas as seccións na Paleta de comandos. Consulta Tinteiro 0.8.2 en GitHub para obter os instaladores, as súas sumas de verificación e as notas da versión."
+  },
+  {
     "id": "releases#081",
     "slug": "releases",
     "anchor": "081",
