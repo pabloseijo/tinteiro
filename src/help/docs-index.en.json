@@ -153,6 +153,15 @@
     "body": "Tinteiro shows Document outline below the file tree. Select a heading to open its source file at that line. The outline starts from the main file and follows literal \\input and \\include paths in source order. It updates as you edit, including before you save. Includes computed by LaTeX macros are resolved by the compiler and are outside the static outline. If a file is included more than once, the outline lists it at its first occurrence."
   },
   {
+    "id": "releases#071",
+    "slug": "releases",
+    "anchor": "071",
+    "pageTitle": "Release notes",
+    "heading": "0.7.1",
+    "excerpt": "This release adds a bottom editor status bar with live cursor line/column, selection count, and LaTeX-aware word & character counts (ignoring preamble, comments, citations, and raw commands while tracking math expressions separately), smart \\item list conti…",
+    "body": "This release adds a bottom editor status bar with live cursor line/column, selection count, and LaTeX-aware word & character counts (ignoring preamble, comments, citations, and raw commands while tracking math expressions separately), smart \\item list continuation on Enter (auto-continuing items and exiting cleanly on empty items), and drag-and-drop figure insertion (drop PNG, JPEG, WebP, or PDF files onto the editor to save them in figures/ and insert a \\begin{figure} block at the drop position). See Tinteiro 0.7.1 on GitHub for installers, checksums and release notes."
+  },
+  {
     "id": "releases#070",
     "slug": "releases",
     "anchor": "070",

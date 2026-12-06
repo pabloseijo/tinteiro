@@ -2,6 +2,12 @@
 title: "Notas da versión"
 ---
 
+## 0.7.1
+
+Esta versión engade unha **barra de estado inferior no editor** con liña/columna ao vivo, lonxitude da selección e **reconto de palabras e caracteres adaptado a LaTeX** (ignorando preámbulo, comentarios, citas e comandos mentres contabiliza expresións matemáticas á parte), **continuación intelixente de listas `\item`** ao premer `Enter` (e saída limpa en elementos baleiros), e **arrastrar e soltar figuras** (solta PNG, JPEG, WebP ou PDF sobre o editor para gardalos en `figures/` e inserir un bloque `\begin{figure}` no punto exacto).
+
+Consulta [Tinteiro 0.7.1 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.7.1) para obter os instaladores, as súas sumas de verificación e as notas da versión.
+
 ## 0.7.0
 
 Esta versión estrea o novo **logotipo e iconas de escritorio de Tinteiro** xunto cun **pulido visual e de UX completo** en ambos temas Catppuccin Latte e Mocha (barras de desprazamento finas, diálogos elevados con desenfoque de fondo, botóns/pestanas/táboas refinados e sombras de páxina máis nítidas no visor PDF). Tamén engade **pegado de imaxes dende o portapapeis** (`Ctrl/Cmd+V` garda PNG/JPEG/WebP en `figures/` e insire un bloque `\begin{figure}`), **importación rápida DOI → BibTeX** na Biblioteca de referencias e **vista a dobre páxina** no visor PDF.
