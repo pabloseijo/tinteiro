@@ -153,6 +153,15 @@
     "body": "Tinteiro shows Document outline below the file tree. Select a heading to open its source file at that line. The outline starts from the main file and follows literal \\input and \\include paths in source order. It updates as you edit, including before you save. Includes computed by LaTeX macros are resolved by the compiler and are outside the static outline. If a file is included more than once, the outline lists it at its first occurrence."
   },
   {
+    "id": "releases#074",
+    "slug": "releases",
+    "anchor": "074",
+    "pageTitle": "Release notes",
+    "heading": "0.7.4",
+    "excerpt": "This release adds a fuzzy Quick File Switcher (Ctrl/Cmd+P) across all files in the open project, matching bracket & active-line highlighting tuned for both Catppuccin Latte and Mocha, and keyboard Next / Previous Compiler Error navigation (F8 / Shift+F8) to…",
+    "body": "This release adds a fuzzy Quick File Switcher (Ctrl/Cmd+P) across all files in the open project, matching bracket & active-line highlighting tuned for both Catppuccin Latte and Mocha, and keyboard Next / Previous Compiler Error navigation (F8 / Shift+F8) to jump straight to error lines across files. See Tinteiro 0.7.4 on GitHub for installers, checksums and release notes."
+  },
+  {
     "id": "releases#073",
     "slug": "releases",
     "anchor": "073",
