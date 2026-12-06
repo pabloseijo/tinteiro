@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.7.3]
+
+This release adds editor font-size zoom controls, 90° PDF page rotation, and a distraction-free Focus Mode across Windows, macOS, and Linux.
+
+- **Editor font size zoom (`Ctrl/Cmd+=`, `Ctrl/Cmd+-`, `Ctrl/Cmd+0`):** Adjust the LaTeX editor font size between `11px` and `24px` via keyboard shortcuts or compact `- / 14px / +` controls in the status bar, persisted per project.
+- **90° PDF page rotation:** Rotate pages cleanly (`0°`/`90°`/`180°`/`270°`) from the PDF viewer toolbar for inspecting landscape tables, posters, and figures while keeping SyncTeX coordinates aligned.
+- **Distraction-free Focus Mode (`Ctrl/Cmd+\`):** Collapse the sidebar and activity rail in one click (header button, Command Palette, or `Ctrl/Cmd+\`) so the editor and PDF preview fill 100% of the window width.
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.7.2]
 
 This release adds one-click PDF export from the preview toolbar, live KaTeX math hover tooltips in Source mode, and a per-project word-wrap toggle in the editor status bar.

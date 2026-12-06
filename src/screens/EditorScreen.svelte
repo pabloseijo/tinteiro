@@ -60,6 +60,7 @@
   let qaOpen = $state(false);
   let shareOpen = $state(false);
   let identityOpen = $state(false);
+  let focusMode = $state(false);
   let jumpRequest = 0;
   let previousEdits = untrack(() => editor.contentChanges);
   let logChoice = $state<boolean | null>(null);
@@ -249,6 +250,14 @@
         defaultKeys: null,
         run: () => closeProject(),
       }),
+      commands.register({
+        id: "view.focusMode",
+        titleKey: "topbar.focusMode",
+        defaultKeys: "Mod+\\",
+        run: () => {
+          focusMode = !focusMode;
+        },
+      }),
     ];
     return () => {
       for (const cleanup of cleanups) cleanup();
@@ -275,6 +284,12 @@
     >
       <BrandMark size={18} />
     </button>
+    <IconButton
+      icon="sidebar"
+      label={t("topbar.focusMode")}
+      active={focusMode}
+      onclick={() => (focusMode = !focusMode)}
+    />
     <div class="title">
       <strong>{project.name}</strong>
       {#if project.main_file}<Badge>{project.main_file}</Badge>{/if}
@@ -323,71 +338,76 @@
   </header>
   <div
     class="body"
+    class:focus={focusMode}
     bind:this={body}
-    style:grid-template-columns="44px {layout.sidebar}px 4px minmax(0, 1fr)"
+    style:grid-template-columns={focusMode
+      ? "minmax(0, 1fr)"
+      : `44px ${layout.sidebar}px 4px minmax(0, 1fr)`}
   >
-    <nav>
-      <IconButton
-        icon="files"
-        label={t("tree.title")}
-        active={sidebar === "files"}
-        onclick={() => (sidebar = "files")}
+    {#if !focusMode}
+      <nav>
+        <IconButton
+          icon="files"
+          label={t("tree.title")}
+          active={sidebar === "files"}
+          onclick={() => (sidebar = "files")}
+        />
+        <IconButton
+          icon="search"
+          label={t("projectSearch.title")}
+          active={sidebar === "search"}
+          onclick={() => (sidebar = sidebar === "search" ? "files" : "search")}
+        />
+        <IconButton
+          icon="history"
+          label={t("history.title")}
+          active={sidebar === "history"}
+          onclick={() => (sidebar = sidebar === "history" ? "files" : "history")}
+        />
+        <IconButton
+          icon="comment"
+          label={t("comments.title")}
+          active={sidebar === "comments"}
+          onclick={() => (sidebar = sidebar === "comments" ? "files" : "comments")}
+        />
+        <IconButton
+          icon="book"
+          label={t("library.title")}
+          active={sidebar === "library"}
+          onclick={() => (sidebar = sidebar === "library" ? "files" : "library")}
+        />
+      </nav>
+      <aside>
+        <div class="sidebar" class:shown={sidebar === "files"}>
+          <FileTree />
+          {#key projectId}
+            <ProjectOutline outline={projectIndex(projectId)?.data?.outline} />
+          {/key}
+        </div>
+        <div class="sidebar" class:shown={sidebar === "search"}>
+          {#key projectId}
+            <ProjectSearch project={projectId} visible={sidebar === "search"} bind:this={search} />
+          {/key}
+        </div>
+        <div class="sidebar" class:shown={sidebar === "history"}>
+          {#key projectId}
+            <HistoryPanel project={projectId} visible={sidebar === "history"} />
+          {/key}
+        </div>
+        <div class="sidebar" class:shown={sidebar === "comments"}>
+          {#key projectId}
+            <CommentsPanel project={projectId} visible={sidebar === "comments"} />
+          {/key}
+        </div>
+        <div class="sidebar" class:shown={sidebar === "library"}>
+          <LibraryPanel {projectId} oncite={(key) => editorPane?.insertText(`\\cite{${key}}`)} />
+        </div>
+      </aside>
+      <Splitter
+        label={t("splitter.sidebar")}
+        onmove={(x) => setSidebar(x - body.getBoundingClientRect().left - 44)}
       />
-      <IconButton
-        icon="search"
-        label={t("projectSearch.title")}
-        active={sidebar === "search"}
-        onclick={() => (sidebar = sidebar === "search" ? "files" : "search")}
-      />
-      <IconButton
-        icon="history"
-        label={t("history.title")}
-        active={sidebar === "history"}
-        onclick={() => (sidebar = sidebar === "history" ? "files" : "history")}
-      />
-      <IconButton
-        icon="comment"
-        label={t("comments.title")}
-        active={sidebar === "comments"}
-        onclick={() => (sidebar = sidebar === "comments" ? "files" : "comments")}
-      />
-      <IconButton
-        icon="book"
-        label={t("library.title")}
-        active={sidebar === "library"}
-        onclick={() => (sidebar = sidebar === "library" ? "files" : "library")}
-      />
-    </nav>
-    <aside>
-      <div class="sidebar" class:shown={sidebar === "files"}>
-        <FileTree />
-        {#key projectId}
-          <ProjectOutline outline={projectIndex(projectId)?.data?.outline} />
-        {/key}
-      </div>
-      <div class="sidebar" class:shown={sidebar === "search"}>
-        {#key projectId}
-          <ProjectSearch project={projectId} visible={sidebar === "search"} bind:this={search} />
-        {/key}
-      </div>
-      <div class="sidebar" class:shown={sidebar === "history"}>
-        {#key projectId}
-          <HistoryPanel project={projectId} visible={sidebar === "history"} />
-        {/key}
-      </div>
-      <div class="sidebar" class:shown={sidebar === "comments"}>
-        {#key projectId}
-          <CommentsPanel project={projectId} visible={sidebar === "comments"} />
-        {/key}
-      </div>
-      <div class="sidebar" class:shown={sidebar === "library"}>
-        <LibraryPanel {projectId} oncite={(key) => editorPane?.insertText(`\\cite{${key}}`)} />
-      </div>
-    </aside>
-    <Splitter
-      label={t("splitter.sidebar")}
-      onmove={(x) => setSidebar(x - body.getBoundingClientRect().left - 44)}
-    />
+    {/if}
     <div
       class="work"
       bind:this={work}

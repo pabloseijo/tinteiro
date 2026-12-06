@@ -8,7 +8,7 @@
     selectBuffer,
   } from "../state/editor.svelte";
   import { projectIndex } from "../state/index.svelte";
-  import { layout } from "../state/layout.svelte";
+  import { layout, setFontSize } from "../state/layout.svelte";
   import Button from "../ui/Button.svelte";
   import IconButton from "../ui/IconButton.svelte";
   import Menu, { below, type MenuItem } from "../ui/Menu.svelte";
@@ -77,9 +77,25 @@
       recovering = false;
     }
   }
+
+  function onZoomKey(event: KeyboardEvent): void {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+    if (event.key === "=" || event.key === "+") {
+      event.preventDefault();
+      setFontSize(layout.fontSize + 1);
+    } else if (event.key === "-") {
+      event.preventDefault();
+      setFontSize(layout.fontSize - 1);
+    } else if (event.key === "0") {
+      event.preventDefault();
+      setFontSize(14);
+    }
+  }
 </script>
 
-<section class="pane" aria-label={t("editor.title")}>
+<svelte:window onkeydown={onZoomKey} />
+
+<section class="pane" aria-label={t("editor.title")} style:--editor-font-size="{layout.fontSize}px">
   {#each editor.recovery as entry (entry.rel)}
     <div class="banner">
       <span>{t("editor.recovery", { path: entry.rel })}</span>
@@ -330,6 +346,33 @@
           >
             {layout.wrap ? t("status.wrapOn") : t("status.wrapOff")}
           </button>
+          <span class="status-sep" aria-hidden="true">·</span>
+          <span class="font-zoom">
+            <button
+              type="button"
+              class="status-toggle"
+              title={t("status.fontSmaller")}
+              onclick={() => setFontSize(layout.fontSize - 1)}
+            >
+              −
+            </button>
+            <button
+              type="button"
+              class="status-toggle"
+              title={t("status.fontReset")}
+              onclick={() => setFontSize(14)}
+            >
+              {layout.fontSize}px
+            </button>
+            <button
+              type="button"
+              class="status-toggle"
+              title={t("status.fontLarger")}
+              onclick={() => setFontSize(layout.fontSize + 1)}
+            >
+              +
+            </button>
+          </span>
         </span>
       </div>
     {/if}
@@ -594,6 +637,12 @@
   .status-toggle:hover {
     background: var(--hover);
     color: var(--text);
+  }
+
+  .font-zoom {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
   }
 
   .empty {

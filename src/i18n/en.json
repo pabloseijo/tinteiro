@@ -423,5 +423,10 @@
   "status.statsTitle": "{words} words · {chars} characters · {math} math expressions · {lines} lines",
   "editor.dropFigure": "Drop image or PDF to insert into figures/",
   "status.wrapOn": "Wrap: On",
-  "status.wrapOff": "Wrap: Off"
+  "status.wrapOff": "Wrap: Off",
+  "status.fontSmaller": "Decrease editor font size (Ctrl+-)",
+  "status.fontLarger": "Increase editor font size (Ctrl+=)",
+  "status.fontReset": "Reset editor font size (Ctrl+0)",
+  "pdf.rotate": "Rotate PDF 90°",
+  "topbar.focusMode": "Toggle Focus Mode (Ctrl+\\)"
 }
