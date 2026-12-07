@@ -142,6 +142,10 @@
     surface?.convertCsvToTable();
   }
 
+  export function extractToInput(): void {
+    void surface?.extractToInput();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

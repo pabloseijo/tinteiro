@@ -475,5 +475,11 @@
   "editor.insertTableColumn": "Inserir columna en táboa LaTeX tras o cursor",
   "editor.deleteTableColumn": "Eliminar columna de táboa LaTeX baixo o cursor",
   "editor.cycleDelimiters": "Alternar tamaño de delimitadores LaTeX (\\left/\\right, \\big…\\Bigg)",
-  "editor.convertCsvToTable": "Converter selección CSV / TSV a táboa LaTeX"
+  "editor.convertCsvToTable": "Converter selección CSV / TSV a táboa LaTeX",
+  "editor.extractToInput": "Extraer selección a ficheiro \\input{…}",
+  "editor.extractTitle": "Extraer selección a ficheiro",
+  "editor.extractAction": "Extraer",
+  "editor.extractSelectFirst": "Selecciona primeiro o contido LaTeX que queres extraer.",
+  "editor.extractInvalidPath": "Introduce unha ruta relativa .tex válida.",
+  "editor.extractedToFile": "Selección extraída a {path}."
 }

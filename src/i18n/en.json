@@ -475,5 +475,11 @@
   "editor.insertTableColumn": "Insert LaTeX table column after cursor",
   "editor.deleteTableColumn": "Delete LaTeX table column under cursor",
   "editor.cycleDelimiters": "Cycle LaTeX delimiter size (\\left/\\right, \\big…\\Bigg)",
-  "editor.convertCsvToTable": "Convert CSV / TSV selection to LaTeX table"
+  "editor.convertCsvToTable": "Convert CSV / TSV selection to LaTeX table",
+  "editor.extractToInput": "Extract selection to \\input{…} file",
+  "editor.extractTitle": "Extract selection to file",
+  "editor.extractAction": "Extract",
+  "editor.extractSelectFirst": "Select the LaTeX content to extract first.",
+  "editor.extractInvalidPath": "Enter a valid relative .tex file path.",
+  "editor.extractedToFile": "Extracted selection to {path}."
 }
