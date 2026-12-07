@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.8.9
+
+This release adds **Reflow paragraph (wrap at 80 columns)** and **Strip LaTeX comments (`%`)** (preserving `\%` and `verbatim`/`lstlisting`/`minted`), **Insert & Delete LaTeX table column** across `tabular`/`tabularx`/`longtable`/`array` environments, and **Cycle LaTeX delimiter size** (`\left`/`\right`, `\bigl`…`\Biggl`).
+
+See [Tinteiro 0.8.9 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.8.9) for installers, checksums and release notes.
+
 ## 0.8.8
 
 This release adds **Promote / Demote LaTeX section level** and **Convert lines to list / toggle `itemize` ↔ `enumerate`**, **Convert Markdown to LaTeX** (headings, lists, code blocks, bold, italic, links while preserving math), and **Copy as plain text (strip LaTeX)** with a word-count confirmation toast.
