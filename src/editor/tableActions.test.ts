@@ -6,8 +6,10 @@ import {
   deleteLatexTableColumn,
   duplicateLatexTableRow,
   insertLatexTableColumn,
+  latexTableToCsv,
   sortLatexTableByColumn,
   transposeLatexTable,
+  upgradeTableToBooktabs,
 } from "./tableActions";
 
 describe("tableActions", () => {
@@ -178,6 +180,39 @@ describe("tableActions", () => {
         "  Alpha & 94.1 \\\\",
         "  Gamma & 85.2 \\\\",
         "  Beta  & 79.5 \\\\",
+        "  \\bottomrule",
+        "\\end{tabular}",
+      ].join("\n"),
+    );
+  });
+
+  it("exports a LaTeX table to CSV and upgrades classic \\hline tables to booktabs", () => {
+    const classic = [
+      "\\begin{tabular}{|l|r|}",
+      "  \\hline",
+      "  Model & Accuracy, \\% \\\\",
+      "  \\hline\\hline",
+      "  Base\\_1 & 91.2\\% \\\\",
+      "  \\hline",
+      "\\end{tabular}",
+    ].join("\n");
+
+    const state = EditorState.create({
+      doc: classic,
+      selection: { anchor: classic.indexOf("Base") },
+    });
+    const exported = latexTableToCsv(state)!;
+    expect(exported.rows).toBe(2);
+    expect(exported.csv).toBe('Model,"Accuracy, %"\nBase_1,91.2%');
+
+    const upgraded = state.update(upgradeTableToBooktabs(state)!).state;
+    expect(upgraded.doc.toString()).toBe(
+      [
+        "\\begin{tabular}{lr}",
+        "  \\toprule",
+        "  Model & Accuracy, \\% \\\\",
+        "  \\midrule",
+        "  Base\\_1 & 91.2\\% \\\\",
         "  \\bottomrule",
         "\\end{tabular}",
       ].join("\n"),

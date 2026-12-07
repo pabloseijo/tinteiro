@@ -529,5 +529,9 @@
   "editor.insertNbsp": "Insertar espacio inseparable (~) antes de \\ref y \\cite",
   "editor.smartDashes": "Convertir guiones en rayas tipográficas (-- y ---)",
   "editor.cycleFontMath": "Envolver o alternar fuente matemática (\\mathbf → \\mathcal → \\mathbb → \\mathfrak…)",
-  "editor.cycleMultiply": "Convertir * en \\cdot o alternar \\cdot ↔ \\times en matemáticas"
+  "editor.cycleMultiply": "Convertir * en \\cdot o alternar \\cdot ↔ \\times en matemáticas",
+  "editor.copyTableCsv": "Copiar tabla LaTeX como CSV",
+  "editor.noTableFound": "Coloca primero el cursor dentro de una tabla LaTeX.",
+  "editor.copiedTableCsv": "Copiadas {count} filas de la tabla como CSV.",
+  "editor.upgradeBooktabs": "Convertir tabla \\hline a booktabs (\\toprule/\\midrule/\\bottomrule)"
 }

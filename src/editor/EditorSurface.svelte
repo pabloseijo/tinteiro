@@ -44,8 +44,10 @@
     deleteLatexTableColumn,
     duplicateLatexTableRow,
     insertLatexTableColumn,
+    latexTableToCsv,
     sortLatexTableByColumn,
     transposeLatexTable,
+    upgradeTableToBooktabs,
   } from "./tableActions";
   import { applyFormat, type FormatAction } from "./format";
   import { figureTemplate, insertSnippet, safeFigurePath } from "./insert";
@@ -1007,6 +1009,30 @@
   export function cycleMultiply(): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = cycleMathMultiply(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function copyTableCsv(): void {
+    if (!view) return;
+    const exported = latexTableToCsv(view.state);
+    if (!exported) {
+      showNotice(t("editor.noTableFound"));
+      return;
+    }
+    void navigator.clipboard
+      ?.writeText(exported.csv)
+      .then(() => {
+        showNotice(t("editor.copiedTableCsv", { count: exported.rows }));
+      })
+      .catch((error: unknown) => showError(error));
+  }
+
+  export function upgradeBooktabs(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = upgradeTableToBooktabs(view.state);
     if (spec) {
       view.dispatch(spec);
       view.focus();
