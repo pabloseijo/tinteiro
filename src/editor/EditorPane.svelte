@@ -110,6 +110,10 @@
     surface?.toggleLatexList();
   }
 
+  export function convertMarkdown(): void {
+    surface?.convertMarkdown();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

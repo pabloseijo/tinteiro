@@ -435,6 +435,12 @@
         run: () => editorPane?.toggleLatexList(),
       }),
       commands.register({
+        id: "editor.convertMarkdown",
+        titleKey: "editor.convertMarkdown",
+        defaultKeys: null,
+        run: () => editorPane?.convertMarkdown(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

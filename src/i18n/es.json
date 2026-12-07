@@ -466,5 +466,6 @@
   "editor.unwrapEnvironment": "Desenvolver entorno LaTeX actual",
   "editor.promoteSection": "Subir nivel de sección LaTeX",
   "editor.demoteSection": "Bajar nivel de sección LaTeX",
-  "editor.toggleLatexList": "Convertir líneas en lista / alternar itemize ↔ enumerate"
+  "editor.toggleLatexList": "Convertir líneas en lista / alternar itemize ↔ enumerate",
+  "editor.convertMarkdown": "Convertir Markdown a LaTeX"
 }

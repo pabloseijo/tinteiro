@@ -17,6 +17,7 @@
   import { spell } from "../state/spelling.svelte";
   import { setRemotePeers } from "./collabCursors";
   import { formatAndSortBibtex } from "./bibtexActions";
+  import { convertMarkdownToLatex } from "./markdownToLatex";
   import { applyFormat, type FormatAction } from "./format";
   import { figureTemplate, insertSnippet, safeFigurePath } from "./insert";
   import { findDuplicateLabels, findUnresolvedRefs, setUnresolvedRefs } from "./refDiagnostics";
@@ -513,6 +514,15 @@
   export function toggleLatexList(): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = convertOrToggleLatexList(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function convertMarkdown(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = convertMarkdownToLatex(view.state);
     if (spec) {
       view.dispatch(spec);
       view.focus();
