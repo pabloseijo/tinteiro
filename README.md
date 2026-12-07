@@ -75,6 +75,7 @@ Always verify downloaded installers against the release's `SHA256SUMS.txt`.
 | Find in current file | `Ctrl+F` | `⌘F` |
 | Go to line | `Ctrl+G` | `⌘G` |
 | Go to label / included file | `Ctrl+Click` | `⌘Click` |
+| Wrap in LaTeX environment | `Ctrl+Shift+E` | `⇧⌘E` |
 | Undo / Redo | `Ctrl+Z` / `Ctrl+Y` | `⌘Z` / `⇧⌘Z` |
 
 ## Self-Hosting `tinteiro-sync`

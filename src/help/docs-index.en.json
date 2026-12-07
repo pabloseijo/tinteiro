@@ -153,6 +153,15 @@
     "body": "Tinteiro shows Document outline below the file tree. Select a heading to open its source file at that line. The outline starts from the main file and follows literal \\input and \\include paths in source order. It updates as you edit, including before you save. Includes computed by LaTeX macros are resolved by the compiler and are outside the static outline. If a file is included more than once, the outline lists it at its first occurrence."
   },
   {
+    "id": "releases#084",
+    "slug": "releases",
+    "anchor": "084",
+    "pageTitle": "Release notes",
+    "heading": "0.8.4",
+    "excerpt": "This release adds a Wrap in LaTeX environment modal (Ctrl/Cmd+Shift+E) with auto-indentation and curated environment suggestions, smooth Ctrl/Cmd+Wheel PDF zooming with Zoom in/out, Rotate 90°, Two-page spread, and Find in PDF commands in the Command Palett…",
+    "body": "This release adds a Wrap in LaTeX environment modal (Ctrl/Cmd+Shift+E) with auto-indentation and curated environment suggestions, smooth Ctrl/Cmd+Wheel PDF zooming with Zoom in/out, Rotate 90°, Two-page spread, and Find in PDF commands in the Command Palette, and live duplicate \\label warnings across the project. See Tinteiro 0.8.4 on GitHub for installers, checksums and release notes."
+  },
+  {
     "id": "releases#083",
     "slug": "releases",
     "anchor": "083",

@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.8.4]
+
+This release adds a Wrap in LaTeX Environment modal (`Ctrl/Cmd+Shift+E`), smooth `Ctrl/Cmd+Wheel` PDF zooming with expanded PDF Command Palette actions, and live duplicate `\label` warnings across Windows, macOS, and Linux.
+
+- **Wrap in LaTeX environment (`Ctrl/Cmd+Shift+E`):** Filterable modal over 25 common LaTeX environments (plus any custom name) that wraps and auto-indents the current selection — or inserts an empty `\begin{…}…\end{…}` block with the cursor inside.
+- **PDF `Ctrl/Cmd+Wheel` zoom & Command Palette actions:** Smoothly zoom the PDF preview with `Ctrl/Cmd+Wheel`, and run **Zoom in**, **Zoom out**, **Rotate 90°**, **Two-page spread**, and **Find in PDF** directly from the Command Palette.
+- **Live duplicate `\label` warnings:** Detects duplicate `\label{…}` definitions across the entire project index and underlines them live with a localized warning tooltip.
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.8.3]
 
 This release adds an editor tab context menu with middle-click close, new text utility commands in the Command Palette, and live inline warnings for unresolved LaTeX labels and citations across Windows, macOS, and Linux.
