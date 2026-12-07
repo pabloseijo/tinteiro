@@ -6,6 +6,7 @@ import {
   convertSlashToFrac,
   convertToLatexQuotes,
   cycleMathEnvironment,
+  cycleMatrixEnvironment,
   insertSmartLabel,
   insertTodayDate,
   jumpToMatchingEnv,
@@ -13,6 +14,7 @@ import {
   shiftSectionLevel,
   sortSelectedLines,
   titleCaseSelection,
+  toggleInlineMathDelimiters,
   toggleMathStyle,
   toggleStarAtCursor,
   transformLatexCase,
@@ -293,5 +295,40 @@ describe("editor text actions", () => {
     const structural = "\\begin{itemize}";
     const s4 = EditorState.create({ doc: structural, selection: { anchor: 9 } });
     expect(unwrapLatexCommand(s4)).toBeNull();
+  });
+
+  it("cycles matrix environments preserving stars and toggles inline math delimiters", () => {
+    let state = EditorState.create({
+      doc: "\\begin{pmatrix*}\n  1 & 0 \\\\\n  0 & 1\n\\end{pmatrix*}",
+      selection: { anchor: 20 },
+    });
+    for (const expected of [
+      "bmatrix*",
+      "Bmatrix*",
+      "vmatrix*",
+      "Vmatrix*",
+      "matrix*",
+      "pmatrix*",
+    ]) {
+      state = state.update(cycleMatrixEnvironment(state)!).state;
+      expect(state.doc.toString()).toBe(
+        `\\begin{${expected}}\n  1 & 0 \\\\\n  0 & 1\n\\end{${expected}}`,
+      );
+      state = EditorState.create({
+        doc: state.doc.toString(),
+        selection: { anchor: state.doc.toString().indexOf("1 & 0") },
+      });
+    }
+
+    const dollar = EditorState.create({ doc: "Let $x + 1$ be real.", selection: { anchor: 6 } });
+    const paren = dollar.update(toggleInlineMathDelimiters(dollar)!).state;
+    expect(paren.doc.toString()).toBe("Let \\(x + 1\\) be real.");
+
+    const backState = EditorState.create({
+      doc: paren.doc.toString(),
+      selection: { anchor: paren.doc.toString().indexOf("x + 1") },
+    });
+    const back = backState.update(toggleInlineMathDelimiters(backState)!).state;
+    expect(back.doc.toString()).toBe("Let $x + 1$ be real.");
   });
 });

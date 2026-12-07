@@ -51,6 +51,7 @@
     convertSlashToFrac,
     convertToLatexQuotes,
     cycleMathEnvironment,
+    cycleMatrixEnvironment,
     insertSmartLabel,
     insertTodayDate,
     jumpToMatchingEnv,
@@ -58,6 +59,7 @@
     shiftSectionLevel,
     sortSelectedLines,
     titleCaseSelection,
+    toggleInlineMathDelimiters,
     toggleMathStyle,
     toggleStarAtCursor,
     transformLatexCase,
@@ -817,6 +819,24 @@
   export function unwrapCommand(): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = unwrapLatexCommand(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function cycleMatrixEnv(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleMatrixEnvironment(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function toggleInlineMath(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = toggleInlineMathDelimiters(view.state);
     if (spec) {
       view.dispatch(spec);
       view.focus();

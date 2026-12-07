@@ -507,5 +507,7 @@
   "editor.toLowercase": "Transform selection to lowercase",
   "editor.deduplicateLines": "Remove duplicate lines in selection",
   "editor.collapseBlanks": "Collapse consecutive blank lines",
-  "editor.unwrapCommand": "Unwrap enclosing LaTeX command"
+  "editor.unwrapCommand": "Unwrap enclosing LaTeX command",
+  "editor.cycleMatrixEnv": "Cycle matrix environment (pmatrix → bmatrix → Bmatrix → vmatrix → Vmatrix)",
+  "editor.toggleInlineMath": "Toggle inline math delimiters ($…$ ↔ \\(…\\))"
 }
