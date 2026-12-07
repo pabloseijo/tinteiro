@@ -519,5 +519,7 @@
   "editor.sentencePerLine": "Formatar parágrafo cunha frase por liña",
   "editor.normalizeWhitespace": "Normalizar espazos e colapsar espazos repetidos",
   "editor.cycleCite": "Alternar variante de \\cite (\\cite → \\citep → \\citet → \\parencite → \\textcite → \\autocite)",
-  "editor.cycleRef": "Alternar variante de \\ref (\\ref → \\eqref → \\cref → \\Cref → \\autoref → \\pageref)"
+  "editor.cycleRef": "Alternar variante de \\ref (\\ref → \\eqref → \\cref → \\Cref → \\autoref → \\pageref)",
+  "editor.swapSubSuper": "Intercambiar subíndice e superíndice matemático (_a^b ↔ ^b_a)",
+  "editor.insertFootnote": "Inserir nota ao pé \\footnote{…}"
 }
