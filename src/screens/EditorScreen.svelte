@@ -813,6 +813,18 @@
         run: () => editorPane?.cycleColumnAlign(),
       }),
       commands.register({
+        id: "editor.cycleFloat",
+        titleKey: "editor.cycleFloat",
+        defaultKeys: null,
+        run: () => editorPane?.cycleFloat(),
+      }),
+      commands.register({
+        id: "editor.deduplicatePackages",
+        titleKey: "editor.deduplicatePackages",
+        defaultKeys: null,
+        run: () => editorPane?.deduplicatePackages(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

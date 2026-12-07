@@ -557,5 +557,9 @@
   "editor.normalizedBibtexPages": "Normalizados {count} rangos de páginas en BibTeX.",
   "editor.copyTableMarkdown": "Copiar tabla LaTeX como Markdown",
   "editor.copiedTableMarkdown": "Copiadas {count} filas de la tabla como Markdown.",
-  "editor.cycleColumnAlign": "Alternar alineación de la columna actual de la tabla (l → c → r)"
+  "editor.cycleColumnAlign": "Alternar alineación de la columna actual de la tabla (l → c → r)",
+  "editor.cycleFloat": "Alternar posición de figura/tabla ([htbp] → [t] → [b] → [p] → [H])",
+  "editor.deduplicatePackages": "Eliminar líneas \\usepackage duplicadas en el preámbulo",
+  "editor.noDuplicatePackages": "No se encontraron líneas \\usepackage duplicadas en el preámbulo.",
+  "editor.deduplicatedPackages": "Eliminadas {count} líneas \\usepackage duplicadas."
 }

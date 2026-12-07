@@ -934,3 +934,112 @@ export function extractDocumentOutlineMarkdown(
 
   return { markdown, count: items.length };
 }
+
+const FLOAT_PLACEMENT_CYCLE = ["htbp", "t", "b", "p", "H"] as const;
+const FLOAT_BEGIN_RE = /\\begin\{(figure|table)\*?\}(\[[^\]]*\])?/;
+const FLOAT_END_RE = /\\end\{(figure|table)\*?\}/;
+
+/**
+ * Cycles the float placement option (`[htbp]` → `[t]` → `[b]` → `[p]` → `[H]`)
+ * on the enclosing `\begin{figure}` or `\begin{table}` environment (adding `[htbp]`
+ * when omitted).
+ */
+export function cycleFloatPlacement(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const curLineNum = state.doc.lineAt(state.selection.main.head).number;
+
+  let depth = 0;
+  let targetLineNum = -1;
+  for (let n = curLineNum; n >= 1; n--) {
+    const text = state.doc.line(n).text;
+    if (/^\s*%/.test(text)) continue;
+    if (n < curLineNum && FLOAT_END_RE.test(text)) {
+      depth++;
+      continue;
+    }
+    if (FLOAT_BEGIN_RE.test(text)) {
+      if (depth === 0) {
+        targetLineNum = n;
+        break;
+      }
+      depth--;
+    }
+  }
+
+  if (targetLineNum === -1) return null;
+  const line = state.doc.line(targetLineNum);
+  const match = FLOAT_BEGIN_RE.exec(line.text);
+  if (!match) return null;
+
+  const currentOpt = match[2];
+  const currentSpec = currentOpt ? currentOpt.slice(1, -1).trim() : "";
+  const idx = FLOAT_PLACEMENT_CYCLE.indexOf(currentSpec as (typeof FLOAT_PLACEMENT_CYCLE)[number]);
+  const nextSpec =
+    idx === -1
+      ? FLOAT_PLACEMENT_CYCLE[0]
+      : FLOAT_PLACEMENT_CYCLE[(idx + 1) % FLOAT_PLACEMENT_CYCLE.length]!;
+
+  const matchStart = line.from + match.index;
+  const envPrefixLen = match[0].length - (currentOpt?.length ?? 0);
+  const from = matchStart + envPrefixLen;
+  const to = matchStart + match[0].length;
+  const insert = `[${nextSpec}]`;
+
+  return {
+    changes: { from, to, insert },
+    selection: { anchor: from + insert.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}
+
+/**
+ * Removes duplicate `\usepackage` lines in the LaTeX preamble (before `\begin{document}`),
+ * keeping the first occurrence of each package.
+ */
+export function deduplicateUsepackages(
+  state: EditorState,
+): { spec: TransactionSpec; removed: number } | null {
+  if (state.readOnly) return null;
+  const docText = state.doc.toString();
+  const beginDocIdx = docText.indexOf("\\begin{document}");
+  const limitLine = beginDocIdx === -1 ? state.doc.lines : state.doc.lineAt(beginDocIdx).number - 1;
+  if (limitLine < 1) return null;
+
+  const seen = new Set<string>();
+  const kept: string[] = [];
+  let removed = 0;
+
+  for (let n = 1; n <= limitLine; n++) {
+    const text = state.doc.line(n).text;
+    const match = USEPACKAGE_LINE_RE.exec(text);
+    if (match) {
+      const pkgs = match[1]!
+        .split(",")
+        .map((p) => p.trim().toLowerCase())
+        .filter(Boolean);
+      if (pkgs.length === 1) {
+        const pkg = pkgs[0]!;
+        if (seen.has(pkg)) {
+          removed++;
+          continue;
+        }
+        seen.add(pkg);
+      } else {
+        for (const pkg of pkgs) seen.add(pkg);
+      }
+    }
+    kept.push(text);
+  }
+
+  if (removed === 0) return null;
+  const from = state.doc.line(1).from;
+  const to = state.doc.line(limitLine).to;
+  return {
+    spec: {
+      changes: { from, to, insert: kept.join("\n") },
+      userEvent: "delete",
+    },
+    removed,
+  };
+}

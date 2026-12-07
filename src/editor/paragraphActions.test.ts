@@ -4,7 +4,9 @@ import {
   addNonBreakingSpaces,
   collapseBlankLines,
   convertTypographicDashes,
+  cycleFloatPlacement,
   deduplicateSelectedLines,
+  deduplicateUsepackages,
   duplicateLineOrSelection,
   escapeLatexSelection,
   escapeLatexSpecialsText,
@@ -285,5 +287,40 @@ describe("paragraphActions", () => {
       count: 4,
       markdown: ["- Introduction", "  - Motivation", "    - Details", "- Conclusion"].join("\n"),
     });
+  });
+
+  it("cycles float placement on enclosing figure/table and deduplicates preamble packages", () => {
+    const fig = "\\begin{figure}\n  \\centering\n\\end{figure}";
+    let s = EditorState.create({ doc: fig, selection: { anchor: fig.indexOf("\\centering") } });
+    s = s.update(cycleFloatPlacement(s)!).state;
+    expect(s.doc.toString()).toContain("\\begin{figure}[htbp]");
+    s = s.update(cycleFloatPlacement(s)!).state;
+    expect(s.doc.toString()).toContain("\\begin{figure}[t]");
+
+    const preamble = [
+      "\\documentclass{article}",
+      "\\usepackage{amsmath}",
+      "\\usepackage[utf8]{inputenc}",
+      "\\usepackage{amsmath}",
+      "\\usepackage{graphicx}",
+      "\\usepackage{graphicx}",
+      "\\begin{document}",
+      "\\usepackage{amsmath}",
+      "\\end{document}",
+    ].join("\n");
+    const pState = EditorState.create({ doc: preamble });
+    const deduped = deduplicateUsepackages(pState)!;
+    expect(deduped.removed).toBe(2);
+    expect(pState.update(deduped.spec).state.doc.toString()).toBe(
+      [
+        "\\documentclass{article}",
+        "\\usepackage{amsmath}",
+        "\\usepackage[utf8]{inputenc}",
+        "\\usepackage{graphicx}",
+        "\\begin{document}",
+        "\\usepackage{amsmath}",
+        "\\end{document}",
+      ].join("\n"),
+    );
   });
 });
