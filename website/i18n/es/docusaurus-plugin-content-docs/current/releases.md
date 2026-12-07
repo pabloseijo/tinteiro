@@ -2,6 +2,12 @@
 title: "Notas de versión"
 ---
 
+## 0.9.8
+
+Esta versión añade **Convertir o alternar relación / flecha matemática** (`<=` → `\le` → `\ge`, `->` → `\to` → `\Rightarrow`) y **Alternar `\displaystyle` en matemática en línea**, **Limpiar campos BibTeX ruidosos** (`abstract`, `file`, `keywords`, `urldate`…) y **Normalizar campos DOI en BibTeX** (quitar `https://doi.org/`), y **Alternar prefijo `\item` en las líneas seleccionadas** junto con **Copiar esquema del documento como lista Markdown**.
+
+Consulta [Tinteiro 0.9.8 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.9.8) para obtener los instaladores, sus sumas de verificación y las notas de versión.
+
 ## 0.9.7
 
 Esta versión añade **Envolver o alternar fuente matemática** (`\mathbf` → `\mathcal` → `\mathbb` → `\mathfrak`…) y **Convertir `*` en `\cdot` / alternar `\cdot` ↔ `\times`**, **Copiar tabla LaTeX como CSV** y **Convertir tabla `\hline` a `booktabs`**, y **Envolver URL en `\url{…}` / alternar `\url` ↔ `\href`** junto con **Envolver o alternar estilo de texto** (`\emph` → `\textbf` → `\textit` → `\texttt` → `\underline` → `\textsc`).

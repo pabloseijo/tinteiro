@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.9.8]
+
+This release adds math relation/arrow upgrading and cycling (`<=` → `\le` → `\ge`, `->` → `\to` → `\Rightarrow`), inline math `\displaystyle` toggling, BibTeX noisy-field stripping and DOI normalization, `\item` prefix toggling on selected lines, and Markdown outline copying in the Command Palette across Windows, macOS, and Linux.
+
+- **Cycle math relation/arrow & Toggle `\displaystyle`:** Upgrades ASCII operators (`<=`, `>=`, `!=`, `->`, `=>`, `<->`, `<=>`) and cycles LaTeX relations (`\le` → `\ge` → `\ne` → `\approx` → `\equiv` → `\sim`) and arrows (`\to` → `\Rightarrow` → `\leftrightarrow` → `\Leftrightarrow` → `\mapsto`), and toggles `\displaystyle` inside enclosing inline `$…$` or `\(…\)` math.
+- **Strip noisy BibTeX fields & Normalize BibTeX DOIs:** Removes `abstract`, `file`, `keywords`, `mendeley-*`, `bdsk-*`, `urldate`, `annote`, `issn`, `isbn`, `date-added`, and `date-modified` fields from `.bib` entries, and strips `https://doi.org/` or `doi:` prefixes from `doi` fields with a summary toast.
+- **Toggle `\item` prefix & Copy document outline as Markdown:** Toggles a leading `\item ` prefix on every non-empty selected line (preserving indentation), and copies all non-commented LaTeX sectioning headings (`\part` through `\subparagraph`, skipping verbatim blocks) as a nested Markdown bullet list.
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.9.7]
 
 This release adds math font style cycling (`\mathbf` → `\mathcal` → `\mathbb` → `\mathfrak`…), math multiplication conversion (`*` → `\cdot` ↔ `\times`), Copy LaTeX table as CSV, `\hline` → `booktabs` table upgrading, URL linkification (`\url` ↔ `\href`), and text style cycling in the Command Palette across Windows, macOS, and Linux.
