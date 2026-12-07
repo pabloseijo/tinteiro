@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.9.2]
+
+This release adds citation key sorting & BibTeX deduplication, Join lines & Duplicate line/selection, and dated `% TODO` comments with TODO/FIXME navigation in the Command Palette across Windows, macOS, and Linux.
+
+- **Sort keys in `\cite{…}` & Remove duplicate BibTeX entries:** Sorts and deduplicates comma-separated citation keys across `\cite`, `\citep`, `\citet`, `\parencite`, `\textcite`, `\autocite`, etc. (preserving optional notes), and removes duplicate BibTeX entries sharing the same key while keeping the richer entry.
+- **Join lines & Duplicate line or selection:** Joins selected lines (or current + next line) while cleanly stripping leading indentation and duplicate `%` comment prefixes, and duplicates the current line below or the active selection inline.
+- **Insert dated `% TODO` & Jump to next TODO / FIXME:** Inserts `% TODO(YYYY-MM-DD): ` at the cursor (wrapping any selected text) and cycles through `% TODO`, `% FIXME`, `% XXX`, `% HACK`, and `\todo{…}` markers with wrap-around and a progress toast.
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.9.1]
 
 This release adds LaTeX table row duplication & transposition, display math environment cycling, LaTeX special character escaping, and load-order-aware `\usepackage` sorting to the Command Palette across Windows, macOS, and Linux.

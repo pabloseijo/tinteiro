@@ -153,6 +153,15 @@
     "body": "Tinteiro shows Document outline below the file tree. Select a heading to open its source file at that line. The outline starts from the main file and follows literal \\input and \\include paths in source order. It updates as you edit, including before you save. Includes computed by LaTeX macros are resolved by the compiler and are outside the static outline. If a file is included more than once, the outline lists it at its first occurrence."
   },
   {
+    "id": "releases#092",
+    "slug": "releases",
+    "anchor": "092",
+    "pageTitle": "Release notes",
+    "heading": "0.9.2",
+    "excerpt": "This release adds Sort and deduplicate keys in \\cite{…} and Remove duplicate BibTeX entries, Join lines and Duplicate line or selection, and Insert dated % TODO comment with Jump to next TODO / FIXME navigation. See Tinteiro 0.9.2 on GitHub for installers,…",
+    "body": "This release adds Sort and deduplicate keys in \\cite{…} and Remove duplicate BibTeX entries, Join lines and Duplicate line or selection, and Insert dated % TODO comment with Jump to next TODO / FIXME navigation. See Tinteiro 0.9.2 on GitHub for installers, checksums and release notes."
+  },
+  {
     "id": "releases#091",
     "slug": "releases",
     "anchor": "091",

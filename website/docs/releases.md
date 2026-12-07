@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.9.2
+
+This release adds **Sort and deduplicate keys in `\cite{…}`** and **Remove duplicate BibTeX entries**, **Join lines** and **Duplicate line or selection**, and **Insert dated `% TODO` comment** with **Jump to next TODO / FIXME** navigation.
+
+See [Tinteiro 0.9.2 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.9.2) for installers, checksums and release notes.
+
 ## 0.9.1
 
 This release adds **Duplicate LaTeX table row** and **Transpose LaTeX table** (swapping rows and columns while preserving `booktabs`), **Cycle math environment** (`equation` → `align` → `gather` → `multline` and `\[…\]` → `equation`), **Escape LaTeX special characters**, and **Sort `\usepackage` declarations in preamble** (keeping `hyperref` and `cleveref` last).
