@@ -150,6 +150,14 @@
     void surface?.renameLabel();
   }
 
+  export function duplicateTableRow(): void {
+    surface?.duplicateTableRow();
+  }
+
+  export function transposeTable(): void {
+    surface?.transposeTable();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

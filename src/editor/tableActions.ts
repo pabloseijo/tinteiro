@@ -443,3 +443,101 @@ export function convertCsvToLatexTable(state: EditorState): TransactionSpec | nu
     userEvent: "input",
   };
 }
+
+/**
+ * Duplicates the current LaTeX table row immediately below it, preserving indentation
+ * and trailing `\\`, and places the cursor at the start of the new row.
+ */
+export function duplicateLatexTableRow(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const env = findEnclosingTableEnv(state.doc.toString(), pos);
+  if (!env) return null;
+
+  const line = state.doc.lineAt(pos);
+  const parsed = splitRowLine(line.text);
+  if (!parsed) return null;
+
+  const insert = `\n${line.text}`;
+  const nextCursor = line.to + 1 + parsed.indent.length;
+  return {
+    changes: { from: line.to, to: line.to, insert },
+    selection: { anchor: nextCursor },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}
+
+/**
+ * Transposes rows and columns of the enclosing LaTeX table environment,
+ * updating the column specification and preserving booktabs rules.
+ */
+export function transposeLatexTable(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const docText = state.doc.toString();
+  const env = findEnclosingTableEnv(docText, pos);
+  if (!env) return null;
+
+  const openLineNum = state.doc.lineAt(env.openFrom).number;
+  const closeLineNum = state.doc.lineAt(env.closeFrom).number;
+  if (closeLineNum - openLineNum < 2) return null;
+
+  const dataRows: string[][] = [];
+  let rowIndent = "  ";
+  let hasBooktabs = false;
+  let hasMidrule = false;
+
+  for (let n = openLineNum + 1; n < closeLineNum; n++) {
+    const text = state.doc.line(n).text;
+    if (/\\toprule\b|\\bottomrule\b/.test(text)) hasBooktabs = true;
+    if (/\\midrule\b/.test(text)) hasMidrule = true;
+    const parsed = splitRowLine(text);
+    if (!parsed) continue;
+    if (dataRows.length === 0) rowIndent = parsed.indent;
+    dataRows.push(parsed.cells);
+  }
+
+  if (dataRows.length < 2) return null;
+  const oldCols = Math.max(...dataRows.map((r) => r.length));
+  if (oldCols < 2) return null;
+
+  const oldRows = dataRows.length;
+  const transposed: string[][] = Array.from({ length: oldCols }, (_, c) =>
+    Array.from({ length: oldRows }, (__, r) => dataRows[r]![c] ?? ""),
+  );
+
+  const widths = Array.from({ length: oldRows }, (_, c) =>
+    Math.max(...transposed.map((r) => r[c]!.length)),
+  );
+
+  const formatRow = (row: string[]) => {
+    const padded = row.map((cell, c) => (c < oldRows - 1 ? cell.padEnd(widths[c]!) : cell));
+    return `${rowIndent}${padded.join(" & ")} \\\\`;
+  };
+
+  const bodyLines: string[] = [];
+  if (hasBooktabs) bodyLines.push(`${rowIndent}\\toprule`);
+  bodyLines.push(formatRow(transposed[0]!));
+  if (hasMidrule) bodyLines.push(`${rowIndent}\\midrule`);
+  for (let i = 1; i < transposed.length; i++) {
+    bodyLines.push(formatRow(transposed[i]!));
+  }
+  if (hasBooktabs) bodyLines.push(`${rowIndent}\\bottomrule`);
+
+  const changes: Array<{ from: number; to: number; insert: string }> = [];
+  const colSpec = findColSpecRange(docText, env);
+  if (colSpec) {
+    const newSpec = "l".repeat(oldRows);
+    changes.push({ from: colSpec.from + 1, to: colSpec.to - 1, insert: newSpec });
+  }
+
+  const bodyFrom = state.doc.line(openLineNum + 1).from;
+  const bodyTo = state.doc.line(closeLineNum - 1).to;
+  changes.push({ from: bodyFrom, to: bodyTo, insert: bodyLines.join("\n") });
+
+  return {
+    changes,
+    userEvent: "input",
+  };
+}
