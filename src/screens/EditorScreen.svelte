@@ -561,6 +561,24 @@
         run: () => editorPane?.nextTodo(),
       }),
       commands.register({
+        id: "editor.slashToFrac",
+        titleKey: "editor.slashToFrac",
+        defaultKeys: null,
+        run: () => editorPane?.slashToFrac(),
+      }),
+      commands.register({
+        id: "editor.toUppercase",
+        titleKey: "editor.toUppercase",
+        defaultKeys: null,
+        run: () => editorPane?.toUppercase(),
+      }),
+      commands.register({
+        id: "editor.toLowercase",
+        titleKey: "editor.toLowercase",
+        defaultKeys: null,
+        run: () => editorPane?.toLowercase(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

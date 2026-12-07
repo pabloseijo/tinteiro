@@ -194,6 +194,18 @@
     surface?.nextTodo();
   }
 
+  export function slashToFrac(): void {
+    surface?.slashToFrac();
+  }
+
+  export function toUppercase(): void {
+    surface?.toUppercase();
+  }
+
+  export function toLowercase(): void {
+    surface?.toLowercase();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }
