@@ -153,6 +153,15 @@
     "body": "Tinteiro amosa o Esquema do documento baixo a árbore de ficheiros. Escolle un título para abrir o seu ficheiro na liña correspondente. O esquema parte do ficheiro principal, segue as rutas literais de \\input e \\include na orde en que aparecen e actualízase ao editar, mesmo antes de gardar. As inclusións que se calculan mediante macros de LaTeX resólvense durante a compilación e quedan fóra do esquema. Se un ficheiro se inclúe varias veces, o esquema amósao na primeira aparición."
   },
   {
+    "id": "releases#091",
+    "slug": "releases",
+    "anchor": "091",
+    "pageTitle": "Notas da versión",
+    "heading": "0.9.1",
+    "excerpt": "Esta versión engade Duplicar fila de táboa LaTeX e Transpor táboa LaTeX (intercambiando filas e columnas conservando booktabs), Alternar contorna matemática (equation → align → gather → multline e \\[…\\] → equation), Escapar caracteres especiais LaTeX e Orde…",
+    "body": "Esta versión engade Duplicar fila de táboa LaTeX e Transpor táboa LaTeX (intercambiando filas e columnas conservando booktabs), Alternar contorna matemática (equation → align → gather → multline e \\[…\\] → equation), Escapar caracteres especiais LaTeX e Ordenar declaracións \\usepackage no preámbulo (mantendo hyperref e cleveref ao final). Consulta Tinteiro 0.9.1 en GitHub para obter os instaladores, as súas sumas de verificación e as notas da versión."
+  },
+  {
     "id": "releases#090",
     "slug": "releases",
     "anchor": "090",
