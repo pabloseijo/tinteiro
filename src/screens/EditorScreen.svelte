@@ -549,6 +549,18 @@
         run: () => editorPane?.duplicateLine(),
       }),
       commands.register({
+        id: "editor.insertTodo",
+        titleKey: "editor.insertTodo",
+        defaultKeys: null,
+        run: () => editorPane?.insertTodo(),
+      }),
+      commands.register({
+        id: "editor.nextTodo",
+        titleKey: "editor.nextTodo",
+        defaultKeys: null,
+        run: () => editorPane?.nextTodo(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

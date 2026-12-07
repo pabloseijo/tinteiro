@@ -23,7 +23,9 @@
   import {
     duplicateLineOrSelection,
     escapeLatexSelection,
+    insertTodoComment,
     joinSelectedLines,
+    jumpNextTodo,
     reflowLatexParagraph,
     sortUsepackagePreamble,
     stripLatexComments,
@@ -751,6 +753,27 @@
       view.dispatch(spec);
       view.focus();
     }
+  }
+
+  export function insertTodo(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = insertTodoComment(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function nextTodo(): void {
+    if (!view) return;
+    const hit = jumpNextTodo(view.state);
+    if (!hit) {
+      showNotice(t("editor.noTodoFound"));
+      return;
+    }
+    view.dispatch(hit.spec);
+    view.focus();
+    showNotice(t("editor.todoCounter", { index: hit.index, total: hit.total }));
   }
 
   export function format(action: FormatAction): void {

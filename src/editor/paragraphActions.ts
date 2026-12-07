@@ -342,3 +342,65 @@ export function duplicateLineOrSelection(state: EditorState): TransactionSpec | 
     userEvent: "input",
   };
 }
+
+/**
+ * Inserts a dated LaTeX `% TODO(YYYY-MM-DD): ` comment at the cursor, or wraps
+ * the selected text as the TODO note body.
+ */
+export function insertTodoComment(
+  state: EditorState,
+  now: Date = new Date(),
+): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  const prefix = `% TODO(${year}-${month}-${day}): `;
+
+  const sel = state.selection.main;
+  const selected = sel.empty
+    ? ""
+    : state.doc.sliceString(sel.from, sel.to).replace(/\s+/g, " ").trim();
+  const insert = `${prefix}${selected}`;
+  return {
+    changes: { from: sel.from, to: sel.to, insert },
+    selection: { anchor: sel.from + insert.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}
+
+const TODO_MARKER_RE =
+  /(?:(?<!\\)%[^\n]*?\b(?:TODO|FIXME|XXX|HACK)\b[^\n]*|\\todo(?:\[[^\]]*\])?\{[^{}]*\})/gi;
+
+/**
+ * Jumps to the next `% TODO` / `% FIXME` / `% XXX` / `\todo{...}` marker in the document
+ * (wrapping around to the first marker), returning the 1-based index and total count.
+ */
+export function jumpNextTodo(
+  state: EditorState,
+): { spec: TransactionSpec; index: number; total: number } | null {
+  const doc = state.doc.toString();
+  TODO_MARKER_RE.lastIndex = 0;
+  const hits: Array<{ from: number; to: number }> = [];
+  let match: RegExpExecArray | null;
+  while ((match = TODO_MARKER_RE.exec(doc)) !== null) {
+    hits.push({ from: match.index, to: match.index + match[0].length });
+  }
+  if (hits.length === 0) return null;
+
+  const head = state.selection.main.head;
+  let nextIdx = hits.findIndex((h) => h.from > head);
+  if (nextIdx === -1) nextIdx = 0;
+  const target = hits[nextIdx]!;
+
+  return {
+    spec: {
+      selection: { anchor: target.from, head: target.to },
+      scrollIntoView: true,
+      userEvent: "select",
+    },
+    index: nextIdx + 1,
+    total: hits.length,
+  };
+}
