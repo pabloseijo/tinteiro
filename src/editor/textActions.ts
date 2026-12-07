@@ -851,3 +851,114 @@ export function transformLatexCase(
     userEvent: "input",
   };
 }
+
+const STRUCTURAL_UNWRAP_SKIP = new Set([
+  "begin",
+  "end",
+  "documentclass",
+  "usepackage",
+  "input",
+  "include",
+  "bibliography",
+  "bibliographystyle",
+  "label",
+]);
+
+function findMatchingDelim(doc: string, openIdx: number, openCh: string, closeCh: string): number {
+  let depth = 0;
+  for (let i = openIdx; i < doc.length; i++) {
+    const ch = doc[i]!;
+    if (ch === "\\" && i + 1 < doc.length) {
+      i++;
+      continue;
+    }
+    if (ch === openCh) depth++;
+    else if (ch === closeCh) {
+      depth--;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+/**
+ * Unwraps the innermost enclosing LaTeX command at the cursor (e.g. `\textbf{foo}` → `foo`,
+ * `\textcolor{red}{text}` → `text`), preserving nested braces inside the unwrapped body
+ * and skipping structural commands like `\begin`, `\end`, `\documentclass`, and `\usepackage`.
+ */
+export function unwrapLatexCommand(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const doc = state.doc.toString();
+  const pos = state.selection.main.head;
+
+  let best: { from: number; to: number; innerStart: number; innerEnd: number } | null = null;
+  const n = doc.length;
+
+  for (let i = 0; i < n; i++) {
+    if (doc[i] !== "\\") continue;
+    // Skip escaped backslashes (\\cmd).
+    let bs = 0;
+    for (let k = i - 1; k >= 0 && doc[k] === "\\"; k--) bs++;
+    if (bs % 2 === 1) continue;
+
+    let j = i + 1;
+    while (j < n && /[a-zA-Z@]/.test(doc[j]!)) j++;
+    if (j === i + 1) continue;
+    if (j < n && doc[j] === "*") j++;
+
+    const baseName = doc.slice(i + 1, j).replace(/\*$/, "");
+    if (STRUCTURAL_UNWRAP_SKIP.has(baseName)) {
+      i = j - 1;
+      continue;
+    }
+
+    let k = j;
+    // Skip optional [...] arguments.
+    while (k < n) {
+      while (k < n && (doc[k] === " " || doc[k] === "\t")) k++;
+      if (k < n && doc[k] === "[") {
+        const closeBracket = findMatchingDelim(doc, k, "[", "]");
+        if (closeBracket === -1) break;
+        k = closeBracket + 1;
+      } else {
+        break;
+      }
+    }
+
+    // Read one or more consecutive {...} arguments; keep the last one as the unwrapped body.
+    let lastInnerStart = -1;
+    let lastInnerEnd = -1;
+    let endPos = -1;
+    while (k < n) {
+      while (k < n && (doc[k] === " " || doc[k] === "\t")) k++;
+      if (k < n && doc[k] === "{") {
+        const closeBrace = findMatchingDelim(doc, k, "{", "}");
+        if (closeBrace === -1) break;
+        lastInnerStart = k + 1;
+        lastInnerEnd = closeBrace;
+        endPos = closeBrace + 1;
+        k = closeBrace + 1;
+      } else {
+        break;
+      }
+    }
+
+    if (endPos !== -1 && i <= pos && pos <= endPos) {
+      if (!best || endPos - i < best.to - best.from) {
+        best = { from: i, to: endPos, innerStart: lastInnerStart, innerEnd: lastInnerEnd };
+      }
+    }
+
+    i = j - 1;
+  }
+
+  if (!best) return null;
+  const inner = doc.slice(best.innerStart, best.innerEnd);
+  const relCursor = Math.min(Math.max(0, pos - best.innerStart), inner.length);
+  return {
+    changes: { from: best.from, to: best.to, insert: inner },
+    selection: { anchor: best.from + relCursor },
+    scrollIntoView: true,
+    userEvent: "delete",
+  };
+}

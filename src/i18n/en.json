@@ -506,5 +506,6 @@
   "editor.toUppercase": "Transform selection to UPPERCASE",
   "editor.toLowercase": "Transform selection to lowercase",
   "editor.deduplicateLines": "Remove duplicate lines in selection",
-  "editor.collapseBlanks": "Collapse consecutive blank lines"
+  "editor.collapseBlanks": "Collapse consecutive blank lines",
+  "editor.unwrapCommand": "Unwrap enclosing LaTeX command"
 }

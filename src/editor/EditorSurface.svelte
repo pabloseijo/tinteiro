@@ -63,6 +63,7 @@
     transformLatexCase,
     trimTrailingWhitespace,
     unwrapEnclosingEnv,
+    unwrapLatexCommand,
     wrapInEnvironment,
   } from "./textActions";
   import { visualModeExtension } from "./visualMode";
@@ -811,6 +812,15 @@
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = collapseBlankLines(view.state);
     if (spec) view.dispatch(spec);
+  }
+
+  export function unwrapCommand(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = unwrapLatexCommand(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
   }
 
   export function format(action: FormatAction): void {
