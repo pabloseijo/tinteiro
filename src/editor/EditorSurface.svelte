@@ -44,8 +44,10 @@
     deleteLatexTableColumn,
     duplicateLatexTableRow,
     insertLatexTableColumn,
+    latexTableToCsv,
     sortLatexTableByColumn,
     transposeLatexTable,
+    upgradeTableToBooktabs,
   } from "./tableActions";
   import { applyFormat, type FormatAction } from "./format";
   import { figureTemplate, insertSnippet, safeFigurePath } from "./insert";
@@ -60,12 +62,16 @@
     convertToLatexQuotes,
     cycleCiteCommand,
     cycleMathEnvironment,
+    cycleMathFont,
+    cycleMathMultiply,
     cycleMatrixEnvironment,
     cycleRefCommand,
+    cycleTextStyle,
     insertLatexFootnote,
     insertSmartLabel,
     insertTodayDate,
     jumpToMatchingEnv,
+    linkifyUrlToLatex,
     selectEnclosingEnv,
     shiftSectionLevel,
     slashMathFunctions,
@@ -991,6 +997,66 @@
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = convertTypographicDashes(view.state);
     if (spec) view.dispatch(spec);
+  }
+
+  export function cycleFontMath(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleMathFont(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function cycleMultiply(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleMathMultiply(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function copyTableCsv(): void {
+    if (!view) return;
+    const exported = latexTableToCsv(view.state);
+    if (!exported) {
+      showNotice(t("editor.noTableFound"));
+      return;
+    }
+    void navigator.clipboard
+      ?.writeText(exported.csv)
+      .then(() => {
+        showNotice(t("editor.copiedTableCsv", { count: exported.rows }));
+      })
+      .catch((error: unknown) => showError(error));
+  }
+
+  export function upgradeBooktabs(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = upgradeTableToBooktabs(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function linkifyUrl(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = linkifyUrlToLatex(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function cycleStyleText(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleTextStyle(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
   }
 
   export function format(action: FormatAction): void {

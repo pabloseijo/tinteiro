@@ -7,12 +7,16 @@ import {
   convertToLatexQuotes,
   cycleCiteCommand,
   cycleMathEnvironment,
+  cycleMathFont,
+  cycleMathMultiply,
   cycleMatrixEnvironment,
   cycleRefCommand,
+  cycleTextStyle,
   insertLatexFootnote,
   insertSmartLabel,
   insertTodayDate,
   jumpToMatchingEnv,
+  linkifyUrlToLatex,
   selectEnclosingEnv,
   shiftSectionLevel,
   slashMathFunctions,
@@ -396,5 +400,61 @@ describe("editor text actions", () => {
     expect(slashed.doc.toString()).toBe(
       "$\\lim_{x \\to 0} \\sin(x)/x + \\cos(x) + \\text{max value} + \\log(n)$",
     );
+  });
+
+  it("cycles math font styles and converts/toggles math multiplication operators", () => {
+    let s = EditorState.create({ doc: "$R$", selection: { anchor: 1, head: 2 } });
+    for (const expected of [
+      "mathbf",
+      "mathcal",
+      "mathbb",
+      "mathfrak",
+      "mathsf",
+      "mathtt",
+      "boldsymbol",
+    ]) {
+      s = s.update(cycleMathFont(s)!).state;
+      expect(s.doc.toString()).toBe(`$\\${expected}{R}$`);
+    }
+
+    const eq = "$a * b + x^* * y$";
+    const m1 = EditorState.create({ doc: eq, selection: { anchor: 4 } });
+    const cdot = m1.update(cycleMathMultiply(m1)!).state;
+    expect(cdot.doc.toString()).toBe("$a \\cdot b + x^* \\cdot y$");
+
+    const m2 = EditorState.create({ doc: cdot.doc.toString(), selection: { anchor: 4 } });
+    const times = m2.update(cycleMathMultiply(m2)!).state;
+    expect(times.doc.toString()).toBe("$a \\times b + x^* \\times y$");
+
+    const m3 = EditorState.create({ doc: times.doc.toString(), selection: { anchor: 4 } });
+    const back = m3.update(cycleMathMultiply(m3)!).state;
+    expect(back.doc.toString()).toBe("$a \\cdot b + x^* \\cdot y$");
+  });
+
+  it("linkifies plain URLs, toggles \\url <-> \\href, and cycles text styles", () => {
+    const doc = "Visit https://example.org/docs.";
+    const s1 = EditorState.create({ doc, selection: { anchor: doc.indexOf("example") } });
+    const urlized = s1.update(linkifyUrlToLatex(s1)!).state;
+    expect(urlized.doc.toString()).toBe("Visit \\url{https://example.org/docs}.");
+
+    const s2 = EditorState.create({
+      doc: urlized.doc.toString(),
+      selection: { anchor: urlized.doc.toString().indexOf("example") },
+    });
+    const hrefed = s2.update(linkifyUrlToLatex(s2)!).state;
+    expect(hrefed.doc.toString()).toBe("Visit \\href{https://example.org/docs}{link}.");
+
+    const s3 = EditorState.create({
+      doc: hrefed.doc.toString(),
+      selection: { anchor: hrefed.doc.toString().indexOf("example") },
+    });
+    const backUrl = s3.update(linkifyUrlToLatex(s3)!).state;
+    expect(backUrl.doc.toString()).toBe("Visit \\url{https://example.org/docs}.");
+
+    let st = EditorState.create({ doc: "important", selection: { anchor: 0, head: 9 } });
+    for (const expected of ["emph", "textbf", "textit", "texttt", "underline", "textsc", "emph"]) {
+      st = st.update(cycleTextStyle(st)!).state;
+      expect(st.doc.toString()).toBe(`\\${expected}{important}`);
+    }
   });
 });

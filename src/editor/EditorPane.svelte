@@ -290,6 +290,30 @@
     surface?.smartDashes();
   }
 
+  export function cycleFontMath(): void {
+    surface?.cycleFontMath();
+  }
+
+  export function cycleMultiply(): void {
+    surface?.cycleMultiply();
+  }
+
+  export function copyTableCsv(): void {
+    surface?.copyTableCsv();
+  }
+
+  export function upgradeBooktabs(): void {
+    surface?.upgradeBooktabs();
+  }
+
+  export function linkifyUrl(): void {
+    surface?.linkifyUrl();
+  }
+
+  export function cycleStyleText(): void {
+    surface?.cycleStyleText();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

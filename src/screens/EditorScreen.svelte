@@ -705,6 +705,42 @@
         run: () => editorPane?.smartDashes(),
       }),
       commands.register({
+        id: "editor.cycleFontMath",
+        titleKey: "editor.cycleFontMath",
+        defaultKeys: null,
+        run: () => editorPane?.cycleFontMath(),
+      }),
+      commands.register({
+        id: "editor.cycleMultiply",
+        titleKey: "editor.cycleMultiply",
+        defaultKeys: null,
+        run: () => editorPane?.cycleMultiply(),
+      }),
+      commands.register({
+        id: "editor.copyTableCsv",
+        titleKey: "editor.copyTableCsv",
+        defaultKeys: null,
+        run: () => editorPane?.copyTableCsv(),
+      }),
+      commands.register({
+        id: "editor.upgradeBooktabs",
+        titleKey: "editor.upgradeBooktabs",
+        defaultKeys: null,
+        run: () => editorPane?.upgradeBooktabs(),
+      }),
+      commands.register({
+        id: "editor.linkifyUrl",
+        titleKey: "editor.linkifyUrl",
+        defaultKeys: null,
+        run: () => editorPane?.linkifyUrl(),
+      }),
+      commands.register({
+        id: "editor.cycleStyleText",
+        titleKey: "editor.cycleStyleText",
+        defaultKeys: null,
+        run: () => editorPane?.cycleStyleText(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
