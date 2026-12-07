@@ -2,6 +2,12 @@
 title: "Notas da versión"
 ---
 
+## 0.8.5
+
+Esta versión engade **Alternar asterisco en contorna / sección (`*`)** (`equation` ↔ `equation*`, `\section` ↔ `\section*`), **Cambiar matemática en liña / bloque (`$` ↔ `\[…\]`)** na Paleta de comandos e **Saltar a `\begin` / `\end` emparellado (`Ctrl/Cmd+M`)** para navegar con rapidez entre contornas LaTeX aniñadas.
+
+Consulta [Tinteiro 0.8.5 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.8.5) para obter os instaladores, as súas sumas de verificación e as notas da versión.
+
 ## 0.8.4
 
 Esta versión engade o modal **Envolver en contorna LaTeX** (`Ctrl/Cmd+Shift+E`) con sangría automática e suxestións de contornas, **zoom suave `Ctrl/Cmd+Roda` no visor PDF** xunto coas accións **Achegar/Afastar**, **Rotar 90°**, **Dúas páxinas** e **Buscar no PDF** na Paleta de comandos, e **avisos en vivo de etiquetas `\label` duplicadas** en todo o proxecto.
