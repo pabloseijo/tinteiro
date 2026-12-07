@@ -22,10 +22,12 @@
   import { setMisspellings } from "./spelling";
   import { editing, editingExtensions, phrases, setFoldLines, visual, wrapping } from "./setup";
   import {
+    convertToLatexQuotes,
     insertTodayDate,
     jumpToMatchingEnv,
     selectEnclosingEnv,
     sortSelectedLines,
+    titleCaseSelection,
     toggleMathStyle,
     toggleStarAtCursor,
     trimTrailingWhitespace,
@@ -446,6 +448,18 @@
       view.dispatch(spec);
       view.focus();
     }
+  }
+
+  export function convertQuotes(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = convertToLatexQuotes(view.state);
+    if (spec) view.dispatch(spec);
+  }
+
+  export function titleCase(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = titleCaseSelection(view.state);
+    if (spec) view.dispatch(spec);
   }
 
   export function format(action: FormatAction): void {

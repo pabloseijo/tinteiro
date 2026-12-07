@@ -72,6 +72,14 @@
     surface?.selectEnvironment();
   }
 
+  export function convertQuotes(): void {
+    surface?.convertQuotes();
+  }
+
+  export function titleCase(): void {
+    surface?.titleCase();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }
