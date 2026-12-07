@@ -1384,3 +1384,121 @@ export function cycleMathMultiply(state: EditorState): TransactionSpec | null {
     userEvent: "input",
   };
 }
+
+/**
+ * Wraps a plain `http(s)://…` URL under the cursor or in the selection in `\url{…}`,
+ * or toggles an enclosing `\url{…}` ↔ `\href{…}{link}` at the cursor.
+ */
+export function linkifyUrlToLatex(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  const line = state.doc.lineAt(sel.head);
+  const rel = sel.head - line.from;
+
+  if (sel.empty) {
+    // 1. Toggle \href{url}{label} -> \url{url}
+    const hrefRe = /\\href\{([^{}]+)\}\{([^{}]*)\}/g;
+    let m: RegExpExecArray | null;
+    while ((m = hrefRe.exec(line.text)) !== null) {
+      const start = m.index;
+      const end = start + m[0].length;
+      if (start <= rel && rel <= end) {
+        const insert = `\\url{${m[1]!}}`;
+        return {
+          changes: { from: line.from + start, to: line.from + end, insert },
+          selection: { anchor: line.from + start + insert.length },
+          scrollIntoView: true,
+          userEvent: "input",
+        };
+      }
+    }
+
+    // 2. Toggle \url{url} -> \href{url}{link} (selecting "link")
+    const urlMacroRe = /\\url\{([^{}]+)\}/g;
+    while ((m = urlMacroRe.exec(line.text)) !== null) {
+      const start = m.index;
+      const end = start + m[0].length;
+      if (start <= rel && rel <= end) {
+        const prefix = `\\href{${m[1]!}}{`;
+        const label = "link";
+        const insert = `${prefix}${label}}`;
+        return {
+          changes: { from: line.from + start, to: line.from + end, insert },
+          selection: {
+            anchor: line.from + start + prefix.length,
+            head: line.from + start + prefix.length + label.length,
+          },
+          scrollIntoView: true,
+          userEvent: "input",
+        };
+      }
+    }
+
+    // 3. Wrap bare http(s)://... URL under cursor in \url{...}
+    const bareUrlRe = /https?:\/\/[^\s<>"{}|\\^`[\]]+/g;
+    while ((m = bareUrlRe.exec(line.text)) !== null) {
+      const cleaned = m[0].replace(/[.,;:!?)]+$/, "");
+      const start = m.index;
+      const end = start + cleaned.length;
+      if (start <= rel && rel <= end) {
+        const insert = `\\url{${cleaned}}`;
+        return {
+          changes: { from: line.from + start, to: line.from + end, insert },
+          selection: { anchor: line.from + start + insert.length },
+          scrollIntoView: true,
+          userEvent: "input",
+        };
+      }
+    }
+    return null;
+  }
+
+  const selected = state.doc.sliceString(sel.from, sel.to).trim();
+  if (/^https?:\/\/\S+$/.test(selected)) {
+    const cleaned = selected.replace(/[.,;:!?)]+$/, "");
+    const insert = `\\url{${cleaned}}`;
+    return {
+      changes: { from: sel.from, to: sel.to, insert },
+      selection: { anchor: sel.from, head: sel.from + insert.length },
+      scrollIntoView: true,
+      userEvent: "input",
+    };
+  }
+  return null;
+}
+
+const TEXT_STYLE_CYCLE = ["emph", "textbf", "textit", "texttt", "underline", "textsc"] as const;
+
+/**
+ * Cycles the enclosing LaTeX text style command (`\emph` → `\textbf` → `\textit` →
+ * `\texttt` → `\underline` → `\textsc` → `\emph`), or wraps the selection in `\emph{…}`.
+ */
+export function cycleTextStyle(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  if (sel.empty) {
+    return cycleCommandVariantAtCursor(state, TEXT_STYLE_CYCLE);
+  }
+
+  const selected = state.doc.sliceString(sel.from, sel.to);
+  const wrapped = /^\\(emph|textbf|textit|texttt|underline|textsc)\{([\s\S]*)\}$/.exec(selected);
+  if (wrapped) {
+    const idx = TEXT_STYLE_CYCLE.indexOf(wrapped[1] as (typeof TEXT_STYLE_CYCLE)[number]);
+    const next = TEXT_STYLE_CYCLE[(idx + 1) % TEXT_STYLE_CYCLE.length]!;
+    const insert = `\\${next}{${wrapped[2]!}}`;
+    return {
+      changes: { from: sel.from, to: sel.to, insert },
+      selection: { anchor: sel.from, head: sel.from + insert.length },
+      scrollIntoView: true,
+      userEvent: "input",
+    };
+  }
+
+  const insert = `\\emph{${selected}}`;
+  return {
+    changes: { from: sel.from, to: sel.to, insert },
+    selection: { anchor: sel.from, head: sel.from + insert.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}

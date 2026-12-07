@@ -306,6 +306,14 @@
     surface?.upgradeBooktabs();
   }
 
+  export function linkifyUrl(): void {
+    surface?.linkifyUrl();
+  }
+
+  export function cycleStyleText(): void {
+    surface?.cycleStyleText();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }
