@@ -669,6 +669,18 @@
         run: () => editorPane?.insertFootnote(),
       }),
       commands.register({
+        id: "editor.wrapMathText",
+        titleKey: "editor.wrapMathText",
+        defaultKeys: null,
+        run: () => editorPane?.wrapMathText(),
+      }),
+      commands.register({
+        id: "editor.fixMathFunctions",
+        titleKey: "editor.fixMathFunctions",
+        defaultKeys: null,
+        run: () => editorPane?.fixMathFunctions(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

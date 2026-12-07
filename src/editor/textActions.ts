@@ -1198,3 +1198,85 @@ export function insertLatexFootnote(state: EditorState): TransactionSpec | null 
     userEvent: "input",
   };
 }
+
+const MATH_TEXT_CYCLE = ["text", "mathrm", "operatorname"] as const;
+
+/**
+ * Cycles `\text{…}` → `\mathrm{…}` → `\operatorname{…}` → `\text{…}` when the cursor
+ * is inside one of those commands; otherwise wraps the selection in `\text{…}` (or
+ * inserts `\text{}` with the cursor inside the braces).
+ */
+export function wrapOrCycleMathText(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  if (sel.empty) {
+    const cycled = cycleCommandVariantAtCursor(state, MATH_TEXT_CYCLE);
+    if (cycled) return cycled;
+    const insert = "\\text{}";
+    return {
+      changes: { from: sel.from, to: sel.to, insert },
+      selection: { anchor: sel.from + "\\text{".length },
+      scrollIntoView: true,
+      userEvent: "input",
+    };
+  }
+
+  const selected = state.doc.sliceString(sel.from, sel.to);
+  const wrapped = /^\\(text|mathrm|operatorname)\{([\s\S]*)\}$/.exec(selected);
+  if (wrapped) {
+    const idx = MATH_TEXT_CYCLE.indexOf(wrapped[1] as (typeof MATH_TEXT_CYCLE)[number]);
+    const next = MATH_TEXT_CYCLE[(idx + 1) % MATH_TEXT_CYCLE.length]!;
+    const insert = `\\${next}{${wrapped[2]!}}`;
+    return {
+      changes: { from: sel.from, to: sel.to, insert },
+      selection: { anchor: sel.from, head: sel.from + insert.length },
+      scrollIntoView: true,
+      userEvent: "input",
+    };
+  }
+
+  const insert = `\\text{${selected}}`;
+  return {
+    changes: { from: sel.from, to: sel.to, insert },
+    selection: { anchor: sel.from, head: sel.from + insert.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}
+
+const MATH_FUNC_RE =
+  /(?<![\\a-zA-Z])(arcsin|arccos|arctan|limsup|liminf|sinh|cosh|tanh|coth|sin|cos|tan|cot|sec|csc|log|ln|exp|lim|sup|inf|max|min|arg|det|dim|gcd|hom|ker|deg|Pr)(?![a-zA-Z])/g;
+
+/**
+ * Adds missing backslashes to standard LaTeX math function names (`sin` → `\sin`,
+ * `log` → `\log`, `lim` → `\lim`, etc.) across the active selection or the enclosing
+ * math block at the cursor, leaving already-escaped commands and `\text{…}` untouched.
+ */
+export function slashMathFunctions(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  let from = sel.from;
+  let to = sel.to;
+
+  if (sel.empty) {
+    const hit = findMathAt(state.doc.toString(), sel.head);
+    if (!hit) return null;
+    from = hit.from;
+    to = hit.to;
+  }
+
+  const original = state.doc.sliceString(from, to);
+  // Protect \text{...}, \mathrm{...}, \begin{...}, \end{...}, \label{...} from replacement.
+  const replaced = original
+    .split(/(\\(?:text|mathrm|operatorname|begin|end|label)\{[^{}]*\})/g)
+    .map((segment, idx) => (idx % 2 === 1 ? segment : segment.replace(MATH_FUNC_RE, "\\$1")))
+    .join("");
+
+  if (replaced === original) return null;
+  return {
+    changes: { from, to, insert: replaced },
+    selection: sel.empty ? undefined : { anchor: from, head: from + replaced.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}
