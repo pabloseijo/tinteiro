@@ -178,6 +178,14 @@
     surface?.deduplicateBibtex();
   }
 
+  export function joinLines(): void {
+    surface?.joinLines();
+  }
+
+  export function duplicateLine(): void {
+    surface?.duplicateLine();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }
