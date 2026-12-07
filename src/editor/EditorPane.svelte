@@ -118,6 +118,14 @@
     surface?.copyPlainText();
   }
 
+  export function reflowParagraph(): void {
+    surface?.reflowParagraph();
+  }
+
+  export function stripComments(): void {
+    surface?.stripComments();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

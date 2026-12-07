@@ -18,6 +18,7 @@
   import { setRemotePeers } from "./collabCursors";
   import { formatAndSortBibtex } from "./bibtexActions";
   import { convertMarkdownToLatex } from "./markdownToLatex";
+  import { reflowLatexParagraph, stripLatexComments } from "./paragraphActions";
   import { applyFormat, type FormatAction } from "./format";
   import { figureTemplate, insertSnippet, safeFigurePath } from "./insert";
   import { findDuplicateLabels, findUnresolvedRefs, setUnresolvedRefs } from "./refDiagnostics";
@@ -542,6 +543,21 @@
         showNotice(t("editor.copiedPlainText", { count: words }));
       })
       .catch((error: unknown) => showError(error));
+  }
+
+  export function reflowParagraph(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = reflowLatexParagraph(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function stripComments(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = stripLatexComments(view.state);
+    if (spec) view.dispatch(spec);
   }
 
   export function format(action: FormatAction): void {
