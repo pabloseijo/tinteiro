@@ -34,6 +34,7 @@
     deduplicateSelectedLines,
     duplicateLineOrSelection,
     escapeLatexSelection,
+    extractDocumentOutlineMarkdown,
     insertTodoComment,
     joinSelectedLines,
     jumpLatexSection,
@@ -44,6 +45,7 @@
     reverseSelectedLines,
     sortUsepackagePreamble,
     stripLatexComments,
+    toggleItemPrefix,
   } from "./paragraphActions";
   import {
     convertCsvToLatexTable,
@@ -1105,6 +1107,30 @@
     }
     view.dispatch(res.spec);
     showNotice(t("editor.normalizedDois", { count: res.updated }));
+  }
+
+  export function toggleItem(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = toggleItemPrefix(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function copyOutline(): void {
+    if (!view) return;
+    const outline = extractDocumentOutlineMarkdown(view.state);
+    if (!outline) {
+      showNotice(t("editor.noSectionFound"));
+      return;
+    }
+    void navigator.clipboard
+      ?.writeText(outline.markdown)
+      .then(() => {
+        showNotice(t("editor.copiedOutline", { count: outline.count }));
+      })
+      .catch((error: unknown) => showError(error));
   }
 
   export function format(action: FormatAction): void {

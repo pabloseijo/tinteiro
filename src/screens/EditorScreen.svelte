@@ -765,6 +765,18 @@
         run: () => editorPane?.normalizeDois(),
       }),
       commands.register({
+        id: "editor.toggleItem",
+        titleKey: "editor.toggleItem",
+        defaultKeys: null,
+        run: () => editorPane?.toggleItem(),
+      }),
+      commands.register({
+        id: "editor.copyOutline",
+        titleKey: "editor.copyOutline",
+        defaultKeys: null,
+        run: () => editorPane?.copyOutline(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

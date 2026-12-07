@@ -816,3 +816,121 @@ export function convertTypographicDashes(state: EditorState): TransactionSpec | 
     userEvent: "input",
   };
 }
+
+const ITEM_PREFIX_RE = /^([ \t]*)\\item(?:\[[^\]]*\])?(?:[ \t]+|$)/;
+
+/**
+ * Toggles a leading `\item ` prefix on every non-empty line in the active selection
+ * (or the current line when empty), preserving each line's indentation. If all
+ * non-empty lines already start with `\item`, removes the prefix instead.
+ */
+export function toggleItemPrefix(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  let startLine: number;
+  let endLine: number;
+
+  if (sel.empty) {
+    startLine = state.doc.lineAt(sel.head).number;
+    endLine = startLine;
+  } else {
+    startLine = state.doc.lineAt(sel.from).number;
+    const endPos = state.doc.lineAt(sel.to).from === sel.to ? sel.to - 1 : sel.to;
+    endLine = state.doc.lineAt(endPos).number;
+  }
+
+  const lines: string[] = [];
+  for (let n = startLine; n <= endLine; n++) {
+    lines.push(state.doc.line(n).text);
+  }
+
+  const nonEmpty = lines.filter((line) => line.trim().length > 0);
+  if (nonEmpty.length === 0) {
+    if (!sel.empty) return null;
+    const indent = lines[0]!;
+    const from = state.doc.line(startLine).from;
+    const to = state.doc.line(endLine).to;
+    const insert = `${indent}\\item `;
+    return {
+      changes: { from, to, insert },
+      selection: { anchor: from + insert.length },
+      scrollIntoView: true,
+      userEvent: "input",
+    };
+  }
+
+  const allHaveItem = nonEmpty.every((line) => ITEM_PREFIX_RE.test(line));
+  const updatedLines = lines.map((line) => {
+    if (line.trim().length === 0) return line;
+    if (allHaveItem) {
+      return line.replace(/^([ \t]*)\\item(?:\[[^\]]*\])?[ \t]*/, "$1");
+    }
+    return ITEM_PREFIX_RE.test(line) ? line : line.replace(/^([ \t]*)/, "$1\\item ");
+  });
+
+  const from = state.doc.line(startLine).from;
+  const to = state.doc.line(endLine).to;
+  const insert = updatedLines.join("\n");
+  if (insert === state.doc.sliceString(from, to)) return null;
+
+  return {
+    changes: { from, to, insert },
+    selection: sel.empty
+      ? { anchor: from + insert.length }
+      : { anchor: from, head: from + insert.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}
+
+const OUTLINE_HEADING_RE =
+  /^[ \t]*\\(part|chapter|section|subsection|subsubsection|paragraph|subparagraph)\*?(?:\[[^\]]*\])?\{([^{}]*)\}/;
+
+const OUTLINE_LEVELS: Record<string, number> = {
+  part: 0,
+  chapter: 1,
+  section: 2,
+  subsection: 3,
+  subsubsection: 4,
+  paragraph: 5,
+  subparagraph: 6,
+};
+
+/**
+ * Extracts all non-commented LaTeX sectioning headings from the document and formats
+ * them as a nested Markdown bullet list relative to the shallowest heading level.
+ */
+export function extractDocumentOutlineMarkdown(
+  state: EditorState,
+): { markdown: string; count: number } | null {
+  const items: Array<{ level: number; title: string }> = [];
+  let rawEnv: string | null = null;
+
+  for (let n = 1; n <= state.doc.lines; n++) {
+    const text = state.doc.line(n).text;
+    if (rawEnv) {
+      if (new RegExp(`\\\\end\\{${rawEnv}\\*?\\}`).test(text)) rawEnv = null;
+      continue;
+    }
+    const beginRaw = /\\begin\{(verbatim|lstlisting|minted)\*?\}/.exec(text);
+    if (beginRaw) {
+      rawEnv = beginRaw[1]!;
+      if (new RegExp(`\\\\end\\{${rawEnv}\\*?\\}`).test(text)) rawEnv = null;
+      continue;
+    }
+
+    const match = OUTLINE_HEADING_RE.exec(text);
+    if (!match) continue;
+    const level = OUTLINE_LEVELS[match[1]!] ?? 2;
+    const title = match[2]!.trim() || "(untitled)";
+    items.push({ level, title });
+  }
+
+  if (items.length === 0) return null;
+  const minLevel = Math.min(...items.map((item) => item.level));
+  const markdown = items
+    .map((item) => `${"  ".repeat(item.level - minLevel)}- ${item.title}`)
+    .join("\n");
+
+  return { markdown, count: items.length };
+}

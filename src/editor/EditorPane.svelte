@@ -330,6 +330,14 @@
     surface?.normalizeDois();
   }
 
+  export function toggleItem(): void {
+    surface?.toggleItem();
+  }
+
+  export function copyOutline(): void {
+    surface?.copyOutline();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

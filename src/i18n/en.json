@@ -543,5 +543,8 @@
   "editor.cleanedBibtexFields": "Removed {count} noisy BibTeX fields.",
   "editor.normalizeDois": "Normalize BibTeX DOI fields (strip https://doi.org/)",
   "editor.noDoisToNormalize": "All BibTeX DOI fields are already normalized.",
-  "editor.normalizedDois": "Normalized {count} BibTeX DOI fields."
+  "editor.normalizedDois": "Normalized {count} BibTeX DOI fields.",
+  "editor.toggleItem": "Toggle \\item prefix on selected lines",
+  "editor.copyOutline": "Copy document outline as Markdown list",
+  "editor.copiedOutline": "Copied {count} section headings as Markdown outline."
 }
