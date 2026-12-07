@@ -58,12 +58,14 @@
     cycleMathEnvironment,
     cycleMatrixEnvironment,
     cycleRefCommand,
+    insertLatexFootnote,
     insertSmartLabel,
     insertTodayDate,
     jumpToMatchingEnv,
     selectEnclosingEnv,
     shiftSectionLevel,
     sortSelectedLines,
+    swapSubSuperscript,
     titleCaseSelection,
     toggleInlineMathDelimiters,
     toggleMathStyle,
@@ -916,6 +918,24 @@
   export function cycleRef(): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = cycleRefCommand(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function swapSubSuper(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = swapSubSuperscript(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function insertFootnote(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = insertLatexFootnote(view.state);
     if (spec) {
       view.dispatch(spec);
       view.focus();

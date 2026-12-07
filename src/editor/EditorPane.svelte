@@ -258,6 +258,14 @@
     surface?.cycleRef();
   }
 
+  export function swapSubSuper(): void {
+    surface?.swapSubSuper();
+  }
+
+  export function insertFootnote(): void {
+    surface?.insertFootnote();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

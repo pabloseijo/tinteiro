@@ -1104,3 +1104,97 @@ export function cycleCiteCommand(state: EditorState): TransactionSpec | null {
 export function cycleRefCommand(state: EditorState): TransactionSpec | null {
   return cycleCommandVariantAtCursor(state, REF_CMD_CYCLE);
 }
+
+function readScriptAtomEnd(text: string, start: number): number {
+  if (start >= text.length) return -1;
+  const ch = text[start]!;
+  if (ch === "{") {
+    const close = findMatchingDelim(text, start, "{", "}");
+    return close === -1 ? -1 : close + 1;
+  }
+  if (ch === "\\") {
+    let j = start + 1;
+    while (j < text.length && /[a-zA-Z]/.test(text[j]!)) j++;
+    return j > start + 1 ? j : Math.min(start + 2, text.length);
+  }
+  return start + 1;
+}
+
+/**
+ * Swaps an adjacent LaTeX subscript and superscript pair under the cursor
+ * (e.g. `x_i^2` ↔ `x^2_i` or `\sum_{i=1}^{\infty}` ↔ `\sum^{\infty}_{i=1}`).
+ */
+export function swapSubSuperscript(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const line = state.doc.lineAt(pos);
+  const text = line.text;
+  const rel = pos - line.from;
+
+  for (let i = 0; i < text.length; i++) {
+    const firstOp = text[i];
+    if (firstOp !== "_" && firstOp !== "^") continue;
+    // Skip escaped \_ or \^.
+    let bs = 0;
+    for (let k = i - 1; k >= 0 && text[k] === "\\"; k--) bs++;
+    if (bs % 2 === 1) continue;
+
+    const firstEnd = readScriptAtomEnd(text, i + 1);
+    if (firstEnd === -1) continue;
+
+    let secondStart = firstEnd;
+    while (secondStart < text.length && (text[secondStart] === " " || text[secondStart] === "\t")) {
+      secondStart++;
+    }
+    const secondOp = text[secondStart];
+    if ((firstOp === "_" && secondOp !== "^") || (firstOp === "^" && secondOp !== "_")) {
+      continue;
+    }
+
+    const secondEnd = readScriptAtomEnd(text, secondStart + 1);
+    if (secondEnd === -1) continue;
+
+    if (i <= rel && rel <= secondEnd) {
+      const firstPart = text.slice(i, firstEnd);
+      const gap = text.slice(firstEnd, secondStart);
+      const secondPart = text.slice(secondStart, secondEnd);
+      const swapped = `${secondPart}${gap}${firstPart}`;
+      return {
+        changes: { from: line.from + i, to: line.from + secondEnd, insert: swapped },
+        selection: { anchor: line.from + i + swapped.length },
+        scrollIntoView: true,
+        userEvent: "input",
+      };
+    }
+
+    i = secondEnd - 1;
+  }
+
+  return null;
+}
+
+/**
+ * Wraps the active selection in `\footnote{…}`, or inserts `\footnote{}` and
+ * places the cursor inside the braces when the selection is empty.
+ */
+export function insertLatexFootnote(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  if (sel.empty) {
+    const insert = "\\footnote{}";
+    return {
+      changes: { from: sel.from, to: sel.to, insert },
+      selection: { anchor: sel.from + "\\footnote{".length },
+      scrollIntoView: true,
+      userEvent: "input",
+    };
+  }
+  const selected = state.doc.sliceString(sel.from, sel.to);
+  const insert = `\\footnote{${selected}}`;
+  return {
+    changes: { from: sel.from, to: sel.to, insert },
+    selection: { anchor: sel.from + insert.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}

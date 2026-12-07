@@ -519,5 +519,7 @@
   "editor.sentencePerLine": "Format paragraph with one sentence per line",
   "editor.normalizeWhitespace": "Normalize whitespace and collapse extra spaces",
   "editor.cycleCite": "Cycle \\cite variant (\\cite → \\citep → \\citet → \\parencite → \\textcite → \\autocite)",
-  "editor.cycleRef": "Cycle \\ref variant (\\ref → \\eqref → \\cref → \\Cref → \\autoref → \\pageref)"
+  "editor.cycleRef": "Cycle \\ref variant (\\ref → \\eqref → \\cref → \\Cref → \\autoref → \\pageref)",
+  "editor.swapSubSuper": "Swap math subscript and superscript (_a^b ↔ ^b_a)",
+  "editor.insertFootnote": "Insert \\footnote{…}"
 }

@@ -657,6 +657,18 @@
         run: () => editorPane?.cycleRef(),
       }),
       commands.register({
+        id: "editor.swapSubSuper",
+        titleKey: "editor.swapSubSuper",
+        defaultKeys: null,
+        run: () => editorPane?.swapSubSuper(),
+      }),
+      commands.register({
+        id: "editor.insertFootnote",
+        titleKey: "editor.insertFootnote",
+        defaultKeys: null,
+        run: () => editorPane?.insertFootnote(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
