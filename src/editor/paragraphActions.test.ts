@@ -1,6 +1,8 @@
 import { EditorState } from "@codemirror/state";
 import { describe, expect, it } from "vitest";
 import {
+  collapseBlankLines,
+  deduplicateSelectedLines,
   duplicateLineOrSelection,
   escapeLatexSelection,
   escapeLatexSpecialsText,
@@ -146,5 +148,21 @@ describe("paragraphActions", () => {
     const s4 = s3.update(h3.spec).state;
     const h4 = jumpNextTodo(s4)!;
     expect(h4.index).toBe(1);
+  });
+
+  it("deduplicates selected lines preserving order and collapses consecutive blank lines", () => {
+    const dupDoc = "alpha\nbeta\nalpha\ngamma\nbeta";
+    const dupState = EditorState.create({
+      doc: dupDoc,
+      selection: { anchor: 0, head: dupDoc.length },
+    });
+    const deduped = dupState.update(deduplicateSelectedLines(dupState)!).state;
+    expect(deduped.doc.toString()).toBe("alpha\nbeta\ngamma");
+
+    const blankDoc = "Para 1\n\n   \n\nPara 2\n\n\nPara 3";
+    const blankState = EditorState.create({ doc: blankDoc });
+    const collapsed = blankState.update(collapseBlankLines(blankState)!).state;
+    expect(collapsed.doc.toString()).toBe("Para 1\n\nPara 2\n\nPara 3");
+    expect(collapseBlankLines(collapsed)).toBeNull();
   });
 });

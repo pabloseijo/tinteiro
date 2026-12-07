@@ -21,6 +21,8 @@
   import { normalizeExtractPath, suggestExtractPath } from "./extractActions";
   import { convertMarkdownToLatex } from "./markdownToLatex";
   import {
+    collapseBlankLines,
+    deduplicateSelectedLines,
     duplicateLineOrSelection,
     escapeLatexSelection,
     insertTodoComment,
@@ -46,6 +48,7 @@
   import {
     alignLatexTable,
     convertOrToggleLatexList,
+    convertSlashToFrac,
     convertToLatexQuotes,
     cycleMathEnvironment,
     insertSmartLabel,
@@ -57,8 +60,10 @@
     titleCaseSelection,
     toggleMathStyle,
     toggleStarAtCursor,
+    transformLatexCase,
     trimTrailingWhitespace,
     unwrapEnclosingEnv,
+    unwrapLatexCommand,
     wrapInEnvironment,
   } from "./textActions";
   import { visualModeExtension } from "./visualMode";
@@ -774,6 +779,48 @@
     view.dispatch(hit.spec);
     view.focus();
     showNotice(t("editor.todoCounter", { index: hit.index, total: hit.total }));
+  }
+
+  export function slashToFrac(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = convertSlashToFrac(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function toUppercase(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = transformLatexCase(view.state, "upper");
+    if (spec) view.dispatch(spec);
+  }
+
+  export function toLowercase(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = transformLatexCase(view.state, "lower");
+    if (spec) view.dispatch(spec);
+  }
+
+  export function deduplicateLines(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = deduplicateSelectedLines(view.state);
+    if (spec) view.dispatch(spec);
+  }
+
+  export function collapseBlanks(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = collapseBlankLines(view.state);
+    if (spec) view.dispatch(spec);
+  }
+
+  export function unwrapCommand(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = unwrapLatexCommand(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
   }
 
   export function format(action: FormatAction): void {

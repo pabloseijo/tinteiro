@@ -745,3 +745,220 @@ export function cycleMathEnvironment(state: EditorState): TransactionSpec | null
     userEvent: "input",
   };
 }
+
+function stripOuterParens(expr: string): string {
+  const trimmed = expr.trim();
+  if (!trimmed.startsWith("(") || !trimmed.endsWith(")")) return trimmed;
+  let depth = 0;
+  for (let i = 0; i < trimmed.length; i++) {
+    if (trimmed[i] === "(") depth++;
+    else if (trimmed[i] === ")") {
+      depth--;
+      if (depth === 0 && i < trimmed.length - 1) return trimmed;
+    }
+  }
+  return trimmed.slice(1, -1).trim();
+}
+
+function splitTopLevelSlash(expr: string): [string, string] | null {
+  let parenDepth = 0;
+  let braceDepth = 0;
+  let bracketDepth = 0;
+  let slashIdx = -1;
+  for (let i = 0; i < expr.length; i++) {
+    const ch = expr[i]!;
+    if (ch === "\\" && i + 1 < expr.length) {
+      i++;
+      continue;
+    }
+    if (ch === "(") parenDepth++;
+    else if (ch === ")" && parenDepth > 0) parenDepth--;
+    else if (ch === "{") braceDepth++;
+    else if (ch === "}" && braceDepth > 0) braceDepth--;
+    else if (ch === "[") bracketDepth++;
+    else if (ch === "]" && bracketDepth > 0) bracketDepth--;
+    else if (ch === "/" && parenDepth === 0 && braceDepth === 0 && bracketDepth === 0) {
+      slashIdx = i;
+      break;
+    }
+  }
+  if (slashIdx <= 0 || slashIdx >= expr.length - 1) return null;
+  const num = stripOuterParens(expr.slice(0, slashIdx));
+  const den = stripOuterParens(expr.slice(slashIdx + 1));
+  if (!num || !den) return null;
+  return [num, den];
+}
+
+/**
+ * Converts a selected `num/den` expression (or the `num/den` token under the cursor)
+ * into `\frac{num}{den}`, unwrapping redundant outer parentheses like `(a + b)/(c + d)`.
+ */
+export function convertSlashToFrac(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  let from = sel.from;
+  let to = sel.to;
+
+  if (sel.empty) {
+    const line = state.doc.lineAt(sel.head);
+    const rel = sel.head - line.from;
+    const text = line.text;
+    let start = rel;
+    while (start > 0 && !/[\s$,;:=<>]/.test(text[start - 1]!)) start--;
+    let end = rel;
+    while (end < text.length && !/[\s$,;:=<>]/.test(text[end]!)) end++;
+    from = line.from + start;
+    to = line.from + end;
+  }
+
+  const raw = state.doc.sliceString(from, to);
+  const parts = splitTopLevelSlash(raw);
+  if (!parts) return null;
+
+  const insert = `\\frac{${parts[0]}}{${parts[1]}}`;
+  return {
+    changes: { from, to, insert },
+    selection: { anchor: from, head: from + insert.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}
+
+/**
+ * Transforms the selected text to UPPERCASE or lowercase while leaving LaTeX
+ * commands (`\LaTeX`, `\emph`, etc.) untouched.
+ */
+export function transformLatexCase(
+  state: EditorState,
+  mode: "upper" | "lower",
+): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  if (sel.empty) return null;
+
+  const original = state.doc.sliceString(sel.from, sel.to);
+  const transformed = original
+    .split(/(\\[a-zA-Z@]+\*?)/g)
+    .map((part, idx) =>
+      idx % 2 === 1 ? part : mode === "upper" ? part.toUpperCase() : part.toLowerCase(),
+    )
+    .join("");
+
+  if (transformed === original) return null;
+  return {
+    changes: { from: sel.from, to: sel.to, insert: transformed },
+    selection: { anchor: sel.from, head: sel.from + transformed.length },
+    userEvent: "input",
+  };
+}
+
+const STRUCTURAL_UNWRAP_SKIP = new Set([
+  "begin",
+  "end",
+  "documentclass",
+  "usepackage",
+  "input",
+  "include",
+  "bibliography",
+  "bibliographystyle",
+  "label",
+]);
+
+function findMatchingDelim(doc: string, openIdx: number, openCh: string, closeCh: string): number {
+  let depth = 0;
+  for (let i = openIdx; i < doc.length; i++) {
+    const ch = doc[i]!;
+    if (ch === "\\" && i + 1 < doc.length) {
+      i++;
+      continue;
+    }
+    if (ch === openCh) depth++;
+    else if (ch === closeCh) {
+      depth--;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+/**
+ * Unwraps the innermost enclosing LaTeX command at the cursor (e.g. `\textbf{foo}` → `foo`,
+ * `\textcolor{red}{text}` → `text`), preserving nested braces inside the unwrapped body
+ * and skipping structural commands like `\begin`, `\end`, `\documentclass`, and `\usepackage`.
+ */
+export function unwrapLatexCommand(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const doc = state.doc.toString();
+  const pos = state.selection.main.head;
+
+  let best: { from: number; to: number; innerStart: number; innerEnd: number } | null = null;
+  const n = doc.length;
+
+  for (let i = 0; i < n; i++) {
+    if (doc[i] !== "\\") continue;
+    // Skip escaped backslashes (\\cmd).
+    let bs = 0;
+    for (let k = i - 1; k >= 0 && doc[k] === "\\"; k--) bs++;
+    if (bs % 2 === 1) continue;
+
+    let j = i + 1;
+    while (j < n && /[a-zA-Z@]/.test(doc[j]!)) j++;
+    if (j === i + 1) continue;
+    if (j < n && doc[j] === "*") j++;
+
+    const baseName = doc.slice(i + 1, j).replace(/\*$/, "");
+    if (STRUCTURAL_UNWRAP_SKIP.has(baseName)) {
+      i = j - 1;
+      continue;
+    }
+
+    let k = j;
+    // Skip optional [...] arguments.
+    while (k < n) {
+      while (k < n && (doc[k] === " " || doc[k] === "\t")) k++;
+      if (k < n && doc[k] === "[") {
+        const closeBracket = findMatchingDelim(doc, k, "[", "]");
+        if (closeBracket === -1) break;
+        k = closeBracket + 1;
+      } else {
+        break;
+      }
+    }
+
+    // Read one or more consecutive {...} arguments; keep the last one as the unwrapped body.
+    let lastInnerStart = -1;
+    let lastInnerEnd = -1;
+    let endPos = -1;
+    while (k < n) {
+      while (k < n && (doc[k] === " " || doc[k] === "\t")) k++;
+      if (k < n && doc[k] === "{") {
+        const closeBrace = findMatchingDelim(doc, k, "{", "}");
+        if (closeBrace === -1) break;
+        lastInnerStart = k + 1;
+        lastInnerEnd = closeBrace;
+        endPos = closeBrace + 1;
+        k = closeBrace + 1;
+      } else {
+        break;
+      }
+    }
+
+    if (endPos !== -1 && i <= pos && pos <= endPos) {
+      if (!best || endPos - i < best.to - best.from) {
+        best = { from: i, to: endPos, innerStart: lastInnerStart, innerEnd: lastInnerEnd };
+      }
+    }
+
+    i = j - 1;
+  }
+
+  if (!best) return null;
+  const inner = doc.slice(best.innerStart, best.innerEnd);
+  const relCursor = Math.min(Math.max(0, pos - best.innerStart), inner.length);
+  return {
+    changes: { from: best.from, to: best.to, insert: inner },
+    selection: { anchor: best.from + relCursor },
+    scrollIntoView: true,
+    userEvent: "delete",
+  };
+}

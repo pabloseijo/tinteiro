@@ -194,6 +194,30 @@
     surface?.nextTodo();
   }
 
+  export function slashToFrac(): void {
+    surface?.slashToFrac();
+  }
+
+  export function toUppercase(): void {
+    surface?.toUppercase();
+  }
+
+  export function toLowercase(): void {
+    surface?.toLowercase();
+  }
+
+  export function deduplicateLines(): void {
+    surface?.deduplicateLines();
+  }
+
+  export function collapseBlanks(): void {
+    surface?.collapseBlanks();
+  }
+
+  export function unwrapCommand(): void {
+    surface?.unwrapCommand();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

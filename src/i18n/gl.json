@@ -501,5 +501,11 @@
   "editor.insertTodo": "Inserir comentario % TODO con data",
   "editor.nextTodo": "Ir ao seguinte TODO / FIXME",
   "editor.noTodoFound": "Non se atoparon marcas TODO ou FIXME neste ficheiro.",
-  "editor.todoCounter": "TODO {index} de {total}"
+  "editor.todoCounter": "TODO {index} de {total}",
+  "editor.slashToFrac": "Converter fracción a/b a \\frac{a}{b}",
+  "editor.toUppercase": "Converter selección a MAIÚSCULAS",
+  "editor.toLowercase": "Converter selección a minúsculas",
+  "editor.deduplicateLines": "Eliminar liñas duplicadas na selección",
+  "editor.collapseBlanks": "Colapsar liñas en branco consecutivas",
+  "editor.unwrapCommand": "Desenvolver comando LaTeX envolvente"
 }

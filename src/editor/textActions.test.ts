@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   alignLatexTable,
   convertOrToggleLatexList,
+  convertSlashToFrac,
   convertToLatexQuotes,
   cycleMathEnvironment,
   insertSmartLabel,
@@ -14,8 +15,10 @@ import {
   titleCaseSelection,
   toggleMathStyle,
   toggleStarAtCursor,
+  transformLatexCase,
   trimTrailingWhitespace,
   unwrapEnclosingEnv,
+  unwrapLatexCommand,
   wrapInEnvironment,
 } from "./textActions";
 
@@ -249,5 +252,46 @@ describe("editor text actions", () => {
     const bracket = EditorState.create({ doc: "\\[ E = mc^2 \\]", selection: { anchor: 5 } });
     const upgraded = bracket.update(cycleMathEnvironment(bracket)!).state;
     expect(upgraded.doc.toString()).toBe("\\begin{equation}\n  E = mc^2\n\\end{equation}");
+  });
+
+  it("converts slash fractions to \\frac{...}{...} and transforms case preserving LaTeX commands", () => {
+    const expr = "$(a + b)/(c + d)$";
+    const s1 = EditorState.create({ doc: expr, selection: { anchor: 1, head: expr.length - 1 } });
+    const f1 = s1.update(convertSlashToFrac(s1)!).state;
+    expect(f1.doc.toString()).toBe("$\\frac{a + b}{c + d}$");
+
+    const inline = "$x + 1/2$";
+    const s2 = EditorState.create({ doc: inline, selection: { anchor: inline.indexOf("/") } });
+    const f2 = s2.update(convertSlashToFrac(s2)!).state;
+    expect(f2.doc.toString()).toBe("$x + \\frac{1}{2}$");
+
+    const prose = "\\textbf{Hello} \\LaTeX world";
+    const s3 = EditorState.create({ doc: prose, selection: { anchor: 0, head: prose.length } });
+    const upper = s3.update(transformLatexCase(s3, "upper")!).state;
+    expect(upper.doc.toString()).toBe("\\textbf{HELLO} \\LaTeX WORLD");
+    const lower = upper.update(transformLatexCase(upper, "lower")!).state;
+    expect(lower.doc.toString()).toBe("\\textbf{hello} \\LaTeX world");
+  });
+
+  it("unwraps the innermost enclosing LaTeX command while skipping structural commands", () => {
+    const nested = "\\textbf{hello \\emph{world}}";
+    const s1 = EditorState.create({ doc: nested, selection: { anchor: nested.indexOf("world") } });
+    const u1 = s1.update(unwrapLatexCommand(s1)!).state;
+    expect(u1.doc.toString()).toBe("\\textbf{hello world}");
+
+    const u2 = u1.update(unwrapLatexCommand(u1)!).state;
+    expect(u2.doc.toString()).toBe("hello world");
+
+    const multiArg = "See \\textcolor{red}{important note} here.";
+    const s3 = EditorState.create({
+      doc: multiArg,
+      selection: { anchor: multiArg.indexOf("important") },
+    });
+    const u3 = s3.update(unwrapLatexCommand(s3)!).state;
+    expect(u3.doc.toString()).toBe("See important note here.");
+
+    const structural = "\\begin{itemize}";
+    const s4 = EditorState.create({ doc: structural, selection: { anchor: 9 } });
+    expect(unwrapLatexCommand(s4)).toBeNull();
   });
 });

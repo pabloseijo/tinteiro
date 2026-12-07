@@ -501,5 +501,11 @@
   "editor.insertTodo": "Insert dated % TODO comment",
   "editor.nextTodo": "Jump to next TODO / FIXME",
   "editor.noTodoFound": "No TODO or FIXME markers found in this file.",
-  "editor.todoCounter": "TODO {index} of {total}"
+  "editor.todoCounter": "TODO {index} of {total}",
+  "editor.slashToFrac": "Convert a/b fraction to \\frac{a}{b}",
+  "editor.toUppercase": "Transform selection to UPPERCASE",
+  "editor.toLowercase": "Transform selection to lowercase",
+  "editor.deduplicateLines": "Remove duplicate lines in selection",
+  "editor.collapseBlanks": "Collapse consecutive blank lines",
+  "editor.unwrapCommand": "Unwrap enclosing LaTeX command"
 }

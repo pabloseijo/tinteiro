@@ -561,6 +561,42 @@
         run: () => editorPane?.nextTodo(),
       }),
       commands.register({
+        id: "editor.slashToFrac",
+        titleKey: "editor.slashToFrac",
+        defaultKeys: null,
+        run: () => editorPane?.slashToFrac(),
+      }),
+      commands.register({
+        id: "editor.toUppercase",
+        titleKey: "editor.toUppercase",
+        defaultKeys: null,
+        run: () => editorPane?.toUppercase(),
+      }),
+      commands.register({
+        id: "editor.toLowercase",
+        titleKey: "editor.toLowercase",
+        defaultKeys: null,
+        run: () => editorPane?.toLowercase(),
+      }),
+      commands.register({
+        id: "editor.deduplicateLines",
+        titleKey: "editor.deduplicateLines",
+        defaultKeys: null,
+        run: () => editorPane?.deduplicateLines(),
+      }),
+      commands.register({
+        id: "editor.collapseBlanks",
+        titleKey: "editor.collapseBlanks",
+        defaultKeys: null,
+        run: () => editorPane?.collapseBlanks(),
+      }),
+      commands.register({
+        id: "editor.unwrapCommand",
+        titleKey: "editor.unwrapCommand",
+        defaultKeys: null,
+        run: () => editorPane?.unwrapCommand(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

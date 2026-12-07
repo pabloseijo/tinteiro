@@ -153,6 +153,15 @@
     "body": "Tinteiro amosa o Esquema do documento baixo a árbore de ficheiros. Escolle un título para abrir o seu ficheiro na liña correspondente. O esquema parte do ficheiro principal, segue as rutas literais de \\input e \\include na orde en que aparecen e actualízase ao editar, mesmo antes de gardar. As inclusións que se calculan mediante macros de LaTeX resólvense durante a compilación e quedan fóra do esquema. Se un ficheiro se inclúe varias veces, o esquema amósao na primeira aparición."
   },
   {
+    "id": "releases#093",
+    "slug": "releases",
+    "anchor": "093",
+    "pageTitle": "Notas da versión",
+    "heading": "0.9.3",
+    "excerpt": "Esta versión engade Converter fracción a/b a \\frac{a}{b} e Conversión a MAIÚSCULAS / minúsculas respectando comandos LaTeX, Eliminar liñas duplicadas na selección e Colapsar liñas en branco consecutivas, e Desenvolver comando LaTeX envolvente (\\textbf{foo}…",
+    "body": "Esta versión engade Converter fracción a/b a \\frac{a}{b} e Conversión a MAIÚSCULAS / minúsculas respectando comandos LaTeX, Eliminar liñas duplicadas na selección e Colapsar liñas en branco consecutivas, e Desenvolver comando LaTeX envolvente (\\textbf{foo} → foo, \\textcolor{red}{text} → text). Consulta Tinteiro 0.9.3 en GitHub para obter os instaladores, as súas sumas de verificación e as notas da versión."
+  },
+  {
     "id": "releases#092",
     "slug": "releases",
     "anchor": "092",
