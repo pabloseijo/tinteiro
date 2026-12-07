@@ -474,5 +474,6 @@
   "editor.stripComments": "Eliminar comentarios LaTeX (%)",
   "editor.insertTableColumn": "Inserir columna en táboa LaTeX tras o cursor",
   "editor.deleteTableColumn": "Eliminar columna de táboa LaTeX baixo o cursor",
-  "editor.cycleDelimiters": "Alternar tamaño de delimitadores LaTeX (\\left/\\right, \\big…\\Bigg)"
+  "editor.cycleDelimiters": "Alternar tamaño de delimitadores LaTeX (\\left/\\right, \\big…\\Bigg)",
+  "editor.convertCsvToTable": "Converter selección CSV / TSV a táboa LaTeX"
 }

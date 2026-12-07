@@ -20,7 +20,11 @@
   import { cycleLatexDelimiters } from "./delimActions";
   import { convertMarkdownToLatex } from "./markdownToLatex";
   import { reflowLatexParagraph, stripLatexComments } from "./paragraphActions";
-  import { deleteLatexTableColumn, insertLatexTableColumn } from "./tableActions";
+  import {
+    convertCsvToLatexTable,
+    deleteLatexTableColumn,
+    insertLatexTableColumn,
+  } from "./tableActions";
   import { applyFormat, type FormatAction } from "./format";
   import { figureTemplate, insertSnippet, safeFigurePath } from "./insert";
   import { findDuplicateLabels, findUnresolvedRefs, setUnresolvedRefs } from "./refDiagnostics";
@@ -583,6 +587,15 @@
   export function cycleDelimiters(): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = cycleLatexDelimiters(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function convertCsvToTable(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = convertCsvToLatexTable(view.state);
     if (spec) {
       view.dispatch(spec);
       view.focus();

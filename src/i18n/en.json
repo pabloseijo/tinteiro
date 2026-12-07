@@ -474,5 +474,6 @@
   "editor.stripComments": "Strip LaTeX comments (%)",
   "editor.insertTableColumn": "Insert LaTeX table column after cursor",
   "editor.deleteTableColumn": "Delete LaTeX table column under cursor",
-  "editor.cycleDelimiters": "Cycle LaTeX delimiter size (\\left/\\right, \\big…\\Bigg)"
+  "editor.cycleDelimiters": "Cycle LaTeX delimiter size (\\left/\\right, \\big…\\Bigg)",
+  "editor.convertCsvToTable": "Convert CSV / TSV selection to LaTeX table"
 }

@@ -477,6 +477,12 @@
         run: () => editorPane?.cycleDelimiters(),
       }),
       commands.register({
+        id: "editor.convertCsvToTable",
+        titleKey: "editor.convertCsvToTable",
+        defaultKeys: null,
+        run: () => editorPane?.convertCsvToTable(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
