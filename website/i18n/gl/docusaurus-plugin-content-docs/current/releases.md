@@ -2,6 +2,12 @@
 title: "Notas da versión"
 ---
 
+## 0.9.7
+
+Esta versión engade **Envolver ou alternar fonte matemática** (`\mathbf` → `\mathcal` → `\mathbb` → `\mathfrak`…) e **Converter `*` en `\cdot` / alternar `\cdot` ↔ `\times`**, **Copiar táboa LaTeX como CSV** e **Converter táboa `\hline` a `booktabs`**, e **Envolver URL en `\url{…}` / alternar `\url` ↔ `\href`** xunto con **Envolver ou alternar estilo de texto** (`\emph` → `\textbf` → `\textit` → `\texttt` → `\underline` → `\textsc`).
+
+Consulta [Tinteiro 0.9.7 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.9.7) para obter os instaladores, as súas sumas de verificación e as notas da versión.
+
 ## 0.9.6
 
 Esta versión engade **Envolver ou alternar texto matemático** (`\text` → `\mathrm` → `\operatorname`) e **Engadir barra a funcións matemáticas** (`sin` → `\sin`, `log` → `\log`), **Ordenar filas de táboa LaTeX pola columna actual** (asc / desc) e **Inverter liñas seleccionadas**, e **Inserir espazo inseparable (`~`) antes de `\ref`/`\cite`** xunto con **Converter guións en raias tipográficas (`--`/`---`)**.

@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.9.7
+
+This release adds **Wrap or cycle math font** (`\mathbf` → `\mathcal` → `\mathbb` → `\mathfrak`…) and **Convert `*` to `\cdot` / toggle `\cdot` ↔ `\times`**, **Copy LaTeX table as CSV** and **Upgrade `\hline` table to `booktabs`**, and **Wrap URL in `\url{…}` / toggle `\url` ↔ `\href`** with **Wrap or cycle text style** (`\emph` → `\textbf` → `\textit` → `\texttt` → `\underline` → `\textsc`).
+
+See [Tinteiro 0.9.7 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.9.7) for installers, checksums and release notes.
+
 ## 0.9.6
 
 This release adds **Wrap or cycle math text** (`\text` → `\mathrm` → `\operatorname`) and **Auto-slash math functions** (`sin` → `\sin`, `log` → `\log`), **Sort LaTeX table rows by current column** (asc / desc) and **Reverse selected lines**, and **Insert non-breaking space (`~`) before `\ref`/`\cite`** with **Convert hyphens to typographic dashes (`--`/`---`)**.

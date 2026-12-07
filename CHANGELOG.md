@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.9.7]
+
+This release adds math font style cycling (`\mathbf` → `\mathcal` → `\mathbb` → `\mathfrak`…), math multiplication conversion (`*` → `\cdot` ↔ `\times`), Copy LaTeX table as CSV, `\hline` → `booktabs` table upgrading, URL linkification (`\url` ↔ `\href`), and text style cycling in the Command Palette across Windows, macOS, and Linux.
+
+- **Cycle math font & Multiplication operator converter:** Wraps selections or cycles enclosing math font commands (`\mathbf`, `\mathcal`, `\mathbb`, `\mathfrak`, `\mathsf`, `\mathtt`, `\boldsymbol`), and converts bare `*` multiplication operators to `\cdot` (or toggles `\cdot` ↔ `\times`) while preserving starred environments and `^*` conjugates.
+- **Copy LaTeX table as CSV & Upgrade `\hline` to `booktabs`:** Exports all data rows of the enclosing LaTeX table to the clipboard as RFC 4180 CSV with a row-count toast, and upgrades classic `\hline` + vertical-bar (`|l|c|r|`) tables to clean `booktabs` (`\toprule`, `\midrule`, `\bottomrule`).
+- **Linkify URL (`\url` ↔ `\href`) & Cycle text style:** Wraps plain `http(s)://` URLs under the cursor in `\url{…}` and toggles `\url{…}` ↔ `\href{…}{link}`, and wraps or cycles text style commands (`\emph` → `\textbf` → `\textit` → `\texttt` → `\underline` → `\textsc`).
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.9.6]
 
 This release adds math text command cycling (`\text` → `\mathrm` → `\operatorname`), auto-slashing of bare math functions, LaTeX table sorting by active column, line reversal, non-breaking spaces before `\ref`/`\cite`, and typographic dash conversion in the Command Palette across Windows, macOS, and Linux.
