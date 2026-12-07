@@ -60,6 +60,8 @@
     convertToLatexQuotes,
     cycleCiteCommand,
     cycleMathEnvironment,
+    cycleMathFont,
+    cycleMathMultiply,
     cycleMatrixEnvironment,
     cycleRefCommand,
     insertLatexFootnote,
@@ -991,6 +993,24 @@
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = convertTypographicDashes(view.state);
     if (spec) view.dispatch(spec);
+  }
+
+  export function cycleFontMath(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleMathFont(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function cycleMultiply(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleMathMultiply(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
   }
 
   export function format(action: FormatAction): void {

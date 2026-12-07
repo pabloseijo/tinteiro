@@ -527,5 +527,7 @@
   "editor.sortTableByColumn": "Sort LaTeX table rows by current column (asc / desc)",
   "editor.reverseLines": "Reverse selected lines",
   "editor.insertNbsp": "Insert non-breaking space (~) before \\ref and \\cite",
-  "editor.smartDashes": "Convert hyphens to typographic dashes (-- and ---)"
+  "editor.smartDashes": "Convert hyphens to typographic dashes (-- and ---)",
+  "editor.cycleFontMath": "Wrap or cycle math font (\\mathbf → \\mathcal → \\mathbb → \\mathfrak…)",
+  "editor.cycleMultiply": "Convert * to \\cdot or toggle \\cdot ↔ \\times in math"
 }

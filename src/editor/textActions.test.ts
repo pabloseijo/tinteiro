@@ -7,6 +7,8 @@ import {
   convertToLatexQuotes,
   cycleCiteCommand,
   cycleMathEnvironment,
+  cycleMathFont,
+  cycleMathMultiply,
   cycleMatrixEnvironment,
   cycleRefCommand,
   insertLatexFootnote,
@@ -396,5 +398,34 @@ describe("editor text actions", () => {
     expect(slashed.doc.toString()).toBe(
       "$\\lim_{x \\to 0} \\sin(x)/x + \\cos(x) + \\text{max value} + \\log(n)$",
     );
+  });
+
+  it("cycles math font styles and converts/toggles math multiplication operators", () => {
+    let s = EditorState.create({ doc: "$R$", selection: { anchor: 1, head: 2 } });
+    for (const expected of [
+      "mathbf",
+      "mathcal",
+      "mathbb",
+      "mathfrak",
+      "mathsf",
+      "mathtt",
+      "boldsymbol",
+    ]) {
+      s = s.update(cycleMathFont(s)!).state;
+      expect(s.doc.toString()).toBe(`$\\${expected}{R}$`);
+    }
+
+    const eq = "$a * b + x^* * y$";
+    const m1 = EditorState.create({ doc: eq, selection: { anchor: 4 } });
+    const cdot = m1.update(cycleMathMultiply(m1)!).state;
+    expect(cdot.doc.toString()).toBe("$a \\cdot b + x^* \\cdot y$");
+
+    const m2 = EditorState.create({ doc: cdot.doc.toString(), selection: { anchor: 4 } });
+    const times = m2.update(cycleMathMultiply(m2)!).state;
+    expect(times.doc.toString()).toBe("$a \\times b + x^* \\times y$");
+
+    const m3 = EditorState.create({ doc: times.doc.toString(), selection: { anchor: 4 } });
+    const back = m3.update(cycleMathMultiply(m3)!).state;
+    expect(back.doc.toString()).toBe("$a \\cdot b + x^* \\cdot y$");
   });
 });
