@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.9.5]
+
+This release adds one-sentence-per-line paragraph formatting, whitespace normalization, `\cite` and `\ref` command variant cycling, math subscript/superscript swapping, and quick `\footnote{…}` insertion in the Command Palette across Windows, macOS, and Linux.
+
+- **One sentence per line & Normalize whitespace:** Formats prose paragraphs with one sentence per line for clean Git diffs (respecting inline math, `{…}` arguments, and common abbreviations like `e.g.`, `i.e.`, `et al.`, `Fig.`), and normalizes indentation tabs, trailing whitespace, and repeated spaces outside aligned tables.
+- **Cycle `\cite` & `\ref` variants:** Cycles the citation command under the cursor through `\cite` → `\citep` → `\citet` → `\parencite` → `\textcite` → `\autocite` and the cross-reference command through `\ref` → `\eqref` → `\cref` → `\Cref` → `\autoref` → `\pageref`, preserving optional arguments and keys.
+- **Swap math subscript/superscript & Insert `\footnote{…}`:** Swaps adjacent `_a^b` ↔ `^b_a` math scripts (including braced groups and control sequences like `\sum_{i=1}^{\infty}`), and wraps the active selection in `\footnote{…}` or inserts `\footnote{}` with the cursor inside the braces.
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.9.4]
 
 This release adds matrix environment cycling, `$…$` ↔ `\(…\)` inline math delimiter toggling, bidirectional Unicode ↔ LaTeX accent macro conversion, and quick next/previous section heading navigation in the Command Palette across Windows, macOS, and Linux.
