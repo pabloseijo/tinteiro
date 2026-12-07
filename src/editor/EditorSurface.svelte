@@ -22,6 +22,7 @@
   import { setMisspellings } from "./spelling";
   import { editing, editingExtensions, phrases, setFoldLines, visual, wrapping } from "./setup";
   import {
+    alignLatexTable,
     convertToLatexQuotes,
     insertTodayDate,
     jumpToMatchingEnv,
@@ -459,6 +460,12 @@
   export function titleCase(): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = titleCaseSelection(view.state);
+    if (spec) view.dispatch(spec);
+  }
+
+  export function alignTable(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = alignLatexTable(view.state);
     if (spec) view.dispatch(spec);
   }
 

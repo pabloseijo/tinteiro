@@ -80,6 +80,10 @@
     surface?.titleCase();
   }
 
+  export function alignTable(): void {
+    surface?.alignTable();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

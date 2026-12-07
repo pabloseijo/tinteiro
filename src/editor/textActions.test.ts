@@ -1,6 +1,7 @@
 import { EditorState } from "@codemirror/state";
 import { describe, expect, it } from "vitest";
 import {
+  alignLatexTable,
   convertToLatexQuotes,
   insertTodayDate,
   jumpToMatchingEnv,
@@ -123,5 +124,33 @@ describe("editor text actions", () => {
     const state = EditorState.create({ doc, selection: { anchor: 0, head: doc.length } });
     const next = state.update(titleCaseSelection(state)!).state;
     expect(next.doc.toString()).toBe("An Introduction to \\LaTeX and the Art of Typesetting");
+  });
+
+  it("aligns LaTeX table columns by & while preserving rules and indentation", () => {
+    const doc = [
+      "\\begin{tabular}{llr}",
+      "  \\toprule",
+      "  Method & Accuracy & Time \\\\",
+      "  \\midrule",
+      "  Baseline & 84.2\\% & 12s \\\\",
+      "  Tinteiro FastTeX & 99.1\\% & 0.1s \\\\",
+      "  \\bottomrule",
+      "\\end{tabular}",
+    ].join("\n");
+    const state = EditorState.create({ doc, selection: { anchor: doc.indexOf("Baseline") } });
+    const next = state.update(alignLatexTable(state)!).state;
+    expect(next.doc.toString()).toBe(
+      [
+        "\\begin{tabular}{llr}",
+        "  \\toprule",
+        "  Method           & Accuracy & Time \\\\",
+        "  \\midrule",
+        "  Baseline         & 84.2\\%   & 12s \\\\",
+        "  Tinteiro FastTeX & 99.1\\%   & 0.1s \\\\",
+        "  \\bottomrule",
+        "\\end{tabular}",
+      ].join("\n"),
+    );
+    expect(alignLatexTable(next)).toBeNull();
   });
 });
