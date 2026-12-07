@@ -64,6 +64,7 @@
     cycleMathEnvironment,
     cycleMathFont,
     cycleMathMultiply,
+    cycleMathRelation,
     cycleMatrixEnvironment,
     cycleRefCommand,
     cycleTextStyle,
@@ -78,6 +79,7 @@
     sortSelectedLines,
     swapSubSuperscript,
     titleCaseSelection,
+    toggleDisplayStyle,
     toggleInlineMathDelimiters,
     toggleMathStyle,
     toggleStarAtCursor,
@@ -1053,6 +1055,24 @@
   export function cycleStyleText(): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = cycleTextStyle(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function cycleRelation(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleMathRelation(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function toggleMathDisplayStyle(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = toggleDisplayStyle(view.state);
     if (spec) {
       view.dispatch(spec);
       view.focus();

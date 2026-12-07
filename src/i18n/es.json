@@ -535,5 +535,7 @@
   "editor.copiedTableCsv": "Copiadas {count} filas de la tabla como CSV.",
   "editor.upgradeBooktabs": "Convertir tabla \\hline a booktabs (\\toprule/\\midrule/\\bottomrule)",
   "editor.linkifyUrl": "Envolver URL en \\url{…} o alternar \\url ↔ \\href",
-  "editor.cycleStyleText": "Envolver o alternar estilo de texto (\\emph → \\textbf → \\textit → \\texttt → \\underline → \\textsc)"
+  "editor.cycleStyleText": "Envolver o alternar estilo de texto (\\emph → \\textbf → \\textit → \\texttt → \\underline → \\textsc)",
+  "editor.cycleRelation": "Convertir o alternar relación / flecha matemática (<= → \\le → \\ge, -> → \\to → \\Rightarrow)",
+  "editor.toggleMathDisplayStyle": "Alternar \\displaystyle en matemática en línea"
 }

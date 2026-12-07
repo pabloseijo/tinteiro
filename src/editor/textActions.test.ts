@@ -9,6 +9,7 @@ import {
   cycleMathEnvironment,
   cycleMathFont,
   cycleMathMultiply,
+  cycleMathRelation,
   cycleMatrixEnvironment,
   cycleRefCommand,
   cycleTextStyle,
@@ -23,6 +24,7 @@ import {
   sortSelectedLines,
   swapSubSuperscript,
   titleCaseSelection,
+  toggleDisplayStyle,
   toggleInlineMathDelimiters,
   toggleMathStyle,
   toggleStarAtCursor,
@@ -456,5 +458,25 @@ describe("editor text actions", () => {
       st = st.update(cycleTextStyle(st)!).state;
       expect(st.doc.toString()).toBe(`\\${expected}{important}`);
     }
+  });
+
+  it("upgrades/cycles math relations and arrows and toggles \\displaystyle in inline math", () => {
+    let s = EditorState.create({ doc: "$a <= b$", selection: { anchor: 4 } });
+    s = s.update(cycleMathRelation(s)!).state;
+    expect(s.doc.toString()).toBe("$a \\le b$");
+    s = s.update(cycleMathRelation(s)!).state;
+    expect(s.doc.toString()).toBe("$a \\ge b$");
+
+    let arr = EditorState.create({ doc: "$x -> y$", selection: { anchor: 4 } });
+    arr = arr.update(cycleMathRelation(arr)!).state;
+    expect(arr.doc.toString()).toBe("$x \\to y$");
+    arr = arr.update(cycleMathRelation(arr)!).state;
+    expect(arr.doc.toString()).toBe("$x \\Rightarrow y$");
+
+    const sum = EditorState.create({ doc: "$\\sum_{i=1}^n i$", selection: { anchor: 5 } });
+    const withDs = sum.update(toggleDisplayStyle(sum)!).state;
+    expect(withDs.doc.toString()).toBe("$\\displaystyle \\sum_{i=1}^n i$");
+    const withoutDs = withDs.update(toggleDisplayStyle(withDs)!).state;
+    expect(withoutDs.doc.toString()).toBe("$\\sum_{i=1}^n i$");
   });
 });

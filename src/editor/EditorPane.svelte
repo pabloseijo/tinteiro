@@ -314,6 +314,14 @@
     surface?.cycleStyleText();
   }
 
+  export function cycleRelation(): void {
+    surface?.cycleRelation();
+  }
+
+  export function toggleMathDisplayStyle(): void {
+    surface?.toggleMathDisplayStyle();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

@@ -741,6 +741,18 @@
         run: () => editorPane?.cycleStyleText(),
       }),
       commands.register({
+        id: "editor.cycleRelation",
+        titleKey: "editor.cycleRelation",
+        defaultKeys: null,
+        run: () => editorPane?.cycleRelation(),
+      }),
+      commands.register({
+        id: "editor.toggleMathDisplayStyle",
+        titleKey: "editor.toggleMathDisplayStyle",
+        defaultKeys: null,
+        run: () => editorPane?.toggleMathDisplayStyle(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
