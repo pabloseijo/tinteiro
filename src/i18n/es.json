@@ -537,5 +537,11 @@
   "editor.linkifyUrl": "Envolver URL en \\url{…} o alternar \\url ↔ \\href",
   "editor.cycleStyleText": "Envolver o alternar estilo de texto (\\emph → \\textbf → \\textit → \\texttt → \\underline → \\textsc)",
   "editor.cycleRelation": "Convertir o alternar relación / flecha matemática (<= → \\le → \\ge, -> → \\to → \\Rightarrow)",
-  "editor.toggleMathDisplayStyle": "Alternar \\displaystyle en matemática en línea"
+  "editor.toggleMathDisplayStyle": "Alternar \\displaystyle en matemática en línea",
+  "editor.cleanBibtexFields": "Limpiar campos BibTeX ruidosos (abstract, file, keywords, urldate…)",
+  "editor.noNoisyBibtexFields": "No se encontraron campos BibTeX ruidosos.",
+  "editor.cleanedBibtexFields": "Eliminados {count} campos BibTeX ruidosos.",
+  "editor.normalizeDois": "Normalizar campos DOI en BibTeX (quitar https://doi.org/)",
+  "editor.noDoisToNormalize": "Todos los campos DOI de BibTeX ya están normalizados.",
+  "editor.normalizedDois": "Normalizados {count} campos DOI en BibTeX."
 }

@@ -322,6 +322,14 @@
     surface?.toggleMathDisplayStyle();
   }
 
+  export function cleanBibtexFields(): void {
+    surface?.cleanBibtexFields();
+  }
+
+  export function normalizeDois(): void {
+    surface?.normalizeDois();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

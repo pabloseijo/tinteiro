@@ -17,7 +17,13 @@
   import { spell } from "../state/spelling.svelte";
   import { setRemotePeers } from "./collabCursors";
   import { latexAccentsToUnicode, unicodeToLatexAccents } from "./accentActions";
-  import { deduplicateBibtexEntries, formatAndSortBibtex, sortCitationKeys } from "./bibtexActions";
+  import {
+    deduplicateBibtexEntries,
+    formatAndSortBibtex,
+    normalizeBibtexDoi,
+    sortCitationKeys,
+    stripNoisyBibtexFields,
+  } from "./bibtexActions";
   import { cycleLatexDelimiters } from "./delimActions";
   import { normalizeExtractPath, suggestExtractPath } from "./extractActions";
   import { convertMarkdownToLatex } from "./markdownToLatex";
@@ -1077,6 +1083,28 @@
       view.dispatch(spec);
       view.focus();
     }
+  }
+
+  export function cleanBibtexFields(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const res = stripNoisyBibtexFields(view.state);
+    if (!res) {
+      showNotice(t("editor.noNoisyBibtexFields"));
+      return;
+    }
+    view.dispatch(res.spec);
+    showNotice(t("editor.cleanedBibtexFields", { count: res.removed }));
+  }
+
+  export function normalizeDois(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const res = normalizeBibtexDoi(view.state);
+    if (!res) {
+      showNotice(t("editor.noDoisToNormalize"));
+      return;
+    }
+    view.dispatch(res.spec);
+    showNotice(t("editor.normalizedDois", { count: res.updated }));
   }
 
   export function format(action: FormatAction): void {
