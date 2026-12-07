@@ -2,6 +2,12 @@
 title: "Notas da versión"
 ---
 
+## 0.9.1
+
+Esta versión engade **Duplicar fila de táboa LaTeX** e **Transpor táboa LaTeX** (intercambiando filas e columnas conservando `booktabs`), **Alternar contorna matemática** (`equation` → `align` → `gather` → `multline` e `\[…\]` → `equation`), **Escapar caracteres especiais LaTeX** e **Ordenar declaracións `\usepackage` no preámbulo** (mantendo `hyperref` e `cleveref` ao final).
+
+Consulta [Tinteiro 0.9.1 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.9.1) para obter os instaladores, as súas sumas de verificación e as notas da versión.
+
 ## 0.9.0
 
 Esta versión fito engade **Converter selección CSV / TSV a táboa LaTeX** (`booktabs` aliñada automaticamente con inferencia de columnas numéricas), **Extraer selección a ficheiro `\input{…}`** (crea o ficheiro `.tex` e substitúe a selección por `\input{…}`) e **Renomear `\label{…}` e todas as súas referencias** de forma atómica en `\label`, `\ref`, `\eqref`, `\cref`, `\autoref` e `\pageref`.

@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.9.1]
+
+This release adds LaTeX table row duplication & transposition, display math environment cycling, LaTeX special character escaping, and load-order-aware `\usepackage` sorting to the Command Palette across Windows, macOS, and Linux.
+
+- **Duplicate table row & Transpose LaTeX table:** Duplicates the active table row directly below it, or transposes rows and columns of the enclosing `tabular`/`tabularx`/`longtable`/`array`/matrix environment while updating the column spec and preserving `booktabs` rules.
+- **Cycle math environment:** Cycles enclosing display math environments through `equation` → `align` → `gather` → `multline` → `equation` (preserving `*`), and upgrades `\[…\]` blocks to `\begin{equation}…\end{equation}`.
+- **Escape LaTeX specials & Sort `\usepackage` in preamble:** Escapes unescaped `%`, `&`, `_`, `#`, `$`, `~`, `^` in the selection without double-escaping, and sorts contiguous `\usepackage` blocks alphabetically while keeping `hyperref` and `cleveref` at the end.
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.9.0]
 
 This milestone release adds CSV/TSV-to-LaTeX table conversion, Extract selection to `\input{…}` file refactoring, and atomic `\label{…}` + reference renaming across Windows, macOS, and Linux.
