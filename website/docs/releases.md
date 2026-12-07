@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.9.0
+
+This milestone release adds **Convert CSV / TSV selection to LaTeX table** (auto-aligned `booktabs` with inferred numeric columns), **Extract selection to `\input{…}` file** (creates the `.tex` file from your selection and inserts `\input{…}`), and **Rename `\label{…}` and all references** atomically across `\label`, `\ref`, `\eqref`, `\cref`, `\autoref`, and `\pageref`.
+
+See [Tinteiro 0.9.0 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.9.0) for installers, checksums and release notes.
+
 ## 0.8.9
 
 This release adds **Reflow paragraph (wrap at 80 columns)** and **Strip LaTeX comments (`%`)** (preserving `\%` and `verbatim`/`lstlisting`/`minted`), **Insert & Delete LaTeX table column** across `tabular`/`tabularx`/`longtable`/`array` environments, and **Cycle LaTeX delimiter size** (`\left`/`\right`, `\bigl`…`\Biggl`).

@@ -153,6 +153,15 @@
     "body": "Tinteiro shows Document outline below the file tree. Select a heading to open its source file at that line. The outline starts from the main file and follows literal \\input and \\include paths in source order. It updates as you edit, including before you save. Includes computed by LaTeX macros are resolved by the compiler and are outside the static outline. If a file is included more than once, the outline lists it at its first occurrence."
   },
   {
+    "id": "releases#090",
+    "slug": "releases",
+    "anchor": "090",
+    "pageTitle": "Release notes",
+    "heading": "0.9.0",
+    "excerpt": "This milestone release adds Convert CSV / TSV selection to LaTeX table (auto-aligned booktabs with inferred numeric columns), Extract selection to \\input{…} file (creates the .tex file from your selection and inserts \\input{…}), and Rename \\label{…} and all…",
+    "body": "This milestone release adds Convert CSV / TSV selection to LaTeX table (auto-aligned booktabs with inferred numeric columns), Extract selection to \\input{…} file (creates the .tex file from your selection and inserts \\input{…}), and Rename \\label{…} and all references atomically across \\label, \\ref, \\eqref, \\cref, \\autoref, and \\pageref. See Tinteiro 0.9.0 on GitHub for installers, checksums and release notes."
+  },
+  {
     "id": "releases#089",
     "slug": "releases",
     "anchor": "089",
