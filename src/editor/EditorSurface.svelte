@@ -24,11 +24,13 @@
   import { editing, editingExtensions, phrases, setFoldLines, visual, wrapping } from "./setup";
   import {
     alignLatexTable,
+    convertOrToggleLatexList,
     convertToLatexQuotes,
     insertSmartLabel,
     insertTodayDate,
     jumpToMatchingEnv,
     selectEnclosingEnv,
+    shiftSectionLevel,
     sortSelectedLines,
     titleCaseSelection,
     toggleMathStyle,
@@ -490,6 +492,27 @@
   export function unwrapEnvironment(): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = unwrapEnclosingEnv(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function promoteSection(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = shiftSectionLevel(view.state, -1);
+    if (spec) view.dispatch(spec);
+  }
+
+  export function demoteSection(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = shiftSectionLevel(view.state, 1);
+    if (spec) view.dispatch(spec);
+  }
+
+  export function toggleLatexList(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = convertOrToggleLatexList(view.state);
     if (spec) {
       view.dispatch(spec);
       view.focus();

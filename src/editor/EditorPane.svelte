@@ -98,6 +98,18 @@
     surface?.unwrapEnvironment();
   }
 
+  export function promoteSection(): void {
+    surface?.promoteSection();
+  }
+
+  export function demoteSection(): void {
+    surface?.demoteSection();
+  }
+
+  export function toggleLatexList(): void {
+    surface?.toggleLatexList();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

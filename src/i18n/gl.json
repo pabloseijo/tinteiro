@@ -463,5 +463,8 @@
   "editor.alignTable": "Aliñar columnas de táboa LaTeX (&)",
   "editor.formatBibtex": "Formatear e ordenar entradas BibTeX",
   "editor.insertSmartLabel": "Inserir \\label{…} intelixente",
-  "editor.unwrapEnvironment": "Desenvolver contorna LaTeX actual"
+  "editor.unwrapEnvironment": "Desenvolver contorna LaTeX actual",
+  "editor.promoteSection": "Subir nivel de sección LaTeX",
+  "editor.demoteSection": "Baixar nivel de sección LaTeX",
+  "editor.toggleLatexList": "Converter liñas en lista / alternar itemize ↔ enumerate"
 }
