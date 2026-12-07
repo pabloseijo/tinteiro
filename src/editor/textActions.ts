@@ -199,6 +199,208 @@ export function jumpToMatchingEnv(state: EditorState): TransactionSpec | null {
 }
 
 /**
+ * Selects the body of the innermost enclosing `\begin{env}...\end{env}` block.
+ * If the body is already selected, expands the selection to include `\begin` and `\end`.
+ */
+export function selectEnclosingEnv(state: EditorState): TransactionSpec | null {
+  const sel = state.selection.main;
+  const pair = findEnclosingEnvPair(state.doc.toString(), sel.head);
+  if (!pair) return null;
+  const bodyFrom = pair.open.to;
+  const bodyTo = pair.close.from;
+  const alreadyCoversBody = sel.from <= bodyFrom && sel.to >= bodyTo;
+  const from = alreadyCoversBody ? pair.open.from : bodyFrom;
+  const to = alreadyCoversBody ? pair.close.to : bodyTo;
+  if (sel.from === from && sel.to === to) return null;
+  return {
+    selection: { anchor: from, head: to },
+    scrollIntoView: true,
+    userEvent: "select",
+  };
+}
+
+/**
+ * Converts straight or curly double quotes (`"..."` / `“...”`) in the selection
+ * (or current line if empty) into LaTeX typographic quotes (`` ``...'' ``),
+ * leaving escaped `\"` accents untouched.
+ */
+export function convertToLatexQuotes(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  const range = sel.empty ? state.doc.lineAt(sel.head) : sel;
+  const original = state.doc.sliceString(range.from, range.to);
+
+  let next = original.replace(/“([^”\n]*)”/g, "``$1''");
+  next = next.replace(/(^|[^\\])"([^"\n\\]*(?:\\.[^"\n\\]*)*)"/g, "$1``$2''");
+  if (next === original) return null;
+
+  return {
+    changes: { from: range.from, to: range.to, insert: next },
+    selection: sel.empty
+      ? { anchor: Math.min(sel.head, range.from + next.length) }
+      : { anchor: range.from, head: range.from + next.length },
+    userEvent: "input",
+  };
+}
+
+const MINOR_WORDS = new Set([
+  "a",
+  "an",
+  "and",
+  "as",
+  "at",
+  "but",
+  "by",
+  "de",
+  "del",
+  "e",
+  "el",
+  "en",
+  "for",
+  "in",
+  "la",
+  "las",
+  "los",
+  "nor",
+  "o",
+  "of",
+  "on",
+  "or",
+  "para",
+  "per",
+  "por",
+  "the",
+  "to",
+  "up",
+  "via",
+  "y",
+]);
+
+/** Transforms the selected text to Title Case while preserving LaTeX commands (`\cmd`). */
+export function titleCaseSelection(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const { from, to } = state.selection.main;
+  if (from === to) return null;
+  const original = state.doc.sliceString(from, to);
+
+  // Split into LaTeX commands (`\foo`) vs plain text chunks so commands are untouched.
+  const parts = original.split(/(\\[a-zA-Z@]+\*?)/g);
+  const words = original.match(/[a-zA-ZÀ-ÖØ-öø-ÿ]+/g) ?? [];
+  let wordIndex = 0;
+  const totalWords = words.length;
+
+  const next = parts
+    .map((part) => {
+      if (part.startsWith("\\")) {
+        const cmdWords = part.match(/[a-zA-ZÀ-ÖØ-öø-ÿ]+/g)?.length ?? 0;
+        wordIndex += cmdWords;
+        return part;
+      }
+      return part.replace(/[a-zA-ZÀ-ÖØ-öø-ÿ]+/g, (word) => {
+        const idx = wordIndex++;
+        const lower = word.toLowerCase();
+        if (idx > 0 && idx < totalWords - 1 && MINOR_WORDS.has(lower)) {
+          return lower;
+        }
+        return lower.charAt(0).toUpperCase() + lower.slice(1);
+      });
+    })
+    .join("");
+
+  if (next === original) return null;
+  return {
+    changes: { from, to, insert: next },
+    selection: { anchor: from, head: from + next.length },
+    userEvent: "input",
+  };
+}
+
+function splitUnescapedAmpersands(line: string): string[] | null {
+  const commentMatch = /(^|[^\\])%/.exec(line);
+  const codeEnd = commentMatch ? commentMatch.index + commentMatch[1]!.length : line.length;
+  const code = line.slice(0, codeEnd);
+  const cells: string[] = [];
+  let start = 0;
+  for (let i = 0; i < code.length; i++) {
+    if (code[i] === "\\") {
+      i++;
+      continue;
+    }
+    if (code[i] === "&") {
+      cells.push(code.slice(start, i));
+      start = i + 1;
+    }
+  }
+  if (cells.length === 0) return null;
+  cells.push(line.slice(start));
+  return cells;
+}
+
+/**
+ * Aligns `&` column separators across selected lines, or across the body of the
+ * innermost enclosing LaTeX environment (e.g. `tabular`, `align`, `bmatrix`).
+ */
+export function alignLatexTable(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  let startLineNum: number;
+  let endLineNum: number;
+
+  if (!sel.empty) {
+    startLineNum = state.doc.lineAt(sel.from).number;
+    const endPos = state.doc.lineAt(sel.to).from === sel.to ? sel.to - 1 : sel.to;
+    endLineNum = state.doc.lineAt(endPos).number;
+  } else {
+    const pair = findEnclosingEnvPair(state.doc.toString(), sel.head);
+    if (!pair) return null;
+    startLineNum = state.doc.lineAt(pair.open.to).number + 1;
+    endLineNum = state.doc.lineAt(pair.close.from).number - 1;
+  }
+
+  if (startLineNum > endLineNum) return null;
+
+  const parsed: Array<{ indent: string; cells: string[] } | null> = [];
+  const widths: number[] = [];
+  const rawLines: string[] = [];
+
+  for (let n = startLineNum; n <= endLineNum; n++) {
+    const text = state.doc.line(n).text;
+    rawLines.push(text);
+    const cells = splitUnescapedAmpersands(text);
+    if (!cells) {
+      parsed.push(null);
+      continue;
+    }
+    const indent = /^(\s*)/.exec(text)?.[1] ?? "";
+    const trimmed = cells.map((cell) => cell.trim());
+    for (let c = 0; c < trimmed.length - 1; c++) {
+      widths[c] = Math.max(widths[c] ?? 0, trimmed[c]!.length);
+    }
+    parsed.push({ indent, cells: trimmed });
+  }
+
+  if (widths.length === 0) return null;
+
+  const formatted = rawLines.map((raw, i) => {
+    const row = parsed[i];
+    if (!row) return raw;
+    const alignedCells = row.cells.map((cell, c) =>
+      c < row.cells.length - 1 ? cell.padEnd(widths[c] ?? cell.length) : cell,
+    );
+    return `${row.indent}${alignedCells.join(" & ")}`;
+  });
+
+  if (formatted.every((line, i) => line === rawLines[i])) return null;
+
+  const from = state.doc.line(startLineNum).from;
+  const to = state.doc.line(endLineNum).to;
+  return {
+    changes: { from, to, insert: formatted.join("\n") },
+    userEvent: "input",
+  };
+}
+
+/**
  * Switches the LaTeX math expression under the cursor between inline (`$...$`)
  * and display (`\[ ... \]`) delimiters. Leaves `\begin{...}` math environments unchanged.
  */

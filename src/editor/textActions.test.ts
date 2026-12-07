@@ -1,9 +1,13 @@
 import { EditorState } from "@codemirror/state";
 import { describe, expect, it } from "vitest";
 import {
+  alignLatexTable,
+  convertToLatexQuotes,
   insertTodayDate,
   jumpToMatchingEnv,
+  selectEnclosingEnv,
   sortSelectedLines,
+  titleCaseSelection,
   toggleMathStyle,
   toggleStarAtCursor,
   trimTrailingWhitespace,
@@ -95,5 +99,58 @@ describe("editor text actions", () => {
     expect(toEnd.selection.main.head).toBe(doc.indexOf("\\end{center}"));
     const backToBegin = toEnd.update(jumpToMatchingEnv(toEnd)!).state;
     expect(backToBegin.selection.main.head).toBe(doc.indexOf("\\begin{center}"));
+  });
+
+  it("selects the enclosing environment body first and expands to the full block", () => {
+    const doc = "\\begin{quote}\n  Hello world\n\\end{quote}";
+    const inside = EditorState.create({ doc, selection: { anchor: doc.indexOf("Hello") } });
+    const body = inside.update(selectEnclosingEnv(inside)!).state;
+    expect(body.sliceDoc(body.selection.main.from, body.selection.main.to)).toBe(
+      "\n  Hello world\n",
+    );
+    const full = body.update(selectEnclosingEnv(body)!).state;
+    expect(full.sliceDoc(full.selection.main.from, full.selection.main.to)).toBe(doc);
+  });
+
+  it("converts straight and curly quotes to LaTeX quotes while keeping escaped umlauts", () => {
+    const doc = 'He said "hello" about M\\"uller and “world”.';
+    const state = EditorState.create({ doc, selection: { anchor: 5 } });
+    const next = state.update(convertToLatexQuotes(state)!).state;
+    expect(next.doc.toString()).toBe("He said ``hello'' about M\\\"uller and ``world''.");
+  });
+
+  it("transforms selected text to Title Case while preserving LaTeX commands", () => {
+    const doc = "an introduction to \\LaTeX and the art of typesetting";
+    const state = EditorState.create({ doc, selection: { anchor: 0, head: doc.length } });
+    const next = state.update(titleCaseSelection(state)!).state;
+    expect(next.doc.toString()).toBe("An Introduction to \\LaTeX and the Art of Typesetting");
+  });
+
+  it("aligns LaTeX table columns by & while preserving rules and indentation", () => {
+    const doc = [
+      "\\begin{tabular}{llr}",
+      "  \\toprule",
+      "  Method & Accuracy & Time \\\\",
+      "  \\midrule",
+      "  Baseline & 84.2\\% & 12s \\\\",
+      "  Tinteiro FastTeX & 99.1\\% & 0.1s \\\\",
+      "  \\bottomrule",
+      "\\end{tabular}",
+    ].join("\n");
+    const state = EditorState.create({ doc, selection: { anchor: doc.indexOf("Baseline") } });
+    const next = state.update(alignLatexTable(state)!).state;
+    expect(next.doc.toString()).toBe(
+      [
+        "\\begin{tabular}{llr}",
+        "  \\toprule",
+        "  Method           & Accuracy & Time \\\\",
+        "  \\midrule",
+        "  Baseline         & 84.2\\%   & 12s \\\\",
+        "  Tinteiro FastTeX & 99.1\\%   & 0.1s \\\\",
+        "  \\bottomrule",
+        "\\end{tabular}",
+      ].join("\n"),
+    );
+    expect(alignLatexTable(next)).toBeNull();
   });
 });

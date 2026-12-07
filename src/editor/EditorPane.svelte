@@ -68,6 +68,22 @@
     surface?.jumpMatchingEnv();
   }
 
+  export function selectEnvironment(): void {
+    surface?.selectEnvironment();
+  }
+
+  export function convertQuotes(): void {
+    surface?.convertQuotes();
+  }
+
+  export function titleCase(): void {
+    surface?.titleCase();
+  }
+
+  export function alignTable(): void {
+    surface?.alignTable();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

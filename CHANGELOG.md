@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.8.6]
+
+This release adds progressive environment selection, LaTeX quote & Title Case converters, and one-click LaTeX table column alignment (`&`) to the editor Command Palette across Windows, macOS, and Linux.
+
+- **Select enclosing LaTeX environment:** Selects the inner body of the enclosing `\begin{env}…\end{env}` block on first run, and expands to include `\begin` and `\end` on repeat invocation.
+- **Convert quotes to LaTeX & Title Case:** Converts straight/curly double quotes into typographic LaTeX `` ``…'' `` quotes (preserving escaped `\"` umlauts), and transforms selections to Title Case while leaving LaTeX commands (`\LaTeX`, `\emph`, etc.) untouched.
+- **Align LaTeX table columns (`&`):** Aligns `&` column separators neatly across `tabular`, `align`, and matrix environments (or any selected rows) while preserving `booktabs` rules (`\toprule`/`\midrule`/`\bottomrule`) and indentation.
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.8.5]
 
 This release adds three LaTeX authoring power commands — Toggle Starred Environment/Section (`*`), Switch Inline/Display Math (`$` ↔ `\[…\]`), and Jump to Matching `\begin`/`\end` (`Ctrl/Cmd+M`) — across Windows, macOS, and Linux.

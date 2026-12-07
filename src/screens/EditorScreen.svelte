@@ -375,6 +375,30 @@
         run: () => editorPane?.jumpMatchingEnv(),
       }),
       commands.register({
+        id: "editor.selectEnvironment",
+        titleKey: "editor.selectEnvironment",
+        defaultKeys: null,
+        run: () => editorPane?.selectEnvironment(),
+      }),
+      commands.register({
+        id: "editor.convertQuotes",
+        titleKey: "editor.convertQuotes",
+        defaultKeys: null,
+        run: () => editorPane?.convertQuotes(),
+      }),
+      commands.register({
+        id: "editor.titleCase",
+        titleKey: "editor.titleCase",
+        defaultKeys: null,
+        run: () => editorPane?.titleCase(),
+      }),
+      commands.register({
+        id: "editor.alignTable",
+        titleKey: "editor.alignTable",
+        defaultKeys: null,
+        run: () => editorPane?.alignTable(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
