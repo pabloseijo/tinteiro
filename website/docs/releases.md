@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.8.6
+
+This release adds **Select enclosing LaTeX environment** (progressive body → full block selection), **Convert quotes to LaTeX (`` ``…'' ``)** and **Transform selection to Title Case** (preserving LaTeX commands), and **Align LaTeX table columns (`&`)** in the Command Palette.
+
+See [Tinteiro 0.8.6 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.8.6) for installers, checksums and release notes.
+
 ## 0.8.5
 
 This release adds **Toggle starred environment / section (`*`)** (`equation` ↔ `equation*`, `\section` ↔ `\section*`), **Switch inline / display math (`$` ↔ `\[…\]`)** in the Command Palette, and **Jump to matching `\begin` / `\end` (`Ctrl/Cmd+M`)** for fast navigation across nested LaTeX environments.
