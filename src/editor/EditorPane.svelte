@@ -56,6 +56,18 @@
     surface?.wrapEnvironment(env);
   }
 
+  export function toggleStar(): void {
+    surface?.toggleStar();
+  }
+
+  export function toggleMath(): void {
+    surface?.toggleMath();
+  }
+
+  export function jumpMatchingEnv(): void {
+    surface?.jumpMatchingEnv();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

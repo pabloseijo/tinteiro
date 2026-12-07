@@ -153,6 +153,15 @@
     "body": "Tinteiro shows Document outline below the file tree. Select a heading to open its source file at that line. The outline starts from the main file and follows literal \\input and \\include paths in source order. It updates as you edit, including before you save. Includes computed by LaTeX macros are resolved by the compiler and are outside the static outline. If a file is included more than once, the outline lists it at its first occurrence."
   },
   {
+    "id": "releases#085",
+    "slug": "releases",
+    "anchor": "085",
+    "pageTitle": "Release notes",
+    "heading": "0.8.5",
+    "excerpt": "This release adds Toggle starred environment / section () (equation ↔ equation, \\section ↔ \\section), Switch inline / display math ($ ↔ \\[…\\]) in the Command Palette, and Jump to matching \\begin / \\end (Ctrl/Cmd+M) for fast navigation across nested LaTeX en…",
+    "body": "This release adds Toggle starred environment / section () (equation ↔ equation, \\section ↔ \\section), Switch inline / display math ($ ↔ \\[…\\]) in the Command Palette, and Jump to matching \\begin / \\end (Ctrl/Cmd+M) for fast navigation across nested LaTeX environments. See Tinteiro 0.8.5 on GitHub for installers, checksums and release notes."
+  },
+  {
     "id": "releases#084",
     "slug": "releases",
     "anchor": "084",

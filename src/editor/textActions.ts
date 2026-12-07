@@ -1,4 +1,5 @@
 import type { ChangeSpec, EditorState, TransactionSpec } from "@codemirror/state";
+import { findMathAt } from "./mathHover";
 
 /** Sorts all lines intersecting the main selection alphabetically (case-insensitive). */
 export function sortSelectedLines(state: EditorState): TransactionSpec | null {
@@ -87,6 +88,148 @@ export function wrapInEnvironment(state: EditorState, env: string): TransactionS
   return {
     changes: { from, to, insert },
     selection: { anchor: from + open.length + 1, head: from + open.length + 1 + indented.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}
+
+const SECTION_CMD_RE =
+  /\\(part|chapter|section|subsection|subsubsection|paragraph|subparagraph)(\*?)\s*(?:\[[^\]]*\])?\s*\{/;
+const ENV_TAG_RE = /\\(begin|end)\s*\{([^{}\s]+)\}/g;
+
+interface EnvToken {
+  kind: "begin" | "end";
+  name: string;
+  nameFrom: number;
+  nameTo: number;
+  from: number;
+  to: number;
+}
+
+function findEnclosingEnvPair(
+  docText: string,
+  pos: number,
+): { open: EnvToken; close: EnvToken } | null {
+  const tokens: EnvToken[] = [];
+  ENV_TAG_RE.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = ENV_TAG_RE.exec(docText)) !== null) {
+    const braceStart = docText.indexOf("{", match.index);
+    const name = match[2]!;
+    tokens.push({
+      kind: match[1] as "begin" | "end",
+      name,
+      nameFrom: braceStart + 1,
+      nameTo: braceStart + 1 + name.length,
+      from: match.index,
+      to: match.index + match[0].length,
+    });
+  }
+
+  const stack: EnvToken[] = [];
+  const pairs: Array<{ open: EnvToken; close: EnvToken }> = [];
+  for (const token of tokens) {
+    if (token.kind === "begin") {
+      stack.push(token);
+    } else {
+      for (let i = stack.length - 1; i >= 0; i--) {
+        if (stack[i]!.name === token.name) {
+          pairs.push({ open: stack[i]!, close: token });
+          stack.splice(i, 1);
+          break;
+        }
+      }
+    }
+  }
+
+  let innermost: { open: EnvToken; close: EnvToken } | null = null;
+  for (const pair of pairs) {
+    if (pair.open.from <= pos && pos <= pair.close.to) {
+      if (!innermost || pair.close.to - pair.open.from < innermost.close.to - innermost.open.from) {
+        innermost = pair;
+      }
+    }
+  }
+  return innermost;
+}
+
+/**
+ * Toggles the `*` (numbered ↔ unnumbered) on a sectioning command on the current line,
+ * or on the innermost enclosing `\begin{env}...\end{env}` pair around the cursor.
+ */
+export function toggleStarAtCursor(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const line = state.doc.lineAt(pos);
+
+  const secMatch = SECTION_CMD_RE.exec(line.text);
+  if (secMatch) {
+    const cmdEnd = line.from + secMatch.index + 1 + secMatch[1]!.length;
+    if (secMatch[2] === "*") {
+      return { changes: { from: cmdEnd, to: cmdEnd + 1, insert: "" }, userEvent: "input" };
+    }
+    return { changes: { from: cmdEnd, to: cmdEnd, insert: "*" }, userEvent: "input" };
+  }
+
+  const innermost = findEnclosingEnvPair(state.doc.toString(), pos);
+  if (!innermost) return null;
+  const starred = innermost.open.name.endsWith("*");
+  const nextName = starred ? innermost.open.name.slice(0, -1) : `${innermost.open.name}*`;
+  return {
+    changes: [
+      { from: innermost.open.nameFrom, to: innermost.open.nameTo, insert: nextName },
+      { from: innermost.close.nameFrom, to: innermost.close.nameTo, insert: nextName },
+    ],
+    userEvent: "input",
+  };
+}
+
+/** Jumps the cursor between matching `\begin{env}` and `\end{env}` boundaries. */
+export function jumpToMatchingEnv(state: EditorState): TransactionSpec | null {
+  const pos = state.selection.main.head;
+  const pair = findEnclosingEnvPair(state.doc.toString(), pos);
+  if (!pair) return null;
+  const onClose = pos >= pair.close.from && pos <= pair.close.to;
+  const target = onClose ? pair.open.from : pair.close.from;
+  return {
+    selection: { anchor: target },
+    scrollIntoView: true,
+    userEvent: "select",
+  };
+}
+
+/**
+ * Switches the LaTeX math expression under the cursor between inline (`$...$`)
+ * and display (`\[ ... \]`) delimiters. Leaves `\begin{...}` math environments unchanged.
+ */
+export function toggleMathStyle(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const docText = state.doc.toString();
+  const hit = findMathAt(docText, pos);
+  if (!hit) return null;
+
+  const raw = docText.slice(hit.from, hit.to);
+  if (raw.startsWith("\\begin{")) return null;
+
+  if (hit.displayMode) {
+    const collapsed = hit.tex.replace(/\s+/g, " ").trim();
+    const insert = `$${collapsed}$`;
+    return {
+      changes: { from: hit.from, to: hit.to, insert },
+      selection: { anchor: hit.from + 1, head: hit.from + 1 + collapsed.length },
+      scrollIntoView: true,
+      userEvent: "input",
+    };
+  }
+
+  const line = state.doc.lineAt(hit.from);
+  const indent = /^(\s*)/.exec(line.text)?.[1] ?? "";
+  const insert = `\\[\n${indent}  ${hit.tex}\n${indent}\\]`;
+  const bodyStart = hit.from + 3 + indent.length + 2;
+  return {
+    changes: { from: hit.from, to: hit.to, insert },
+    selection: { anchor: bodyStart, head: bodyStart + hit.tex.length },
     scrollIntoView: true,
     userEvent: "input",
   };

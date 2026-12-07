@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.8.5]
+
+This release adds three LaTeX authoring power commands — Toggle Starred Environment/Section (`*`), Switch Inline/Display Math (`$` ↔ `\[…\]`), and Jump to Matching `\begin`/`\end` (`Ctrl/Cmd+M`) — across Windows, macOS, and Linux.
+
+- **Toggle starred environment / section (`*`):** Switch numbered and unnumbered LaTeX sectioning commands (`\section` ↔ `\section*`, `\subsection` ↔ `\subsection*`) or innermost enclosing `\begin{env}…\end{env}` pairs (`equation` ↔ `equation*`, `align` ↔ `align*`, etc.) atomically from the Command Palette.
+- **Switch inline ↔ display math (`$` ↔ `\[…\]`):** Convert inline math (`$…$`, `\(…\)`) into indented display math (`\[…\]`) and back in one action from the Command Palette.
+- **Jump to matching `\begin` / `\end` (`Ctrl/Cmd+M`):** Jump directly between the opening `\begin{env}` and closing `\end{env}` of the enclosing LaTeX environment (respecting nested blocks).
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.8.4]
 
 This release adds a Wrap in LaTeX Environment modal (`Ctrl/Cmd+Shift+E`), smooth `Ctrl/Cmd+Wheel` PDF zooming with expanded PDF Command Palette actions, and live duplicate `\label` warnings across Windows, macOS, and Linux.

@@ -23,7 +23,10 @@
   import { editing, editingExtensions, phrases, setFoldLines, visual, wrapping } from "./setup";
   import {
     insertTodayDate,
+    jumpToMatchingEnv,
     sortSelectedLines,
+    toggleMathStyle,
+    toggleStarAtCursor,
     trimTrailingWhitespace,
     wrapInEnvironment,
   } from "./textActions";
@@ -408,6 +411,27 @@
   export function wrapEnvironment(env: string): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = wrapInEnvironment(view.state, env);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function toggleStar(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = toggleStarAtCursor(view.state);
+    if (spec) view.dispatch(spec);
+  }
+
+  export function toggleMath(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = toggleMathStyle(view.state);
+    if (spec) view.dispatch(spec);
+  }
+
+  export function jumpMatchingEnv(): void {
+    if (!view) return;
+    const spec = jumpToMatchingEnv(view.state);
     if (spec) {
       view.dispatch(spec);
       view.focus();

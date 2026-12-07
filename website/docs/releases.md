@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.8.5
+
+This release adds **Toggle starred environment / section (`*`)** (`equation` ↔ `equation*`, `\section` ↔ `\section*`), **Switch inline / display math (`$` ↔ `\[…\]`)** in the Command Palette, and **Jump to matching `\begin` / `\end` (`Ctrl/Cmd+M`)** for fast navigation across nested LaTeX environments.
+
+See [Tinteiro 0.8.5 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.8.5) for installers, checksums and release notes.
+
 ## 0.8.4
 
 This release adds a **Wrap in LaTeX environment** modal (`Ctrl/Cmd+Shift+E`) with auto-indentation and curated environment suggestions, smooth **`Ctrl/Cmd+Wheel` PDF zooming** with **Zoom in/out**, **Rotate 90°**, **Two-page spread**, and **Find in PDF** commands in the Command Palette, and **live duplicate `\label` warnings** across the project.

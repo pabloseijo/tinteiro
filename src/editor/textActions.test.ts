@@ -2,7 +2,10 @@ import { EditorState } from "@codemirror/state";
 import { describe, expect, it } from "vitest";
 import {
   insertTodayDate,
+  jumpToMatchingEnv,
   sortSelectedLines,
+  toggleMathStyle,
+  toggleStarAtCursor,
   trimTrailingWhitespace,
   wrapInEnvironment,
 } from "./textActions";
@@ -51,5 +54,46 @@ describe("editor text actions", () => {
     expect(sel.update(trSel!).state.doc.toString()).toBe(
       "\\begin{align}\n  a + b = c\n  d = e\n\\end{align}",
     );
+  });
+
+  it("toggles starred sectioning commands and enclosing environments", () => {
+    const sec = EditorState.create({ doc: "\\section{Intro}", selection: { anchor: 4 } });
+    const secStar = sec.update(toggleStarAtCursor(sec)!).state;
+    expect(secStar.doc.toString()).toBe("\\section*{Intro}");
+    expect(secStar.update(toggleStarAtCursor(secStar)!).state.doc.toString()).toBe(
+      "\\section{Intro}",
+    );
+
+    const envDoc = "\\begin{equation}\n  E = mc^2\n\\end{equation}";
+    const envState = EditorState.create({
+      doc: envDoc,
+      selection: { anchor: envDoc.indexOf("mc^2") },
+    });
+    const envStar = envState.update(toggleStarAtCursor(envState)!).state;
+    expect(envStar.doc.toString()).toBe("\\begin{equation*}\n  E = mc^2\n\\end{equation*}");
+    expect(envStar.update(toggleStarAtCursor(envStar)!).state.doc.toString()).toBe(envDoc);
+  });
+
+  it("switches inline math to display math and back", () => {
+    const inline = EditorState.create({
+      doc: "We have $a^2 + b^2 = c^2$.",
+      selection: { anchor: 12 },
+    });
+    const display = inline.update(toggleMathStyle(inline)!).state;
+    expect(display.doc.toString()).toBe("We have \\[\n  a^2 + b^2 = c^2\n\\].");
+    const back = display.update(toggleMathStyle(display)!).state;
+    expect(back.doc.toString()).toBe("We have $a^2 + b^2 = c^2$.");
+  });
+
+  it("jumps between matching \\begin and \\end environment boundaries", () => {
+    const doc = "\\begin{figure}\n  \\begin{center}\n    hi\n  \\end{center}\n\\end{figure}";
+    const atBegin = EditorState.create({
+      doc,
+      selection: { anchor: doc.indexOf("\\begin{center}") },
+    });
+    const toEnd = atBegin.update(jumpToMatchingEnv(atBegin)!).state;
+    expect(toEnd.selection.main.head).toBe(doc.indexOf("\\end{center}"));
+    const backToBegin = toEnd.update(jumpToMatchingEnv(toEnd)!).state;
+    expect(backToBegin.selection.main.head).toBe(doc.indexOf("\\begin{center}"));
   });
 });

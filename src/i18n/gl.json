@@ -453,5 +453,8 @@
   "editor.unresolvedCite": "Cita sen definir: {key}",
   "wrapEnv.title": "Envolver en contorna LaTeX",
   "wrapEnv.placeholder": "Nome da contorna (ex. equation*, align, figure)…",
-  "editor.duplicateLabel": "Etiqueta duplicada: {key}"
+  "editor.duplicateLabel": "Etiqueta duplicada: {key}",
+  "editor.toggleStar": "Alternar asterisco en contorna / sección (*)",
+  "editor.toggleMathStyle": "Cambiar matemática en liña / bloque ($ ↔ \\[…\\])",
+  "editor.jumpMatchingEnv": "Saltar a \\begin / \\end emparellado"
 }
