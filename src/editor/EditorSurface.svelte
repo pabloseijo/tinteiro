@@ -21,6 +21,8 @@
     deduplicateBibtexEntries,
     formatAndSortBibtex,
     normalizeBibtexDoi,
+    normalizeBibtexPages,
+    protectBibtexAcronyms,
     sortCitationKeys,
     stripNoisyBibtexFields,
   } from "./bibtexActions";
@@ -1151,6 +1153,28 @@
       view.dispatch(spec);
       view.focus();
     }
+  }
+
+  export function protectAcronyms(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const res = protectBibtexAcronyms(view.state);
+    if (!res) {
+      showNotice(t("editor.noBibtexAcronyms"));
+      return;
+    }
+    view.dispatch(res.spec);
+    showNotice(t("editor.protectedBibtexAcronyms", { count: res.updated }));
+  }
+
+  export function normalizePages(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const res = normalizeBibtexPages(view.state);
+    if (!res) {
+      showNotice(t("editor.noBibtexPages"));
+      return;
+    }
+    view.dispatch(res.spec);
+    showNotice(t("editor.normalizedBibtexPages", { count: res.updated }));
   }
 
   export function format(action: FormatAction): void {

@@ -346,6 +346,14 @@
     surface?.cycleBigOp();
   }
 
+  export function protectAcronyms(): void {
+    surface?.protectAcronyms();
+  }
+
+  export function normalizePages(): void {
+    surface?.normalizePages();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

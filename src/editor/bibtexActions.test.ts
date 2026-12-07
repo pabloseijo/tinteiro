@@ -4,6 +4,8 @@ import {
   deduplicateBibtexEntries,
   formatBibtexText,
   normalizeBibtexDoi,
+  normalizeBibtexPages,
+  protectBibtexAcronyms,
   sortCitationKeys,
   stripNoisyBibtexFields,
 } from "./bibtexActions";
@@ -87,5 +89,27 @@ year={1984},
     expect(normed.updated).toBe(1);
     const s3 = s2.update(normed.spec).state;
     expect(s3.doc.toString()).toContain("doi    = {10.1234/study.2024}");
+  });
+
+  it("protects BibTeX title acronyms and normalizes page ranges to en-dashes", () => {
+    const doc = [
+      "@inproceedings{lee2025,",
+      "  title = {Fast LLM training on {GPU} with PyTorch and LaTeX},",
+      "  pages = {10-25}",
+      "}",
+    ].join("\n");
+
+    const s1 = EditorState.create({ doc });
+    const prot = protectBibtexAcronyms(s1)!;
+    expect(prot.updated).toBe(3);
+    const s2 = s1.update(prot.spec).state;
+    expect(s2.doc.toString()).toContain(
+      "title = {Fast {LLM} training on {GPU} with {PyTorch} and {LaTeX}}",
+    );
+
+    const pages = normalizeBibtexPages(s2)!;
+    expect(pages.updated).toBe(1);
+    const s3 = s2.update(pages.spec).state;
+    expect(s3.doc.toString()).toContain("pages = {10--25}");
   });
 });
