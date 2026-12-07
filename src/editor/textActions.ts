@@ -571,3 +571,120 @@ export function toggleMathStyle(state: EditorState): TransactionSpec | null {
     userEvent: "input",
   };
 }
+
+const SECTION_LEVELS = [
+  "part",
+  "chapter",
+  "section",
+  "subsection",
+  "subsubsection",
+  "paragraph",
+  "subparagraph",
+] as const;
+
+const SECTION_SHIFT_RE =
+  /\\(part|chapter|section|subsection|subsubsection|paragraph|subparagraph)(\*?)(?=\s*(?:\[|\{))/g;
+
+/**
+ * Promotes (`delta = -1`) or demotes (`delta = 1`) LaTeX sectioning commands
+ * (`\part` ↔ `\chapter` ↔ `\section` ↔ `\subsection` ↔ `\subsubsection` ↔ `\paragraph` ↔ `\subparagraph`)
+ * on the current line or across all selected lines, preserving `*` and optional `[short]` titles.
+ */
+export function shiftSectionLevel(state: EditorState, delta: -1 | 1): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  const startLine = state.doc.lineAt(sel.from).number;
+  const endPos = !sel.empty && state.doc.lineAt(sel.to).from === sel.to ? sel.to - 1 : sel.to;
+  const endLine = state.doc.lineAt(endPos).number;
+
+  const from = state.doc.line(startLine).from;
+  const to = state.doc.line(endLine).to;
+  const original = state.doc.sliceString(from, to);
+
+  const next = original.replace(SECTION_SHIFT_RE, (full, cmd: string, star: string) => {
+    const idx = SECTION_LEVELS.indexOf(cmd as (typeof SECTION_LEVELS)[number]);
+    if (idx === -1) return full;
+    const targetIdx = idx + delta;
+    if (targetIdx < 0 || targetIdx >= SECTION_LEVELS.length) return full;
+    return `\\${SECTION_LEVELS[targetIdx]}${star}`;
+  });
+
+  if (next === original) return null;
+  return {
+    changes: { from, to, insert: next },
+    userEvent: "input",
+  };
+}
+
+/**
+ * Converts selected lines (or current line) into a LaTeX `itemize` (or `enumerate`) list,
+ * stripping leading Markdown/plain bullets or numbers. When the selection is empty and the cursor
+ * is already inside an `itemize` or `enumerate` environment, toggles between `itemize` and `enumerate`.
+ */
+export function convertOrToggleLatexList(
+  state: EditorState,
+  ordered = false,
+): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+
+  if (sel.empty) {
+    const pair = findEnclosingEnvPair(state.doc.toString(), sel.head);
+    if (pair && (pair.open.name === "itemize" || pair.open.name === "enumerate")) {
+      const target = pair.open.name === "itemize" ? "enumerate" : "itemize";
+      const openText = state.doc.sliceString(pair.open.from, pair.open.to);
+      const closeText = state.doc.sliceString(pair.close.from, pair.close.to);
+      return {
+        changes: [
+          {
+            from: pair.open.from,
+            to: pair.open.to,
+            insert: openText.replace(`\\begin{${pair.open.name}}`, `\\begin{${target}}`),
+          },
+          {
+            from: pair.close.from,
+            to: pair.close.to,
+            insert: closeText.replace(`\\end{${pair.close.name}}`, `\\end{${target}}`),
+          },
+        ],
+        userEvent: "input",
+      };
+    }
+  }
+
+  const startLine = state.doc.lineAt(sel.from).number;
+  const endPos = !sel.empty && state.doc.lineAt(sel.to).from === sel.to ? sel.to - 1 : sel.to;
+  const endLine = state.doc.lineAt(endPos).number;
+
+  const lines: string[] = [];
+  let baseIndent: string | null = null;
+  for (let n = startLine; n <= endLine; n++) {
+    const text = state.doc.line(n).text;
+    if (text.trim().length === 0) continue;
+    if (baseIndent === null) {
+      baseIndent = /^(\s*)/.exec(text)?.[1] ?? "";
+    }
+    const cleaned = text
+      .trim()
+      .replace(/^(?:\\item\b\s*|[-*+•]\s+|\d+[.)]\s+)/, "")
+      .trim();
+    if (cleaned.length > 0) {
+      lines.push(cleaned);
+    }
+  }
+
+  if (lines.length === 0) return null;
+  const indent = baseIndent ?? "";
+  const env = ordered ? "enumerate" : "itemize";
+  const body = lines.map((item) => `${indent}  \\item ${item}`).join("\n");
+  const insert = `${indent}\\begin{${env}}\n${body}\n${indent}\\end{${env}}`;
+
+  const from = state.doc.line(startLine).from;
+  const to = state.doc.line(endLine).to;
+  return {
+    changes: { from, to, insert },
+    selection: { anchor: from, head: from + insert.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}

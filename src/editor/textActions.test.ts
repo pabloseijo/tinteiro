@@ -2,11 +2,13 @@ import { EditorState } from "@codemirror/state";
 import { describe, expect, it } from "vitest";
 import {
   alignLatexTable,
+  convertOrToggleLatexList,
   convertToLatexQuotes,
   insertSmartLabel,
   insertTodayDate,
   jumpToMatchingEnv,
   selectEnclosingEnv,
+  shiftSectionLevel,
   sortSelectedLines,
   titleCaseSelection,
   toggleMathStyle,
@@ -197,5 +199,35 @@ describe("editor text actions", () => {
       selection: { anchor: 20 },
     });
     expect(unwrapEnclosingEnv(root)).toBeNull();
+  });
+
+  it("promotes and demotes LaTeX section levels across selections while preserving stars", () => {
+    const doc = "\\subsection*[Short]{Intro}\nText\n\\subsubsection{Details}";
+    const state = EditorState.create({ doc, selection: { anchor: 0, head: doc.length } });
+    const promoted = state.update(shiftSectionLevel(state, -1)!).state;
+    expect(promoted.doc.toString()).toBe("\\section*[Short]{Intro}\nText\n\\subsection{Details}");
+
+    const demoted = promoted.update(shiftSectionLevel(promoted, 1)!).state;
+    expect(demoted.doc.toString()).toBe(doc);
+
+    const atTop = EditorState.create({ doc: "\\part{One}", selection: { anchor: 2 } });
+    expect(shiftSectionLevel(atTop, -1)).toBeNull();
+  });
+
+  it("converts lines to a LaTeX list and toggles itemize/enumerate when inside a list", () => {
+    const doc = "  - First item\n  - Second item\n  3. Third item";
+    const state = EditorState.create({ doc, selection: { anchor: 0, head: doc.length } });
+    const listState = state.update(convertOrToggleLatexList(state)!).state;
+    expect(listState.doc.toString()).toBe(
+      "  \\begin{itemize}\n    \\item First item\n    \\item Second item\n    \\item Third item\n  \\end{itemize}",
+    );
+
+    const insideCursor = EditorState.create({
+      doc: listState.doc.toString(),
+      selection: { anchor: listState.doc.toString().indexOf("Second") },
+    });
+    const toggled = insideCursor.update(convertOrToggleLatexList(insideCursor)!).state;
+    expect(toggled.doc.toString()).toContain("\\begin{enumerate}");
+    expect(toggled.doc.toString()).toContain("\\end{enumerate}");
   });
 });
