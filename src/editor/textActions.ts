@@ -962,3 +962,92 @@ export function unwrapLatexCommand(state: EditorState): TransactionSpec | null {
     userEvent: "delete",
   };
 }
+
+const MATRIX_ENV_CYCLE = ["pmatrix", "bmatrix", "Bmatrix", "vmatrix", "Vmatrix", "matrix"] as const;
+
+/**
+ * Cycles the enclosing LaTeX matrix environment through
+ * `pmatrix` → `bmatrix` → `Bmatrix` → `vmatrix` → `Vmatrix` → `matrix` → `pmatrix`,
+ * preserving any trailing `*` (e.g. `mathtools` starred matrices).
+ */
+export function cycleMatrixEnvironment(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const pair = findEnclosingEnvPair(state.doc.toString(), pos);
+  if (!pair) return null;
+
+  const starred = pair.open.name.endsWith("*");
+  const base = starred ? pair.open.name.slice(0, -1) : pair.open.name;
+  const idx = MATRIX_ENV_CYCLE.indexOf(base as (typeof MATRIX_ENV_CYCLE)[number]);
+  if (idx === -1) return null;
+
+  const nextName = `${MATRIX_ENV_CYCLE[(idx + 1) % MATRIX_ENV_CYCLE.length]!}${starred ? "*" : ""}`;
+  const openText = state.doc.sliceString(pair.open.from, pair.open.to);
+  const closeText = state.doc.sliceString(pair.close.from, pair.close.to);
+  return {
+    changes: [
+      {
+        from: pair.open.from,
+        to: pair.open.to,
+        insert: openText.replace(`\\begin{${pair.open.name}}`, `\\begin{${nextName}}`),
+      },
+      {
+        from: pair.close.from,
+        to: pair.close.to,
+        insert: closeText.replace(`\\end{${pair.close.name}}`, `\\end{${nextName}}`),
+      },
+    ],
+    userEvent: "input",
+  };
+}
+
+/**
+ * Toggles inline math delimiters between `$…$` and `\(…\)` at the cursor (or across the
+ * active selection). When a non-math selection is active, wraps it in `$…$`.
+ */
+export function toggleInlineMathDelimiters(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  const docText = state.doc.toString();
+
+  if (sel.empty) {
+    const hit = findMathAt(docText, sel.head);
+    if (!hit || hit.displayMode) return null;
+    const raw = docText.slice(hit.from, hit.to);
+    let replacement: string | null = null;
+    if (raw.startsWith("$") && raw.endsWith("$") && raw.length >= 2) {
+      replacement = `\\(${raw.slice(1, -1)}\\)`;
+    } else if (raw.startsWith("\\(") && raw.endsWith("\\)") && raw.length >= 4) {
+      replacement = `$${raw.slice(2, -2)}$`;
+    }
+    if (!replacement) return null;
+    return {
+      changes: { from: hit.from, to: hit.to, insert: replacement },
+      selection: { anchor: hit.from + replacement.length },
+      scrollIntoView: true,
+      userEvent: "input",
+    };
+  }
+
+  const selected = state.doc.sliceString(sel.from, sel.to);
+  let insert: string;
+  if (
+    selected.startsWith("$") &&
+    selected.endsWith("$") &&
+    !selected.startsWith("$$") &&
+    selected.length >= 2
+  ) {
+    insert = `\\(${selected.slice(1, -1)}\\)`;
+  } else if (selected.startsWith("\\(") && selected.endsWith("\\)") && selected.length >= 4) {
+    insert = `$${selected.slice(2, -2)}$`;
+  } else {
+    insert = `$${selected}$`;
+  }
+
+  return {
+    changes: { from: sel.from, to: sel.to, insert },
+    selection: { anchor: sel.from, head: sel.from + insert.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}

@@ -597,6 +597,18 @@
         run: () => editorPane?.unwrapCommand(),
       }),
       commands.register({
+        id: "editor.cycleMatrixEnv",
+        titleKey: "editor.cycleMatrixEnv",
+        defaultKeys: null,
+        run: () => editorPane?.cycleMatrixEnv(),
+      }),
+      commands.register({
+        id: "editor.toggleInlineMath",
+        titleKey: "editor.toggleInlineMath",
+        defaultKeys: null,
+        run: () => editorPane?.toggleInlineMath(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

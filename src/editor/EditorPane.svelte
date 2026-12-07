@@ -218,6 +218,14 @@
     surface?.unwrapCommand();
   }
 
+  export function cycleMatrixEnv(): void {
+    surface?.cycleMatrixEnv();
+  }
+
+  export function toggleInlineMath(): void {
+    surface?.toggleInlineMath();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

@@ -507,5 +507,7 @@
   "editor.toLowercase": "Converter selección a minúsculas",
   "editor.deduplicateLines": "Eliminar liñas duplicadas na selección",
   "editor.collapseBlanks": "Colapsar liñas en branco consecutivas",
-  "editor.unwrapCommand": "Desenvolver comando LaTeX envolvente"
+  "editor.unwrapCommand": "Desenvolver comando LaTeX envolvente",
+  "editor.cycleMatrixEnv": "Alternar contorna de matriz (pmatrix → bmatrix → Bmatrix → vmatrix → Vmatrix)",
+  "editor.toggleInlineMath": "Alternar delimitadores de matemática en liña ($…$ ↔ \\(…\\))"
 }
