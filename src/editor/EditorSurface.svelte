@@ -17,7 +17,13 @@
   import { spell } from "../state/spelling.svelte";
   import { setRemotePeers } from "./collabCursors";
   import { latexAccentsToUnicode, unicodeToLatexAccents } from "./accentActions";
-  import { deduplicateBibtexEntries, formatAndSortBibtex, sortCitationKeys } from "./bibtexActions";
+  import {
+    deduplicateBibtexEntries,
+    formatAndSortBibtex,
+    normalizeBibtexDoi,
+    sortCitationKeys,
+    stripNoisyBibtexFields,
+  } from "./bibtexActions";
   import { cycleLatexDelimiters } from "./delimActions";
   import { normalizeExtractPath, suggestExtractPath } from "./extractActions";
   import { convertMarkdownToLatex } from "./markdownToLatex";
@@ -28,6 +34,7 @@
     deduplicateSelectedLines,
     duplicateLineOrSelection,
     escapeLatexSelection,
+    extractDocumentOutlineMarkdown,
     insertTodoComment,
     joinSelectedLines,
     jumpLatexSection,
@@ -38,6 +45,7 @@
     reverseSelectedLines,
     sortUsepackagePreamble,
     stripLatexComments,
+    toggleItemPrefix,
   } from "./paragraphActions";
   import {
     convertCsvToLatexTable,
@@ -64,6 +72,7 @@
     cycleMathEnvironment,
     cycleMathFont,
     cycleMathMultiply,
+    cycleMathRelation,
     cycleMatrixEnvironment,
     cycleRefCommand,
     cycleTextStyle,
@@ -78,6 +87,7 @@
     sortSelectedLines,
     swapSubSuperscript,
     titleCaseSelection,
+    toggleDisplayStyle,
     toggleInlineMathDelimiters,
     toggleMathStyle,
     toggleStarAtCursor,
@@ -1057,6 +1067,70 @@
       view.dispatch(spec);
       view.focus();
     }
+  }
+
+  export function cycleRelation(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleMathRelation(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function toggleMathDisplayStyle(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = toggleDisplayStyle(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function cleanBibtexFields(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const res = stripNoisyBibtexFields(view.state);
+    if (!res) {
+      showNotice(t("editor.noNoisyBibtexFields"));
+      return;
+    }
+    view.dispatch(res.spec);
+    showNotice(t("editor.cleanedBibtexFields", { count: res.removed }));
+  }
+
+  export function normalizeDois(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const res = normalizeBibtexDoi(view.state);
+    if (!res) {
+      showNotice(t("editor.noDoisToNormalize"));
+      return;
+    }
+    view.dispatch(res.spec);
+    showNotice(t("editor.normalizedDois", { count: res.updated }));
+  }
+
+  export function toggleItem(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = toggleItemPrefix(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function copyOutline(): void {
+    if (!view) return;
+    const outline = extractDocumentOutlineMarkdown(view.state);
+    if (!outline) {
+      showNotice(t("editor.noSectionFound"));
+      return;
+    }
+    void navigator.clipboard
+      ?.writeText(outline.markdown)
+      .then(() => {
+        showNotice(t("editor.copiedOutline", { count: outline.count }));
+      })
+      .catch((error: unknown) => showError(error));
   }
 
   export function format(action: FormatAction): void {

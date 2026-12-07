@@ -1,6 +1,12 @@
 import { EditorState } from "@codemirror/state";
 import { describe, expect, it } from "vitest";
-import { deduplicateBibtexEntries, formatBibtexText, sortCitationKeys } from "./bibtexActions";
+import {
+  deduplicateBibtexEntries,
+  formatBibtexText,
+  normalizeBibtexDoi,
+  sortCitationKeys,
+  stripNoisyBibtexFields,
+} from "./bibtexActions";
 
 describe("formatBibtexText", () => {
   it("formats fields with aligned = and sorts entries alphabetically by key", () => {
@@ -55,5 +61,31 @@ year={1984},
     const state = EditorState.create({ doc, selection: { anchor: doc.indexOf("adams") } });
     const next = state.update(sortCitationKeys(state)!).state;
     expect(next.doc.toString()).toBe("See \\parencite[pp. 1--5]{adams2020, brown2022, zhao2025}.");
+  });
+
+  it("strips noisy Zotero/Mendeley BibTeX fields and normalizes DOI URLs", () => {
+    const doc = [
+      "@article{smith2024,",
+      "  author = {Smith, Jane},",
+      "  title = {A Study},",
+      "  abstract = {Long abstract...},",
+      "  file = {:smith2024.pdf:PDF},",
+      "  bdsk-url-1 = {https://example.com},",
+      "  doi = {https://doi.org/10.1234/study.2024},",
+      "  year = {2024}",
+      "}",
+    ].join("\n");
+
+    const s1 = EditorState.create({ doc });
+    const stripped = stripNoisyBibtexFields(s1)!;
+    expect(stripped.removed).toBe(3);
+    const s2 = s1.update(stripped.spec).state;
+    expect(s2.doc.toString()).not.toContain("abstract");
+    expect(s2.doc.toString()).not.toContain("bdsk-url-1");
+
+    const normed = normalizeBibtexDoi(s2)!;
+    expect(normed.updated).toBe(1);
+    const s3 = s2.update(normed.spec).state;
+    expect(s3.doc.toString()).toContain("doi    = {10.1234/study.2024}");
   });
 });

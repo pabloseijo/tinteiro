@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.9.8
+
+This release adds **Upgrade or cycle math relation / arrow** (`<=` → `\le` → `\ge`, `->` → `\to` → `\Rightarrow`) and **Toggle `\displaystyle` in inline math**, **Strip noisy BibTeX fields** (`abstract`, `file`, `keywords`, `urldate`…) and **Normalize BibTeX DOI fields** (strip `https://doi.org/`), and **Toggle `\item` prefix on selected lines** with **Copy document outline as Markdown list**.
+
+See [Tinteiro 0.9.8 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.9.8) for installers, checksums and release notes.
+
 ## 0.9.7
 
 This release adds **Wrap or cycle math font** (`\mathbf` → `\mathcal` → `\mathbb` → `\mathfrak`…) and **Convert `*` to `\cdot` / toggle `\cdot` ↔ `\times`**, **Copy LaTeX table as CSV** and **Upgrade `\hline` table to `booktabs`**, and **Wrap URL in `\url{…}` / toggle `\url` ↔ `\href`** with **Wrap or cycle text style** (`\emph` → `\textbf` → `\textit` → `\texttt` → `\underline` → `\textsc`).

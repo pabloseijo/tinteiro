@@ -535,5 +535,16 @@
   "editor.copiedTableCsv": "Copied {count} table rows as CSV.",
   "editor.upgradeBooktabs": "Upgrade \\hline table to booktabs (\\toprule/\\midrule/\\bottomrule)",
   "editor.linkifyUrl": "Wrap URL in \\url{…} or toggle \\url ↔ \\href",
-  "editor.cycleStyleText": "Wrap or cycle text style (\\emph → \\textbf → \\textit → \\texttt → \\underline → \\textsc)"
+  "editor.cycleStyleText": "Wrap or cycle text style (\\emph → \\textbf → \\textit → \\texttt → \\underline → \\textsc)",
+  "editor.cycleRelation": "Upgrade or cycle math relation / arrow (<= → \\le → \\ge, -> → \\to → \\Rightarrow)",
+  "editor.toggleMathDisplayStyle": "Toggle \\displaystyle in inline math",
+  "editor.cleanBibtexFields": "Strip noisy BibTeX fields (abstract, file, keywords, urldate…)",
+  "editor.noNoisyBibtexFields": "No noisy BibTeX fields found.",
+  "editor.cleanedBibtexFields": "Removed {count} noisy BibTeX fields.",
+  "editor.normalizeDois": "Normalize BibTeX DOI fields (strip https://doi.org/)",
+  "editor.noDoisToNormalize": "All BibTeX DOI fields are already normalized.",
+  "editor.normalizedDois": "Normalized {count} BibTeX DOI fields.",
+  "editor.toggleItem": "Toggle \\item prefix on selected lines",
+  "editor.copyOutline": "Copy document outline as Markdown list",
+  "editor.copiedOutline": "Copied {count} section headings as Markdown outline."
 }

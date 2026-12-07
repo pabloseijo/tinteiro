@@ -741,6 +741,42 @@
         run: () => editorPane?.cycleStyleText(),
       }),
       commands.register({
+        id: "editor.cycleRelation",
+        titleKey: "editor.cycleRelation",
+        defaultKeys: null,
+        run: () => editorPane?.cycleRelation(),
+      }),
+      commands.register({
+        id: "editor.toggleMathDisplayStyle",
+        titleKey: "editor.toggleMathDisplayStyle",
+        defaultKeys: null,
+        run: () => editorPane?.toggleMathDisplayStyle(),
+      }),
+      commands.register({
+        id: "editor.cleanBibtexFields",
+        titleKey: "editor.cleanBibtexFields",
+        defaultKeys: null,
+        run: () => editorPane?.cleanBibtexFields(),
+      }),
+      commands.register({
+        id: "editor.normalizeDois",
+        titleKey: "editor.normalizeDois",
+        defaultKeys: null,
+        run: () => editorPane?.normalizeDois(),
+      }),
+      commands.register({
+        id: "editor.toggleItem",
+        titleKey: "editor.toggleItem",
+        defaultKeys: null,
+        run: () => editorPane?.toggleItem(),
+      }),
+      commands.register({
+        id: "editor.copyOutline",
+        titleKey: "editor.copyOutline",
+        defaultKeys: null,
+        run: () => editorPane?.copyOutline(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

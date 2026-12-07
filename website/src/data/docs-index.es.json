@@ -153,6 +153,15 @@
     "body": "Tinteiro muestra el Esquema del documento bajo el árbol de archivos. Selecciona un título para abrir su archivo en la línea correspondiente. El esquema parte del archivo principal, sigue las rutas literales de \\input y \\include en el orden en que aparecen y se actualiza al editar, incluso antes de guardar. Las inclusiones que se calculan mediante macros de LaTeX se resuelven durante la compilación y quedan fuera del esquema. Si un archivo se incluye varias veces, el esquema lo muestra en la primera aparición."
   },
   {
+    "id": "releases#098",
+    "slug": "releases",
+    "anchor": "098",
+    "pageTitle": "Notas de versión",
+    "heading": "0.9.8",
+    "excerpt": "Esta versión añade Convertir o alternar relación / flecha matemática (<= → \\le → \\ge, - → \\to → \\Rightarrow) y Alternar \\displaystyle en matemática en línea, Limpiar campos BibTeX ruidosos (abstract, file, keywords, urldate…) y Normalizar campos DOI en BibT…",
+    "body": "Esta versión añade Convertir o alternar relación / flecha matemática (<= → \\le → \\ge, - → \\to → \\Rightarrow) y Alternar \\displaystyle en matemática en línea, Limpiar campos BibTeX ruidosos (abstract, file, keywords, urldate…) y Normalizar campos DOI en BibTeX (quitar https://doi.org/), y Alternar prefijo \\item en las líneas seleccionadas junto con Copiar esquema del documento como lista Markdown. Consulta Tinteiro 0.9.8 en GitHub para obtener los instaladores, sus sumas de verificación y las notas de versión."
+  },
+  {
     "id": "releases#097",
     "slug": "releases",
     "anchor": "097",
