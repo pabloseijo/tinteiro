@@ -2,6 +2,12 @@
 title: "Notas da versión"
 ---
 
+## 0.8.4
+
+Esta versión engade o modal **Envolver en contorna LaTeX** (`Ctrl/Cmd+Shift+E`) con sangría automática e suxestións de contornas, **zoom suave `Ctrl/Cmd+Roda` no visor PDF** xunto coas accións **Achegar/Afastar**, **Rotar 90°**, **Dúas páxinas** e **Buscar no PDF** na Paleta de comandos, e **avisos en vivo de etiquetas `\label` duplicadas** en todo o proxecto.
+
+Consulta [Tinteiro 0.8.4 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.8.4) para obter os instaladores, as súas sumas de verificación e as notas da versión.
+
 ## 0.8.3
 
 Esta versión engade un **menú contextual nas lapelas do editor** (**Pechar**, **Pechar as demais**, **Pechar todas**, **Copiar ruta relativa**) e peche con clic central, os comandos **Ordenar liñas seleccionadas**, **Eliminar espazos ao final da liña** e **Inserir data de hoxe (`AAAA-MM-DD`)** na Paleta de comandos, e **avisos en vivo para etiquetas `\ref` e citas `\cite` sen definir**.
