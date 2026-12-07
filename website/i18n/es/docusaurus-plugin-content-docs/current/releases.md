@@ -2,6 +2,12 @@
 title: "Notas de versión"
 ---
 
+## 0.9.4
+
+Esta versión añade **Alternar entorno de matriz** (`pmatrix` → `bmatrix` → `Bmatrix` → `vmatrix` → `Vmatrix` → `matrix`) y **Alternar delimitadores de matemática en línea** (`$…$` ↔ `\(…\)`), **Convertir acentos Unicode a macros LaTeX** y su inverso **a Unicode**, y navegación **Ir al siguiente / anterior encabezado de sección** con vuelta circular.
+
+Consulta [Tinteiro 0.9.4 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.9.4) para obtener los instaladores, sus sumas de verificación y las notas de versión.
+
 ## 0.9.3
 
 Esta versión añade **Convertir fracción `a/b` a `\frac{a}{b}`** y **Conversión a MAYÚSCULAS / minúsculas respetando comandos LaTeX**, **Eliminar líneas duplicadas en la selección** y **Colapsar líneas en blanco consecutivas**, y **Desenvolver comando LaTeX envolvente** (`\textbf{foo}` → `foo`, `\textcolor{red}{text}` → `text`).

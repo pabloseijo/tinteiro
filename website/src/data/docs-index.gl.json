@@ -153,6 +153,15 @@
     "body": "Tinteiro amosa o Esquema do documento baixo a árbore de ficheiros. Escolle un título para abrir o seu ficheiro na liña correspondente. O esquema parte do ficheiro principal, segue as rutas literais de \\input e \\include na orde en que aparecen e actualízase ao editar, mesmo antes de gardar. As inclusións que se calculan mediante macros de LaTeX resólvense durante a compilación e quedan fóra do esquema. Se un ficheiro se inclúe varias veces, o esquema amósao na primeira aparición."
   },
   {
+    "id": "releases#094",
+    "slug": "releases",
+    "anchor": "094",
+    "pageTitle": "Notas da versión",
+    "heading": "0.9.4",
+    "excerpt": "Esta versión engade Alternar contorna de matriz (pmatrix → bmatrix → Bmatrix → vmatrix → Vmatrix → matrix) e Alternar delimitadores de matemática en liña ($…$ ↔ \\(…\\)), Converter acentos Unicode a macros LaTeX e o seu inverso a Unicode, e navegación Ir ao s…",
+    "body": "Esta versión engade Alternar contorna de matriz (pmatrix → bmatrix → Bmatrix → vmatrix → Vmatrix → matrix) e Alternar delimitadores de matemática en liña ($…$ ↔ \\(…\\)), Converter acentos Unicode a macros LaTeX e o seu inverso a Unicode, e navegación Ir ao seguinte / anterior encabezado de sección con volta circular. Consulta Tinteiro 0.9.4 en GitHub para obter os instaladores, as súas sumas de verificación e as notas da versión."
+  },
+  {
     "id": "releases#093",
     "slug": "releases",
     "anchor": "093",

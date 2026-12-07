@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.9.4
+
+This release adds **Cycle matrix environment** (`pmatrix` → `bmatrix` → `Bmatrix` → `vmatrix` → `Vmatrix` → `matrix`) and **Toggle inline math delimiters** (`$…$` ↔ `\(…\)`), **Convert Unicode accents to LaTeX macros** and **Convert LaTeX accent macros to Unicode**, and **Jump to next / previous section heading** with wrap-around.
+
+See [Tinteiro 0.9.4 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.9.4) for installers, checksums and release notes.
+
 ## 0.9.3
 
 This release adds **Convert `a/b` fraction to `\frac{a}{b}`** and **LaTeX-aware UPPERCASE / lowercase transforms**, **Remove duplicate lines in selection** and **Collapse consecutive blank lines**, and **Unwrap enclosing LaTeX command** (`\textbf{foo}` → `foo`, `\textcolor{red}{text}` → `text`).
