@@ -2,6 +2,12 @@
 title: "Notas de versión"
 ---
 
+## 0.9.0
+
+Esta versión hito añade **Convertir selección CSV / TSV a tabla LaTeX** (`booktabs` alineada automáticamente con inferencia de columnas numéricas), **Extraer selección a archivo `\input{…}`** (crea el archivo `.tex` y sustituye la selección por `\input{…}`) y **Renombrar `\label{…}` y todas sus referencias** de forma atómica en `\label`, `\ref`, `\eqref`, `\cref`, `\autoref` y `\pageref`.
+
+Consulta [Tinteiro 0.9.0 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.9.0) para obtener los instaladores, sus sumas de verificación y las notas de versión.
+
 ## 0.8.9
 
 Esta versión añade **Reajustar párrafo (80 columnas)** y **Eliminar comentarios LaTeX (`%`)** (conservando `\%` y bloques `verbatim`/`lstlisting`/`minted`), **Insertar y Eliminar columnas en tablas LaTeX** (`tabular`, `tabularx`, `longtable`, `array`) y **Alternar tamaño de delimitadores LaTeX** (`\left`/`\right`, `\bigl`…`\Biggl`).

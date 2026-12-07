@@ -474,5 +474,17 @@
   "editor.stripComments": "Eliminar comentarios LaTeX (%)",
   "editor.insertTableColumn": "Insertar columna en tabla LaTeX tras el cursor",
   "editor.deleteTableColumn": "Eliminar columna de tabla LaTeX bajo el cursor",
-  "editor.cycleDelimiters": "Alternar tamaño de delimitadores LaTeX (\\left/\\right, \\big…\\Bigg)"
+  "editor.cycleDelimiters": "Alternar tamaño de delimitadores LaTeX (\\left/\\right, \\big…\\Bigg)",
+  "editor.convertCsvToTable": "Convertir selección CSV / TSV a tabla LaTeX",
+  "editor.extractToInput": "Extraer selección a archivo \\input{…}",
+  "editor.extractTitle": "Extraer selección a archivo",
+  "editor.extractAction": "Extraer",
+  "editor.extractSelectFirst": "Selecciona primero el contenido LaTeX que quieres extraer.",
+  "editor.extractInvalidPath": "Introduce una ruta relativa .tex válida.",
+  "editor.extractedToFile": "Selección extraída a {path}.",
+  "editor.renameLabel": "Renombrar \\label{…} y todas sus referencias",
+  "editor.renameLabelTitle": "Renombrar etiqueta LaTeX",
+  "editor.renameLabelAction": "Renombrar",
+  "editor.renameLabelNotFound": "Coloca el cursor dentro de una clave \\label o \\ref primero.",
+  "editor.renamedLabel": "Renombrada {oldKey} → {newKey} ({count} apariciones)."
 }

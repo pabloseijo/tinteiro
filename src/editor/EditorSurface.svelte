@@ -6,11 +6,11 @@
   import { onMount, untrack } from "svelte";
   import { t, type Key } from "../i18n/index.svelte";
   import { spellCheck } from "../ipc/editor";
-  import { saveBinary } from "../ipc/files";
+  import { createFile, readFile, saveBinary, writeFile } from "../ipc/files";
   import { build } from "../state/compile.svelte";
   import { isCollabReadOnly, publishCursor, remotePeers } from "../state/collab.svelte";
   import type { Buffer } from "../state/editor.svelte";
-  import { showError, showNotice } from "../state/feedback.svelte";
+  import { promptText, showError, showNotice } from "../state/feedback.svelte";
   import { layout } from "../state/layout.svelte";
   import { projectIndex } from "../state/index.svelte";
   import { reloadTree } from "../state/session.svelte";
@@ -18,12 +18,18 @@
   import { setRemotePeers } from "./collabCursors";
   import { formatAndSortBibtex } from "./bibtexActions";
   import { cycleLatexDelimiters } from "./delimActions";
+  import { normalizeExtractPath, suggestExtractPath } from "./extractActions";
   import { convertMarkdownToLatex } from "./markdownToLatex";
   import { reflowLatexParagraph, stripLatexComments } from "./paragraphActions";
-  import { deleteLatexTableColumn, insertLatexTableColumn } from "./tableActions";
+  import {
+    convertCsvToLatexTable,
+    deleteLatexTableColumn,
+    insertLatexTableColumn,
+  } from "./tableActions";
   import { applyFormat, type FormatAction } from "./format";
   import { figureTemplate, insertSnippet, safeFigurePath } from "./insert";
   import { findDuplicateLabels, findUnresolvedRefs, setUnresolvedRefs } from "./refDiagnostics";
+  import { findLabelKeyAt, renameLatexLabelInState } from "./renameLabel";
   import { setMisspellings } from "./spelling";
   import { editing, editingExtensions, phrases, setFoldLines, visual, wrapping } from "./setup";
   import {
@@ -587,6 +593,77 @@
       view.dispatch(spec);
       view.focus();
     }
+  }
+
+  export function convertCsvToTable(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = convertCsvToLatexTable(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export async function extractToInput(): Promise<void> {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const sel = view.state.selection.main;
+    if (sel.empty) {
+      showNotice(t("editor.extractSelectFirst"));
+      return;
+    }
+    const selected = view.state.sliceDoc(sel.from, sel.to);
+    const suggested = suggestExtractPath(selected, buffer.path);
+    const answer = await promptText(t("editor.extractTitle"), t("editor.extractAction"), suggested);
+    if (!answer) return;
+    const target = normalizeExtractPath(answer);
+    if (!target) {
+      showNotice(t("editor.extractInvalidPath"));
+      return;
+    }
+    try {
+      await createFile(buffer.project, target.relPath);
+      const created = await readFile(buffer.project, target.relPath);
+      const body = selected.endsWith("\n") ? selected : `${selected}\n`;
+      await writeFile(buffer.project, target.relPath, body, created.revision);
+      const insert = `\\input{${target.inputArg}}`;
+      view.dispatch({
+        changes: { from: sel.from, to: sel.to, insert },
+        selection: { anchor: sel.from + insert.length },
+        scrollIntoView: true,
+        userEvent: "input",
+      });
+      view.focus();
+      await reloadTree();
+      showNotice(t("editor.extractedToFile", { path: target.relPath }));
+    } catch (error) {
+      showError(error);
+    }
+  }
+
+  export async function renameLabel(): Promise<void> {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const oldKey = findLabelKeyAt(view.state.doc.toString(), view.state.selection.main.head);
+    if (!oldKey) {
+      showNotice(t("editor.renameLabelNotFound"));
+      return;
+    }
+    const answer = await promptText(
+      t("editor.renameLabelTitle"),
+      t("editor.renameLabelAction"),
+      oldKey,
+    );
+    if (!answer) return;
+    const result = renameLatexLabelInState(view.state, oldKey, answer);
+    if (!result) return;
+    view.dispatch(result.spec);
+    view.focus();
+    showNotice(
+      t("editor.renamedLabel", {
+        oldKey,
+        newKey: answer.trim(),
+        count: result.count,
+      }),
+    );
   }
 
   export function format(action: FormatAction): void {

@@ -477,6 +477,24 @@
         run: () => editorPane?.cycleDelimiters(),
       }),
       commands.register({
+        id: "editor.convertCsvToTable",
+        titleKey: "editor.convertCsvToTable",
+        defaultKeys: null,
+        run: () => editorPane?.convertCsvToTable(),
+      }),
+      commands.register({
+        id: "editor.extractToInput",
+        titleKey: "editor.extractToInput",
+        defaultKeys: null,
+        run: () => editorPane?.extractToInput(),
+      }),
+      commands.register({
+        id: "editor.renameLabel",
+        titleKey: "editor.renameLabel",
+        defaultKeys: null,
+        run: () => editorPane?.renameLabel(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

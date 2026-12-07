@@ -1,6 +1,11 @@
 import { EditorState } from "@codemirror/state";
 import { describe, expect, it } from "vitest";
-import { deleteLatexTableColumn, insertLatexTableColumn } from "./tableActions";
+import {
+  convertCsvToLatexTable,
+  csvToLatexTableText,
+  deleteLatexTableColumn,
+  insertLatexTableColumn,
+} from "./tableActions";
 
 describe("tableActions", () => {
   it("inserts a column after the cursor and updates the tabular column spec", () => {
@@ -61,5 +66,32 @@ describe("tableActions", () => {
       selection: { anchor: singleCol.indexOf("Only") },
     });
     expect(deleteLatexTableColumn(singleState)).toBeNull();
+  });
+
+  it("converts CSV and TSV data into an aligned booktabs LaTeX table with inferred numeric alignment", () => {
+    const csv = [
+      'Model,"Accuracy, %",Latency',
+      "Baseline_v1,91.2%,14.5",
+      "Tinteiro_v2,96.8%,8.1",
+    ].join("\n");
+
+    expect(csvToLatexTableText(csv)).toBe(
+      [
+        "\\begin{tabular}{lrr}",
+        "  \\toprule",
+        "  Model        & Accuracy, \\% & Latency \\\\",
+        "  \\midrule",
+        "  Baseline\\_v1 & 91.2\\%       & 14.5 \\\\",
+        "  Tinteiro\\_v2 & 96.8\\%       & 8.1 \\\\",
+        "  \\bottomrule",
+        "\\end{tabular}",
+      ].join("\n"),
+    );
+
+    const tsv = "  Key\tValue\n  alpha\t10\n  beta\t20";
+    const state = EditorState.create({ doc: tsv, selection: { anchor: 0, head: tsv.length } });
+    const next = state.update(convertCsvToLatexTable(state)!).state;
+    expect(next.doc.toString()).toContain("  \\begin{tabular}{lr}");
+    expect(next.doc.toString()).toContain("    alpha & 10 \\\\");
   });
 });
