@@ -274,6 +274,14 @@
     surface?.fixMathFunctions();
   }
 
+  export function sortTableByColumn(): void {
+    surface?.sortTableByColumn();
+  }
+
+  export function reverseLines(): void {
+    surface?.reverseLines();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

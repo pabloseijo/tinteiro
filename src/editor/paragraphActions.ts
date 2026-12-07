@@ -684,3 +684,33 @@ export function normalizeLatexWhitespace(state: EditorState): TransactionSpec | 
     userEvent: "input",
   };
 }
+
+/**
+ * Reverses the order of lines within the active selection.
+ */
+export function reverseSelectedLines(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  if (sel.empty) return null;
+
+  const startLine = state.doc.lineAt(sel.from).number;
+  const endPos = state.doc.lineAt(sel.to).from === sel.to ? sel.to - 1 : sel.to;
+  const endLine = state.doc.lineAt(endPos).number;
+  if (endLine <= startLine) return null;
+
+  const lines: string[] = [];
+  for (let n = startLine; n <= endLine; n++) {
+    lines.push(state.doc.line(n).text);
+  }
+  const reversed = [...lines].reverse().join("\n");
+  const from = state.doc.line(startLine).from;
+  const to = state.doc.line(endLine).to;
+  if (reversed === state.doc.sliceString(from, to)) return null;
+
+  return {
+    changes: { from, to, insert: reversed },
+    selection: { anchor: from, head: from + reversed.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}

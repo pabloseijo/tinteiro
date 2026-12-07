@@ -681,6 +681,18 @@
         run: () => editorPane?.fixMathFunctions(),
       }),
       commands.register({
+        id: "editor.sortTableByColumn",
+        titleKey: "editor.sortTableByColumn",
+        defaultKeys: null,
+        run: () => editorPane?.sortTableByColumn(),
+      }),
+      commands.register({
+        id: "editor.reverseLines",
+        titleKey: "editor.reverseLines",
+        defaultKeys: null,
+        run: () => editorPane?.reverseLines(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

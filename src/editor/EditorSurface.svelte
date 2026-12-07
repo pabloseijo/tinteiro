@@ -33,6 +33,7 @@
     normalizeLatexWhitespace,
     oneSentencePerLine,
     reflowLatexParagraph,
+    reverseSelectedLines,
     sortUsepackagePreamble,
     stripLatexComments,
   } from "./paragraphActions";
@@ -41,6 +42,7 @@
     deleteLatexTableColumn,
     duplicateLatexTableRow,
     insertLatexTableColumn,
+    sortLatexTableByColumn,
     transposeLatexTable,
   } from "./tableActions";
   import { applyFormat, type FormatAction } from "./format";
@@ -960,6 +962,21 @@
       view.dispatch(spec);
       view.focus();
     }
+  }
+
+  export function sortTableByColumn(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = sortLatexTableByColumn(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function reverseLines(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = reverseSelectedLines(view.state);
+    if (spec) view.dispatch(spec);
   }
 
   export function format(action: FormatAction): void {
