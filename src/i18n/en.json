@@ -525,5 +525,7 @@
   "editor.wrapMathText": "Wrap or cycle math text (\\text → \\mathrm → \\operatorname)",
   "editor.fixMathFunctions": "Auto-slash math functions (sin → \\sin, log → \\log, …)",
   "editor.sortTableByColumn": "Sort LaTeX table rows by current column (asc / desc)",
-  "editor.reverseLines": "Reverse selected lines"
+  "editor.reverseLines": "Reverse selected lines",
+  "editor.insertNbsp": "Insert non-breaking space (~) before \\ref and \\cite",
+  "editor.smartDashes": "Convert hyphens to typographic dashes (-- and ---)"
 }

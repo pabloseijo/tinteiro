@@ -693,6 +693,18 @@
         run: () => editorPane?.reverseLines(),
       }),
       commands.register({
+        id: "editor.insertNbsp",
+        titleKey: "editor.insertNbsp",
+        defaultKeys: null,
+        run: () => editorPane?.insertNbsp(),
+      }),
+      commands.register({
+        id: "editor.smartDashes",
+        titleKey: "editor.smartDashes",
+        defaultKeys: null,
+        run: () => editorPane?.smartDashes(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
