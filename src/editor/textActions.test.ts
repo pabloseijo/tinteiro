@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   insertTodayDate,
   jumpToMatchingEnv,
+  selectEnclosingEnv,
   sortSelectedLines,
   toggleMathStyle,
   toggleStarAtCursor,
@@ -95,5 +96,16 @@ describe("editor text actions", () => {
     expect(toEnd.selection.main.head).toBe(doc.indexOf("\\end{center}"));
     const backToBegin = toEnd.update(jumpToMatchingEnv(toEnd)!).state;
     expect(backToBegin.selection.main.head).toBe(doc.indexOf("\\begin{center}"));
+  });
+
+  it("selects the enclosing environment body first and expands to the full block", () => {
+    const doc = "\\begin{quote}\n  Hello world\n\\end{quote}";
+    const inside = EditorState.create({ doc, selection: { anchor: doc.indexOf("Hello") } });
+    const body = inside.update(selectEnclosingEnv(inside)!).state;
+    expect(body.sliceDoc(body.selection.main.from, body.selection.main.to)).toBe(
+      "\n  Hello world\n",
+    );
+    const full = body.update(selectEnclosingEnv(body)!).state;
+    expect(full.sliceDoc(full.selection.main.from, full.selection.main.to)).toBe(doc);
   });
 });

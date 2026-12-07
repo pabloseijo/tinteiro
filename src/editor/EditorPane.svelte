@@ -68,6 +68,10 @@
     surface?.jumpMatchingEnv();
   }
 
+  export function selectEnvironment(): void {
+    surface?.selectEnvironment();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }
