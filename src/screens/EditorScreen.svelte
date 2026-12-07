@@ -447,6 +447,18 @@
         run: () => editorPane?.copyPlainText(),
       }),
       commands.register({
+        id: "editor.reflowParagraph",
+        titleKey: "editor.reflowParagraph",
+        defaultKeys: null,
+        run: () => editorPane?.reflowParagraph(),
+      }),
+      commands.register({
+        id: "editor.stripComments",
+        titleKey: "editor.stripComments",
+        defaultKeys: null,
+        run: () => editorPane?.stripComments(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
