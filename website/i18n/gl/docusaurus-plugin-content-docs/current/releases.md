@@ -2,6 +2,12 @@
 title: "Notas da versión"
 ---
 
+## 0.9.2
+
+Esta versión engade **Ordenar e deduplicar claves en `\cite{…}`** e **Eliminar entradas BibTeX duplicadas**, **Unir liñas** e **Duplicar liña ou selección**, e **Inserir comentario `% TODO` con data** xunto coa navegación **Ir ao seguinte TODO / FIXME**.
+
+Consulta [Tinteiro 0.9.2 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.9.2) para obter os instaladores, as súas sumas de verificación e as notas da versión.
+
 ## 0.9.1
 
 Esta versión engade **Duplicar fila de táboa LaTeX** e **Transpor táboa LaTeX** (intercambiando filas e columnas conservando `booktabs`), **Alternar contorna matemática** (`equation` → `align` → `gather` → `multline` e `\[…\]` → `equation`), **Escapar caracteres especiais LaTeX** e **Ordenar declaracións `\usepackage` no preámbulo** (mantendo `hyperref` e `cleveref` ao final).
