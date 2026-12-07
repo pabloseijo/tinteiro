@@ -16,6 +16,7 @@
   import { reloadTree } from "../state/session.svelte";
   import { spell } from "../state/spelling.svelte";
   import { setRemotePeers } from "./collabCursors";
+  import { latexAccentsToUnicode, unicodeToLatexAccents } from "./accentActions";
   import { deduplicateBibtexEntries, formatAndSortBibtex, sortCitationKeys } from "./bibtexActions";
   import { cycleLatexDelimiters } from "./delimActions";
   import { normalizeExtractPath, suggestExtractPath } from "./extractActions";
@@ -841,6 +842,18 @@
       view.dispatch(spec);
       view.focus();
     }
+  }
+
+  export function toLatexAccents(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = unicodeToLatexAccents(view.state);
+    if (spec) view.dispatch(spec);
+  }
+
+  export function toUnicodeAccents(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = latexAccentsToUnicode(view.state);
+    if (spec) view.dispatch(spec);
   }
 
   export function format(action: FormatAction): void {

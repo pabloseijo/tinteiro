@@ -509,5 +509,7 @@
   "editor.collapseBlanks": "Colapsar líneas en blanco consecutivas",
   "editor.unwrapCommand": "Desenvolver comando LaTeX envolvente",
   "editor.cycleMatrixEnv": "Alternar entorno de matriz (pmatrix → bmatrix → Bmatrix → vmatrix → Vmatrix)",
-  "editor.toggleInlineMath": "Alternar delimitadores de matemática en línea ($…$ ↔ \\(…\\))"
+  "editor.toggleInlineMath": "Alternar delimitadores de matemática en línea ($…$ ↔ \\(…\\))",
+  "editor.toLatexAccents": "Convertir acentos Unicode a macros LaTeX",
+  "editor.toUnicodeAccents": "Convertir macros de acentos LaTeX a Unicode"
 }
