@@ -15,6 +15,7 @@ import {
   jumpToMatchingEnv,
   selectEnclosingEnv,
   shiftSectionLevel,
+  slashMathFunctions,
   sortSelectedLines,
   swapSubSuperscript,
   titleCaseSelection,
@@ -26,6 +27,7 @@ import {
   unwrapEnclosingEnv,
   unwrapLatexCommand,
   wrapInEnvironment,
+  wrapOrCycleMathText,
 } from "./textActions";
 
 describe("editor text actions", () => {
@@ -377,5 +379,22 @@ describe("editor text actions", () => {
     });
     const ins2 = fnSel.update(insertLatexFootnote(fnSel)!).state;
     expect(ins2.doc.toString()).toBe("See \\footnote{details}");
+  });
+
+  it("wraps/cycles \\text/\\mathrm/\\operatorname and auto-slashes bare math functions", () => {
+    let s = EditorState.create({ doc: "$x_max$", selection: { anchor: 3, head: 6 } });
+    s = s.update(wrapOrCycleMathText(s)!).state;
+    expect(s.doc.toString()).toBe("$x_\\text{max}$");
+    s = s.update(wrapOrCycleMathText(s)!).state;
+    expect(s.doc.toString()).toBe("$x_\\mathrm{max}$");
+    s = s.update(wrapOrCycleMathText(s)!).state;
+    expect(s.doc.toString()).toBe("$x_\\operatorname{max}$");
+
+    const mathDoc = "$lim_{x \\to 0} sin(x)/x + \\cos(x) + \\text{max value} + log(n)$";
+    const mState = EditorState.create({ doc: mathDoc, selection: { anchor: 5 } });
+    const slashed = mState.update(slashMathFunctions(mState)!).state;
+    expect(slashed.doc.toString()).toBe(
+      "$\\lim_{x \\to 0} \\sin(x)/x + \\cos(x) + \\text{max value} + \\log(n)$",
+    );
   });
 });

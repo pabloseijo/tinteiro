@@ -64,6 +64,7 @@
     jumpToMatchingEnv,
     selectEnclosingEnv,
     shiftSectionLevel,
+    slashMathFunctions,
     sortSelectedLines,
     swapSubSuperscript,
     titleCaseSelection,
@@ -75,6 +76,7 @@
     unwrapEnclosingEnv,
     unwrapLatexCommand,
     wrapInEnvironment,
+    wrapOrCycleMathText,
   } from "./textActions";
   import { visualModeExtension } from "./visualMode";
   import { countLatexStats, stripLatexToPlainText, type LatexStats } from "./wordCount";
@@ -936,6 +938,24 @@
   export function insertFootnote(): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = insertLatexFootnote(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function wrapMathText(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = wrapOrCycleMathText(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function fixMathFunctions(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = slashMathFunctions(view.state);
     if (spec) {
       view.dispatch(spec);
       view.focus();

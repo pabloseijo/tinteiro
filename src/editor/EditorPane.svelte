@@ -266,6 +266,14 @@
     surface?.insertFootnote();
   }
 
+  export function wrapMathText(): void {
+    surface?.wrapMathText();
+  }
+
+  export function fixMathFunctions(): void {
+    surface?.fixMathFunctions();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

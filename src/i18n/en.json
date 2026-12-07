@@ -521,5 +521,7 @@
   "editor.cycleCite": "Cycle \\cite variant (\\cite → \\citep → \\citet → \\parencite → \\textcite → \\autocite)",
   "editor.cycleRef": "Cycle \\ref variant (\\ref → \\eqref → \\cref → \\Cref → \\autoref → \\pageref)",
   "editor.swapSubSuper": "Swap math subscript and superscript (_a^b ↔ ^b_a)",
-  "editor.insertFootnote": "Insert \\footnote{…}"
+  "editor.insertFootnote": "Insert \\footnote{…}",
+  "editor.wrapMathText": "Wrap or cycle math text (\\text → \\mathrm → \\operatorname)",
+  "editor.fixMathFunctions": "Auto-slash math functions (sin → \\sin, log → \\log, …)"
 }
