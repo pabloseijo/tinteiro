@@ -306,3 +306,140 @@ export function insertLatexTableColumn(state: EditorState): TransactionSpec | nu
 export function deleteLatexTableColumn(state: EditorState): TransactionSpec | null {
   return mutateTableColumn(state, "delete");
 }
+
+function detectDelimiter(headerLine: string): string {
+  const tabs = (headerLine.match(/\t/g) ?? []).length;
+  if (tabs > 0) return "\t";
+  const commas = (headerLine.match(/,/g) ?? []).length;
+  const semis = (headerLine.match(/;/g) ?? []).length;
+  if (semis > commas) return ";";
+  return ",";
+}
+
+function parseDelimitedRow(line: string, delimiter: string): string[] {
+  const cells: string[] = [];
+  let current = "";
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i]!;
+    if (inQuotes) {
+      if (ch === '"') {
+        if (line[i + 1] === '"') {
+          current += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        current += ch;
+      }
+    } else if (ch === '"' && current.trim().length === 0) {
+      inQuotes = true;
+    } else if (ch === delimiter) {
+      cells.push(current.trim());
+      current = "";
+    } else {
+      current += ch;
+    }
+  }
+  cells.push(current.trim());
+  return cells;
+}
+
+function escapeLatexCell(cell: string): string {
+  // Keep inline math untouched while escaping %, &, _, # in plain text segments.
+  const parts = cell.split(/((?<!\\)\$[^$\n]+\$)/g);
+  return parts
+    .map((part, idx) => (idx % 2 === 1 ? part : part.replace(/(?<!\\)([%&_#])/g, "\\$1")))
+    .join("");
+}
+
+function isNumericCell(cell: string): boolean {
+  const trimmed = cell.trim();
+  if (!trimmed) return false;
+  return /^[+-]?\d[\d.,]*(?:\s*(?:%|±\s*\d[\d.,]*))?$/.test(trimmed);
+}
+
+/**
+ * Converts CSV or TSV lines into a column-aligned `booktabs` LaTeX `tabular` environment,
+ * inferring right alignment (`r`) for numeric columns and left alignment (`l`) for text.
+ */
+export function csvToLatexTableText(input: string, indent = ""): string | null {
+  const rawLines = input
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+  if (rawLines.length < 2) return null;
+
+  const delimiter = detectDelimiter(rawLines[0]!);
+  const rows = rawLines.map((line) => parseDelimitedRow(line, delimiter));
+  const colCount = Math.max(...rows.map((r) => r.length));
+  if (colCount < 2) return null;
+
+  const normalized = rows.map((row) => {
+    const padded = [...row];
+    while (padded.length < colCount) padded.push("");
+    return padded.map(escapeLatexCell);
+  });
+
+  // Infer alignment from data rows (row 1..N-1).
+  const alignments: string[] = [];
+  for (let c = 0; c < colCount; c++) {
+    const dataCells = normalized
+      .slice(1)
+      .map((r) => r[c]!)
+      .filter((v) => v.length > 0);
+    const allNumeric =
+      dataCells.length > 0 && dataCells.every((v) => isNumericCell(v.replace(/\\%/g, "%")));
+    alignments.push(allNumeric ? "r" : "l");
+  }
+
+  // Compute column widths for clean alignment.
+  const widths = Array.from({ length: colCount }, (_, c) =>
+    Math.max(...normalized.map((r) => r[c]!.length)),
+  );
+
+  const formatRow = (row: string[]) => {
+    const padded = row.map((cell, c) => (c < colCount - 1 ? cell.padEnd(widths[c]!) : cell));
+    return `${indent}  ${padded.join(" & ")} \\\\`;
+  };
+
+  const out: string[] = [
+    `${indent}\\begin{tabular}{${alignments.join("")}}`,
+    `${indent}  \\toprule`,
+    formatRow(normalized[0]!),
+    `${indent}  \\midrule`,
+    ...normalized.slice(1).map(formatRow),
+    `${indent}  \\bottomrule`,
+    `${indent}\\end{tabular}`,
+  ];
+  return out.join("\n");
+}
+
+/**
+ * Converts the selected CSV/TSV block into a formatted LaTeX `tabular` environment.
+ */
+export function convertCsvToLatexTable(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  if (sel.empty) return null;
+
+  const startLine = state.doc.lineAt(sel.from).number;
+  const endPos = state.doc.lineAt(sel.to).from === sel.to ? sel.to - 1 : sel.to;
+  const endLine = state.doc.lineAt(endPos).number;
+
+  const from = state.doc.line(startLine).from;
+  const to = state.doc.line(endLine).to;
+  const original = state.doc.sliceString(from, to);
+  const indent = /^([ \t]*)/.exec(state.doc.line(startLine).text)?.[1] ?? "";
+
+  const table = csvToLatexTableText(original, indent);
+  if (!table) return null;
+
+  return {
+    changes: { from, to, insert: table },
+    selection: { anchor: from, head: from + table.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}

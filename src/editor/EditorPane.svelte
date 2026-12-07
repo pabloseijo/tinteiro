@@ -138,6 +138,10 @@
     surface?.cycleDelimiters();
   }
 
+  export function convertCsvToTable(): void {
+    surface?.convertCsvToTable();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }
