@@ -338,6 +338,14 @@
     surface?.copyOutline();
   }
 
+  export function cycleAccentMath(): void {
+    surface?.cycleAccentMath();
+  }
+
+  export function cycleBigOp(): void {
+    surface?.cycleBigOp();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

@@ -777,6 +777,18 @@
         run: () => editorPane?.copyOutline(),
       }),
       commands.register({
+        id: "editor.cycleAccentMath",
+        titleKey: "editor.cycleAccentMath",
+        defaultKeys: null,
+        run: () => editorPane?.cycleAccentMath(),
+      }),
+      commands.register({
+        id: "editor.cycleBigOp",
+        titleKey: "editor.cycleBigOp",
+        defaultKeys: null,
+        run: () => editorPane?.cycleBigOp(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

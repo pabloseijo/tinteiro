@@ -546,5 +546,7 @@
   "editor.normalizedDois": "Normalizados {count} campos DOI en BibTeX.",
   "editor.toggleItem": "Alternar prefixo \\item nas liñas seleccionadas",
   "editor.copyOutline": "Copiar esquema do documento como lista Markdown",
-  "editor.copiedOutline": "Copiados {count} encabezados de sección como esquema Markdown."
+  "editor.copiedOutline": "Copiados {count} encabezados de sección como esquema Markdown.",
+  "editor.cycleAccentMath": "Envolver ou alternar acento matemático (\\hat → \\tilde → \\bar → \\vec → \\dot…)",
+  "editor.cycleBigOp": "Inserir ou alternar operador grande (\\sum → \\prod → \\int → \\bigcup…)"
 }

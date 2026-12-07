@@ -1614,3 +1614,106 @@ export function toggleDisplayStyle(state: EditorState): TransactionSpec | null {
     userEvent: "input",
   };
 }
+
+const MATH_ACCENT_CYCLE = [
+  "hat",
+  "tilde",
+  "bar",
+  "vec",
+  "dot",
+  "ddot",
+  "overline",
+  "widehat",
+  "widetilde",
+] as const;
+
+/**
+ * Cycles the enclosing LaTeX math accent command (`\hat` → `\tilde` → `\bar` → `\vec` →
+ * `\dot` → `\ddot` → `\overline` → `\widehat` → `\widetilde`), or wraps the active
+ * selection in `\hat{…}`.
+ */
+export function cycleMathAccent(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  if (sel.empty) {
+    return cycleCommandVariantAtCursor(state, MATH_ACCENT_CYCLE);
+  }
+
+  const selected = state.doc.sliceString(sel.from, sel.to);
+  const wrapped = /^\\(hat|tilde|bar|vec|dot|ddot|overline|widehat|widetilde)\{([\s\S]*)\}$/.exec(
+    selected,
+  );
+  if (wrapped) {
+    const idx = MATH_ACCENT_CYCLE.indexOf(wrapped[1] as (typeof MATH_ACCENT_CYCLE)[number]);
+    const next = MATH_ACCENT_CYCLE[(idx + 1) % MATH_ACCENT_CYCLE.length]!;
+    const insert = `\\${next}{${wrapped[2]!}}`;
+    return {
+      changes: { from: sel.from, to: sel.to, insert },
+      selection: { anchor: sel.from, head: sel.from + insert.length },
+      scrollIntoView: true,
+      userEvent: "input",
+    };
+  }
+
+  const insert = `\\hat{${selected}}`;
+  return {
+    changes: { from: sel.from, to: sel.to, insert },
+    selection: { anchor: sel.from, head: sel.from + insert.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}
+
+const BIG_OPERATOR_CYCLE = [
+  "\\sum",
+  "\\prod",
+  "\\int",
+  "\\iint",
+  "\\oint",
+  "\\bigcup",
+  "\\bigcap",
+  "\\bigoplus",
+  "\\bigotimes",
+] as const;
+
+const BIG_OPERATOR_RE =
+  /\\(?:sum|prod|int|iint|oint|bigcup|bigcap|bigoplus|bigotimes)(?![a-zA-Z])/g;
+
+/**
+ * Cycles a LaTeX big math operator under the cursor (`\sum` → `\prod` → `\int` →
+ * `\iint` → `\oint` → `\bigcup` → `\bigcap` → `\bigoplus` → `\bigotimes`), or inserts
+ * `\sum_{i=1}^{n}` when the cursor is not on a big operator.
+ */
+export function cycleBigOperator(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  const pos = sel.head;
+  const line = state.doc.lineAt(pos);
+  const rel = pos - line.from;
+
+  BIG_OPERATOR_RE.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = BIG_OPERATOR_RE.exec(line.text)) !== null) {
+    const start = match.index;
+    const end = start + match[0].length;
+    if (start <= rel && rel <= end) {
+      const idx = BIG_OPERATOR_CYCLE.indexOf(match[0] as (typeof BIG_OPERATOR_CYCLE)[number]);
+      if (idx === -1) return null;
+      const next = BIG_OPERATOR_CYCLE[(idx + 1) % BIG_OPERATOR_CYCLE.length]!;
+      return {
+        changes: { from: line.from + start, to: line.from + end, insert: next },
+        selection: { anchor: line.from + start + next.length },
+        scrollIntoView: true,
+        userEvent: "input",
+      };
+    }
+  }
+
+  const insert = "\\sum_{i=1}^{n}";
+  return {
+    changes: { from: sel.from, to: sel.to, insert },
+    selection: { anchor: sel.from + insert.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}
