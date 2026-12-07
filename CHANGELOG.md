@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.9.0]
+
+This milestone release adds CSV/TSV-to-LaTeX table conversion, Extract selection to `\input{…}` file refactoring, and atomic `\label{…}` + reference renaming across Windows, macOS, and Linux.
+
+- **Convert CSV / TSV selection to LaTeX table:** Parses comma-, semicolon-, or tab-delimited rows (including quoted CSV fields), escapes LaTeX specials outside math, automatically infers right alignment (`r`) for numeric columns, and emits a column-aligned `booktabs` `tabular`.
+- **Extract selection to `\input{…}` file:** Suggests a slugified relative `.tex` filename from the first section heading in the selection, writes the extracted content to disk, replaces the selection with `\input{…}`, and refreshes the project tree.
+- **Rename `\label{…}` and all references:** Detects the label key under the cursor inside `\label`, `\ref`, `\eqref`, `\cref`/`\Cref` (including multi-key lists), `\autoref`, `\pageref`, `\nameref`, or `\vref`, and renames every non-commented occurrence atomically with a confirmation toast.
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.8.9]
 
 This release adds paragraph reflow (80 columns), LaTeX comment stripping, LaTeX table column insertion & deletion, and math delimiter size cycling to the Command Palette across Windows, macOS, and Linux.

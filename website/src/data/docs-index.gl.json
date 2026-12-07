@@ -153,6 +153,15 @@
     "body": "Tinteiro amosa o Esquema do documento baixo a árbore de ficheiros. Escolle un título para abrir o seu ficheiro na liña correspondente. O esquema parte do ficheiro principal, segue as rutas literais de \\input e \\include na orde en que aparecen e actualízase ao editar, mesmo antes de gardar. As inclusións que se calculan mediante macros de LaTeX resólvense durante a compilación e quedan fóra do esquema. Se un ficheiro se inclúe varias veces, o esquema amósao na primeira aparición."
   },
   {
+    "id": "releases#090",
+    "slug": "releases",
+    "anchor": "090",
+    "pageTitle": "Notas da versión",
+    "heading": "0.9.0",
+    "excerpt": "Esta versión fito engade Converter selección CSV / TSV a táboa LaTeX (booktabs aliñada automaticamente con inferencia de columnas numéricas), Extraer selección a ficheiro \\input{…} (crea o ficheiro .tex e substitúe a selección por \\input{…}) e Renomear \\lab…",
+    "body": "Esta versión fito engade Converter selección CSV / TSV a táboa LaTeX (booktabs aliñada automaticamente con inferencia de columnas numéricas), Extraer selección a ficheiro \\input{…} (crea o ficheiro .tex e substitúe a selección por \\input{…}) e Renomear \\label{…} e todas as súas referencias de forma atómica en \\label, \\ref, \\eqref, \\cref, \\autoref e \\pageref. Consulta Tinteiro 0.9.0 en GitHub para obter os instaladores, as súas sumas de verificación e as notas da versión."
+  },
+  {
     "id": "releases#089",
     "slug": "releases",
     "anchor": "089",
