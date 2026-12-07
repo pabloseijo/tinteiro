@@ -6,6 +6,7 @@ import {
   deleteLatexTableColumn,
   duplicateLatexTableRow,
   insertLatexTableColumn,
+  sortLatexTableByColumn,
   transposeLatexTable,
 } from "./tableActions";
 
@@ -128,6 +129,55 @@ describe("tableActions", () => {
         "  \\midrule",
         "  B & 2 \\\\",
         "  C & 3 \\\\",
+        "  \\bottomrule",
+        "\\end{tabular}",
+      ].join("\n"),
+    );
+  });
+
+  it("sorts LaTeX table rows numerically by the active column and toggles asc/desc", () => {
+    const doc = [
+      "\\begin{tabular}{lr}",
+      "  \\toprule",
+      "  Model & Score \\\\",
+      "  \\midrule",
+      "  Gamma & 85.2 \\\\",
+      "  Alpha & 94.1 \\\\",
+      "  Beta  & 79.5 \\\\",
+      "  \\bottomrule",
+      "\\end{tabular}",
+    ].join("\n");
+
+    const s1 = EditorState.create({ doc, selection: { anchor: doc.indexOf("85.2") } });
+    const asc = s1.update(sortLatexTableByColumn(s1)!).state;
+    expect(asc.doc.toString()).toBe(
+      [
+        "\\begin{tabular}{lr}",
+        "  \\toprule",
+        "  Model & Score \\\\",
+        "  \\midrule",
+        "  Beta  & 79.5 \\\\",
+        "  Gamma & 85.2 \\\\",
+        "  Alpha & 94.1 \\\\",
+        "  \\bottomrule",
+        "\\end{tabular}",
+      ].join("\n"),
+    );
+
+    const s2 = EditorState.create({
+      doc: asc.doc.toString(),
+      selection: { anchor: asc.doc.toString().indexOf("79.5") },
+    });
+    const desc = s2.update(sortLatexTableByColumn(s2)!).state;
+    expect(desc.doc.toString()).toBe(
+      [
+        "\\begin{tabular}{lr}",
+        "  \\toprule",
+        "  Model & Score \\\\",
+        "  \\midrule",
+        "  Alpha & 94.1 \\\\",
+        "  Gamma & 85.2 \\\\",
+        "  Beta  & 79.5 \\\\",
         "  \\bottomrule",
         "\\end{tabular}",
       ].join("\n"),

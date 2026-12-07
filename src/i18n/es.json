@@ -523,5 +523,7 @@
   "editor.swapSubSuper": "Intercambiar subíndice y superíndice matemático (_a^b ↔ ^b_a)",
   "editor.insertFootnote": "Insertar nota al pie \\footnote{…}",
   "editor.wrapMathText": "Envolver o alternar texto matemático (\\text → \\mathrm → \\operatorname)",
-  "editor.fixMathFunctions": "Añadir barra a funciones matemáticas (sin → \\sin, log → \\log, …)"
+  "editor.fixMathFunctions": "Añadir barra a funciones matemáticas (sin → \\sin, log → \\log, …)",
+  "editor.sortTableByColumn": "Ordenar filas de tabla LaTeX por la columna actual (asc / desc)",
+  "editor.reverseLines": "Invertir orden de las líneas seleccionadas"
 }

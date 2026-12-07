@@ -13,6 +13,7 @@ import {
   normalizeLatexWhitespace,
   oneSentencePerLine,
   reflowLatexParagraph,
+  reverseSelectedLines,
   sortUsepackagePreamble,
   stripLatexComments,
   stripLatexCommentsText,
@@ -219,5 +220,10 @@ describe("paragraphActions", () => {
     const s2 = EditorState.create({ doc: messy });
     const norm = s2.update(normalizeLatexWhitespace(s2)!).state;
     expect(norm.doc.toString()).toBe("  Hello world\n  a  &  b\nPlain text.");
+
+    const revDoc = "one\ntwo\nthree";
+    const s3 = EditorState.create({ doc: revDoc, selection: { anchor: 0, head: revDoc.length } });
+    const rev = s3.update(reverseSelectedLines(s3)!).state;
+    expect(rev.doc.toString()).toBe("three\ntwo\none");
   });
 });
