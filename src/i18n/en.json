@@ -497,5 +497,9 @@
   "editor.noDuplicateBibtex": "No duplicate BibTeX entries found.",
   "editor.deduplicatedBibtex": "Removed {count} duplicate BibTeX entries.",
   "editor.joinLines": "Join lines",
-  "editor.duplicateLine": "Duplicate line or selection"
+  "editor.duplicateLine": "Duplicate line or selection",
+  "editor.insertTodo": "Insert dated % TODO comment",
+  "editor.nextTodo": "Jump to next TODO / FIXME",
+  "editor.noTodoFound": "No TODO or FIXME markers found in this file.",
+  "editor.todoCounter": "TODO {index} of {total}"
 }

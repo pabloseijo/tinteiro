@@ -186,6 +186,14 @@
     surface?.duplicateLine();
   }
 
+  export function insertTodo(): void {
+    surface?.insertTodo();
+  }
+
+  export function nextTodo(): void {
+    surface?.nextTodo();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

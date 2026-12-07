@@ -497,5 +497,9 @@
   "editor.noDuplicateBibtex": "No se encontraron entradas BibTeX duplicadas.",
   "editor.deduplicatedBibtex": "Eliminadas {count} entradas BibTeX duplicadas.",
   "editor.joinLines": "Unir líneas",
-  "editor.duplicateLine": "Duplicar línea o selección"
+  "editor.duplicateLine": "Duplicar línea o selección",
+  "editor.insertTodo": "Insertar comentario % TODO con fecha",
+  "editor.nextTodo": "Ir al siguiente TODO / FIXME",
+  "editor.noTodoFound": "No se encontraron marcas TODO o FIXME en este archivo.",
+  "editor.todoCounter": "TODO {index} de {total}"
 }
