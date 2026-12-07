@@ -60,6 +60,10 @@
     surface?.toggleStar();
   }
 
+  export function toggleMath(): void {
+    surface?.toggleMath();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

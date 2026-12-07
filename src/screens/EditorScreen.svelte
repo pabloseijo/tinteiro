@@ -363,6 +363,12 @@
         run: () => editorPane?.toggleStar(),
       }),
       commands.register({
+        id: "editor.toggleMathStyle",
+        titleKey: "editor.toggleMathStyle",
+        defaultKeys: null,
+        run: () => editorPane?.toggleMath(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
