@@ -68,7 +68,9 @@
     convertOrToggleLatexList,
     convertSlashToFrac,
     convertToLatexQuotes,
+    cycleBigOperator,
     cycleCiteCommand,
+    cycleMathAccent,
     cycleMathEnvironment,
     cycleMathFont,
     cycleMathMultiply,
@@ -1131,6 +1133,24 @@
         showNotice(t("editor.copiedOutline", { count: outline.count }));
       })
       .catch((error: unknown) => showError(error));
+  }
+
+  export function cycleAccentMath(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleMathAccent(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function cycleBigOp(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleBigOperator(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
   }
 
   export function format(action: FormatAction): void {

@@ -546,5 +546,7 @@
   "editor.normalizedDois": "Normalized {count} BibTeX DOI fields.",
   "editor.toggleItem": "Toggle \\item prefix on selected lines",
   "editor.copyOutline": "Copy document outline as Markdown list",
-  "editor.copiedOutline": "Copied {count} section headings as Markdown outline."
+  "editor.copiedOutline": "Copied {count} section headings as Markdown outline.",
+  "editor.cycleAccentMath": "Wrap or cycle math accent (\\hat → \\tilde → \\bar → \\vec → \\dot…)",
+  "editor.cycleBigOp": "Insert or cycle big math operator (\\sum → \\prod → \\int → \\bigcup…)"
 }
