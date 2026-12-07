@@ -17,6 +17,7 @@
   import { spell } from "../state/spelling.svelte";
   import { setRemotePeers } from "./collabCursors";
   import { formatAndSortBibtex } from "./bibtexActions";
+  import { cycleLatexDelimiters } from "./delimActions";
   import { convertMarkdownToLatex } from "./markdownToLatex";
   import { reflowLatexParagraph, stripLatexComments } from "./paragraphActions";
   import { deleteLatexTableColumn, insertLatexTableColumn } from "./tableActions";
@@ -573,6 +574,15 @@
   export function deleteTableColumn(): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = deleteLatexTableColumn(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function cycleDelimiters(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleLatexDelimiters(view.state);
     if (spec) {
       view.dispatch(spec);
       view.focus();

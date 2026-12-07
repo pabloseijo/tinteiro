@@ -134,6 +134,10 @@
     surface?.deleteTableColumn();
   }
 
+  export function cycleDelimiters(): void {
+    surface?.cycleDelimiters();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

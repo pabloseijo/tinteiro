@@ -473,5 +473,6 @@
   "editor.reflowParagraph": "Reajustar párrafo (80 columnas)",
   "editor.stripComments": "Eliminar comentarios LaTeX (%)",
   "editor.insertTableColumn": "Insertar columna en tabla LaTeX tras el cursor",
-  "editor.deleteTableColumn": "Eliminar columna de tabla LaTeX bajo el cursor"
+  "editor.deleteTableColumn": "Eliminar columna de tabla LaTeX bajo el cursor",
+  "editor.cycleDelimiters": "Alternar tamaño de delimitadores LaTeX (\\left/\\right, \\big…\\Bigg)"
 }
