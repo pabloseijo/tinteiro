@@ -5,8 +5,10 @@ import {
   convertOrToggleLatexList,
   convertSlashToFrac,
   convertToLatexQuotes,
+  cycleCiteCommand,
   cycleMathEnvironment,
   cycleMatrixEnvironment,
+  cycleRefCommand,
   insertSmartLabel,
   insertTodayDate,
   jumpToMatchingEnv,
@@ -330,5 +332,25 @@ describe("editor text actions", () => {
     });
     const back = backState.update(toggleInlineMathDelimiters(backState)!).state;
     expect(back.doc.toString()).toBe("Let $x + 1$ be real.");
+  });
+
+  it("cycles \\cite and \\ref command variants at the cursor preserving options and keys", () => {
+    let citeState = EditorState.create({
+      doc: "As shown in \\cite[p. 42]{smith2024}.",
+      selection: { anchor: 26 },
+    });
+    for (const expected of ["citep", "citet", "parencite", "textcite", "autocite", "cite"]) {
+      citeState = citeState.update(cycleCiteCommand(citeState)!).state;
+      expect(citeState.doc.toString()).toBe(`As shown in \\${expected}[p. 42]{smith2024}.`);
+    }
+
+    let refState = EditorState.create({
+      doc: "See \\ref{eq:main}.",
+      selection: { anchor: 10 },
+    });
+    for (const expected of ["eqref", "cref", "Cref", "autoref", "pageref", "ref"]) {
+      refState = refState.update(cycleRefCommand(refState)!).state;
+      expect(refState.doc.toString()).toBe(`See \\${expected}{eq:main}.`);
+    }
   });
 });

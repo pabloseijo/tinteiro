@@ -1051,3 +1051,56 @@ export function toggleInlineMathDelimiters(state: EditorState): TransactionSpec 
     userEvent: "input",
   };
 }
+
+const CITE_CMD_CYCLE = ["cite", "citep", "citet", "parencite", "textcite", "autocite"] as const;
+const REF_CMD_CYCLE = ["ref", "eqref", "cref", "Cref", "autoref", "pageref"] as const;
+
+function cycleCommandVariantAtCursor(
+  state: EditorState,
+  cycle: readonly string[],
+): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const line = state.doc.lineAt(pos);
+  const rel = pos - line.from;
+  const re = new RegExp(`\\\\(${cycle.join("|")})(?:\\[[^\\]]*\\])*\\{[^{}]*\\}`, "g");
+
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(line.text)) !== null) {
+    const start = match.index;
+    const end = start + match[0].length;
+    if (start <= rel && rel <= end) {
+      const current = match[1]!;
+      const idx = cycle.indexOf(current);
+      if (idx === -1) return null;
+      const next = cycle[(idx + 1) % cycle.length]!;
+      const cmdFrom = line.from + start + 1;
+      const cmdTo = cmdFrom + current.length;
+      const delta = next.length - current.length;
+      return {
+        changes: { from: cmdFrom, to: cmdTo, insert: next },
+        selection: { anchor: pos > cmdTo ? pos + delta : cmdFrom + next.length },
+        scrollIntoView: true,
+        userEvent: "input",
+      };
+    }
+  }
+  return null;
+}
+
+/**
+ * Cycles the LaTeX citation command under the cursor through
+ * `\cite` → `\citep` → `\citet` → `\parencite` → `\textcite` → `\autocite` → `\cite`,
+ * preserving optional `[...]` notes and citation keys.
+ */
+export function cycleCiteCommand(state: EditorState): TransactionSpec | null {
+  return cycleCommandVariantAtCursor(state, CITE_CMD_CYCLE);
+}
+
+/**
+ * Cycles the LaTeX cross-reference command under the cursor through
+ * `\ref` → `\eqref` → `\cref` → `\Cref` → `\autoref` → `\pageref` → `\ref`.
+ */
+export function cycleRefCommand(state: EditorState): TransactionSpec | null {
+  return cycleCommandVariantAtCursor(state, REF_CMD_CYCLE);
+}

@@ -54,8 +54,10 @@
     convertOrToggleLatexList,
     convertSlashToFrac,
     convertToLatexQuotes,
+    cycleCiteCommand,
     cycleMathEnvironment,
     cycleMatrixEnvironment,
+    cycleRefCommand,
     insertSmartLabel,
     insertTodayDate,
     jumpToMatchingEnv,
@@ -900,6 +902,24 @@
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = normalizeLatexWhitespace(view.state);
     if (spec) view.dispatch(spec);
+  }
+
+  export function cycleCite(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleCiteCommand(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function cycleRef(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleRefCommand(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
   }
 
   export function format(action: FormatAction): void {
