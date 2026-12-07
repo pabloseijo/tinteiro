@@ -491,5 +491,15 @@
   "editor.transposeTable": "Transpor táboa LaTeX (intercambiar filas e columnas)",
   "editor.cycleMathEnv": "Alternar contorna matemática (equation → align → gather → multline)",
   "editor.escapeLatex": "Escapar caracteres especiais LaTeX na selección",
-  "editor.sortPackages": "Ordenar declaracións \\usepackage no preámbulo"
+  "editor.sortPackages": "Ordenar declaracións \\usepackage no preámbulo",
+  "editor.sortCiteKeys": "Ordenar e deduplicar claves en \\cite{…}",
+  "editor.deduplicateBibtex": "Eliminar entradas BibTeX duplicadas",
+  "editor.noDuplicateBibtex": "Non se atoparon entradas BibTeX duplicadas.",
+  "editor.deduplicatedBibtex": "Eliminadas {count} entradas BibTeX duplicadas.",
+  "editor.joinLines": "Unir liñas",
+  "editor.duplicateLine": "Duplicar liña ou selección",
+  "editor.insertTodo": "Inserir comentario % TODO con data",
+  "editor.nextTodo": "Ir ao seguinte TODO / FIXME",
+  "editor.noTodoFound": "Non se atoparon marcas TODO ou FIXME neste ficheiro.",
+  "editor.todoCounter": "TODO {index} de {total}"
 }

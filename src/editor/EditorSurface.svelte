@@ -16,12 +16,16 @@
   import { reloadTree } from "../state/session.svelte";
   import { spell } from "../state/spelling.svelte";
   import { setRemotePeers } from "./collabCursors";
-  import { formatAndSortBibtex } from "./bibtexActions";
+  import { deduplicateBibtexEntries, formatAndSortBibtex, sortCitationKeys } from "./bibtexActions";
   import { cycleLatexDelimiters } from "./delimActions";
   import { normalizeExtractPath, suggestExtractPath } from "./extractActions";
   import { convertMarkdownToLatex } from "./markdownToLatex";
   import {
+    duplicateLineOrSelection,
     escapeLatexSelection,
+    insertTodoComment,
+    joinSelectedLines,
+    jumpNextTodo,
     reflowLatexParagraph,
     sortUsepackagePreamble,
     stripLatexComments,
@@ -714,6 +718,62 @@
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = sortUsepackagePreamble(view.state);
     if (spec) view.dispatch(spec);
+  }
+
+  export function sortCiteKeys(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = sortCitationKeys(view.state);
+    if (spec) view.dispatch(spec);
+  }
+
+  export function deduplicateBibtex(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const res = deduplicateBibtexEntries(view.state);
+    if (!res) {
+      showNotice(t("editor.noDuplicateBibtex"));
+      return;
+    }
+    view.dispatch(res.spec);
+    showNotice(t("editor.deduplicatedBibtex", { count: res.removed }));
+  }
+
+  export function joinLines(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = joinSelectedLines(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function duplicateLine(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = duplicateLineOrSelection(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function insertTodo(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = insertTodoComment(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function nextTodo(): void {
+    if (!view) return;
+    const hit = jumpNextTodo(view.state);
+    if (!hit) {
+      showNotice(t("editor.noTodoFound"));
+      return;
+    }
+    view.dispatch(hit.spec);
+    view.focus();
+    showNotice(t("editor.todoCounter", { index: hit.index, total: hit.total }));
   }
 
   export function format(action: FormatAction): void {

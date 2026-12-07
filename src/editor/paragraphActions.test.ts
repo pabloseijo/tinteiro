@@ -1,8 +1,12 @@
 import { EditorState } from "@codemirror/state";
 import { describe, expect, it } from "vitest";
 import {
+  duplicateLineOrSelection,
   escapeLatexSelection,
   escapeLatexSpecialsText,
+  insertTodoComment,
+  joinSelectedLines,
+  jumpNextTodo,
   reflowLatexParagraph,
   sortUsepackagePreamble,
   stripLatexComments,
@@ -95,5 +99,52 @@ describe("paragraphActions", () => {
         "\\end{document}",
       ].join("\n"),
     );
+  });
+
+  it("joins lines cleanly (including comment lines) and duplicates lines or selections", () => {
+    const doc = "  % First part\n  % second part\nNext";
+    const joinState = EditorState.create({ doc, selection: { anchor: 4 } });
+    const joined = joinState.update(joinSelectedLines(joinState)!).state;
+    expect(joined.doc.toString()).toBe("  % First part second part\nNext");
+
+    const dupLineState = EditorState.create({ doc: "Hello\nWorld", selection: { anchor: 2 } });
+    const dupLine = dupLineState.update(duplicateLineOrSelection(dupLineState)!).state;
+    expect(dupLine.doc.toString()).toBe("Hello\nHello\nWorld");
+    expect(dupLine.selection.main.head).toBe(8);
+
+    const dupSelState = EditorState.create({
+      doc: "alpha beta",
+      selection: { anchor: 0, head: 5 },
+    });
+    const dupSel = dupSelState.update(duplicateLineOrSelection(dupSelState)!).state;
+    expect(dupSel.doc.toString()).toBe("alphaalpha beta");
+  });
+
+  it("inserts a dated TODO comment and cycles through TODO/FIXME markers with wrap-around", () => {
+    const fixedDate = new Date(2026, 11, 7);
+    const state = EditorState.create({
+      doc: "Check citation",
+      selection: { anchor: 0, head: 14 },
+    });
+    const inserted = state.update(insertTodoComment(state, fixedDate)!).state;
+    expect(inserted.doc.toString()).toBe("% TODO(2026-12-07): Check citation");
+
+    const doc = "Intro\n% TODO: add figure\nBody\n\\todo{verify proof}\n% FIXME: typo";
+    const s1 = EditorState.create({ doc, selection: { anchor: 0 } });
+    const h1 = jumpNextTodo(s1)!;
+    expect(h1.index).toBe(1);
+    expect(h1.total).toBe(3);
+
+    const s2 = s1.update(h1.spec).state;
+    const h2 = jumpNextTodo(s2)!;
+    expect(h2.index).toBe(2);
+
+    const s3 = s2.update(h2.spec).state;
+    const h3 = jumpNextTodo(s3)!;
+    expect(h3.index).toBe(3);
+
+    const s4 = s3.update(h3.spec).state;
+    const h4 = jumpNextTodo(s4)!;
+    expect(h4.index).toBe(1);
   });
 });

@@ -525,6 +525,42 @@
         run: () => editorPane?.sortPackages(),
       }),
       commands.register({
+        id: "editor.sortCiteKeys",
+        titleKey: "editor.sortCiteKeys",
+        defaultKeys: null,
+        run: () => editorPane?.sortCiteKeys(),
+      }),
+      commands.register({
+        id: "editor.deduplicateBibtex",
+        titleKey: "editor.deduplicateBibtex",
+        defaultKeys: null,
+        run: () => editorPane?.deduplicateBibtex(),
+      }),
+      commands.register({
+        id: "editor.joinLines",
+        titleKey: "editor.joinLines",
+        defaultKeys: null,
+        run: () => editorPane?.joinLines(),
+      }),
+      commands.register({
+        id: "editor.duplicateLine",
+        titleKey: "editor.duplicateLine",
+        defaultKeys: null,
+        run: () => editorPane?.duplicateLine(),
+      }),
+      commands.register({
+        id: "editor.insertTodo",
+        titleKey: "editor.insertTodo",
+        defaultKeys: null,
+        run: () => editorPane?.insertTodo(),
+      }),
+      commands.register({
+        id: "editor.nextTodo",
+        titleKey: "editor.nextTodo",
+        defaultKeys: null,
+        run: () => editorPane?.nextTodo(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
