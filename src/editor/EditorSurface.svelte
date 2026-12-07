@@ -20,7 +20,12 @@
   import { cycleLatexDelimiters } from "./delimActions";
   import { normalizeExtractPath, suggestExtractPath } from "./extractActions";
   import { convertMarkdownToLatex } from "./markdownToLatex";
-  import { reflowLatexParagraph, stripLatexComments } from "./paragraphActions";
+  import {
+    escapeLatexSelection,
+    reflowLatexParagraph,
+    sortUsepackagePreamble,
+    stripLatexComments,
+  } from "./paragraphActions";
   import {
     convertCsvToLatexTable,
     deleteLatexTableColumn,
@@ -694,6 +699,21 @@
       view.dispatch(spec);
       view.focus();
     }
+  }
+
+  export function escapeLatex(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = escapeLatexSelection(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function sortPackages(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = sortUsepackagePreamble(view.state);
+    if (spec) view.dispatch(spec);
   }
 
   export function format(action: FormatAction): void {
