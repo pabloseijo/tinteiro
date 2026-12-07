@@ -2,6 +2,12 @@
 title: "Notas de versión"
 ---
 
+## 0.8.8
+
+Esta versión añade **Subir / Bajar nivel de sección LaTeX** y **Convertir líneas en lista / alternar `itemize` ↔ `enumerate`**, **Convertir Markdown a LaTeX** (encabezados, listas, bloques de código, negrita, cursiva y enlaces preservando fórmulas) y **Copiar como texto plano (sin LaTeX)** con aviso de recuento de palabras.
+
+Consulta [Tinteiro 0.8.8 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.8.8) para obtener los instaladores, sus sumas de verificación y las notas de versión.
+
 ## 0.8.7
 
 Esta versión añade **Formatear y ordenar entradas BibTeX** (campos alineados, ordenados por clave y conservando `@string`/`@preamble`), **Insertar `\label{prefijo:slug}` inteligente** a partir de títulos de sección, leyendas y entornos activos, **Desenvolver entorno LaTeX actual** y un **indicador `Ln X, Col Y` clicable en la barra de estado** para abrir Ir a línea (`Ctrl/Cmd+G`).

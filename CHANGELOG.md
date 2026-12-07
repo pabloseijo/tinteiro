@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.8.8]
+
+This release adds LaTeX section level promote/demote & list conversion commands, a Markdown-to-LaTeX converter, and a Copy as plain text (strip LaTeX) command in the Command Palette across Windows, macOS, and Linux.
+
+- **Promote / Demote LaTeX section level & Convert to list:** Shifts sectioning commands (`\part` ↔ `\chapter` ↔ `\section` ↔ `\subsection` ↔ `\subsubsection` ↔ `\paragraph` ↔ `\subparagraph`) on the current line or across selections while preserving `*` and optional `[short]` titles; converts lines into `\begin{itemize}`/`\begin{enumerate}` lists or toggles between `itemize` and `enumerate` when inside a list.
+- **Convert Markdown to LaTeX:** Converts Markdown headings (`#`–`####`), fenced code blocks (`verbatim`), unordered/ordered lists, `**bold**`, `*italic*`, `` `code` ``, and `[links](url)` into LaTeX while leaving math spans untouched.
+- **Copy as plain text (strip LaTeX):** Strips preamble, comments, citations, labels, and LaTeX markup from the selection or document into clean paragraph-preserving plain text, copies it to the clipboard, and shows a word-count toast.
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.8.7]
 
 This release adds BibTeX formatting & sorting, a smart `\label{prefix:slug}` generator, an Unwrap LaTeX environment command, and a clickable status bar Go to Line indicator across Windows, macOS, and Linux.

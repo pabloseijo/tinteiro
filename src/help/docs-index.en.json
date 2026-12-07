@@ -153,6 +153,15 @@
     "body": "Tinteiro shows Document outline below the file tree. Select a heading to open its source file at that line. The outline starts from the main file and follows literal \\input and \\include paths in source order. It updates as you edit, including before you save. Includes computed by LaTeX macros are resolved by the compiler and are outside the static outline. If a file is included more than once, the outline lists it at its first occurrence."
   },
   {
+    "id": "releases#088",
+    "slug": "releases",
+    "anchor": "088",
+    "pageTitle": "Release notes",
+    "heading": "0.8.8",
+    "excerpt": "This release adds Promote / Demote LaTeX section level and Convert lines to list / toggle itemize ↔ enumerate, Convert Markdown to LaTeX (headings, lists, code blocks, bold, italic, links while preserving math), and Copy as plain text (strip LaTeX) with a w…",
+    "body": "This release adds Promote / Demote LaTeX section level and Convert lines to list / toggle itemize ↔ enumerate, Convert Markdown to LaTeX (headings, lists, code blocks, bold, italic, links while preserving math), and Copy as plain text (strip LaTeX) with a word-count confirmation toast. See Tinteiro 0.8.8 on GitHub for installers, checksums and release notes."
+  },
+  {
     "id": "releases#087",
     "slug": "releases",
     "anchor": "087",
