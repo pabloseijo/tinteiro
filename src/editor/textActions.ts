@@ -499,6 +499,43 @@ export function insertSmartLabel(state: EditorState): TransactionSpec | null {
 }
 
 /**
+ * Removes the innermost enclosing `\begin{env}...\end{env}` wrapper around the cursor
+ * and outdents its body by up to 2 spaces. Refuses to unwrap `document`.
+ */
+export function unwrapEnclosingEnv(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const pair = findEnclosingEnvPair(state.doc.toString(), pos);
+  if (!pair || pair.open.name === "document") return null;
+
+  const openLine = state.doc.lineAt(pair.open.from);
+  const closeLine = state.doc.lineAt(pair.close.from);
+
+  if (openLine.number === closeLine.number) {
+    const inner = state.doc.sliceString(pair.open.to, pair.close.from);
+    return {
+      changes: { from: pair.open.from, to: pair.close.to, insert: inner },
+      selection: { anchor: pair.open.from },
+      scrollIntoView: true,
+      userEvent: "delete",
+    };
+  }
+
+  const innerLines: string[] = [];
+  for (let n = openLine.number + 1; n < closeLine.number; n++) {
+    const text = state.doc.line(n).text;
+    innerLines.push(text.replace(/^ {1,2}/, ""));
+  }
+  const insert = innerLines.join("\n");
+  return {
+    changes: { from: openLine.from, to: closeLine.to, insert },
+    selection: { anchor: openLine.from },
+    scrollIntoView: true,
+    userEvent: "delete",
+  };
+}
+
+/**
  * Switches the LaTeX math expression under the cursor between inline (`$...$`)
  * and display (`\[ ... \]`) delimiters. Leaves `\begin{...}` math environments unchanged.
  */

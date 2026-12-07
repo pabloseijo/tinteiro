@@ -34,6 +34,7 @@
     toggleMathStyle,
     toggleStarAtCursor,
     trimTrailingWhitespace,
+    unwrapEnclosingEnv,
     wrapInEnvironment,
   } from "./textActions";
   import { visualModeExtension } from "./visualMode";
@@ -480,6 +481,15 @@
   export function insertLabel(): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = insertSmartLabel(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function unwrapEnvironment(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = unwrapEnclosingEnv(view.state);
     if (spec) {
       view.dispatch(spec);
       view.focus();

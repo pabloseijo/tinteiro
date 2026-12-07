@@ -462,5 +462,6 @@
   "editor.titleCase": "Convertir selección a Título (Title Case)",
   "editor.alignTable": "Alinear columnas de tabla LaTeX (&)",
   "editor.formatBibtex": "Formatear y ordenar entradas BibTeX",
-  "editor.insertSmartLabel": "Insertar \\label{…} inteligente"
+  "editor.insertSmartLabel": "Insertar \\label{…} inteligente",
+  "editor.unwrapEnvironment": "Desenvolver entorno LaTeX actual"
 }

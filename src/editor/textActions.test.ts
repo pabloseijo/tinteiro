@@ -12,6 +12,7 @@ import {
   toggleMathStyle,
   toggleStarAtCursor,
   trimTrailingWhitespace,
+  unwrapEnclosingEnv,
   wrapInEnvironment,
 } from "./textActions";
 
@@ -183,5 +184,18 @@ describe("editor text actions", () => {
     expect(eqNext.doc.sliceString(eqNext.selection.main.head, eqNext.selection.main.head + 1)).toBe(
       "}",
     );
+  });
+
+  it("unwraps an enclosing LaTeX environment and outdents its body, skipping document", () => {
+    const doc = "\\begin{center}\n  Hello\n  World\n\\end{center}";
+    const state = EditorState.create({ doc, selection: { anchor: doc.indexOf("Hello") } });
+    const next = state.update(unwrapEnclosingEnv(state)!).state;
+    expect(next.doc.toString()).toBe("Hello\nWorld");
+
+    const root = EditorState.create({
+      doc: "\\begin{document}\n  Body\n\\end{document}",
+      selection: { anchor: 20 },
+    });
+    expect(unwrapEnclosingEnv(root)).toBeNull();
   });
 });
