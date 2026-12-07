@@ -2,6 +2,12 @@
 title: "Notas da versión"
 ---
 
+## 0.8.6
+
+Esta versión engade **Seleccionar contorna LaTeX actual** (expansión progresiva do corpo ao bloque completo), **Converter comiñas a formato LaTeX (`` ``…'' ``)** e **Converter selección a Título (Title Case)** preservando comandos LaTeX, e **Aliñar columnas de táboa LaTeX (`&`)** na Paleta de comandos.
+
+Consulta [Tinteiro 0.8.6 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.8.6) para obter os instaladores, as súas sumas de verificación e as notas da versión.
+
 ## 0.8.5
 
 Esta versión engade **Alternar asterisco en contorna / sección (`*`)** (`equation` ↔ `equation*`, `\section` ↔ `\section*`), **Cambiar matemática en liña / bloque (`$` ↔ `\[…\]`)** na Paleta de comandos e **Saltar a `\begin` / `\end` emparellado (`Ctrl/Cmd+M`)** para navegar con rapidez entre contornas LaTeX aniñadas.

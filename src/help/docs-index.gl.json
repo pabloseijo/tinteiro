@@ -153,6 +153,15 @@
     "body": "Tinteiro amosa o Esquema do documento baixo a árbore de ficheiros. Escolle un título para abrir o seu ficheiro na liña correspondente. O esquema parte do ficheiro principal, segue as rutas literais de \\input e \\include na orde en que aparecen e actualízase ao editar, mesmo antes de gardar. As inclusións que se calculan mediante macros de LaTeX resólvense durante a compilación e quedan fóra do esquema. Se un ficheiro se inclúe varias veces, o esquema amósao na primeira aparición."
   },
   {
+    "id": "releases#086",
+    "slug": "releases",
+    "anchor": "086",
+    "pageTitle": "Notas da versión",
+    "heading": "0.8.6",
+    "excerpt": "Esta versión engade Seleccionar contorna LaTeX actual (expansión progresiva do corpo ao bloque completo), Converter comiñas a formato LaTeX ( …'' ) e Converter selección a Título (Title Case) preservando comandos LaTeX, e Aliñar columnas de táboa LaTeX (&)…",
+    "body": "Esta versión engade Seleccionar contorna LaTeX actual (expansión progresiva do corpo ao bloque completo), Converter comiñas a formato LaTeX ( …'' ) e Converter selección a Título (Title Case) preservando comandos LaTeX, e Aliñar columnas de táboa LaTeX (&) na Paleta de comandos. Consulta Tinteiro 0.8.6 en GitHub para obter os instaladores, as súas sumas de verificación e as notas da versión."
+  },
+  {
     "id": "releases#085",
     "slug": "releases",
     "anchor": "085",
