@@ -515,5 +515,7 @@
   "editor.nextSection": "Ir ao seguinte encabezado de sección",
   "editor.prevSection": "Ir ao encabezado de sección anterior",
   "editor.noSectionFound": "Non se atoparon encabezados de sección neste ficheiro.",
-  "editor.sectionCounter": "Sección {index} de {total}: {title}"
+  "editor.sectionCounter": "Sección {index} de {total}: {title}",
+  "editor.sentencePerLine": "Formatar parágrafo cunha frase por liña",
+  "editor.normalizeWhitespace": "Normalizar espazos e colapsar espazos repetidos"
 }

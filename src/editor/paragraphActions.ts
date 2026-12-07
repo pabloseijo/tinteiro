@@ -544,3 +544,143 @@ export function jumpLatexSection(
     title: target.title,
   };
 }
+
+const ABBREV_END_RE =
+  /(?:^|[\s(])(?:e\.g|i\.e|et\s+al|fig|figs|eq|eqs|sec|secs|tab|ref|refs|dr|mr|mrs|ms|prof|vs|cf|etc|al|no|vol|pp|p|st|jr|sr)\.$/i;
+
+/**
+ * Splits a LaTeX prose paragraph into one sentence per line for cleaner Git diffs,
+ * keeping inline `$...$` math, `{...}` arguments, and common abbreviations unbroken.
+ */
+export function splitProseSentences(text: string, indent = ""): string {
+  const flat = text.replace(/\s+/g, " ").trim();
+  if (!flat) return "";
+
+  const sentences: string[] = [];
+  let start = 0;
+  let braceDepth = 0;
+  let inMath = false;
+  const n = flat.length;
+
+  for (let i = 0; i < n; i++) {
+    const ch = flat[i]!;
+    if (ch === "\\" && i + 1 < n) {
+      i++;
+      continue;
+    }
+    if (ch === "$") {
+      inMath = !inMath;
+      continue;
+    }
+    if (ch === "{") {
+      braceDepth++;
+      continue;
+    }
+    if (ch === "}" && braceDepth > 0) {
+      braceDepth--;
+      continue;
+    }
+
+    if (braceDepth === 0 && !inMath && (ch === "." || ch === "!" || ch === "?")) {
+      // Advance past closing quotes/parens right after terminal punctuation.
+      let end = i + 1;
+      while (end < n && (flat[end] === "'" || flat[end] === '"' || flat[end] === ")")) end++;
+      if (end < n && flat[end] === " ") {
+        const prefix = flat.slice(start, i + 1);
+        if (ch === "." && ABBREV_END_RE.test(prefix)) {
+          continue;
+        }
+        sentences.push(`${indent}${flat.slice(start, end).trim()}`);
+        while (end < n && flat[end] === " ") end++;
+        start = end;
+        i = end - 1;
+      }
+    }
+  }
+
+  const tail = flat.slice(start).trim();
+  if (tail) sentences.push(`${indent}${tail}`);
+  return sentences.join("\n");
+}
+
+/**
+ * Formats the selected lines (or current LaTeX prose paragraph) with one sentence per line.
+ */
+export function oneSentencePerLine(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  let startLine: number;
+  let endLine: number;
+
+  if (!sel.empty) {
+    startLine = state.doc.lineAt(sel.from).number;
+    const endPos = state.doc.lineAt(sel.to).from === sel.to ? sel.to - 1 : sel.to;
+    endLine = state.doc.lineAt(endPos).number;
+  } else {
+    const cur = state.doc.lineAt(sel.head).number;
+    if (BLOCK_BOUNDARY_RE.test(state.doc.line(cur).text)) return null;
+    startLine = cur;
+    while (startLine > 1 && !BLOCK_BOUNDARY_RE.test(state.doc.line(startLine - 1).text)) {
+      startLine--;
+    }
+    endLine = cur;
+    while (endLine < state.doc.lines && !BLOCK_BOUNDARY_RE.test(state.doc.line(endLine + 1).text)) {
+      endLine++;
+    }
+  }
+
+  const from = state.doc.line(startLine).from;
+  const to = state.doc.line(endLine).to;
+  const original = state.doc.sliceString(from, to);
+  const indent = /^([ \t]*)/.exec(state.doc.line(startLine).text)?.[1] ?? "";
+  const formatted = splitProseSentences(original, indent);
+  if (!formatted || formatted === original) return null;
+
+  return {
+    changes: { from, to, insert: formatted },
+    selection: { anchor: from, head: from + formatted.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}
+
+/**
+ * Normalizes whitespace across the selection (or full document when empty): converts
+ * leading tabs to two spaces, trims trailing spaces, and collapses multiple internal
+ * spaces on non-table prose lines while preserving leading indentation.
+ */
+export function normalizeLatexWhitespace(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  const startLine = sel.empty ? 1 : state.doc.lineAt(sel.from).number;
+  const endLine = sel.empty
+    ? state.doc.lines
+    : state.doc.lineAt(state.doc.lineAt(sel.to).from === sel.to ? sel.to - 1 : sel.to).number;
+
+  const from = state.doc.line(startLine).from;
+  const to = state.doc.line(endLine).to;
+  const original = state.doc.sliceString(from, to);
+
+  const out: string[] = [];
+  for (let n = startLine; n <= endLine; n++) {
+    const raw = state.doc.line(n).text.replace(/[ \t]+$/, "");
+    const leadMatch = /^([ \t]*)(.*)$/.exec(raw);
+    const indent = (leadMatch?.[1] ?? "").replace(/\t/g, "  ");
+    let body = leadMatch?.[2] ?? "";
+    // Preserve aligned table columns (&) and comment-only lines.
+    if (body && !body.startsWith("%") && !body.includes("&")) {
+      body = body.replace(/[ \t]{2,}/g, " ");
+    }
+    out.push(`${indent}${body}`);
+  }
+
+  const normalized = out.join("\n");
+  if (normalized === original) return null;
+
+  return {
+    changes: { from, to, insert: normalized },
+    selection: sel.empty ? undefined : { anchor: from, head: from + normalized.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}

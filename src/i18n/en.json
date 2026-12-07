@@ -515,5 +515,7 @@
   "editor.nextSection": "Jump to next section heading",
   "editor.prevSection": "Jump to previous section heading",
   "editor.noSectionFound": "No section headings found in this file.",
-  "editor.sectionCounter": "Section {index} of {total}: {title}"
+  "editor.sectionCounter": "Section {index} of {total}: {title}",
+  "editor.sentencePerLine": "Format paragraph with one sentence per line",
+  "editor.normalizeWhitespace": "Normalize whitespace and collapse extra spaces"
 }

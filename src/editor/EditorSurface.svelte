@@ -30,6 +30,8 @@
     joinSelectedLines,
     jumpLatexSection,
     jumpNextTodo,
+    normalizeLatexWhitespace,
+    oneSentencePerLine,
     reflowLatexParagraph,
     sortUsepackagePreamble,
     stripLatexComments,
@@ -883,6 +885,21 @@
     showNotice(
       t("editor.sectionCounter", { index: hit.index, total: hit.total, title: hit.title }),
     );
+  }
+
+  export function sentencePerLine(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = oneSentencePerLine(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function normalizeWhitespace(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = normalizeLatexWhitespace(view.state);
+    if (spec) view.dispatch(spec);
   }
 
   export function format(action: FormatAction): void {
