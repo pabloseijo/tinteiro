@@ -97,33 +97,19 @@ const SECTION_CMD_RE =
   /\\(part|chapter|section|subsection|subsubsection|paragraph|subparagraph)(\*?)\s*(?:\[[^\]]*\])?\s*\{/;
 const ENV_TAG_RE = /\\(begin|end)\s*\{([^{}\s]+)\}/g;
 
-/**
- * Toggles the `*` (numbered ↔ unnumbered) on a sectioning command on the current line,
- * or on the innermost enclosing `\begin{env}...\end{env}` pair around the cursor.
- */
-export function toggleStarAtCursor(state: EditorState): TransactionSpec | null {
-  if (state.readOnly) return null;
-  const pos = state.selection.main.head;
-  const line = state.doc.lineAt(pos);
+interface EnvToken {
+  kind: "begin" | "end";
+  name: string;
+  nameFrom: number;
+  nameTo: number;
+  from: number;
+  to: number;
+}
 
-  const secMatch = SECTION_CMD_RE.exec(line.text);
-  if (secMatch) {
-    const cmdEnd = line.from + secMatch.index + 1 + secMatch[1]!.length;
-    if (secMatch[2] === "*") {
-      return { changes: { from: cmdEnd, to: cmdEnd + 1, insert: "" }, userEvent: "input" };
-    }
-    return { changes: { from: cmdEnd, to: cmdEnd, insert: "*" }, userEvent: "input" };
-  }
-
-  const docText = state.doc.toString();
-  interface EnvToken {
-    kind: "begin" | "end";
-    name: string;
-    nameFrom: number;
-    nameTo: number;
-    from: number;
-    to: number;
-  }
+function findEnclosingEnvPair(
+  docText: string,
+  pos: number,
+): { open: EnvToken; close: EnvToken } | null {
   const tokens: EnvToken[] = [];
   ENV_TAG_RE.lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -164,7 +150,28 @@ export function toggleStarAtCursor(state: EditorState): TransactionSpec | null {
       }
     }
   }
+  return innermost;
+}
 
+/**
+ * Toggles the `*` (numbered ↔ unnumbered) on a sectioning command on the current line,
+ * or on the innermost enclosing `\begin{env}...\end{env}` pair around the cursor.
+ */
+export function toggleStarAtCursor(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const line = state.doc.lineAt(pos);
+
+  const secMatch = SECTION_CMD_RE.exec(line.text);
+  if (secMatch) {
+    const cmdEnd = line.from + secMatch.index + 1 + secMatch[1]!.length;
+    if (secMatch[2] === "*") {
+      return { changes: { from: cmdEnd, to: cmdEnd + 1, insert: "" }, userEvent: "input" };
+    }
+    return { changes: { from: cmdEnd, to: cmdEnd, insert: "*" }, userEvent: "input" };
+  }
+
+  const innermost = findEnclosingEnvPair(state.doc.toString(), pos);
   if (!innermost) return null;
   const starred = innermost.open.name.endsWith("*");
   const nextName = starred ? innermost.open.name.slice(0, -1) : `${innermost.open.name}*`;
@@ -174,6 +181,20 @@ export function toggleStarAtCursor(state: EditorState): TransactionSpec | null {
       { from: innermost.close.nameFrom, to: innermost.close.nameTo, insert: nextName },
     ],
     userEvent: "input",
+  };
+}
+
+/** Jumps the cursor between matching `\begin{env}` and `\end{env}` boundaries. */
+export function jumpToMatchingEnv(state: EditorState): TransactionSpec | null {
+  const pos = state.selection.main.head;
+  const pair = findEnclosingEnvPair(state.doc.toString(), pos);
+  if (!pair) return null;
+  const onClose = pos >= pair.close.from && pos <= pair.close.to;
+  const target = onClose ? pair.open.from : pair.close.from;
+  return {
+    selection: { anchor: target },
+    scrollIntoView: true,
+    userEvent: "select",
   };
 }
 

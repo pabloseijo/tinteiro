@@ -64,6 +64,10 @@
     surface?.toggleMath();
   }
 
+  export function jumpMatchingEnv(): void {
+    surface?.jumpMatchingEnv();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }
