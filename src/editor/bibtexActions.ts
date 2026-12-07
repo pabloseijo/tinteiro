@@ -142,3 +142,153 @@ export function formatAndSortBibtex(state: EditorState): TransactionSpec | null 
     userEvent: "input",
   };
 }
+
+/**
+ * Removes duplicate BibTeX entries sharing the same citation key (case-insensitive),
+ * keeping the richer entry (more fields; ties keep the first occurrence).
+ */
+export function deduplicateBibtexEntries(
+  state: EditorState,
+): { spec: TransactionSpec; removed: number } | null {
+  if (state.readOnly) return null;
+  const source = state.doc.toString();
+  const specials: string[] = [];
+  const byKey = new Map<string, ParsedEntry>();
+  const order: string[] = [];
+  let removed = 0;
+  let cursor = 0;
+
+  while (cursor < source.length) {
+    const at = source.indexOf("@", cursor);
+    if (at < 0) break;
+    const typeMatch = /^@([a-zA-Z]+)\s*([{(])/.exec(source.slice(at));
+    if (!typeMatch) {
+      cursor = at + 1;
+      continue;
+    }
+    const type = typeMatch[1]!.toLowerCase();
+    const openChar = typeMatch[2]!;
+    const closeChar = openChar === "{" ? "}" : ")";
+    const openIndex = at + typeMatch[0].length - 1;
+    const closeIndex = findMatchingDelim(source, openIndex, openChar, closeChar);
+    if (closeIndex < 0) break;
+
+    const raw = source.slice(at, closeIndex + 1).trim();
+    cursor = closeIndex + 1;
+
+    if (type === "comment" || type === "preamble" || type === "string") {
+      specials.push(raw);
+      continue;
+    }
+
+    const inner = source.slice(openIndex + 1, closeIndex);
+    const comma = inner.indexOf(",");
+    const key = (comma >= 0 ? inner.slice(0, comma) : inner).trim();
+    if (!key) continue;
+    const fields = comma >= 0 ? parseFields(inner.slice(comma + 1)) : [];
+    const norm = key.toLowerCase();
+    const existing = byKey.get(norm);
+    if (existing) {
+      removed++;
+      if (fields.length > existing.fields.length) {
+        byKey.set(norm, { type, key, fields, raw });
+      }
+    } else {
+      byKey.set(norm, { type, key, fields, raw });
+      order.push(norm);
+    }
+  }
+
+  if (removed === 0) return null;
+  const blocks = [...specials, ...order.map((k) => formatEntry(byKey.get(k)!))];
+  const next = `${blocks.join("\n\n")}\n`;
+  return {
+    spec: {
+      changes: { from: 0, to: state.doc.length, insert: next },
+      userEvent: "delete",
+    },
+    removed,
+  };
+}
+
+const CITE_CMD_RE =
+  /\\(?:cite|citep|citet|parencite|textcite|autocite|footcite|nocite|citeauthor|citeyear)\*?(?:\[[^\]]*\]){0,2}\{([^{}]+)\}/g;
+
+function sortKeysArg(rawArg: string): string {
+  const seen = new Set<string>();
+  const unique: string[] = [];
+  for (const part of rawArg.split(",")) {
+    const key = part.trim();
+    if (!key) continue;
+    const norm = key.toLowerCase();
+    if (seen.has(norm)) continue;
+    seen.add(norm);
+    unique.push(key);
+  }
+  unique.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+  return unique.join(", ");
+}
+
+/**
+ * Sorts and deduplicates comma-separated citation keys inside `\cite{...}` commands
+ * in the active selection, under the cursor, or across the whole document if empty.
+ */
+export function sortCitationKeys(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  const doc = state.doc.toString();
+
+  const changes: Array<{ from: number; to: number; insert: string }> = [];
+
+  if (!sel.empty) {
+    const slice = doc.slice(sel.from, sel.to);
+    CITE_CMD_RE.lastIndex = 0;
+    let match: RegExpExecArray | null;
+    while ((match = CITE_CMD_RE.exec(slice)) !== null) {
+      const arg = match[1]!;
+      const sorted = sortKeysArg(arg);
+      if (sorted !== arg) {
+        const argOffset = match[0].lastIndexOf("{") + 1;
+        const from = sel.from + match.index + argOffset;
+        changes.push({ from, to: from + arg.length, insert: sorted });
+      }
+    }
+  } else {
+    // Check if cursor is inside a specific \cite{...} first; otherwise sort all in doc.
+    CITE_CMD_RE.lastIndex = 0;
+    const allMatches: Array<{
+      from: number;
+      to: number;
+      arg: string;
+      cmdFrom: number;
+      cmdTo: number;
+    }> = [];
+    let match: RegExpExecArray | null;
+    while ((match = CITE_CMD_RE.exec(doc)) !== null) {
+      const arg = match[1]!;
+      const argOffset = match[0].lastIndexOf("{") + 1;
+      const from = match.index + argOffset;
+      allMatches.push({
+        from,
+        to: from + arg.length,
+        arg,
+        cmdFrom: match.index,
+        cmdTo: match.index + match[0].length,
+      });
+    }
+    const underCursor = allMatches.find((m) => m.cmdFrom <= sel.head && sel.head <= m.cmdTo);
+    const targets = underCursor ? [underCursor] : allMatches;
+    for (const target of targets) {
+      const sorted = sortKeysArg(target.arg);
+      if (sorted !== target.arg) {
+        changes.push({ from: target.from, to: target.to, insert: sorted });
+      }
+    }
+  }
+
+  if (changes.length === 0) return null;
+  return {
+    changes,
+    userEvent: "input",
+  };
+}

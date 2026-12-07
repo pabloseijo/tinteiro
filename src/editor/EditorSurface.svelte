@@ -16,7 +16,7 @@
   import { reloadTree } from "../state/session.svelte";
   import { spell } from "../state/spelling.svelte";
   import { setRemotePeers } from "./collabCursors";
-  import { formatAndSortBibtex } from "./bibtexActions";
+  import { deduplicateBibtexEntries, formatAndSortBibtex, sortCitationKeys } from "./bibtexActions";
   import { cycleLatexDelimiters } from "./delimActions";
   import { normalizeExtractPath, suggestExtractPath } from "./extractActions";
   import { convertMarkdownToLatex } from "./markdownToLatex";
@@ -714,6 +714,23 @@
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = sortUsepackagePreamble(view.state);
     if (spec) view.dispatch(spec);
+  }
+
+  export function sortCiteKeys(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = sortCitationKeys(view.state);
+    if (spec) view.dispatch(spec);
+  }
+
+  export function deduplicateBibtex(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const res = deduplicateBibtexEntries(view.state);
+    if (!res) {
+      showNotice(t("editor.noDuplicateBibtex"));
+      return;
+    }
+    view.dispatch(res.spec);
+    showNotice(t("editor.deduplicatedBibtex", { count: res.removed }));
   }
 
   export function format(action: FormatAction): void {

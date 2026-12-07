@@ -170,6 +170,14 @@
     surface?.sortPackages();
   }
 
+  export function sortCiteKeys(): void {
+    surface?.sortCiteKeys();
+  }
+
+  export function deduplicateBibtex(): void {
+    surface?.deduplicateBibtex();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

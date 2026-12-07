@@ -525,6 +525,18 @@
         run: () => editorPane?.sortPackages(),
       }),
       commands.register({
+        id: "editor.sortCiteKeys",
+        titleKey: "editor.sortCiteKeys",
+        defaultKeys: null,
+        run: () => editorPane?.sortCiteKeys(),
+      }),
+      commands.register({
+        id: "editor.deduplicateBibtex",
+        titleKey: "editor.deduplicateBibtex",
+        defaultKeys: null,
+        run: () => editorPane?.deduplicateBibtex(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

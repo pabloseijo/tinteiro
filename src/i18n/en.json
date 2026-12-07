@@ -491,5 +491,9 @@
   "editor.transposeTable": "Transpose LaTeX table (swap rows and columns)",
   "editor.cycleMathEnv": "Cycle math environment (equation → align → gather → multline)",
   "editor.escapeLatex": "Escape LaTeX special characters in selection",
-  "editor.sortPackages": "Sort \\usepackage declarations in preamble"
+  "editor.sortPackages": "Sort \\usepackage declarations in preamble",
+  "editor.sortCiteKeys": "Sort and deduplicate keys in \\cite{…}",
+  "editor.deduplicateBibtex": "Remove duplicate BibTeX entries",
+  "editor.noDuplicateBibtex": "No duplicate BibTeX entries found.",
+  "editor.deduplicatedBibtex": "Removed {count} duplicate BibTeX entries."
 }

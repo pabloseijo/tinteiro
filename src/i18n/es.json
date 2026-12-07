@@ -491,5 +491,9 @@
   "editor.transposeTable": "Transponer tabla LaTeX (intercambiar filas y columnas)",
   "editor.cycleMathEnv": "Alternar entorno matemático (equation → align → gather → multline)",
   "editor.escapeLatex": "Escapar caracteres especiales LaTeX en la selección",
-  "editor.sortPackages": "Ordenar declaraciones \\usepackage en el preámbulo"
+  "editor.sortPackages": "Ordenar declaraciones \\usepackage en el preámbulo",
+  "editor.sortCiteKeys": "Ordenar y deduplicar claves en \\cite{…}",
+  "editor.deduplicateBibtex": "Eliminar entradas BibTeX duplicadas",
+  "editor.noDuplicateBibtex": "No se encontraron entradas BibTeX duplicadas.",
+  "editor.deduplicatedBibtex": "Eliminadas {count} entradas BibTeX duplicadas."
 }
