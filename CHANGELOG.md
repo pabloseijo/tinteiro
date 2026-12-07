@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.8.7]
+
+This release adds BibTeX formatting & sorting, a smart `\label{prefix:slug}` generator, an Unwrap LaTeX environment command, and a clickable status bar Go to Line indicator across Windows, macOS, and Linux.
+
+- **Format and sort BibTeX entries:** Formats `.bib` entries with aligned `field = {value}` columns, sorts entries alphabetically by citation key, and preserves `@string` and `@preamble` blocks at the top.
+- **Insert smart `\label{prefix:slug}`:** Generates clean ASCII slugs with semantic prefixes (`sec:`, `subsec:`, `fig:`, `tab:`, `eq:`, `thm:`, `lst:`, etc.) from the nearest section heading, `\caption{…}`, or enclosing LaTeX environment.
+- **Unwrap enclosing LaTeX environment & clickable status bar Go to Line:** Removes the enclosing `\begin{env}…\end{env}` wrapper and outdents its inner body (safely skipping `document`), and turns the bottom status bar `Ln X, Col Y` indicator into a clickable button that opens the Go to Line modal (`Ctrl/Cmd+G`).
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.8.6]
 
 This release adds progressive environment selection, LaTeX quote & Title Case converters, and one-click LaTeX table column alignment (`&`) to the editor Command Palette across Windows, macOS, and Linux.
