@@ -455,5 +455,6 @@
   "wrapEnv.placeholder": "Environment name (e.g. equation*, align, figure)…",
   "editor.duplicateLabel": "Duplicate label: {key}",
   "editor.toggleStar": "Toggle starred environment / section (*)",
-  "editor.toggleMathStyle": "Switch inline / display math ($ ↔ \\[…\\])"
+  "editor.toggleMathStyle": "Switch inline / display math ($ ↔ \\[…\\])",
+  "editor.jumpMatchingEnv": "Jump to matching \\begin / \\end"
 }

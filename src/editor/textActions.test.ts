@@ -2,6 +2,7 @@ import { EditorState } from "@codemirror/state";
 import { describe, expect, it } from "vitest";
 import {
   insertTodayDate,
+  jumpToMatchingEnv,
   sortSelectedLines,
   toggleMathStyle,
   toggleStarAtCursor,
@@ -82,5 +83,17 @@ describe("editor text actions", () => {
     expect(display.doc.toString()).toBe("We have \\[\n  a^2 + b^2 = c^2\n\\].");
     const back = display.update(toggleMathStyle(display)!).state;
     expect(back.doc.toString()).toBe("We have $a^2 + b^2 = c^2$.");
+  });
+
+  it("jumps between matching \\begin and \\end environment boundaries", () => {
+    const doc = "\\begin{figure}\n  \\begin{center}\n    hi\n  \\end{center}\n\\end{figure}";
+    const atBegin = EditorState.create({
+      doc,
+      selection: { anchor: doc.indexOf("\\begin{center}") },
+    });
+    const toEnd = atBegin.update(jumpToMatchingEnv(atBegin)!).state;
+    expect(toEnd.selection.main.head).toBe(doc.indexOf("\\end{center}"));
+    const backToBegin = toEnd.update(jumpToMatchingEnv(toEnd)!).state;
+    expect(backToBegin.selection.main.head).toBe(doc.indexOf("\\begin{center}"));
   });
 });

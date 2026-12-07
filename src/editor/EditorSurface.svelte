@@ -23,6 +23,7 @@
   import { editing, editingExtensions, phrases, setFoldLines, visual, wrapping } from "./setup";
   import {
     insertTodayDate,
+    jumpToMatchingEnv,
     sortSelectedLines,
     toggleMathStyle,
     toggleStarAtCursor,
@@ -426,6 +427,15 @@
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = toggleMathStyle(view.state);
     if (spec) view.dispatch(spec);
+  }
+
+  export function jumpMatchingEnv(): void {
+    if (!view) return;
+    const spec = jumpToMatchingEnv(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
   }
 
   export function format(action: FormatAction): void {
