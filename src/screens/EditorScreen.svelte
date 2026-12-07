@@ -489,6 +489,12 @@
         run: () => editorPane?.extractToInput(),
       }),
       commands.register({
+        id: "editor.renameLabel",
+        titleKey: "editor.renameLabel",
+        defaultKeys: null,
+        run: () => editorPane?.renameLabel(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

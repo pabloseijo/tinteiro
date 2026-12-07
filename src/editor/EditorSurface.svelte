@@ -29,6 +29,7 @@
   import { applyFormat, type FormatAction } from "./format";
   import { figureTemplate, insertSnippet, safeFigurePath } from "./insert";
   import { findDuplicateLabels, findUnresolvedRefs, setUnresolvedRefs } from "./refDiagnostics";
+  import { findLabelKeyAt, renameLatexLabelInState } from "./renameLabel";
   import { setMisspellings } from "./spelling";
   import { editing, editingExtensions, phrases, setFoldLines, visual, wrapping } from "./setup";
   import {
@@ -637,6 +638,32 @@
     } catch (error) {
       showError(error);
     }
+  }
+
+  export async function renameLabel(): Promise<void> {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const oldKey = findLabelKeyAt(view.state.doc.toString(), view.state.selection.main.head);
+    if (!oldKey) {
+      showNotice(t("editor.renameLabelNotFound"));
+      return;
+    }
+    const answer = await promptText(
+      t("editor.renameLabelTitle"),
+      t("editor.renameLabelAction"),
+      oldKey,
+    );
+    if (!answer) return;
+    const result = renameLatexLabelInState(view.state, oldKey, answer);
+    if (!result) return;
+    view.dispatch(result.spec);
+    view.focus();
+    showNotice(
+      t("editor.renamedLabel", {
+        oldKey,
+        newKey: answer.trim(),
+        count: result.count,
+      }),
+    );
   }
 
   export function format(action: FormatAction): void {

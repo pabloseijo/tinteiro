@@ -146,6 +146,10 @@
     void surface?.extractToInput();
   }
 
+  export function renameLabel(): void {
+    void surface?.renameLabel();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }
