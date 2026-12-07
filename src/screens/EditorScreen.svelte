@@ -49,6 +49,7 @@
   import QuickOpenDialog from "../ui/QuickOpenDialog.svelte";
   import ShareDialog from "../ui/ShareDialog.svelte";
   import Splitter from "../ui/Splitter.svelte";
+  import WrapEnvironmentDialog from "../ui/WrapEnvironmentDialog.svelte";
   import EditorPane from "../editor/EditorPane.svelte";
   import CommentsPanel from "./CommentsPanel.svelte";
   import FileTree from "./FileTree.svelte";
@@ -72,6 +73,7 @@
   let quickOpen = $state(false);
   let outlineJumpOpen = $state(false);
   let goToLineOpen = $state(false);
+  let wrapEnvOpen = $state(false);
   let qaOpen = $state(false);
   let shareOpen = $state(false);
   let identityOpen = $state(false);
@@ -347,6 +349,14 @@
         run: () => editorPane?.insertDate(),
       }),
       commands.register({
+        id: "editor.wrapEnvironment",
+        titleKey: "wrapEnv.title",
+        defaultKeys: "Mod+Shift+E",
+        run: () => {
+          if (editor.active) wrapEnvOpen = true;
+        },
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
@@ -416,6 +426,36 @@
           layout.dim = !layout.dim;
         },
       }),
+      commands.register({
+        id: "pdf.zoomIn",
+        titleKey: "pdf.zoomIn",
+        defaultKeys: null,
+        run: () => viewer?.zoomIn(),
+      }),
+      commands.register({
+        id: "pdf.zoomOut",
+        titleKey: "pdf.zoomOut",
+        defaultKeys: null,
+        run: () => viewer?.zoomOut(),
+      }),
+      commands.register({
+        id: "pdf.rotate",
+        titleKey: "pdf.rotate",
+        defaultKeys: null,
+        run: () => viewer?.rotatePage(),
+      }),
+      commands.register({
+        id: "pdf.twoPage",
+        titleKey: "pdf.twoPage",
+        defaultKeys: null,
+        run: () => viewer?.toggleTwoPage(),
+      }),
+      commands.register({
+        id: "pdf.search",
+        titleKey: "pdf.search",
+        defaultKeys: null,
+        run: () => viewer?.openSearch(),
+      }),
     ];
     return () => {
       for (const cleanup of cleanups) cleanup();
@@ -423,7 +463,7 @@
   });
 
   function shortcuts(event: KeyboardEvent): void {
-    if (paletteOpen || quickOpen || outlineJumpOpen || goToLineOpen) return;
+    if (paletteOpen || quickOpen || outlineJumpOpen || goToLineOpen || wrapEnvOpen) return;
     commands.handleKeydown(event);
   }
 </script>
@@ -634,6 +674,13 @@
 
 {#if goToLineOpen}
   <GoToLineDialog onclose={() => (goToLineOpen = false)} />
+{/if}
+
+{#if wrapEnvOpen}
+  <WrapEnvironmentDialog
+    onwrap={(env) => editorPane?.wrapEnvironment(env)}
+    onclose={() => (wrapEnvOpen = false)}
+  />
 {/if}
 
 {#if qaOpen}

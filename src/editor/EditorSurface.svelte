@@ -18,10 +18,15 @@
   import { setRemotePeers } from "./collabCursors";
   import { applyFormat, type FormatAction } from "./format";
   import { figureTemplate, insertSnippet, safeFigurePath } from "./insert";
-  import { findUnresolvedRefs, setUnresolvedRefs } from "./refDiagnostics";
+  import { findDuplicateLabels, findUnresolvedRefs, setUnresolvedRefs } from "./refDiagnostics";
   import { setMisspellings } from "./spelling";
   import { editing, editingExtensions, phrases, setFoldLines, visual, wrapping } from "./setup";
-  import { insertTodayDate, sortSelectedLines, trimTrailingWhitespace } from "./textActions";
+  import {
+    insertTodayDate,
+    sortSelectedLines,
+    trimTrailingWhitespace,
+    wrapInEnvironment,
+  } from "./textActions";
   import { visualModeExtension } from "./visualMode";
   import { countLatexStats, type LatexStats } from "./wordCount";
 
@@ -335,11 +340,14 @@
       return;
     }
     const labels = new Set(data.labels.map((item) => item.value));
+    const duplicates = findDuplicateLabels(data.labels);
     const citations = new Set(data.bibliography.map((item) => item.key));
     const timer = setTimeout(() => {
       if (target.state.doc !== doc) return;
       target.dispatch({
-        effects: setUnresolvedRefs.of(findUnresolvedRefs(doc.toString(), labels, citations)),
+        effects: setUnresolvedRefs.of(
+          findUnresolvedRefs(doc.toString(), labels, citations, duplicates),
+        ),
       });
     }, 200);
     return () => clearTimeout(timer);
@@ -395,6 +403,15 @@
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = insertTodayDate(view.state);
     if (spec) view.dispatch(spec);
+  }
+
+  export function wrapEnvironment(env: string): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = wrapInEnvironment(view.state, env);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
   }
 
   export function format(action: FormatAction): void {

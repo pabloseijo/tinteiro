@@ -450,5 +450,8 @@
   "editor.trimWhitespace": "Trim trailing whitespace",
   "editor.insertDate": "Insert today's date (YYYY-MM-DD)",
   "editor.unresolvedLabel": "Unresolved label: {key}",
-  "editor.unresolvedCite": "Unresolved citation: {key}"
+  "editor.unresolvedCite": "Unresolved citation: {key}",
+  "wrapEnv.title": "Wrap in LaTeX environment",
+  "wrapEnv.placeholder": "Environment name (e.g. equation*, align, figure)…",
+  "editor.duplicateLabel": "Duplicate label: {key}"
 }

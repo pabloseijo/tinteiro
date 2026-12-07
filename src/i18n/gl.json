@@ -450,5 +450,8 @@
   "editor.trimWhitespace": "Eliminar espazos ao final da liña",
   "editor.insertDate": "Inserir data de hoxe (AAAA-MM-DD)",
   "editor.unresolvedLabel": "Etiqueta sen definir: {key}",
-  "editor.unresolvedCite": "Cita sen definir: {key}"
+  "editor.unresolvedCite": "Cita sen definir: {key}",
+  "wrapEnv.title": "Envolver en contorna LaTeX",
+  "wrapEnv.placeholder": "Nome da contorna (ex. equation*, align, figure)…",
+  "editor.duplicateLabel": "Etiqueta duplicada: {key}"
 }

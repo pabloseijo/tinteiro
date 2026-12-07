@@ -55,3 +55,39 @@ export function insertTodayDate(state: EditorState, now = new Date()): Transacti
     userEvent: "input",
   };
 }
+
+/** Wraps the main selection in `\begin{env}...\end{env}` or inserts an empty environment block. */
+export function wrapInEnvironment(state: EditorState, env: string): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const name = env.trim();
+  if (!name) return null;
+  const { from, to } = state.selection.main;
+  const line = state.doc.lineAt(from);
+  const indent = /^(\s*)/.exec(line.text)?.[1] ?? "";
+  const open = `\\begin{${name}}`;
+  const close = `${indent}\\end{${name}}`;
+
+  if (from === to) {
+    const body = `${indent}  `;
+    const insert = `${open}\n${body}\n${close}`;
+    return {
+      changes: { from, to, insert },
+      selection: { anchor: from + open.length + 1 + body.length },
+      scrollIntoView: true,
+      userEvent: "input",
+    };
+  }
+
+  const selected = state.doc.sliceString(from, to);
+  const indented = selected
+    .split("\n")
+    .map((text) => (text.length ? `${indent}  ${text}` : text))
+    .join("\n");
+  const insert = `${open}\n${indented}\n${close}`;
+  return {
+    changes: { from, to, insert },
+    selection: { anchor: from + open.length + 1, head: from + open.length + 1 + indented.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}

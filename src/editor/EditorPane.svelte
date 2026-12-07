@@ -52,6 +52,10 @@
     surface?.insertDate();
   }
 
+  export function wrapEnvironment(env: string): void {
+    surface?.wrapEnvironment(env);
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }
