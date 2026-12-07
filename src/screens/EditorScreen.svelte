@@ -399,6 +399,12 @@
         run: () => editorPane?.alignTable(),
       }),
       commands.register({
+        id: "editor.formatBibtex",
+        titleKey: "editor.formatBibtex",
+        defaultKeys: null,
+        run: () => editorPane?.formatBibtex(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

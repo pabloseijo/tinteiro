@@ -84,6 +84,10 @@
     surface?.alignTable();
   }
 
+  export function formatBibtex(): void {
+    surface?.formatBibtex();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

@@ -460,5 +460,6 @@
   "editor.selectEnvironment": "Seleccionar entorno LaTeX actual",
   "editor.convertQuotes": "Convertir comillas a formato LaTeX (``…'')",
   "editor.titleCase": "Convertir selección a Título (Title Case)",
-  "editor.alignTable": "Alinear columnas de tabla LaTeX (&)"
+  "editor.alignTable": "Alinear columnas de tabla LaTeX (&)",
+  "editor.formatBibtex": "Formatear y ordenar entradas BibTeX"
 }
