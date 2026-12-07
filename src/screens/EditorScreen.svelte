@@ -507,6 +507,12 @@
         run: () => editorPane?.transposeTable(),
       }),
       commands.register({
+        id: "editor.cycleMathEnv",
+        titleKey: "editor.cycleMathEnv",
+        defaultKeys: null,
+        run: () => editorPane?.cycleMathEnv(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

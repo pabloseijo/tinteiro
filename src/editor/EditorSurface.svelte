@@ -38,6 +38,7 @@
     alignLatexTable,
     convertOrToggleLatexList,
     convertToLatexQuotes,
+    cycleMathEnvironment,
     insertSmartLabel,
     insertTodayDate,
     jumpToMatchingEnv,
@@ -680,6 +681,15 @@
   export function transposeTable(): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = transposeLatexTable(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function cycleMathEnv(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleMathEnvironment(view.state);
     if (spec) {
       view.dispatch(spec);
       view.focus();
