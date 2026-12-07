@@ -511,5 +511,9 @@
   "editor.cycleMatrixEnv": "Cycle matrix environment (pmatrix → bmatrix → Bmatrix → vmatrix → Vmatrix)",
   "editor.toggleInlineMath": "Toggle inline math delimiters ($…$ ↔ \\(…\\))",
   "editor.toLatexAccents": "Convert Unicode accents to LaTeX macros",
-  "editor.toUnicodeAccents": "Convert LaTeX accent macros to Unicode"
+  "editor.toUnicodeAccents": "Convert LaTeX accent macros to Unicode",
+  "editor.nextSection": "Jump to next section heading",
+  "editor.prevSection": "Jump to previous section heading",
+  "editor.noSectionFound": "No section headings found in this file.",
+  "editor.sectionCounter": "Section {index} of {total}: {title}"
 }

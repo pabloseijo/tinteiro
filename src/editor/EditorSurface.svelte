@@ -28,6 +28,7 @@
     escapeLatexSelection,
     insertTodoComment,
     joinSelectedLines,
+    jumpLatexSection,
     jumpNextTodo,
     reflowLatexParagraph,
     sortUsepackagePreamble,
@@ -854,6 +855,34 @@
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = latexAccentsToUnicode(view.state);
     if (spec) view.dispatch(spec);
+  }
+
+  export function nextSection(): void {
+    if (!view) return;
+    const hit = jumpLatexSection(view.state, 1);
+    if (!hit) {
+      showNotice(t("editor.noSectionFound"));
+      return;
+    }
+    view.dispatch(hit.spec);
+    view.focus();
+    showNotice(
+      t("editor.sectionCounter", { index: hit.index, total: hit.total, title: hit.title }),
+    );
+  }
+
+  export function prevSection(): void {
+    if (!view) return;
+    const hit = jumpLatexSection(view.state, -1);
+    if (!hit) {
+      showNotice(t("editor.noSectionFound"));
+      return;
+    }
+    view.dispatch(hit.spec);
+    view.focus();
+    showNotice(
+      t("editor.sectionCounter", { index: hit.index, total: hit.total, title: hit.title }),
+    );
   }
 
   export function format(action: FormatAction): void {
