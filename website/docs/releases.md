@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.9.5
+
+This release adds **Format paragraph with one sentence per line** and **Normalize whitespace**, **Cycle `\cite` variant** (`\cite` → `\citep` → `\citet` → `\parencite` → `\textcite` → `\autocite`) and **Cycle `\ref` variant** (`\ref` → `\eqref` → `\cref` → `\Cref` → `\autoref` → `\pageref`), **Swap math subscript and superscript** (`_a^b` ↔ `^b_a`), and **Insert `\footnote{…}`**.
+
+See [Tinteiro 0.9.5 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.9.5) for installers, checksums and release notes.
+
 ## 0.9.4
 
 This release adds **Cycle matrix environment** (`pmatrix` → `bmatrix` → `Bmatrix` → `vmatrix` → `Vmatrix` → `matrix`) and **Toggle inline math delimiters** (`$…$` ↔ `\(…\)`), **Convert Unicode accents to LaTeX macros** and **Convert LaTeX accent macros to Unicode**, and **Jump to next / previous section heading** with wrap-around.

@@ -153,6 +153,15 @@
     "body": "Tinteiro amosa o Esquema do documento baixo a árbore de ficheiros. Escolle un título para abrir o seu ficheiro na liña correspondente. O esquema parte do ficheiro principal, segue as rutas literais de \\input e \\include na orde en que aparecen e actualízase ao editar, mesmo antes de gardar. As inclusións que se calculan mediante macros de LaTeX resólvense durante a compilación e quedan fóra do esquema. Se un ficheiro se inclúe varias veces, o esquema amósao na primeira aparición."
   },
   {
+    "id": "releases#095",
+    "slug": "releases",
+    "anchor": "095",
+    "pageTitle": "Notas da versión",
+    "heading": "0.9.5",
+    "excerpt": "Esta versión engade Formatar parágrafo cunha frase por liña e Normalizar espazos, Alternar variante de \\cite (\\cite → \\citep → \\citet → \\parencite → \\textcite → \\autocite) e Alternar variante de \\ref (\\ref → \\eqref → \\cref → \\Cref → \\autoref → \\pageref), In…",
+    "body": "Esta versión engade Formatar parágrafo cunha frase por liña e Normalizar espazos, Alternar variante de \\cite (\\cite → \\citep → \\citet → \\parencite → \\textcite → \\autocite) e Alternar variante de \\ref (\\ref → \\eqref → \\cref → \\Cref → \\autoref → \\pageref), Intercambiar subíndice e superíndice matemático (a^b ↔ ^ba) e Inserir nota ao pé \\footnote{…}. Consulta Tinteiro 0.9.5 en GitHub para obter os instaladores, as súas sumas de verificación e as notas da versión."
+  },
+  {
     "id": "releases#094",
     "slug": "releases",
     "anchor": "094",

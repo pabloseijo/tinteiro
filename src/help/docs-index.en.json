@@ -153,6 +153,15 @@
     "body": "Tinteiro shows Document outline below the file tree. Select a heading to open its source file at that line. The outline starts from the main file and follows literal \\input and \\include paths in source order. It updates as you edit, including before you save. Includes computed by LaTeX macros are resolved by the compiler and are outside the static outline. If a file is included more than once, the outline lists it at its first occurrence."
   },
   {
+    "id": "releases#095",
+    "slug": "releases",
+    "anchor": "095",
+    "pageTitle": "Release notes",
+    "heading": "0.9.5",
+    "excerpt": "This release adds Format paragraph with one sentence per line and Normalize whitespace, Cycle \\cite variant (\\cite → \\citep → \\citet → \\parencite → \\textcite → \\autocite) and Cycle \\ref variant (\\ref → \\eqref → \\cref → \\Cref → \\autoref → \\pageref), Swap mat…",
+    "body": "This release adds Format paragraph with one sentence per line and Normalize whitespace, Cycle \\cite variant (\\cite → \\citep → \\citet → \\parencite → \\textcite → \\autocite) and Cycle \\ref variant (\\ref → \\eqref → \\cref → \\Cref → \\autoref → \\pageref), Swap math subscript and superscript (a^b ↔ ^ba), and Insert \\footnote{…}. See Tinteiro 0.9.5 on GitHub for installers, checksums and release notes."
+  },
+  {
     "id": "releases#094",
     "slug": "releases",
     "anchor": "094",
