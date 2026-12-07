@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.9.4]
+
+This release adds matrix environment cycling, `$…$` ↔ `\(…\)` inline math delimiter toggling, bidirectional Unicode ↔ LaTeX accent macro conversion, and quick next/previous section heading navigation in the Command Palette across Windows, macOS, and Linux.
+
+- **Cycle matrix environment & Toggle inline math delimiters:** Cycles enclosing LaTeX matrix environments through `pmatrix` → `bmatrix` → `Bmatrix` → `vmatrix` → `Vmatrix` → `matrix` (preserving `*` variants from `mathtools`), and toggles inline math delimiters between `$…$` and `\(…\)` at the cursor or across the active selection.
+- **Unicode ↔ LaTeX accent converters:** Converts accented Unicode characters and typographic punctuation (`é`, `ñ`, `ü`, `ç`, `ß`, `¡`, `¿`, `—`, `–`, `…`, etc.) to portable ASCII LaTeX macros (`\'{e}`, `\~{n}`, `\"{u}`, `\c{c}`, `---`, `\ldots{}`) and back across the selection or full document.
+- **Jump to next / previous section heading:** Navigates forward and backward across `\part`, `\chapter`, `\section`, `\subsection`, `\subsubsection`, `\paragraph`, and `\subparagraph` headings with wrap-around, comment skipping, and a progress toast.
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.9.3]
 
 This release adds slash-to-`\frac` math conversion, LaTeX-aware UPPERCASE/lowercase transforms, line deduplication & blank-line collapsing, and innermost LaTeX command unwrapping in the Command Palette across Windows, macOS, and Linux.

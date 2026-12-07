@@ -16,6 +16,7 @@
   import { reloadTree } from "../state/session.svelte";
   import { spell } from "../state/spelling.svelte";
   import { setRemotePeers } from "./collabCursors";
+  import { latexAccentsToUnicode, unicodeToLatexAccents } from "./accentActions";
   import { deduplicateBibtexEntries, formatAndSortBibtex, sortCitationKeys } from "./bibtexActions";
   import { cycleLatexDelimiters } from "./delimActions";
   import { normalizeExtractPath, suggestExtractPath } from "./extractActions";
@@ -27,6 +28,7 @@
     escapeLatexSelection,
     insertTodoComment,
     joinSelectedLines,
+    jumpLatexSection,
     jumpNextTodo,
     reflowLatexParagraph,
     sortUsepackagePreamble,
@@ -51,6 +53,7 @@
     convertSlashToFrac,
     convertToLatexQuotes,
     cycleMathEnvironment,
+    cycleMatrixEnvironment,
     insertSmartLabel,
     insertTodayDate,
     jumpToMatchingEnv,
@@ -58,6 +61,7 @@
     shiftSectionLevel,
     sortSelectedLines,
     titleCaseSelection,
+    toggleInlineMathDelimiters,
     toggleMathStyle,
     toggleStarAtCursor,
     transformLatexCase,
@@ -821,6 +825,64 @@
       view.dispatch(spec);
       view.focus();
     }
+  }
+
+  export function cycleMatrixEnv(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleMatrixEnvironment(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function toggleInlineMath(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = toggleInlineMathDelimiters(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function toLatexAccents(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = unicodeToLatexAccents(view.state);
+    if (spec) view.dispatch(spec);
+  }
+
+  export function toUnicodeAccents(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = latexAccentsToUnicode(view.state);
+    if (spec) view.dispatch(spec);
+  }
+
+  export function nextSection(): void {
+    if (!view) return;
+    const hit = jumpLatexSection(view.state, 1);
+    if (!hit) {
+      showNotice(t("editor.noSectionFound"));
+      return;
+    }
+    view.dispatch(hit.spec);
+    view.focus();
+    showNotice(
+      t("editor.sectionCounter", { index: hit.index, total: hit.total, title: hit.title }),
+    );
+  }
+
+  export function prevSection(): void {
+    if (!view) return;
+    const hit = jumpLatexSection(view.state, -1);
+    if (!hit) {
+      showNotice(t("editor.noSectionFound"));
+      return;
+    }
+    view.dispatch(hit.spec);
+    view.focus();
+    showNotice(
+      t("editor.sectionCounter", { index: hit.index, total: hit.total, title: hit.title }),
+    );
   }
 
   export function format(action: FormatAction): void {

@@ -490,3 +490,57 @@ export function collapseBlankLines(state: EditorState): TransactionSpec | null {
     userEvent: "delete",
   };
 }
+
+const SECTION_HEADING_RE =
+  /^[ \t]*\\(?:part|chapter|section|subsection|subsubsection|paragraph|subparagraph)\*?(?:\[[^\]]*\])?\{([^{}]*)\}/;
+
+/**
+ * Jumps to the next (`direction = 1`) or previous (`direction = -1`) LaTeX sectioning
+ * command in the document (wrapping around), skipping commented lines.
+ */
+export function jumpLatexSection(
+  state: EditorState,
+  direction: 1 | -1,
+): { spec: TransactionSpec; index: number; total: number; title: string } | null {
+  const hits: Array<{ from: number; to: number; title: string }> = [];
+  for (let n = 1; n <= state.doc.lines; n++) {
+    const line = state.doc.line(n);
+    const match = SECTION_HEADING_RE.exec(line.text);
+    if (match) {
+      hits.push({
+        from: line.from + line.text.indexOf("\\"),
+        to: line.to,
+        title: match[1]!.trim(),
+      });
+    }
+  }
+  if (hits.length === 0) return null;
+
+  const curLineFrom = state.doc.lineAt(state.selection.main.head).from;
+  let targetIdx: number;
+  if (direction === 1) {
+    targetIdx = hits.findIndex((h) => h.from > curLineFrom);
+    if (targetIdx === -1) targetIdx = 0;
+  } else {
+    targetIdx = -1;
+    for (let i = hits.length - 1; i >= 0; i--) {
+      if (hits[i]!.from < curLineFrom) {
+        targetIdx = i;
+        break;
+      }
+    }
+    if (targetIdx === -1) targetIdx = hits.length - 1;
+  }
+
+  const target = hits[targetIdx]!;
+  return {
+    spec: {
+      selection: { anchor: target.from, head: target.to },
+      scrollIntoView: true,
+      userEvent: "select",
+    },
+    index: targetIdx + 1,
+    total: hits.length,
+    title: target.title,
+  };
+}

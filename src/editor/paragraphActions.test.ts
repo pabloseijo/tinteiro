@@ -8,6 +8,7 @@ import {
   escapeLatexSpecialsText,
   insertTodoComment,
   joinSelectedLines,
+  jumpLatexSection,
   jumpNextTodo,
   reflowLatexParagraph,
   sortUsepackagePreamble,
@@ -164,5 +165,37 @@ describe("paragraphActions", () => {
     const collapsed = blankState.update(collapseBlankLines(blankState)!).state;
     expect(collapsed.doc.toString()).toBe("Para 1\n\nPara 2\n\nPara 3");
     expect(collapseBlankLines(collapsed)).toBeNull();
+  });
+
+  it("jumps forward and backward across LaTeX section headings with wrap-around", () => {
+    const doc = [
+      "\\section{Introduction}",
+      "Text.",
+      "% \\section{Commented out}",
+      "\\subsection*{Methods}",
+      "Details.",
+      "\\section[Short]{Conclusion}",
+    ].join("\n");
+
+    const s0 = EditorState.create({ doc, selection: { anchor: 0 } });
+    const h1 = jumpLatexSection(s0, 1)!;
+    expect(h1.index).toBe(2);
+    expect(h1.total).toBe(3);
+    expect(h1.title).toBe("Methods");
+
+    const s1 = s0.update(h1.spec).state;
+    const h2 = jumpLatexSection(s1, 1)!;
+    expect(h2.index).toBe(3);
+    expect(h2.title).toBe("Conclusion");
+
+    const s2 = s1.update(h2.spec).state;
+    const h3 = jumpLatexSection(s2, 1)!;
+    expect(h3.index).toBe(1);
+    expect(h3.title).toBe("Introduction");
+
+    const s3 = s2.update(h3.spec).state;
+    const prev = jumpLatexSection(s3, -1)!;
+    expect(prev.index).toBe(3);
+    expect(prev.title).toBe("Conclusion");
   });
 });

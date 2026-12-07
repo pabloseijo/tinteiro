@@ -597,6 +597,42 @@
         run: () => editorPane?.unwrapCommand(),
       }),
       commands.register({
+        id: "editor.cycleMatrixEnv",
+        titleKey: "editor.cycleMatrixEnv",
+        defaultKeys: null,
+        run: () => editorPane?.cycleMatrixEnv(),
+      }),
+      commands.register({
+        id: "editor.toggleInlineMath",
+        titleKey: "editor.toggleInlineMath",
+        defaultKeys: null,
+        run: () => editorPane?.toggleInlineMath(),
+      }),
+      commands.register({
+        id: "editor.toLatexAccents",
+        titleKey: "editor.toLatexAccents",
+        defaultKeys: null,
+        run: () => editorPane?.toLatexAccents(),
+      }),
+      commands.register({
+        id: "editor.toUnicodeAccents",
+        titleKey: "editor.toUnicodeAccents",
+        defaultKeys: null,
+        run: () => editorPane?.toUnicodeAccents(),
+      }),
+      commands.register({
+        id: "editor.nextSection",
+        titleKey: "editor.nextSection",
+        defaultKeys: null,
+        run: () => editorPane?.nextSection(),
+      }),
+      commands.register({
+        id: "editor.prevSection",
+        titleKey: "editor.prevSection",
+        defaultKeys: null,
+        run: () => editorPane?.prevSection(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

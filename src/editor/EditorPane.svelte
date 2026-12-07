@@ -218,6 +218,30 @@
     surface?.unwrapCommand();
   }
 
+  export function cycleMatrixEnv(): void {
+    surface?.cycleMatrixEnv();
+  }
+
+  export function toggleInlineMath(): void {
+    surface?.toggleInlineMath();
+  }
+
+  export function toLatexAccents(): void {
+    surface?.toLatexAccents();
+  }
+
+  export function toUnicodeAccents(): void {
+    surface?.toUnicodeAccents();
+  }
+
+  export function nextSection(): void {
+    surface?.nextSection();
+  }
+
+  export function prevSection(): void {
+    surface?.prevSection();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }
