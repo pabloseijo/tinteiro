@@ -17,7 +17,10 @@
   import { spell } from "../state/spelling.svelte";
   import { setRemotePeers } from "./collabCursors";
   import { formatAndSortBibtex } from "./bibtexActions";
+  import { cycleLatexDelimiters } from "./delimActions";
   import { convertMarkdownToLatex } from "./markdownToLatex";
+  import { reflowLatexParagraph, stripLatexComments } from "./paragraphActions";
+  import { deleteLatexTableColumn, insertLatexTableColumn } from "./tableActions";
   import { applyFormat, type FormatAction } from "./format";
   import { figureTemplate, insertSnippet, safeFigurePath } from "./insert";
   import { findDuplicateLabels, findUnresolvedRefs, setUnresolvedRefs } from "./refDiagnostics";
@@ -542,6 +545,48 @@
         showNotice(t("editor.copiedPlainText", { count: words }));
       })
       .catch((error: unknown) => showError(error));
+  }
+
+  export function reflowParagraph(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = reflowLatexParagraph(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function stripComments(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = stripLatexComments(view.state);
+    if (spec) view.dispatch(spec);
+  }
+
+  export function insertTableColumn(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = insertLatexTableColumn(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function deleteTableColumn(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = deleteLatexTableColumn(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function cycleDelimiters(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleLatexDelimiters(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
   }
 
   export function format(action: FormatAction): void {

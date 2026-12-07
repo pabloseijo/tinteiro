@@ -153,6 +153,15 @@
     "body": "Tinteiro amosa o Esquema do documento baixo a árbore de ficheiros. Escolle un título para abrir o seu ficheiro na liña correspondente. O esquema parte do ficheiro principal, segue as rutas literais de \\input e \\include na orde en que aparecen e actualízase ao editar, mesmo antes de gardar. As inclusións que se calculan mediante macros de LaTeX resólvense durante a compilación e quedan fóra do esquema. Se un ficheiro se inclúe varias veces, o esquema amósao na primeira aparición."
   },
   {
+    "id": "releases#089",
+    "slug": "releases",
+    "anchor": "089",
+    "pageTitle": "Notas da versión",
+    "heading": "0.8.9",
+    "excerpt": "Esta versión engade Reaxustar parágrafo (80 columnas) e Eliminar comentarios LaTeX (%) (conservando \\% e bloques verbatim/lstlisting/minted), Inserir e Eliminar columnas en táboas LaTeX (tabular, tabularx, longtable, array) e Alternar tamaño de delimitadore…",
+    "body": "Esta versión engade Reaxustar parágrafo (80 columnas) e Eliminar comentarios LaTeX (%) (conservando \\% e bloques verbatim/lstlisting/minted), Inserir e Eliminar columnas en táboas LaTeX (tabular, tabularx, longtable, array) e Alternar tamaño de delimitadores LaTeX (\\left/\\right, \\bigl…\\Biggl). Consulta Tinteiro 0.8.9 en GitHub para obter os instaladores, as súas sumas de verificación e as notas da versión."
+  },
+  {
     "id": "releases#088",
     "slug": "releases",
     "anchor": "088",

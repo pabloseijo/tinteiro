@@ -447,6 +447,36 @@
         run: () => editorPane?.copyPlainText(),
       }),
       commands.register({
+        id: "editor.reflowParagraph",
+        titleKey: "editor.reflowParagraph",
+        defaultKeys: null,
+        run: () => editorPane?.reflowParagraph(),
+      }),
+      commands.register({
+        id: "editor.stripComments",
+        titleKey: "editor.stripComments",
+        defaultKeys: null,
+        run: () => editorPane?.stripComments(),
+      }),
+      commands.register({
+        id: "editor.insertTableColumn",
+        titleKey: "editor.insertTableColumn",
+        defaultKeys: null,
+        run: () => editorPane?.insertTableColumn(),
+      }),
+      commands.register({
+        id: "editor.deleteTableColumn",
+        titleKey: "editor.deleteTableColumn",
+        defaultKeys: null,
+        run: () => editorPane?.deleteTableColumn(),
+      }),
+      commands.register({
+        id: "editor.cycleDelimiters",
+        titleKey: "editor.cycleDelimiters",
+        defaultKeys: null,
+        run: () => editorPane?.cycleDelimiters(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

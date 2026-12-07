@@ -118,6 +118,26 @@
     surface?.copyPlainText();
   }
 
+  export function reflowParagraph(): void {
+    surface?.reflowParagraph();
+  }
+
+  export function stripComments(): void {
+    surface?.stripComments();
+  }
+
+  export function insertTableColumn(): void {
+    surface?.insertTableColumn();
+  }
+
+  export function deleteTableColumn(): void {
+    surface?.deleteTableColumn();
+  }
+
+  export function cycleDelimiters(): void {
+    surface?.cycleDelimiters();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }
