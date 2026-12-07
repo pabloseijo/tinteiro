@@ -67,3 +67,57 @@ export function countLatexStats(source: string): LatexStats {
     mathBlocks,
   };
 }
+
+/**
+ * Strips LaTeX markup, comments, preamble, and non-prose commands into clean,
+ * paragraph-preserving plain text suitable for pasting into submission forms or notes.
+ */
+export function stripLatexToPlainText(source: string): string {
+  // Strip unescaped % comments line-by-line.
+  let text = source.replace(/(^|[^\\])%.*$/gm, "$1");
+
+  // If this is a root document, skip the preamble and anything after \end{document}.
+  const beginDoc = text.indexOf("\\begin{document}");
+  if (beginDoc !== -1) {
+    text = text.slice(beginDoc + "\\begin{document}".length);
+    const endDoc = text.indexOf("\\end{document}");
+    if (endDoc !== -1) text = text.slice(0, endDoc);
+  }
+
+  // Convert list items into clean plain-text bullets.
+  text = text.replace(/^[ \t]*\\item(?:\[[^\]]*\])?[ \t]*/gm, "- ");
+
+  // Preserve the human-readable link text of \href{url}{text}.
+  text = text.replace(/\\href\{[^{}]*\}\{([^{}]*)\}/g, "$1");
+
+  // Replace explicit LaTeX line breaks with newlines.
+  text = text.replace(/\\\\(?:\[[^\]]*\])?/g, "\n");
+
+  // Drop non-prose commands together with their arguments.
+  text = text.replace(SKIP_ARG_COMMANDS, "");
+
+  // Convert LaTeX quotes and dashes into readable typography.
+  text = text.replace(/``/g, '"').replace(/''/g, '"');
+  text = text.replace(/---/g, "—").replace(/--/g, "–");
+
+  // Unescape common LaTeX punctuation escapes (\%, \&, \_, \#, \$).
+  text = text.replace(/\\([%&_#$])/g, "$1");
+
+  // Strip remaining command names (\textbf, \section, etc.) and optional [...] args.
+  text = text.replace(/\\[a-zA-Z@]+\*?(?:\[[^\]]*\])?/g, "");
+
+  // Remove structural braces and convert non-breaking ties (~) to spaces.
+  text = text.replace(/[{}]/g, "").replace(/~/g, " ");
+
+  // Normalize horizontal whitespace per line and collapse excessive blank lines.
+  const lines = text.split("\n").map((line) =>
+    line
+      .replace(/[ \t]+/g, " ")
+      .replace(/ +([.,;:!?])/g, "$1")
+      .trim(),
+  );
+  return lines
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}

@@ -10,13 +10,14 @@
   import { build } from "../state/compile.svelte";
   import { isCollabReadOnly, publishCursor, remotePeers } from "../state/collab.svelte";
   import type { Buffer } from "../state/editor.svelte";
-  import { showError } from "../state/feedback.svelte";
+  import { showError, showNotice } from "../state/feedback.svelte";
   import { layout } from "../state/layout.svelte";
   import { projectIndex } from "../state/index.svelte";
   import { reloadTree } from "../state/session.svelte";
   import { spell } from "../state/spelling.svelte";
   import { setRemotePeers } from "./collabCursors";
   import { formatAndSortBibtex } from "./bibtexActions";
+  import { convertMarkdownToLatex } from "./markdownToLatex";
   import { applyFormat, type FormatAction } from "./format";
   import { figureTemplate, insertSnippet, safeFigurePath } from "./insert";
   import { findDuplicateLabels, findUnresolvedRefs, setUnresolvedRefs } from "./refDiagnostics";
@@ -24,11 +25,13 @@
   import { editing, editingExtensions, phrases, setFoldLines, visual, wrapping } from "./setup";
   import {
     alignLatexTable,
+    convertOrToggleLatexList,
     convertToLatexQuotes,
     insertSmartLabel,
     insertTodayDate,
     jumpToMatchingEnv,
     selectEnclosingEnv,
+    shiftSectionLevel,
     sortSelectedLines,
     titleCaseSelection,
     toggleMathStyle,
@@ -38,7 +41,7 @@
     wrapInEnvironment,
   } from "./textActions";
   import { visualModeExtension } from "./visualMode";
-  import { countLatexStats, type LatexStats } from "./wordCount";
+  import { countLatexStats, stripLatexToPlainText, type LatexStats } from "./wordCount";
 
   import { markersFor, setCompileMarkers } from "./compileGutter";
 
@@ -494,6 +497,51 @@
       view.dispatch(spec);
       view.focus();
     }
+  }
+
+  export function promoteSection(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = shiftSectionLevel(view.state, -1);
+    if (spec) view.dispatch(spec);
+  }
+
+  export function demoteSection(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = shiftSectionLevel(view.state, 1);
+    if (spec) view.dispatch(spec);
+  }
+
+  export function toggleLatexList(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = convertOrToggleLatexList(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function convertMarkdown(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = convertMarkdownToLatex(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function copyPlainText(): void {
+    if (!view) return;
+    const sel = view.state.selection.main;
+    const source = sel.empty ? view.state.doc.toString() : view.state.sliceDoc(sel.from, sel.to);
+    const plain = stripLatexToPlainText(source);
+    if (!plain) return;
+    void navigator.clipboard
+      ?.writeText(plain)
+      .then(() => {
+        const words = plain.split(/\s+/).filter(Boolean).length;
+        showNotice(t("editor.copiedPlainText", { count: words }));
+      })
+      .catch((error: unknown) => showError(error));
   }
 
   export function format(action: FormatAction): void {

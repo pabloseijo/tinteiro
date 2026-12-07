@@ -417,6 +417,36 @@
         run: () => editorPane?.unwrapEnvironment(),
       }),
       commands.register({
+        id: "editor.promoteSection",
+        titleKey: "editor.promoteSection",
+        defaultKeys: null,
+        run: () => editorPane?.promoteSection(),
+      }),
+      commands.register({
+        id: "editor.demoteSection",
+        titleKey: "editor.demoteSection",
+        defaultKeys: null,
+        run: () => editorPane?.demoteSection(),
+      }),
+      commands.register({
+        id: "editor.toggleLatexList",
+        titleKey: "editor.toggleLatexList",
+        defaultKeys: null,
+        run: () => editorPane?.toggleLatexList(),
+      }),
+      commands.register({
+        id: "editor.convertMarkdown",
+        titleKey: "editor.convertMarkdown",
+        defaultKeys: null,
+        run: () => editorPane?.convertMarkdown(),
+      }),
+      commands.register({
+        id: "editor.copyPlainText",
+        titleKey: "editor.copyPlainText",
+        defaultKeys: null,
+        run: () => editorPane?.copyPlainText(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
