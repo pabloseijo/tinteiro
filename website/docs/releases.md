@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.8.7
+
+This release adds **Format and sort BibTeX entries** (aligned fields, sorted by citation key, preserving `@string`/`@preamble`), **Insert smart `\label{prefix:slug}`** from section headings, captions, and enclosing environments, **Unwrap enclosing LaTeX environment**, and a **clickable status bar `Ln X, Col Y` button** to open Go to Line (`Ctrl/Cmd+G`).
+
+See [Tinteiro 0.8.7 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.8.7) for installers, checksums and release notes.
+
 ## 0.8.6
 
 This release adds **Select enclosing LaTeX environment** (progressive body → full block selection), **Convert quotes to LaTeX (`` ``…'' ``)** and **Transform selection to Title Case** (preserving LaTeX commands), and **Align LaTeX table columns (`&`)** in the Command Palette.

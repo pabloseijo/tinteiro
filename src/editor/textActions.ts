@@ -400,6 +400,141 @@ export function alignLatexTable(state: EditorState): TransactionSpec | null {
   };
 }
 
+const SECTION_PREFIX: Record<string, string> = {
+  part: "part",
+  chapter: "ch",
+  section: "sec",
+  subsection: "subsec",
+  subsubsection: "subsec",
+  paragraph: "par",
+  subparagraph: "par",
+};
+
+const ENV_PREFIX: Record<string, string> = {
+  figure: "fig",
+  subfigure: "fig",
+  table: "tab",
+  longtable: "tab",
+  equation: "eq",
+  align: "eq",
+  gather: "eq",
+  multline: "eq",
+  theorem: "thm",
+  lemma: "lem",
+  corollary: "cor",
+  proposition: "prop",
+  definition: "def",
+  algorithm: "alg",
+  lstlisting: "lst",
+  minted: "lst",
+};
+
+export function slugifyLabel(raw: string): string {
+  return raw
+    .replace(/\\[a-zA-Z]+\*?/g, " ")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40)
+    .replace(/-+$/, "");
+}
+
+/**
+ * Inserts a context-aware `\label{prefix:slug}` based on the current sectioning command
+ * or enclosing LaTeX environment (`figure`, `table`, `equation`, `theorem`, etc.).
+ */
+export function insertSmartLabel(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  const line = state.doc.lineAt(sel.head);
+  const indent = /^(\s*)/.exec(line.text)?.[1] ?? "";
+
+  const sec =
+    /\\(part|chapter|section|subsection|subsubsection|paragraph|subparagraph)\*?\s*(?:\[[^\]]*\])?\s*\{([^{}]+)\}/.exec(
+      line.text,
+    );
+  if (sec) {
+    const prefix = SECTION_PREFIX[sec[1]!] ?? "sec";
+    const slug = slugifyLabel(sec[2]!);
+    const label = `\\label{${prefix}:${slug}}`;
+    const insert = `\n${indent}${label}`;
+    const anchor = slug ? line.to + insert.length : line.to + insert.length - 1;
+    return {
+      changes: { from: line.to, to: line.to, insert },
+      selection: { anchor },
+      scrollIntoView: true,
+      userEvent: "input",
+    };
+  }
+
+  const docText = state.doc.toString();
+  const pair = findEnclosingEnvPair(docText, sel.head);
+  if (pair) {
+    const baseEnv = pair.open.name.replace(/\*$/, "");
+    const prefix = ENV_PREFIX[baseEnv];
+    if (prefix) {
+      const body = docText.slice(pair.open.to, pair.close.from);
+      const cap = /\\caption\s*(?:\[[^\]]*\])?\s*\{([^{}]+)\}/.exec(body);
+      const slug = cap ? slugifyLabel(cap[1]!) : "";
+      const insert = `\\label{${prefix}:${slug}}`;
+      const anchor = slug ? sel.from + insert.length : sel.from + insert.length - 1;
+      return {
+        changes: { from: sel.from, to: sel.to, insert },
+        selection: { anchor },
+        scrollIntoView: true,
+        userEvent: "input",
+      };
+    }
+  }
+
+  const insert = "\\label{}";
+  return {
+    changes: { from: sel.from, to: sel.to, insert },
+    selection: { anchor: sel.from + insert.length - 1 },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}
+
+/**
+ * Removes the innermost enclosing `\begin{env}...\end{env}` wrapper around the cursor
+ * and outdents its body by up to 2 spaces. Refuses to unwrap `document`.
+ */
+export function unwrapEnclosingEnv(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const pair = findEnclosingEnvPair(state.doc.toString(), pos);
+  if (!pair || pair.open.name === "document") return null;
+
+  const openLine = state.doc.lineAt(pair.open.from);
+  const closeLine = state.doc.lineAt(pair.close.from);
+
+  if (openLine.number === closeLine.number) {
+    const inner = state.doc.sliceString(pair.open.to, pair.close.from);
+    return {
+      changes: { from: pair.open.from, to: pair.close.to, insert: inner },
+      selection: { anchor: pair.open.from },
+      scrollIntoView: true,
+      userEvent: "delete",
+    };
+  }
+
+  const innerLines: string[] = [];
+  for (let n = openLine.number + 1; n < closeLine.number; n++) {
+    const text = state.doc.line(n).text;
+    innerLines.push(text.replace(/^ {1,2}/, ""));
+  }
+  const insert = innerLines.join("\n");
+  return {
+    changes: { from: openLine.from, to: closeLine.to, insert },
+    selection: { anchor: openLine.from },
+    scrollIntoView: true,
+    userEvent: "delete",
+  };
+}
+
 /**
  * Switches the LaTeX math expression under the cursor between inline (`$...$`)
  * and display (`\[ ... \]`) delimiters. Leaves `\begin{...}` math environments unchanged.

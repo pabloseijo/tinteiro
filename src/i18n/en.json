@@ -460,5 +460,8 @@
   "editor.selectEnvironment": "Select enclosing LaTeX environment",
   "editor.convertQuotes": "Convert quotes to LaTeX (``…'')",
   "editor.titleCase": "Transform selection to Title Case",
-  "editor.alignTable": "Align LaTeX table columns (&)"
+  "editor.alignTable": "Align LaTeX table columns (&)",
+  "editor.formatBibtex": "Format and sort BibTeX entries",
+  "editor.insertSmartLabel": "Insert smart \\label{…}",
+  "editor.unwrapEnvironment": "Unwrap enclosing LaTeX environment"
 }

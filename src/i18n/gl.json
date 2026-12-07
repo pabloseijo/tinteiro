@@ -460,5 +460,8 @@
   "editor.selectEnvironment": "Seleccionar contorna LaTeX actual",
   "editor.convertQuotes": "Converter comiñas a formato LaTeX (``…'')",
   "editor.titleCase": "Converter selección a Título (Title Case)",
-  "editor.alignTable": "Aliñar columnas de táboa LaTeX (&)"
+  "editor.alignTable": "Aliñar columnas de táboa LaTeX (&)",
+  "editor.formatBibtex": "Formatear e ordenar entradas BibTeX",
+  "editor.insertSmartLabel": "Inserir \\label{…} intelixente",
+  "editor.unwrapEnvironment": "Desenvolver contorna LaTeX actual"
 }

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   alignLatexTable,
   convertToLatexQuotes,
+  insertSmartLabel,
   insertTodayDate,
   jumpToMatchingEnv,
   selectEnclosingEnv,
@@ -11,6 +12,7 @@ import {
   toggleMathStyle,
   toggleStarAtCursor,
   trimTrailingWhitespace,
+  unwrapEnclosingEnv,
   wrapInEnvironment,
 } from "./textActions";
 
@@ -152,5 +154,48 @@ describe("editor text actions", () => {
       ].join("\n"),
     );
     expect(alignLatexTable(next)).toBeNull();
+  });
+
+  it("generates smart \\label{prefix:slug} for sections, captioned figures, and equations", () => {
+    const sec = EditorState.create({
+      doc: "\\section{Introducción a la Física}",
+      selection: { anchor: 10 },
+    });
+    expect(sec.update(insertSmartLabel(sec)!).state.doc.toString()).toBe(
+      "\\section{Introducción a la Física}\n\\label{sec:introduccion-a-la-fisica}",
+    );
+
+    const figDoc = "\\begin{figure}\n  \\caption{Latency Over Time}\n  \n\\end{figure}";
+    const figState = EditorState.create({
+      doc: figDoc,
+      selection: { anchor: figDoc.indexOf("\n\\end") },
+    });
+    expect(figState.update(insertSmartLabel(figState)!).state.doc.toString()).toContain(
+      "\\label{fig:latency-over-time}",
+    );
+
+    const eqDoc = "\\begin{equation}\n  x = 1\n  \n\\end{equation}";
+    const eqState = EditorState.create({
+      doc: eqDoc,
+      selection: { anchor: eqDoc.indexOf("\n\\end") },
+    });
+    const eqNext = eqState.update(insertSmartLabel(eqState)!).state;
+    expect(eqNext.doc.toString()).toContain("\\label{eq:}");
+    expect(eqNext.doc.sliceString(eqNext.selection.main.head, eqNext.selection.main.head + 1)).toBe(
+      "}",
+    );
+  });
+
+  it("unwraps an enclosing LaTeX environment and outdents its body, skipping document", () => {
+    const doc = "\\begin{center}\n  Hello\n  World\n\\end{center}";
+    const state = EditorState.create({ doc, selection: { anchor: doc.indexOf("Hello") } });
+    const next = state.update(unwrapEnclosingEnv(state)!).state;
+    expect(next.doc.toString()).toBe("Hello\nWorld");
+
+    const root = EditorState.create({
+      doc: "\\begin{document}\n  Body\n\\end{document}",
+      selection: { anchor: 20 },
+    });
+    expect(unwrapEnclosingEnv(root)).toBeNull();
   });
 });

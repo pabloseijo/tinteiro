@@ -16,6 +16,7 @@
   import { reloadTree } from "../state/session.svelte";
   import { spell } from "../state/spelling.svelte";
   import { setRemotePeers } from "./collabCursors";
+  import { formatAndSortBibtex } from "./bibtexActions";
   import { applyFormat, type FormatAction } from "./format";
   import { figureTemplate, insertSnippet, safeFigurePath } from "./insert";
   import { findDuplicateLabels, findUnresolvedRefs, setUnresolvedRefs } from "./refDiagnostics";
@@ -24,6 +25,7 @@
   import {
     alignLatexTable,
     convertToLatexQuotes,
+    insertSmartLabel,
     insertTodayDate,
     jumpToMatchingEnv,
     selectEnclosingEnv,
@@ -32,6 +34,7 @@
     toggleMathStyle,
     toggleStarAtCursor,
     trimTrailingWhitespace,
+    unwrapEnclosingEnv,
     wrapInEnvironment,
   } from "./textActions";
   import { visualModeExtension } from "./visualMode";
@@ -467,6 +470,30 @@
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = alignLatexTable(view.state);
     if (spec) view.dispatch(spec);
+  }
+
+  export function formatBibtex(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = formatAndSortBibtex(view.state);
+    if (spec) view.dispatch(spec);
+  }
+
+  export function insertLabel(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = insertSmartLabel(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function unwrapEnvironment(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = unwrapEnclosingEnv(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
   }
 
   export function format(action: FormatAction): void {

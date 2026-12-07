@@ -2,6 +2,12 @@
 title: "Notas de versión"
 ---
 
+## 0.8.7
+
+Esta versión añade **Formatear y ordenar entradas BibTeX** (campos alineados, ordenados por clave y conservando `@string`/`@preamble`), **Insertar `\label{prefijo:slug}` inteligente** a partir de títulos de sección, leyendas y entornos activos, **Desenvolver entorno LaTeX actual** y un **indicador `Ln X, Col Y` clicable en la barra de estado** para abrir Ir a línea (`Ctrl/Cmd+G`).
+
+Consulta [Tinteiro 0.8.7 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.8.7) para obtener los instaladores, sus sumas de verificación y las notas de versión.
+
 ## 0.8.6
 
 Esta versión añade **Seleccionar entorno LaTeX actual** (expansión progresiva del cuerpo al bloque completo), **Convertir comillas a formato LaTeX (`` ``…'' ``)** y **Convertir selección a Título (Title Case)** preservando comandos LaTeX, y **Alinear columnas de tabla LaTeX (`&`)** en la Paleta de comandos.
