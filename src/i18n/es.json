@@ -543,5 +543,8 @@
   "editor.cleanedBibtexFields": "Eliminados {count} campos BibTeX ruidosos.",
   "editor.normalizeDois": "Normalizar campos DOI en BibTeX (quitar https://doi.org/)",
   "editor.noDoisToNormalize": "Todos los campos DOI de BibTeX ya están normalizados.",
-  "editor.normalizedDois": "Normalizados {count} campos DOI en BibTeX."
+  "editor.normalizedDois": "Normalizados {count} campos DOI en BibTeX.",
+  "editor.toggleItem": "Alternar prefijo \\item en las líneas seleccionadas",
+  "editor.copyOutline": "Copiar esquema del documento como lista Markdown",
+  "editor.copiedOutline": "Copiados {count} encabezados de sección como esquema Markdown."
 }

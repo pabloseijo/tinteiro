@@ -8,6 +8,7 @@ import {
   duplicateLineOrSelection,
   escapeLatexSelection,
   escapeLatexSpecialsText,
+  extractDocumentOutlineMarkdown,
   insertTodoComment,
   joinSelectedLines,
   jumpLatexSection,
@@ -19,6 +20,7 @@ import {
   sortUsepackagePreamble,
   stripLatexComments,
   stripLatexCommentsText,
+  toggleItemPrefix,
   wrapLatexProse,
 } from "./paragraphActions";
 
@@ -251,5 +253,37 @@ describe("paragraphActions", () => {
         "Math $a - b = 1-2$ and \\label{fig:1-2} % comment 1-2 \\ref{x}",
       ].join("\n"),
     );
+  });
+
+  it("toggles \\item prefix on selected lines while preserving indentation and blank lines", () => {
+    const doc = "  Alpha\n\n  Beta";
+    const s1 = EditorState.create({ doc, selection: { anchor: 0, head: doc.length } });
+    const spec1 = toggleItemPrefix(s1);
+    expect(spec1).not.toBeNull();
+    const s2 = s1.update(spec1!).state;
+    expect(s2.doc.toString()).toBe("  \\item Alpha\n\n  \\item Beta");
+
+    const spec2 = toggleItemPrefix(s2);
+    expect(spec2).not.toBeNull();
+    expect(s2.update(spec2!).state.doc.toString()).toBe("  Alpha\n\n  Beta");
+  });
+
+  it("extracts nested Markdown outline from document headings skipping comments and verbatim", () => {
+    const doc = [
+      "\\section{Introduction}",
+      "% \\section{Commented Out}",
+      "\\subsection{Motivation}",
+      "\\begin{verbatim}",
+      "\\section{Inside Verbatim}",
+      "\\end{verbatim}",
+      "\\subsubsection*{Details}",
+      "\\section[Short]{Conclusion}",
+    ].join("\n");
+    const state = EditorState.create({ doc });
+    const out = extractDocumentOutlineMarkdown(state);
+    expect(out).toEqual({
+      count: 4,
+      markdown: ["- Introduction", "  - Motivation", "    - Details", "- Conclusion"].join("\n"),
+    });
   });
 });
