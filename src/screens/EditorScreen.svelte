@@ -483,6 +483,12 @@
         run: () => editorPane?.convertCsvToTable(),
       }),
       commands.register({
+        id: "editor.extractToInput",
+        titleKey: "editor.extractToInput",
+        defaultKeys: null,
+        run: () => editorPane?.extractToInput(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
