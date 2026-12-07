@@ -10,6 +10,8 @@ import {
   joinSelectedLines,
   jumpLatexSection,
   jumpNextTodo,
+  normalizeLatexWhitespace,
+  oneSentencePerLine,
   reflowLatexParagraph,
   sortUsepackagePreamble,
   stripLatexComments,
@@ -197,5 +199,25 @@ describe("paragraphActions", () => {
     const prev = jumpLatexSection(s3, -1)!;
     expect(prev.index).toBe(3);
     expect(prev.title).toBe("Conclusion");
+  });
+
+  it("splits paragraphs into one sentence per line respecting abbreviations and normalizes whitespace", () => {
+    const doc =
+      "  See Fig. 1 for details (e.g. $x = 1$). We verify this result! Does it hold? Yes.";
+    const s1 = EditorState.create({ doc, selection: { anchor: 5 } });
+    const split = s1.update(oneSentencePerLine(s1)!).state;
+    expect(split.doc.toString()).toBe(
+      [
+        "  See Fig. 1 for details (e.g. $x = 1$).",
+        "  We verify this result!",
+        "  Does it hold?",
+        "  Yes.",
+      ].join("\n"),
+    );
+
+    const messy = "\tHello   world  \n  a  &  b  \nPlain   text.\t";
+    const s2 = EditorState.create({ doc: messy });
+    const norm = s2.update(normalizeLatexWhitespace(s2)!).state;
+    expect(norm.doc.toString()).toBe("  Hello world\n  a  &  b\nPlain text.");
   });
 });

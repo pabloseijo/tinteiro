@@ -5,14 +5,18 @@ import {
   convertOrToggleLatexList,
   convertSlashToFrac,
   convertToLatexQuotes,
+  cycleCiteCommand,
   cycleMathEnvironment,
   cycleMatrixEnvironment,
+  cycleRefCommand,
+  insertLatexFootnote,
   insertSmartLabel,
   insertTodayDate,
   jumpToMatchingEnv,
   selectEnclosingEnv,
   shiftSectionLevel,
   sortSelectedLines,
+  swapSubSuperscript,
   titleCaseSelection,
   toggleInlineMathDelimiters,
   toggleMathStyle,
@@ -330,5 +334,48 @@ describe("editor text actions", () => {
     });
     const back = backState.update(toggleInlineMathDelimiters(backState)!).state;
     expect(back.doc.toString()).toBe("Let $x + 1$ be real.");
+  });
+
+  it("cycles \\cite and \\ref command variants at the cursor preserving options and keys", () => {
+    let citeState = EditorState.create({
+      doc: "As shown in \\cite[p. 42]{smith2024}.",
+      selection: { anchor: 26 },
+    });
+    for (const expected of ["citep", "citet", "parencite", "textcite", "autocite", "cite"]) {
+      citeState = citeState.update(cycleCiteCommand(citeState)!).state;
+      expect(citeState.doc.toString()).toBe(`As shown in \\${expected}[p. 42]{smith2024}.`);
+    }
+
+    let refState = EditorState.create({
+      doc: "See \\ref{eq:main}.",
+      selection: { anchor: 10 },
+    });
+    for (const expected of ["eqref", "cref", "Cref", "autoref", "pageref", "ref"]) {
+      refState = refState.update(cycleRefCommand(refState)!).state;
+      expect(refState.doc.toString()).toBe(`See \\${expected}{eq:main}.`);
+    }
+  });
+
+  it("swaps adjacent math subscripts/superscripts and inserts LaTeX footnotes", () => {
+    const math = "$\\sum_{i=1}^{\\infty} x_i^2$";
+    const s1 = EditorState.create({ doc: math, selection: { anchor: math.indexOf("i=1") } });
+    const swapped1 = s1.update(swapSubSuperscript(s1)!).state;
+    expect(swapped1.doc.toString()).toBe("$\\sum^{\\infty}_{i=1} x_i^2$");
+
+    const s2 = EditorState.create({ doc: math, selection: { anchor: math.indexOf("^2") } });
+    const swapped2 = s2.update(swapSubSuperscript(s2)!).state;
+    expect(swapped2.doc.toString()).toBe("$\\sum_{i=1}^{\\infty} x^2_i$");
+
+    const fnEmpty = EditorState.create({ doc: "Note.", selection: { anchor: 4 } });
+    const ins1 = fnEmpty.update(insertLatexFootnote(fnEmpty)!).state;
+    expect(ins1.doc.toString()).toBe("Note\\footnote{}.");
+    expect(ins1.selection.main.head).toBe(14);
+
+    const fnSel = EditorState.create({
+      doc: "See details",
+      selection: { anchor: 4, head: 11 },
+    });
+    const ins2 = fnSel.update(insertLatexFootnote(fnSel)!).state;
+    expect(ins2.doc.toString()).toBe("See \\footnote{details}");
   });
 });

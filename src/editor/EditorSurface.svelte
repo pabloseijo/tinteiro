@@ -30,6 +30,8 @@
     joinSelectedLines,
     jumpLatexSection,
     jumpNextTodo,
+    normalizeLatexWhitespace,
+    oneSentencePerLine,
     reflowLatexParagraph,
     sortUsepackagePreamble,
     stripLatexComments,
@@ -52,14 +54,18 @@
     convertOrToggleLatexList,
     convertSlashToFrac,
     convertToLatexQuotes,
+    cycleCiteCommand,
     cycleMathEnvironment,
     cycleMatrixEnvironment,
+    cycleRefCommand,
+    insertLatexFootnote,
     insertSmartLabel,
     insertTodayDate,
     jumpToMatchingEnv,
     selectEnclosingEnv,
     shiftSectionLevel,
     sortSelectedLines,
+    swapSubSuperscript,
     titleCaseSelection,
     toggleInlineMathDelimiters,
     toggleMathStyle,
@@ -883,6 +889,57 @@
     showNotice(
       t("editor.sectionCounter", { index: hit.index, total: hit.total, title: hit.title }),
     );
+  }
+
+  export function sentencePerLine(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = oneSentencePerLine(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function normalizeWhitespace(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = normalizeLatexWhitespace(view.state);
+    if (spec) view.dispatch(spec);
+  }
+
+  export function cycleCite(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleCiteCommand(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function cycleRef(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleRefCommand(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function swapSubSuper(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = swapSubSuperscript(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function insertFootnote(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = insertLatexFootnote(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
   }
 
   export function format(action: FormatAction): void {

@@ -2,6 +2,12 @@
 title: "Notas da versión"
 ---
 
+## 0.9.5
+
+Esta versión engade **Formatar parágrafo cunha frase por liña** e **Normalizar espazos**, **Alternar variante de `\cite`** (`\cite` → `\citep` → `\citet` → `\parencite` → `\textcite` → `\autocite`) e **Alternar variante de `\ref`** (`\ref` → `\eqref` → `\cref` → `\Cref` → `\autoref` → `\pageref`), **Intercambiar subíndice e superíndice matemático** (`_a^b` ↔ `^b_a`) e **Inserir nota ao pé `\footnote{…}`**.
+
+Consulta [Tinteiro 0.9.5 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.9.5) para obter os instaladores, as súas sumas de verificación e as notas da versión.
+
 ## 0.9.4
 
 Esta versión engade **Alternar contorna de matriz** (`pmatrix` → `bmatrix` → `Bmatrix` → `vmatrix` → `Vmatrix` → `matrix`) e **Alternar delimitadores de matemática en liña** (`$…$` ↔ `\(…\)`), **Converter acentos Unicode a macros LaTeX** e o seu inverso **a Unicode**, e navegación **Ir ao seguinte / anterior encabezado de sección** con volta circular.

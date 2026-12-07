@@ -633,6 +633,42 @@
         run: () => editorPane?.prevSection(),
       }),
       commands.register({
+        id: "editor.sentencePerLine",
+        titleKey: "editor.sentencePerLine",
+        defaultKeys: null,
+        run: () => editorPane?.sentencePerLine(),
+      }),
+      commands.register({
+        id: "editor.normalizeWhitespace",
+        titleKey: "editor.normalizeWhitespace",
+        defaultKeys: null,
+        run: () => editorPane?.normalizeWhitespace(),
+      }),
+      commands.register({
+        id: "editor.cycleCite",
+        titleKey: "editor.cycleCite",
+        defaultKeys: null,
+        run: () => editorPane?.cycleCite(),
+      }),
+      commands.register({
+        id: "editor.cycleRef",
+        titleKey: "editor.cycleRef",
+        defaultKeys: null,
+        run: () => editorPane?.cycleRef(),
+      }),
+      commands.register({
+        id: "editor.swapSubSuper",
+        titleKey: "editor.swapSubSuper",
+        defaultKeys: null,
+        run: () => editorPane?.swapSubSuper(),
+      }),
+      commands.register({
+        id: "editor.insertFootnote",
+        titleKey: "editor.insertFootnote",
+        defaultKeys: null,
+        run: () => editorPane?.insertFootnote(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
