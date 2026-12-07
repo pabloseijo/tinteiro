@@ -554,5 +554,8 @@
   "editor.protectedBibtexAcronyms": "Protegidas {count} siglas en títulos BibTeX.",
   "editor.normalizePages": "Normalizar rangos de páginas en BibTeX (10-20 → 10--20)",
   "editor.noBibtexPages": "Todos los rangos de páginas en BibTeX ya están normalizados.",
-  "editor.normalizedBibtexPages": "Normalizados {count} rangos de páginas en BibTeX."
+  "editor.normalizedBibtexPages": "Normalizados {count} rangos de páginas en BibTeX.",
+  "editor.copyTableMarkdown": "Copiar tabla LaTeX como Markdown",
+  "editor.copiedTableMarkdown": "Copiadas {count} filas de la tabla como Markdown.",
+  "editor.cycleColumnAlign": "Alternar alineación de la columna actual de la tabla (l → c → r)"
 }

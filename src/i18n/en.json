@@ -554,5 +554,8 @@
   "editor.protectedBibtexAcronyms": "Protected {count} acronyms in BibTeX titles.",
   "editor.normalizePages": "Normalize BibTeX page ranges to en-dashes (10-20 → 10--20)",
   "editor.noBibtexPages": "All BibTeX page ranges are already normalized.",
-  "editor.normalizedBibtexPages": "Normalized {count} BibTeX page ranges."
+  "editor.normalizedBibtexPages": "Normalized {count} BibTeX page ranges.",
+  "editor.copyTableMarkdown": "Copy LaTeX table as Markdown",
+  "editor.copiedTableMarkdown": "Copied {count} table rows as Markdown.",
+  "editor.cycleColumnAlign": "Cycle current table column alignment (l → c → r)"
 }

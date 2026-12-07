@@ -51,10 +51,12 @@
   } from "./paragraphActions";
   import {
     convertCsvToLatexTable,
+    cycleTableColumnAlignment,
     deleteLatexTableColumn,
     duplicateLatexTableRow,
     insertLatexTableColumn,
     latexTableToCsv,
+    latexTableToMarkdown,
     sortLatexTableByColumn,
     transposeLatexTable,
     upgradeTableToBooktabs,
@@ -1175,6 +1177,30 @@
     }
     view.dispatch(res.spec);
     showNotice(t("editor.normalizedBibtexPages", { count: res.updated }));
+  }
+
+  export function copyTableMarkdown(): void {
+    if (!view) return;
+    const exported = latexTableToMarkdown(view.state);
+    if (!exported) {
+      showNotice(t("editor.noTableFound"));
+      return;
+    }
+    void navigator.clipboard
+      ?.writeText(exported.markdown)
+      .then(() => {
+        showNotice(t("editor.copiedTableMarkdown", { count: exported.rows }));
+      })
+      .catch((error: unknown) => showError(error));
+  }
+
+  export function cycleColumnAlign(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleTableColumnAlignment(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
   }
 
   export function format(action: FormatAction): void {

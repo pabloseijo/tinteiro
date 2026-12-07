@@ -354,6 +354,14 @@
     surface?.normalizePages();
   }
 
+  export function copyTableMarkdown(): void {
+    surface?.copyTableMarkdown();
+  }
+
+  export function cycleColumnAlign(): void {
+    surface?.cycleColumnAlign();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }
