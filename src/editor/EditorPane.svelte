@@ -242,6 +242,14 @@
     surface?.prevSection();
   }
 
+  export function sentencePerLine(): void {
+    surface?.sentencePerLine();
+  }
+
+  export function normalizeWhitespace(): void {
+    surface?.normalizeWhitespace();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

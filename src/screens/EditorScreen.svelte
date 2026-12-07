@@ -633,6 +633,18 @@
         run: () => editorPane?.prevSection(),
       }),
       commands.register({
+        id: "editor.sentencePerLine",
+        titleKey: "editor.sentencePerLine",
+        defaultKeys: null,
+        run: () => editorPane?.sentencePerLine(),
+      }),
+      commands.register({
+        id: "editor.normalizeWhitespace",
+        titleKey: "editor.normalizeWhitespace",
+        defaultKeys: null,
+        run: () => editorPane?.normalizeWhitespace(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
