@@ -1,4 +1,5 @@
 import type { ChangeSpec, EditorState, TransactionSpec } from "@codemirror/state";
+import { findMathAt } from "./mathHover";
 
 /** Sorts all lines intersecting the main selection alphabetically (case-insensitive). */
 export function sortSelectedLines(state: EditorState): TransactionSpec | null {
@@ -172,6 +173,43 @@ export function toggleStarAtCursor(state: EditorState): TransactionSpec | null {
       { from: innermost.open.nameFrom, to: innermost.open.nameTo, insert: nextName },
       { from: innermost.close.nameFrom, to: innermost.close.nameTo, insert: nextName },
     ],
+    userEvent: "input",
+  };
+}
+
+/**
+ * Switches the LaTeX math expression under the cursor between inline (`$...$`)
+ * and display (`\[ ... \]`) delimiters. Leaves `\begin{...}` math environments unchanged.
+ */
+export function toggleMathStyle(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const docText = state.doc.toString();
+  const hit = findMathAt(docText, pos);
+  if (!hit) return null;
+
+  const raw = docText.slice(hit.from, hit.to);
+  if (raw.startsWith("\\begin{")) return null;
+
+  if (hit.displayMode) {
+    const collapsed = hit.tex.replace(/\s+/g, " ").trim();
+    const insert = `$${collapsed}$`;
+    return {
+      changes: { from: hit.from, to: hit.to, insert },
+      selection: { anchor: hit.from + 1, head: hit.from + 1 + collapsed.length },
+      scrollIntoView: true,
+      userEvent: "input",
+    };
+  }
+
+  const line = state.doc.lineAt(hit.from);
+  const indent = /^(\s*)/.exec(line.text)?.[1] ?? "";
+  const insert = `\\[\n${indent}  ${hit.tex}\n${indent}\\]`;
+  const bodyStart = hit.from + 3 + indent.length + 2;
+  return {
+    changes: { from: hit.from, to: hit.to, insert },
+    selection: { anchor: bodyStart, head: bodyStart + hit.tex.length },
+    scrollIntoView: true,
     userEvent: "input",
   };
 }

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   insertTodayDate,
   sortSelectedLines,
+  toggleMathStyle,
   toggleStarAtCursor,
   trimTrailingWhitespace,
   wrapInEnvironment,
@@ -70,5 +71,16 @@ describe("editor text actions", () => {
     const envStar = envState.update(toggleStarAtCursor(envState)!).state;
     expect(envStar.doc.toString()).toBe("\\begin{equation*}\n  E = mc^2\n\\end{equation*}");
     expect(envStar.update(toggleStarAtCursor(envStar)!).state.doc.toString()).toBe(envDoc);
+  });
+
+  it("switches inline math to display math and back", () => {
+    const inline = EditorState.create({
+      doc: "We have $a^2 + b^2 = c^2$.",
+      selection: { anchor: 12 },
+    });
+    const display = inline.update(toggleMathStyle(inline)!).state;
+    expect(display.doc.toString()).toBe("We have \\[\n  a^2 + b^2 = c^2\n\\].");
+    const back = display.update(toggleMathStyle(display)!).state;
+    expect(back.doc.toString()).toBe("We have $a^2 + b^2 = c^2$.");
   });
 });

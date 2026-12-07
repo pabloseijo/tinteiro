@@ -454,5 +454,6 @@
   "wrapEnv.title": "Envolver en entorno LaTeX",
   "wrapEnv.placeholder": "Nombre del entorno (ej. equation*, align, figure)…",
   "editor.duplicateLabel": "Etiqueta duplicada: {key}",
-  "editor.toggleStar": "Alternar asterisco en entorno / sección (*)"
+  "editor.toggleStar": "Alternar asterisco en entorno / sección (*)",
+  "editor.toggleMathStyle": "Cambiar matemática en línea / bloque ($ ↔ \\[…\\])"
 }

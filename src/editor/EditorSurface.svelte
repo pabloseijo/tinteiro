@@ -24,6 +24,7 @@
   import {
     insertTodayDate,
     sortSelectedLines,
+    toggleMathStyle,
     toggleStarAtCursor,
     trimTrailingWhitespace,
     wrapInEnvironment,
@@ -418,6 +419,12 @@
   export function toggleStar(): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = toggleStarAtCursor(view.state);
+    if (spec) view.dispatch(spec);
+  }
+
+  export function toggleMath(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = toggleMathStyle(view.state);
     if (spec) view.dispatch(spec);
   }
 
