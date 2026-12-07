@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.9.6
+
+This release adds **Wrap or cycle math text** (`\text` → `\mathrm` → `\operatorname`) and **Auto-slash math functions** (`sin` → `\sin`, `log` → `\log`), **Sort LaTeX table rows by current column** (asc / desc) and **Reverse selected lines**, and **Insert non-breaking space (`~`) before `\ref`/`\cite`** with **Convert hyphens to typographic dashes (`--`/`---`)**.
+
+See [Tinteiro 0.9.6 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.9.6) for installers, checksums and release notes.
+
 ## 0.9.5
 
 This release adds **Format paragraph with one sentence per line** and **Normalize whitespace**, **Cycle `\cite` variant** (`\cite` → `\citep` → `\citet` → `\parencite` → `\textcite` → `\autocite`) and **Cycle `\ref` variant** (`\ref` → `\eqref` → `\cref` → `\Cref` → `\autoref` → `\pageref`), **Swap math subscript and superscript** (`_a^b` ↔ `^b_a`), and **Insert `\footnote{…}`**.

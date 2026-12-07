@@ -2,6 +2,12 @@
 title: "Notas de versión"
 ---
 
+## 0.9.6
+
+Esta versión añade **Envolver o alternar texto matemático** (`\text` → `\mathrm` → `\operatorname`) y **Añadir barra a funciones matemáticas** (`sin` → `\sin`, `log` → `\log`), **Ordenar filas de tabla LaTeX por la columna actual** (asc / desc) e **Invertir líneas seleccionadas**, e **Insertar espacio inseparable (`~`) antes de `\ref`/`\cite`** junto con **Convertir guiones en rayas tipográficas (`--`/`---`)**.
+
+Consulta [Tinteiro 0.9.6 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.9.6) para obtener los instaladores, sus sumas de verificación y las notas de versión.
+
 ## 0.9.5
 
 Esta versión añade **Formatear párrafo con una frase por línea** y **Normalizar espacios**, **Alternar variante de `\cite`** (`\cite` → `\citep` → `\citet` → `\parencite` → `\textcite` → `\autocite`) y **Alternar variante de `\ref`** (`\ref` → `\eqref` → `\cref` → `\Cref` → `\autoref` → `\pageref`), **Intercambiar subíndice y superíndice matemático** (`_a^b` ↔ `^b_a`) e **Insertar nota al pie `\footnote{…}`**.
