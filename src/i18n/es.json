@@ -457,5 +457,7 @@
   "editor.toggleStar": "Alternar asterisco en entorno / sección (*)",
   "editor.toggleMathStyle": "Cambiar matemática en línea / bloque ($ ↔ \\[…\\])",
   "editor.jumpMatchingEnv": "Saltar a \\begin / \\end emparejado",
-  "editor.selectEnvironment": "Seleccionar entorno LaTeX actual"
+  "editor.selectEnvironment": "Seleccionar entorno LaTeX actual",
+  "editor.convertQuotes": "Convertir comillas a formato LaTeX (``…'')",
+  "editor.titleCase": "Convertir selección a Título (Title Case)"
 }

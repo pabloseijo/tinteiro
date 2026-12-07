@@ -220,6 +220,102 @@ export function selectEnclosingEnv(state: EditorState): TransactionSpec | null {
 }
 
 /**
+ * Converts straight or curly double quotes (`"..."` / `“...”`) in the selection
+ * (or current line if empty) into LaTeX typographic quotes (`` ``...'' ``),
+ * leaving escaped `\"` accents untouched.
+ */
+export function convertToLatexQuotes(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  const range = sel.empty ? state.doc.lineAt(sel.head) : sel;
+  const original = state.doc.sliceString(range.from, range.to);
+
+  let next = original.replace(/“([^”\n]*)”/g, "``$1''");
+  next = next.replace(/(^|[^\\])"([^"\n\\]*(?:\\.[^"\n\\]*)*)"/g, "$1``$2''");
+  if (next === original) return null;
+
+  return {
+    changes: { from: range.from, to: range.to, insert: next },
+    selection: sel.empty
+      ? { anchor: Math.min(sel.head, range.from + next.length) }
+      : { anchor: range.from, head: range.from + next.length },
+    userEvent: "input",
+  };
+}
+
+const MINOR_WORDS = new Set([
+  "a",
+  "an",
+  "and",
+  "as",
+  "at",
+  "but",
+  "by",
+  "de",
+  "del",
+  "e",
+  "el",
+  "en",
+  "for",
+  "in",
+  "la",
+  "las",
+  "los",
+  "nor",
+  "o",
+  "of",
+  "on",
+  "or",
+  "para",
+  "per",
+  "por",
+  "the",
+  "to",
+  "up",
+  "via",
+  "y",
+]);
+
+/** Transforms the selected text to Title Case while preserving LaTeX commands (`\cmd`). */
+export function titleCaseSelection(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const { from, to } = state.selection.main;
+  if (from === to) return null;
+  const original = state.doc.sliceString(from, to);
+
+  // Split into LaTeX commands (`\foo`) vs plain text chunks so commands are untouched.
+  const parts = original.split(/(\\[a-zA-Z@]+\*?)/g);
+  const words = original.match(/[a-zA-ZÀ-ÖØ-öø-ÿ]+/g) ?? [];
+  let wordIndex = 0;
+  const totalWords = words.length;
+
+  const next = parts
+    .map((part) => {
+      if (part.startsWith("\\")) {
+        const cmdWords = part.match(/[a-zA-ZÀ-ÖØ-öø-ÿ]+/g)?.length ?? 0;
+        wordIndex += cmdWords;
+        return part;
+      }
+      return part.replace(/[a-zA-ZÀ-ÖØ-öø-ÿ]+/g, (word) => {
+        const idx = wordIndex++;
+        const lower = word.toLowerCase();
+        if (idx > 0 && idx < totalWords - 1 && MINOR_WORDS.has(lower)) {
+          return lower;
+        }
+        return lower.charAt(0).toUpperCase() + lower.slice(1);
+      });
+    })
+    .join("");
+
+  if (next === original) return null;
+  return {
+    changes: { from, to, insert: next },
+    selection: { anchor: from, head: from + next.length },
+    userEvent: "input",
+  };
+}
+
+/**
  * Switches the LaTeX math expression under the cursor between inline (`$...$`)
  * and display (`\[ ... \]`) delimiters. Leaves `\begin{...}` math environments unchanged.
  */

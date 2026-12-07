@@ -1,10 +1,12 @@
 import { EditorState } from "@codemirror/state";
 import { describe, expect, it } from "vitest";
 import {
+  convertToLatexQuotes,
   insertTodayDate,
   jumpToMatchingEnv,
   selectEnclosingEnv,
   sortSelectedLines,
+  titleCaseSelection,
   toggleMathStyle,
   toggleStarAtCursor,
   trimTrailingWhitespace,
@@ -107,5 +109,19 @@ describe("editor text actions", () => {
     );
     const full = body.update(selectEnclosingEnv(body)!).state;
     expect(full.sliceDoc(full.selection.main.from, full.selection.main.to)).toBe(doc);
+  });
+
+  it("converts straight and curly quotes to LaTeX quotes while keeping escaped umlauts", () => {
+    const doc = 'He said "hello" about M\\"uller and “world”.';
+    const state = EditorState.create({ doc, selection: { anchor: 5 } });
+    const next = state.update(convertToLatexQuotes(state)!).state;
+    expect(next.doc.toString()).toBe("He said ``hello'' about M\\\"uller and ``world''.");
+  });
+
+  it("transforms selected text to Title Case while preserving LaTeX commands", () => {
+    const doc = "an introduction to \\LaTeX and the art of typesetting";
+    const state = EditorState.create({ doc, selection: { anchor: 0, head: doc.length } });
+    const next = state.update(titleCaseSelection(state)!).state;
+    expect(next.doc.toString()).toBe("An Introduction to \\LaTeX and the Art of Typesetting");
   });
 });

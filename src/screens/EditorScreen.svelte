@@ -381,6 +381,18 @@
         run: () => editorPane?.selectEnvironment(),
       }),
       commands.register({
+        id: "editor.convertQuotes",
+        titleKey: "editor.convertQuotes",
+        defaultKeys: null,
+        run: () => editorPane?.convertQuotes(),
+      }),
+      commands.register({
+        id: "editor.titleCase",
+        titleKey: "editor.titleCase",
+        defaultKeys: null,
+        run: () => editorPane?.titleCase(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
