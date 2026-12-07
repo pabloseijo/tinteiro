@@ -24,6 +24,7 @@
   import {
     insertTodayDate,
     sortSelectedLines,
+    toggleStarAtCursor,
     trimTrailingWhitespace,
     wrapInEnvironment,
   } from "./textActions";
@@ -412,6 +413,12 @@
       view.dispatch(spec);
       view.focus();
     }
+  }
+
+  export function toggleStar(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = toggleStarAtCursor(view.state);
+    if (spec) view.dispatch(spec);
   }
 
   export function format(action: FormatAction): void {

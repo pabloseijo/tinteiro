@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   insertTodayDate,
   sortSelectedLines,
+  toggleStarAtCursor,
   trimTrailingWhitespace,
   wrapInEnvironment,
 } from "./textActions";
@@ -51,5 +52,23 @@ describe("editor text actions", () => {
     expect(sel.update(trSel!).state.doc.toString()).toBe(
       "\\begin{align}\n  a + b = c\n  d = e\n\\end{align}",
     );
+  });
+
+  it("toggles starred sectioning commands and enclosing environments", () => {
+    const sec = EditorState.create({ doc: "\\section{Intro}", selection: { anchor: 4 } });
+    const secStar = sec.update(toggleStarAtCursor(sec)!).state;
+    expect(secStar.doc.toString()).toBe("\\section*{Intro}");
+    expect(secStar.update(toggleStarAtCursor(secStar)!).state.doc.toString()).toBe(
+      "\\section{Intro}",
+    );
+
+    const envDoc = "\\begin{equation}\n  E = mc^2\n\\end{equation}";
+    const envState = EditorState.create({
+      doc: envDoc,
+      selection: { anchor: envDoc.indexOf("mc^2") },
+    });
+    const envStar = envState.update(toggleStarAtCursor(envState)!).state;
+    expect(envStar.doc.toString()).toBe("\\begin{equation*}\n  E = mc^2\n\\end{equation*}");
+    expect(envStar.update(toggleStarAtCursor(envStar)!).state.doc.toString()).toBe(envDoc);
   });
 });

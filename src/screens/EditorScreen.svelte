@@ -357,6 +357,12 @@
         },
       }),
       commands.register({
+        id: "editor.toggleStar",
+        titleKey: "editor.toggleStar",
+        defaultKeys: null,
+        run: () => editorPane?.toggleStar(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
