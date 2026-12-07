@@ -489,5 +489,7 @@
   "editor.renamedLabel": "Renomeada {oldKey} → {newKey} ({count} aparicións).",
   "editor.duplicateTableRow": "Duplicar fila de táboa LaTeX",
   "editor.transposeTable": "Transpor táboa LaTeX (intercambiar filas e columnas)",
-  "editor.cycleMathEnv": "Alternar contorna matemática (equation → align → gather → multline)"
+  "editor.cycleMathEnv": "Alternar contorna matemática (equation → align → gather → multline)",
+  "editor.escapeLatex": "Escapar caracteres especiais LaTeX na selección",
+  "editor.sortPackages": "Ordenar declaracións \\usepackage no preámbulo"
 }

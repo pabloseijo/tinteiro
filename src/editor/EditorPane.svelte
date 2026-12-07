@@ -162,6 +162,14 @@
     surface?.cycleMathEnv();
   }
 
+  export function escapeLatex(): void {
+    surface?.escapeLatex();
+  }
+
+  export function sortPackages(): void {
+    surface?.sortPackages();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }
