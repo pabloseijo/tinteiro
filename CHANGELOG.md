@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.9.3]
+
+This release adds slash-to-`\frac` math conversion, LaTeX-aware UPPERCASE/lowercase transforms, line deduplication & blank-line collapsing, and innermost LaTeX command unwrapping in the Command Palette across Windows, macOS, and Linux.
+
+- **Convert `a/b` to `\frac{a}{b}` & LaTeX-aware case transforms:** Converts selected `num/den` expressions (or the fraction under the cursor, stripping redundant outer parentheses like `(a + b)/(c + d)`) into `\frac{num}{den}`, and transforms selected text to UPPERCASE or lowercase while keeping LaTeX commands (`\LaTeX`, `\emph`, etc.) intact.
+- **Remove duplicate lines & Collapse consecutive blank lines:** Deduplicates selected lines preserving order of first occurrence, and collapses runs of two or more consecutive blank or whitespace-only lines into a single blank line across the selection or full document.
+- **Unwrap enclosing LaTeX command:** Strips the innermost LaTeX command wrapping the cursor (e.g. `\textbf{foo}` → `foo`, `\textcolor{red}{text}` → `text`), handling nested braces and optional arguments while skipping structural commands like `\begin`, `\end`, `\documentclass`, and `\usepackage`.
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.9.2]
 
 This release adds citation key sorting & BibTeX deduplication, Join lines & Duplicate line/selection, and dated `% TODO` comments with TODO/FIXME navigation in the Command Palette across Windows, macOS, and Linux.

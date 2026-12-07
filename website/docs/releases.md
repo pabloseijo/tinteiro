@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.9.3
+
+This release adds **Convert `a/b` fraction to `\frac{a}{b}`** and **LaTeX-aware UPPERCASE / lowercase transforms**, **Remove duplicate lines in selection** and **Collapse consecutive blank lines**, and **Unwrap enclosing LaTeX command** (`\textbf{foo}` → `foo`, `\textcolor{red}{text}` → `text`).
+
+See [Tinteiro 0.9.3 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.9.3) for installers, checksums and release notes.
+
 ## 0.9.2
 
 This release adds **Sort and deduplicate keys in `\cite{…}`** and **Remove duplicate BibTeX entries**, **Join lines** and **Duplicate line or selection**, and **Insert dated `% TODO` comment** with **Jump to next TODO / FIXME** navigation.

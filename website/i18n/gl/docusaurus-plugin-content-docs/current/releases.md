@@ -2,6 +2,12 @@
 title: "Notas da versión"
 ---
 
+## 0.9.3
+
+Esta versión engade **Converter fracción `a/b` a `\frac{a}{b}`** e **Conversión a MAIÚSCULAS / minúsculas respectando comandos LaTeX**, **Eliminar liñas duplicadas na selección** e **Colapsar liñas en branco consecutivas**, e **Desenvolver comando LaTeX envolvente** (`\textbf{foo}` → `foo`, `\textcolor{red}{text}` → `text`).
+
+Consulta [Tinteiro 0.9.3 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.9.3) para obter os instaladores, as súas sumas de verificación e as notas da versión.
+
 ## 0.9.2
 
 Esta versión engade **Ordenar e deduplicar claves en `\cite{…}`** e **Eliminar entradas BibTeX duplicadas**, **Unir liñas** e **Duplicar liña ou selección**, e **Inserir comentario `% TODO` con data** xunto coa navegación **Ir ao seguinte TODO / FIXME**.
