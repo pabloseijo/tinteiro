@@ -375,6 +375,12 @@
         run: () => editorPane?.jumpMatchingEnv(),
       }),
       commands.register({
+        id: "editor.selectEnvironment",
+        titleKey: "editor.selectEnvironment",
+        defaultKeys: null,
+        run: () => editorPane?.selectEnvironment(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

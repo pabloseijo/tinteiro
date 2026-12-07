@@ -24,6 +24,7 @@
   import {
     insertTodayDate,
     jumpToMatchingEnv,
+    selectEnclosingEnv,
     sortSelectedLines,
     toggleMathStyle,
     toggleStarAtCursor,
@@ -432,6 +433,15 @@
   export function jumpMatchingEnv(): void {
     if (!view) return;
     const spec = jumpToMatchingEnv(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function selectEnvironment(): void {
+    if (!view) return;
+    const spec = selectEnclosingEnv(view.state);
     if (spec) {
       view.dispatch(spec);
       view.focus();

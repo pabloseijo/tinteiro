@@ -199,6 +199,27 @@ export function jumpToMatchingEnv(state: EditorState): TransactionSpec | null {
 }
 
 /**
+ * Selects the body of the innermost enclosing `\begin{env}...\end{env}` block.
+ * If the body is already selected, expands the selection to include `\begin` and `\end`.
+ */
+export function selectEnclosingEnv(state: EditorState): TransactionSpec | null {
+  const sel = state.selection.main;
+  const pair = findEnclosingEnvPair(state.doc.toString(), sel.head);
+  if (!pair) return null;
+  const bodyFrom = pair.open.to;
+  const bodyTo = pair.close.from;
+  const alreadyCoversBody = sel.from <= bodyFrom && sel.to >= bodyTo;
+  const from = alreadyCoversBody ? pair.open.from : bodyFrom;
+  const to = alreadyCoversBody ? pair.close.to : bodyTo;
+  if (sel.from === from && sel.to === to) return null;
+  return {
+    selection: { anchor: from, head: to },
+    scrollIntoView: true,
+    userEvent: "select",
+  };
+}
+
+/**
  * Switches the LaTeX math expression under the cursor between inline (`$...$`)
  * and display (`\[ ... \]`) delimiters. Leaves `\begin{...}` math environments unchanged.
  */

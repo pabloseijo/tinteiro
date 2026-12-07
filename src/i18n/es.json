@@ -456,5 +456,6 @@
   "editor.duplicateLabel": "Etiqueta duplicada: {key}",
   "editor.toggleStar": "Alternar asterisco en entorno / sección (*)",
   "editor.toggleMathStyle": "Cambiar matemática en línea / bloque ($ ↔ \\[…\\])",
-  "editor.jumpMatchingEnv": "Saltar a \\begin / \\end emparejado"
+  "editor.jumpMatchingEnv": "Saltar a \\begin / \\end emparejado",
+  "editor.selectEnvironment": "Seleccionar entorno LaTeX actual"
 }
