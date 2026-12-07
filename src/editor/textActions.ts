@@ -1502,3 +1502,115 @@ export function cycleTextStyle(state: EditorState): TransactionSpec | null {
     userEvent: "input",
   };
 }
+
+const RELATION_CYCLES: ReadonlyArray<readonly string[]> = [
+  ["\\le", "\\ge", "\\ne", "\\approx", "\\equiv", "\\sim"],
+  ["\\to", "\\Rightarrow", "\\leftrightarrow", "\\Leftrightarrow", "\\mapsto"],
+];
+
+const ASCII_RELATION_UPGRADES: Record<string, string> = {
+  "<=": "\\le",
+  ">=": "\\ge",
+  "!=": "\\ne",
+  "->": "\\to",
+  "=>": "\\Rightarrow",
+  "<->": "\\leftrightarrow",
+  "<=>": "\\Leftrightarrow",
+};
+
+const RELATION_TOKEN_RE =
+  /\\(?:leq|le|geq|ge|neq|ne|approx|equiv|sim|to|rightarrow|Rightarrow|leftrightarrow|Leftrightarrow|mapsto)\b|<=>|<->|<=|>=|!=|->|=>/g;
+
+/**
+ * Upgrades an ASCII math relation/arrow under the cursor (`<=` → `\le`, `->` → `\to`,
+ * `=>` → `\Rightarrow`, `!=` → `\ne`, etc.) or cycles the LaTeX relation/arrow token
+ * through its semantic group.
+ */
+export function cycleMathRelation(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const line = state.doc.lineAt(pos);
+  const rel = pos - line.from;
+
+  RELATION_TOKEN_RE.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = RELATION_TOKEN_RE.exec(line.text)) !== null) {
+    const start = match.index;
+    const end = start + match[0].length;
+    if (start <= rel && rel <= end) {
+      const token = match[0];
+      let next: string | undefined = ASCII_RELATION_UPGRADES[token];
+      if (!next) {
+        const canonical =
+          token === "\\leq"
+            ? "\\le"
+            : token === "\\geq"
+              ? "\\ge"
+              : token === "\\neq"
+                ? "\\ne"
+                : token === "\\rightarrow"
+                  ? "\\to"
+                  : token;
+        for (const group of RELATION_CYCLES) {
+          const idx = group.indexOf(canonical);
+          if (idx !== -1) {
+            next = group[(idx + 1) % group.length];
+            break;
+          }
+        }
+      }
+      if (!next) return null;
+      return {
+        changes: { from: line.from + start, to: line.from + end, insert: next },
+        selection: { anchor: line.from + start + next.length },
+        scrollIntoView: true,
+        userEvent: "input",
+      };
+    }
+  }
+  return null;
+}
+
+/**
+ * Toggles `\displaystyle ` at the beginning of the enclosing inline math block
+ * (`$\sum x_i$` ↔ `$\displaystyle \sum x_i$`).
+ */
+export function toggleDisplayStyle(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const docText = state.doc.toString();
+  const hit = findMathAt(docText, pos);
+  if (!hit || hit.displayMode) return null;
+
+  const raw = docText.slice(hit.from, hit.to);
+  let openLen: number;
+  let closeLen: number;
+  if (raw.startsWith("$") && raw.endsWith("$") && raw.length >= 2) {
+    openLen = 1;
+    closeLen = 1;
+  } else if (raw.startsWith("\\(") && raw.endsWith("\\)") && raw.length >= 4) {
+    openLen = 2;
+    closeLen = 2;
+  } else {
+    return null;
+  }
+
+  const inner = raw.slice(openLen, raw.length - closeLen);
+  const open = raw.slice(0, openLen);
+  const close = raw.slice(raw.length - closeLen);
+
+  let nextInner: string;
+  if (/^\s*\\displaystyle\b\s*/.test(inner)) {
+    nextInner = inner.replace(/^\s*\\displaystyle\b\s*/, "");
+  } else {
+    nextInner = `\\displaystyle ${inner.replace(/^\s+/, "")}`;
+  }
+
+  const insert = `${open}${nextInner}${close}`;
+  return {
+    changes: { from: hit.from, to: hit.to, insert },
+    selection: { anchor: hit.from + openLen + nextInner.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}

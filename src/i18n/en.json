@@ -535,5 +535,7 @@
   "editor.copiedTableCsv": "Copied {count} table rows as CSV.",
   "editor.upgradeBooktabs": "Upgrade \\hline table to booktabs (\\toprule/\\midrule/\\bottomrule)",
   "editor.linkifyUrl": "Wrap URL in \\url{…} or toggle \\url ↔ \\href",
-  "editor.cycleStyleText": "Wrap or cycle text style (\\emph → \\textbf → \\textit → \\texttt → \\underline → \\textsc)"
+  "editor.cycleStyleText": "Wrap or cycle text style (\\emph → \\textbf → \\textit → \\texttt → \\underline → \\textsc)",
+  "editor.cycleRelation": "Upgrade or cycle math relation / arrow (<= → \\le → \\ge, -> → \\to → \\Rightarrow)",
+  "editor.toggleMathDisplayStyle": "Toggle \\displaystyle in inline math"
 }
