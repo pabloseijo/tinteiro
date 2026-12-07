@@ -49,3 +49,9 @@ export function showError(error: unknown): void {
   clearTimeout(hideTimer);
   hideTimer = setTimeout(() => (notice.text = ""), 6000);
 }
+
+export function showNotice(message: string): void {
+  notice.text = message;
+  clearTimeout(hideTimer);
+  hideTimer = setTimeout(() => (notice.text = ""), 3500);
+}

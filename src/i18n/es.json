@@ -467,5 +467,7 @@
   "editor.promoteSection": "Subir nivel de sección LaTeX",
   "editor.demoteSection": "Bajar nivel de sección LaTeX",
   "editor.toggleLatexList": "Convertir líneas en lista / alternar itemize ↔ enumerate",
-  "editor.convertMarkdown": "Convertir Markdown a LaTeX"
+  "editor.convertMarkdown": "Convertir Markdown a LaTeX",
+  "editor.copyPlainText": "Copiar como texto plano (sin LaTeX)",
+  "editor.copiedPlainText": "Texto plano copiado ({count} palabras)."
 }

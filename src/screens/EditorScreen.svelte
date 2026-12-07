@@ -441,6 +441,12 @@
         run: () => editorPane?.convertMarkdown(),
       }),
       commands.register({
+        id: "editor.copyPlainText",
+        titleKey: "editor.copyPlainText",
+        defaultKeys: null,
+        run: () => editorPane?.copyPlainText(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
