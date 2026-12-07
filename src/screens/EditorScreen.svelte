@@ -579,6 +579,18 @@
         run: () => editorPane?.toLowercase(),
       }),
       commands.register({
+        id: "editor.deduplicateLines",
+        titleKey: "editor.deduplicateLines",
+        defaultKeys: null,
+        run: () => editorPane?.deduplicateLines(),
+      }),
+      commands.register({
+        id: "editor.collapseBlanks",
+        titleKey: "editor.collapseBlanks",
+        defaultKeys: null,
+        run: () => editorPane?.collapseBlanks(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

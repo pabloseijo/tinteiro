@@ -206,6 +206,14 @@
     surface?.toLowercase();
   }
 
+  export function deduplicateLines(): void {
+    surface?.deduplicateLines();
+  }
+
+  export function collapseBlanks(): void {
+    surface?.collapseBlanks();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

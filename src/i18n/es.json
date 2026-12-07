@@ -504,5 +504,7 @@
   "editor.todoCounter": "TODO {index} de {total}",
   "editor.slashToFrac": "Convertir fracción a/b a \\frac{a}{b}",
   "editor.toUppercase": "Convertir selección a MAYÚSCULAS",
-  "editor.toLowercase": "Convertir selección a minúsculas"
+  "editor.toLowercase": "Convertir selección a minúsculas",
+  "editor.deduplicateLines": "Eliminar líneas duplicadas en la selección",
+  "editor.collapseBlanks": "Colapsar líneas en blanco consecutivas"
 }

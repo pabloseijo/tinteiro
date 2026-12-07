@@ -504,5 +504,7 @@
   "editor.todoCounter": "TODO {index} of {total}",
   "editor.slashToFrac": "Convert a/b fraction to \\frac{a}{b}",
   "editor.toUppercase": "Transform selection to UPPERCASE",
-  "editor.toLowercase": "Transform selection to lowercase"
+  "editor.toLowercase": "Transform selection to lowercase",
+  "editor.deduplicateLines": "Remove duplicate lines in selection",
+  "editor.collapseBlanks": "Collapse consecutive blank lines"
 }
