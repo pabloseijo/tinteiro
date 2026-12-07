@@ -226,6 +226,14 @@
     surface?.toggleInlineMath();
   }
 
+  export function toLatexAccents(): void {
+    surface?.toLatexAccents();
+  }
+
+  export function toUnicodeAccents(): void {
+    surface?.toUnicodeAccents();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

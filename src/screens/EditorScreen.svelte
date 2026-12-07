@@ -609,6 +609,18 @@
         run: () => editorPane?.toggleInlineMath(),
       }),
       commands.register({
+        id: "editor.toLatexAccents",
+        titleKey: "editor.toLatexAccents",
+        defaultKeys: null,
+        run: () => editorPane?.toLatexAccents(),
+      }),
+      commands.register({
+        id: "editor.toUnicodeAccents",
+        titleKey: "editor.toUnicodeAccents",
+        defaultKeys: null,
+        run: () => editorPane?.toUnicodeAccents(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

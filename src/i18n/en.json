@@ -509,5 +509,7 @@
   "editor.collapseBlanks": "Collapse consecutive blank lines",
   "editor.unwrapCommand": "Unwrap enclosing LaTeX command",
   "editor.cycleMatrixEnv": "Cycle matrix environment (pmatrix → bmatrix → Bmatrix → vmatrix → Vmatrix)",
-  "editor.toggleInlineMath": "Toggle inline math delimiters ($…$ ↔ \\(…\\))"
+  "editor.toggleInlineMath": "Toggle inline math delimiters ($…$ ↔ \\(…\\))",
+  "editor.toLatexAccents": "Convert Unicode accents to LaTeX macros",
+  "editor.toUnicodeAccents": "Convert LaTeX accent macros to Unicode"
 }
