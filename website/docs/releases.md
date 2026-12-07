@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.9.1
+
+This release adds **Duplicate LaTeX table row** and **Transpose LaTeX table** (swapping rows and columns while preserving `booktabs`), **Cycle math environment** (`equation` → `align` → `gather` → `multline` and `\[…\]` → `equation`), **Escape LaTeX special characters**, and **Sort `\usepackage` declarations in preamble** (keeping `hyperref` and `cleveref` last).
+
+See [Tinteiro 0.9.1 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.9.1) for installers, checksums and release notes.
+
 ## 0.9.0
 
 This milestone release adds **Convert CSV / TSV selection to LaTeX table** (auto-aligned `booktabs` with inferred numeric columns), **Extract selection to `\input{…}` file** (creates the `.tex` file from your selection and inserts `\input{…}`), and **Rename `\label{…}` and all references** atomically across `\label`, `\ref`, `\eqref`, `\cref`, `\autoref`, and `\pageref`.

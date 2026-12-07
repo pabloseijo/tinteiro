@@ -20,11 +20,18 @@
   import { cycleLatexDelimiters } from "./delimActions";
   import { normalizeExtractPath, suggestExtractPath } from "./extractActions";
   import { convertMarkdownToLatex } from "./markdownToLatex";
-  import { reflowLatexParagraph, stripLatexComments } from "./paragraphActions";
+  import {
+    escapeLatexSelection,
+    reflowLatexParagraph,
+    sortUsepackagePreamble,
+    stripLatexComments,
+  } from "./paragraphActions";
   import {
     convertCsvToLatexTable,
     deleteLatexTableColumn,
+    duplicateLatexTableRow,
     insertLatexTableColumn,
+    transposeLatexTable,
   } from "./tableActions";
   import { applyFormat, type FormatAction } from "./format";
   import { figureTemplate, insertSnippet, safeFigurePath } from "./insert";
@@ -36,6 +43,7 @@
     alignLatexTable,
     convertOrToggleLatexList,
     convertToLatexQuotes,
+    cycleMathEnvironment,
     insertSmartLabel,
     insertTodayDate,
     jumpToMatchingEnv,
@@ -664,6 +672,48 @@
         count: result.count,
       }),
     );
+  }
+
+  export function duplicateTableRow(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = duplicateLatexTableRow(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function transposeTable(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = transposeLatexTable(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function cycleMathEnv(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleMathEnvironment(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function escapeLatex(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = escapeLatexSelection(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function sortPackages(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = sortUsepackagePreamble(view.state);
+    if (spec) view.dispatch(spec);
   }
 
   export function format(action: FormatAction): void {

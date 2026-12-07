@@ -495,6 +495,36 @@
         run: () => editorPane?.renameLabel(),
       }),
       commands.register({
+        id: "editor.duplicateTableRow",
+        titleKey: "editor.duplicateTableRow",
+        defaultKeys: null,
+        run: () => editorPane?.duplicateTableRow(),
+      }),
+      commands.register({
+        id: "editor.transposeTable",
+        titleKey: "editor.transposeTable",
+        defaultKeys: null,
+        run: () => editorPane?.transposeTable(),
+      }),
+      commands.register({
+        id: "editor.cycleMathEnv",
+        titleKey: "editor.cycleMathEnv",
+        defaultKeys: null,
+        run: () => editorPane?.cycleMathEnv(),
+      }),
+      commands.register({
+        id: "editor.escapeLatex",
+        titleKey: "editor.escapeLatex",
+        defaultKeys: null,
+        run: () => editorPane?.escapeLatex(),
+      }),
+      commands.register({
+        id: "editor.sortPackages",
+        titleKey: "editor.sortPackages",
+        defaultKeys: null,
+        run: () => editorPane?.sortPackages(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

@@ -4,7 +4,9 @@ import {
   convertCsvToLatexTable,
   csvToLatexTableText,
   deleteLatexTableColumn,
+  duplicateLatexTableRow,
   insertLatexTableColumn,
+  transposeLatexTable,
 } from "./tableActions";
 
 describe("tableActions", () => {
@@ -93,5 +95,42 @@ describe("tableActions", () => {
     const next = state.update(convertCsvToLatexTable(state)!).state;
     expect(next.doc.toString()).toContain("  \\begin{tabular}{lr}");
     expect(next.doc.toString()).toContain("    alpha & 10 \\\\");
+  });
+
+  it("duplicates the current table row and transposes a booktabs tabular", () => {
+    const doc = [
+      "\\begin{tabular}{lcr}",
+      "  \\toprule",
+      "  A & B & C \\\\",
+      "  \\midrule",
+      "  1 & 2 & 3 \\\\",
+      "  \\bottomrule",
+      "\\end{tabular}",
+    ].join("\n");
+
+    const dupState = EditorState.create({
+      doc,
+      selection: { anchor: doc.indexOf("1 & 2") },
+    });
+    const duplicated = dupState.update(duplicateLatexTableRow(dupState)!).state;
+    expect(duplicated.doc.toString().match(/1 & 2 & 3 \\\\/g)?.length).toBe(2);
+
+    const transState = EditorState.create({
+      doc,
+      selection: { anchor: doc.indexOf("A & B") },
+    });
+    const transposed = transState.update(transposeLatexTable(transState)!).state;
+    expect(transposed.doc.toString()).toBe(
+      [
+        "\\begin{tabular}{ll}",
+        "  \\toprule",
+        "  A & 1 \\\\",
+        "  \\midrule",
+        "  B & 2 \\\\",
+        "  C & 3 \\\\",
+        "  \\bottomrule",
+        "\\end{tabular}",
+      ].join("\n"),
+    );
   });
 });

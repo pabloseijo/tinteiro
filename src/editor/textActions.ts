@@ -688,3 +688,60 @@ export function convertOrToggleLatexList(
     userEvent: "input",
   };
 }
+
+const MATH_ENV_CYCLE = ["equation", "align", "gather", "multline"] as const;
+
+/**
+ * Cycles the enclosing display math environment through
+ * `equation` → `align` → `gather` → `multline` → `equation` (preserving any `*`),
+ * or converts a `\[…\]` / `$$…$$` display math block into `\begin{equation}…\end{equation}`.
+ */
+export function cycleMathEnvironment(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const docText = state.doc.toString();
+
+  const pair = findEnclosingEnvPair(docText, pos);
+  if (pair) {
+    const starred = pair.open.name.endsWith("*");
+    const base = starred ? pair.open.name.slice(0, -1) : pair.open.name;
+    const idx = MATH_ENV_CYCLE.indexOf(base as (typeof MATH_ENV_CYCLE)[number]);
+    if (idx !== -1) {
+      const nextName = `${MATH_ENV_CYCLE[(idx + 1) % MATH_ENV_CYCLE.length]!}${starred ? "*" : ""}`;
+      const openText = state.doc.sliceString(pair.open.from, pair.open.to);
+      const closeText = state.doc.sliceString(pair.close.from, pair.close.to);
+      return {
+        changes: [
+          {
+            from: pair.open.from,
+            to: pair.open.to,
+            insert: openText.replace(`\\begin{${pair.open.name}}`, `\\begin{${nextName}}`),
+          },
+          {
+            from: pair.close.from,
+            to: pair.close.to,
+            insert: closeText.replace(`\\end{${pair.close.name}}`, `\\end{${nextName}}`),
+          },
+        ],
+        userEvent: "input",
+      };
+    }
+  }
+
+  const hit = findMathAt(docText, pos);
+  if (!hit || !hit.displayMode) return null;
+  const raw = docText.slice(hit.from, hit.to);
+  if (raw.startsWith("\\begin{")) return null;
+
+  const line = state.doc.lineAt(hit.from);
+  const indent = /^(\s*)/.exec(line.text)?.[1] ?? "";
+  const body = hit.tex
+    .split("\n")
+    .map((l) => `${indent}  ${l.trim()}`)
+    .join("\n");
+  const insert = `\\begin{equation}\n${body}\n${indent}\\end{equation}`;
+  return {
+    changes: { from: hit.from, to: hit.to, insert },
+    userEvent: "input",
+  };
+}

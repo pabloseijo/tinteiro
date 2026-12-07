@@ -486,5 +486,10 @@
   "editor.renameLabelTitle": "Renombrar etiqueta LaTeX",
   "editor.renameLabelAction": "Renombrar",
   "editor.renameLabelNotFound": "Coloca el cursor dentro de una clave \\label o \\ref primero.",
-  "editor.renamedLabel": "Renombrada {oldKey} → {newKey} ({count} apariciones)."
+  "editor.renamedLabel": "Renombrada {oldKey} → {newKey} ({count} apariciones).",
+  "editor.duplicateTableRow": "Duplicar fila de tabla LaTeX",
+  "editor.transposeTable": "Transponer tabla LaTeX (intercambiar filas y columnas)",
+  "editor.cycleMathEnv": "Alternar entorno matemático (equation → align → gather → multline)",
+  "editor.escapeLatex": "Escapar caracteres especiales LaTeX en la selección",
+  "editor.sortPackages": "Ordenar declaraciones \\usepackage en el preámbulo"
 }

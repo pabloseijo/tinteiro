@@ -180,3 +180,89 @@ export function stripLatexComments(state: EditorState): TransactionSpec | null {
     userEvent: "delete",
   };
 }
+
+/**
+ * Escapes unescaped LaTeX special characters (`%`, `&`, `_`, `#`, `$`, `~`, `^`)
+ * in `text` without double-escaping sequences that are already escaped.
+ */
+export function escapeLatexSpecialsText(text: string): string {
+  let out = text.replace(/(?<!\\)([%&_#$])/g, "\\$1");
+  out = out.replace(/(?<!\\)~/g, "\\textasciitilde{}");
+  out = out.replace(/(?<!\\)\^/g, "\\textasciicircum{}");
+  return out;
+}
+
+/**
+ * Escapes LaTeX special characters in the active selection (or current line when empty).
+ */
+export function escapeLatexSelection(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  const from = sel.empty ? state.doc.lineAt(sel.head).from : sel.from;
+  const to = sel.empty ? state.doc.lineAt(sel.head).to : sel.to;
+  const original = state.doc.sliceString(from, to);
+  const escaped = escapeLatexSpecialsText(original);
+  if (escaped === original) return null;
+  return {
+    changes: { from, to, insert: escaped },
+    selection: { anchor: from, head: from + escaped.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}
+
+const USEPACKAGE_LINE_RE = /^\s*\\usepackage(?:\[[^\]]*\])?\{([^}]+)\}/;
+
+function packageSortKey(line: string): { priority: number; name: string } {
+  const raw = USEPACKAGE_LINE_RE.exec(line)?.[1] ?? "";
+  const primary = raw.split(",")[0]!.trim().toLowerCase();
+  // LaTeX requires hyperref near the end and cleveref after hyperref.
+  const priority = primary === "cleveref" ? 2 : primary === "hyperref" ? 1 : 0;
+  return { priority, name: primary };
+}
+
+/**
+ * Sorts contiguous `\usepackage` blocks in the LaTeX preamble alphabetically by package name,
+ * keeping `hyperref` and `cleveref` at the end to respect LaTeX load-order constraints.
+ */
+export function sortUsepackagePreamble(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const docText = state.doc.toString();
+  const beginDocIdx = docText.indexOf("\\begin{document}");
+  const limitLine = beginDocIdx === -1 ? state.doc.lines : state.doc.lineAt(beginDocIdx).number - 1;
+
+  const changes: Array<{ from: number; to: number; insert: string }> = [];
+  let lineNum = 1;
+  while (lineNum <= limitLine) {
+    if (!USEPACKAGE_LINE_RE.test(state.doc.line(lineNum).text)) {
+      lineNum++;
+      continue;
+    }
+    const blockStart = lineNum;
+    const blockLines: string[] = [];
+    while (lineNum <= limitLine && USEPACKAGE_LINE_RE.test(state.doc.line(lineNum).text)) {
+      blockLines.push(state.doc.line(lineNum).text);
+      lineNum++;
+    }
+    if (blockLines.length < 2) continue;
+
+    const sorted = [...blockLines].sort((a, b) => {
+      const ka = packageSortKey(a);
+      const kb = packageSortKey(b);
+      if (ka.priority !== kb.priority) return ka.priority - kb.priority;
+      return ka.name.localeCompare(kb.name);
+    });
+
+    if (sorted.some((l, i) => l !== blockLines[i])) {
+      const from = state.doc.line(blockStart).from;
+      const to = state.doc.line(blockStart + blockLines.length - 1).to;
+      changes.push({ from, to, insert: sorted.join("\n") });
+    }
+  }
+
+  if (changes.length === 0) return null;
+  return {
+    changes,
+    userEvent: "input",
+  };
+}
