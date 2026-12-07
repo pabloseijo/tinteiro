@@ -684,3 +684,135 @@ export function normalizeLatexWhitespace(state: EditorState): TransactionSpec | 
     userEvent: "input",
   };
 }
+
+/**
+ * Reverses the order of lines within the active selection.
+ */
+export function reverseSelectedLines(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  if (sel.empty) return null;
+
+  const startLine = state.doc.lineAt(sel.from).number;
+  const endPos = state.doc.lineAt(sel.to).from === sel.to ? sel.to - 1 : sel.to;
+  const endLine = state.doc.lineAt(endPos).number;
+  if (endLine <= startLine) return null;
+
+  const lines: string[] = [];
+  for (let n = startLine; n <= endLine; n++) {
+    lines.push(state.doc.line(n).text);
+  }
+  const reversed = [...lines].reverse().join("\n");
+  const from = state.doc.line(startLine).from;
+  const to = state.doc.line(endLine).to;
+  if (reversed === state.doc.sliceString(from, to)) return null;
+
+  return {
+    changes: { from, to, insert: reversed },
+    selection: { anchor: from, head: from + reversed.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}
+
+function splitUnescapedComment(line: string): [string, string] {
+  for (let i = 0; i < line.length; i++) {
+    if (line[i] === "\\") {
+      i++;
+      continue;
+    }
+    if (line[i] === "%") {
+      return [line.slice(0, i), line.slice(i)];
+    }
+  }
+  return [line, ""];
+}
+
+function transformOutsideVerbatim(text: string, fn: (codePart: string) => string): string {
+  const lines = text.split("\n");
+  let rawEnv: string | null = null;
+  return lines
+    .map((line) => {
+      if (rawEnv) {
+        if (new RegExp(`\\\\end\\{${rawEnv}\\*?\\}`).test(line)) rawEnv = null;
+        return line;
+      }
+      const beginRaw = /\\begin\{(verbatim|lstlisting|minted)\*?\}/.exec(line);
+      if (beginRaw) {
+        rawEnv = beginRaw[1]!;
+        if (new RegExp(`\\\\end\\{${rawEnv}\\*?\\}`).test(line)) rawEnv = null;
+        return line;
+      }
+      const [code, comment] = splitUnescapedComment(line);
+      return `${fn(code)}${comment}`;
+    })
+    .join("\n");
+}
+
+const NBSP_TARGET_RE =
+  /([^\s~\\])[ \t]+(\\(?:ref|eqref|cref|Cref|autoref|pageref|nameref|vref|cite|citep|citet|parencite|textcite|autocite)\b)/g;
+
+/**
+ * Replaces regular spaces immediately before `\ref`/`\cite` commands with LaTeX
+ * non-breaking spaces (`~`), skipping `%` comments and `verbatim`/`lstlisting`/`minted`.
+ */
+export function addNonBreakingSpacesText(text: string): string {
+  return transformOutsideVerbatim(text, (code) => code.replace(NBSP_TARGET_RE, "$1~$2"));
+}
+
+/**
+ * Inserts non-breaking spaces (`~`) before `\ref` and `\cite` commands in the active
+ * selection (or full document when empty).
+ */
+export function addNonBreakingSpaces(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  const from = sel.empty ? 0 : sel.from;
+  const to = sel.empty ? state.doc.length : sel.to;
+  const original = state.doc.sliceString(from, to);
+  const updated = addNonBreakingSpacesText(original);
+  if (updated === original) return null;
+  return {
+    changes: { from, to, insert: updated },
+    selection: sel.empty ? undefined : { anchor: from, head: from + updated.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}
+
+/**
+ * Converts straight hyphens in prose to LaTeX typographic dashes (` - ` → ` --- ` and
+ * numeric ranges like `10-20` → `10--20`), leaving inline math `$...$`, command
+ * arguments `{...}`, `%` comments, and verbatim environments untouched.
+ */
+export function convertTypographicDashesText(text: string): string {
+  return transformOutsideVerbatim(text, (code) =>
+    code
+      .split(/((?<!\\)\$[^$\n]+\$|\\[a-zA-Z@]+\*?\{[^{}]*\})/g)
+      .map((seg, idx) => {
+        if (idx % 2 === 1) return seg;
+        return seg.replace(/ - /g, " --- ").replace(/(?<![-\d])(\d+)-(\d+)(?![-\d])/g, "$1--$2");
+      })
+      .join(""),
+  );
+}
+
+/**
+ * Converts straight hyphens to typographic LaTeX dashes (`--` / `---`) in the active
+ * selection (or full document when empty).
+ */
+export function convertTypographicDashes(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  const from = sel.empty ? 0 : sel.from;
+  const to = sel.empty ? state.doc.length : sel.to;
+  const original = state.doc.sliceString(from, to);
+  const updated = convertTypographicDashesText(original);
+  if (updated === original) return null;
+  return {
+    changes: { from, to, insert: updated },
+    selection: sel.empty ? undefined : { anchor: from, head: from + updated.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}

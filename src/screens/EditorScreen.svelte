@@ -669,6 +669,42 @@
         run: () => editorPane?.insertFootnote(),
       }),
       commands.register({
+        id: "editor.wrapMathText",
+        titleKey: "editor.wrapMathText",
+        defaultKeys: null,
+        run: () => editorPane?.wrapMathText(),
+      }),
+      commands.register({
+        id: "editor.fixMathFunctions",
+        titleKey: "editor.fixMathFunctions",
+        defaultKeys: null,
+        run: () => editorPane?.fixMathFunctions(),
+      }),
+      commands.register({
+        id: "editor.sortTableByColumn",
+        titleKey: "editor.sortTableByColumn",
+        defaultKeys: null,
+        run: () => editorPane?.sortTableByColumn(),
+      }),
+      commands.register({
+        id: "editor.reverseLines",
+        titleKey: "editor.reverseLines",
+        defaultKeys: null,
+        run: () => editorPane?.reverseLines(),
+      }),
+      commands.register({
+        id: "editor.insertNbsp",
+        titleKey: "editor.insertNbsp",
+        defaultKeys: null,
+        run: () => editorPane?.insertNbsp(),
+      }),
+      commands.register({
+        id: "editor.smartDashes",
+        titleKey: "editor.smartDashes",
+        defaultKeys: null,
+        run: () => editorPane?.smartDashes(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

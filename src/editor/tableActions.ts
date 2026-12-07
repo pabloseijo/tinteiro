@@ -541,3 +541,81 @@ export function transposeLatexTable(state: EditorState): TransactionSpec | null 
     userEvent: "input",
   };
 }
+
+function parseTableSortNumber(cell: string): number | null {
+  const cleaned = cell
+    .replace(/\\(?:textbf|textit|emph|num)\{([^{}]*)\}/g, "$1")
+    .replace(/[$%\s\\,]/g, "")
+    .trim();
+  if (!cleaned || !/^[+-]?\d+(?:\.\d+)?$/.test(cleaned)) return null;
+  const num = Number(cleaned);
+  return Number.isFinite(num) ? num : null;
+}
+
+/**
+ * Sorts data rows of the enclosing LaTeX table by the column under the cursor
+ * (numerically when all cells in that column are numeric, otherwise naturally
+ * alphabetically). Preserves any header row above `\midrule`/`\hline`, and toggles
+ * between ascending and descending order when invoked repeatedly.
+ */
+export function sortLatexTableByColumn(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const docText = state.doc.toString();
+  const env = findEnclosingTableEnv(docText, pos);
+  if (!env) return null;
+
+  const curLine = state.doc.lineAt(pos);
+  const prefixOnLine = curLine.text.slice(0, pos - curLine.from);
+  const colIdx = findUnescapedAmpersands(prefixOnLine).length;
+
+  const openLineNum = state.doc.lineAt(env.openFrom).number;
+  const closeLineNum = state.doc.lineAt(env.closeFrom).number;
+  if (closeLineNum - openLineNum < 3) return null;
+
+  // Find header separator (\midrule or \hline after the first data row).
+  let seenFirstDataRow = false;
+  let sortStartLine = openLineNum + 1;
+  for (let n = openLineNum + 1; n < closeLineNum; n++) {
+    const text = state.doc.line(n).text;
+    if (seenFirstDataRow && /\\(?:midrule|hline)\b/.test(text)) {
+      sortStartLine = n + 1;
+      break;
+    }
+    if (splitRowLine(text)) seenFirstDataRow = true;
+  }
+
+  const rows: Array<{ lineNum: number; text: string; key: string }> = [];
+  for (let n = sortStartLine; n < closeLineNum; n++) {
+    const text = state.doc.line(n).text;
+    const parsed = splitRowLine(text);
+    if (!parsed) continue;
+    rows.push({ lineNum: n, text, key: (parsed.cells[colIdx] ?? "").trim() });
+  }
+  if (rows.length < 2) return null;
+
+  const nums = rows.map((r) => parseTableSortNumber(r.key));
+  const allNumeric = nums.every((v) => v !== null);
+
+  const cmpAsc = (a: (typeof rows)[number], b: (typeof rows)[number]) => {
+    if (allNumeric) {
+      return parseTableSortNumber(a.key)! - parseTableSortNumber(b.key)!;
+    }
+    return a.key.localeCompare(b.key, undefined, { numeric: true, sensitivity: "base" });
+  };
+
+  const asc = [...rows].sort(cmpAsc);
+  const alreadyAsc = asc.every((r, i) => r.text === rows[i]!.text);
+  const sorted = alreadyAsc ? [...asc].reverse() : asc;
+  if (sorted.every((r, i) => r.text === rows[i]!.text)) return null;
+
+  const changes = rows.map((orig, i) => {
+    const line = state.doc.line(orig.lineNum);
+    return { from: line.from, to: line.to, insert: sorted[i]!.text };
+  });
+
+  return {
+    changes,
+    userEvent: "input",
+  };
+}

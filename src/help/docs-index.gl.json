@@ -153,6 +153,15 @@
     "body": "Tinteiro amosa o Esquema do documento baixo a árbore de ficheiros. Escolle un título para abrir o seu ficheiro na liña correspondente. O esquema parte do ficheiro principal, segue as rutas literais de \\input e \\include na orde en que aparecen e actualízase ao editar, mesmo antes de gardar. As inclusións que se calculan mediante macros de LaTeX resólvense durante a compilación e quedan fóra do esquema. Se un ficheiro se inclúe varias veces, o esquema amósao na primeira aparición."
   },
   {
+    "id": "releases#096",
+    "slug": "releases",
+    "anchor": "096",
+    "pageTitle": "Notas da versión",
+    "heading": "0.9.6",
+    "excerpt": "Esta versión engade Envolver ou alternar texto matemático (\\text → \\mathrm → \\operatorname) e Engadir barra a funcións matemáticas (sin → \\sin, log → \\log), Ordenar filas de táboa LaTeX pola columna actual (asc / desc) e Inverter liñas seleccionadas, e Inse…",
+    "body": "Esta versión engade Envolver ou alternar texto matemático (\\text → \\mathrm → \\operatorname) e Engadir barra a funcións matemáticas (sin → \\sin, log → \\log), Ordenar filas de táboa LaTeX pola columna actual (asc / desc) e Inverter liñas seleccionadas, e Inserir espazo inseparable (~) antes de \\ref/\\cite xunto con Converter guións en raias tipográficas (--/---). Consulta Tinteiro 0.9.6 en GitHub para obter os instaladores, as súas sumas de verificación e as notas da versión."
+  },
+  {
     "id": "releases#095",
     "slug": "releases",
     "anchor": "095",

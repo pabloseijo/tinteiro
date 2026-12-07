@@ -521,5 +521,11 @@
   "editor.cycleCite": "Alternar variante de \\cite (\\cite → \\citep → \\citet → \\parencite → \\textcite → \\autocite)",
   "editor.cycleRef": "Alternar variante de \\ref (\\ref → \\eqref → \\cref → \\Cref → \\autoref → \\pageref)",
   "editor.swapSubSuper": "Intercambiar subíndice e superíndice matemático (_a^b ↔ ^b_a)",
-  "editor.insertFootnote": "Inserir nota ao pé \\footnote{…}"
+  "editor.insertFootnote": "Inserir nota ao pé \\footnote{…}",
+  "editor.wrapMathText": "Envolver ou alternar texto matemático (\\text → \\mathrm → \\operatorname)",
+  "editor.fixMathFunctions": "Engadir barra a funcións matemáticas (sin → \\sin, log → \\log, …)",
+  "editor.sortTableByColumn": "Ordenar filas de táboa LaTeX pola columna actual (asc / desc)",
+  "editor.reverseLines": "Inverter orde das liñas seleccionadas",
+  "editor.insertNbsp": "Inserir espazo inseparable (~) antes de \\ref e \\cite",
+  "editor.smartDashes": "Converter guións en raias tipográficas (-- e ---)"
 }

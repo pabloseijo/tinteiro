@@ -266,6 +266,30 @@
     surface?.insertFootnote();
   }
 
+  export function wrapMathText(): void {
+    surface?.wrapMathText();
+  }
+
+  export function fixMathFunctions(): void {
+    surface?.fixMathFunctions();
+  }
+
+  export function sortTableByColumn(): void {
+    surface?.sortTableByColumn();
+  }
+
+  export function reverseLines(): void {
+    surface?.reverseLines();
+  }
+
+  export function insertNbsp(): void {
+    surface?.insertNbsp();
+  }
+
+  export function smartDashes(): void {
+    surface?.smartDashes();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

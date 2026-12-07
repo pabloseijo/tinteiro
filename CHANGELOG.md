@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.9.6]
+
+This release adds math text command cycling (`\text` → `\mathrm` → `\operatorname`), auto-slashing of bare math functions, LaTeX table sorting by active column, line reversal, non-breaking spaces before `\ref`/`\cite`, and typographic dash conversion in the Command Palette across Windows, macOS, and Linux.
+
+- **Wrap/cycle math text & Auto-slash math functions:** Wraps selections in `\text{…}` or cycles `\text` → `\mathrm` → `\operatorname`, and adds missing backslashes to standard LaTeX math functions (`sin` → `\sin`, `log` → `\log`, `lim` → `\lim`, etc.) in the selection or enclosing math block while preserving `\text`/`\mathrm`/`\begin`/`\end`/`\label`.
+- **Sort LaTeX table by column & Reverse selected lines:** Sorts data rows of the enclosing LaTeX table by the column under the cursor (numerically when all cells are numeric, naturally alphabetically otherwise, preserving `\midrule`/`\hline` headers and toggling ascending/descending on repeat), and reverses the order of selected lines.
+- **Insert non-breaking spaces (`~`) & Typographic dashes (`--`/`---`):** Replaces spaces before `\ref`/`\cite` commands with `~` and converts prose hyphens (` - ` → ` --- ` and numeric ranges `10-20` → `10--20`), skipping math, command arguments, `%` comments, and `verbatim`/`lstlisting`/`minted` environments.
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.9.5]
 
 This release adds one-sentence-per-line paragraph formatting, whitespace normalization, `\cite` and `\ref` command variant cycling, math subscript/superscript swapping, and quick `\footnote{…}` insertion in the Command Palette across Windows, macOS, and Linux.

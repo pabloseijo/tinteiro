@@ -22,7 +22,9 @@
   import { normalizeExtractPath, suggestExtractPath } from "./extractActions";
   import { convertMarkdownToLatex } from "./markdownToLatex";
   import {
+    addNonBreakingSpaces,
     collapseBlankLines,
+    convertTypographicDashes,
     deduplicateSelectedLines,
     duplicateLineOrSelection,
     escapeLatexSelection,
@@ -33,6 +35,7 @@
     normalizeLatexWhitespace,
     oneSentencePerLine,
     reflowLatexParagraph,
+    reverseSelectedLines,
     sortUsepackagePreamble,
     stripLatexComments,
   } from "./paragraphActions";
@@ -41,6 +44,7 @@
     deleteLatexTableColumn,
     duplicateLatexTableRow,
     insertLatexTableColumn,
+    sortLatexTableByColumn,
     transposeLatexTable,
   } from "./tableActions";
   import { applyFormat, type FormatAction } from "./format";
@@ -64,6 +68,7 @@
     jumpToMatchingEnv,
     selectEnclosingEnv,
     shiftSectionLevel,
+    slashMathFunctions,
     sortSelectedLines,
     swapSubSuperscript,
     titleCaseSelection,
@@ -75,6 +80,7 @@
     unwrapEnclosingEnv,
     unwrapLatexCommand,
     wrapInEnvironment,
+    wrapOrCycleMathText,
   } from "./textActions";
   import { visualModeExtension } from "./visualMode";
   import { countLatexStats, stripLatexToPlainText, type LatexStats } from "./wordCount";
@@ -940,6 +946,51 @@
       view.dispatch(spec);
       view.focus();
     }
+  }
+
+  export function wrapMathText(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = wrapOrCycleMathText(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function fixMathFunctions(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = slashMathFunctions(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function sortTableByColumn(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = sortLatexTableByColumn(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function reverseLines(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = reverseSelectedLines(view.state);
+    if (spec) view.dispatch(spec);
+  }
+
+  export function insertNbsp(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = addNonBreakingSpaces(view.state);
+    if (spec) view.dispatch(spec);
+  }
+
+  export function smartDashes(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = convertTypographicDashes(view.state);
+    if (spec) view.dispatch(spec);
   }
 
   export function format(action: FormatAction): void {

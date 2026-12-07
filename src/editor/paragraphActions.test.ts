@@ -1,7 +1,9 @@
 import { EditorState } from "@codemirror/state";
 import { describe, expect, it } from "vitest";
 import {
+  addNonBreakingSpaces,
   collapseBlankLines,
+  convertTypographicDashes,
   deduplicateSelectedLines,
   duplicateLineOrSelection,
   escapeLatexSelection,
@@ -13,6 +15,7 @@ import {
   normalizeLatexWhitespace,
   oneSentencePerLine,
   reflowLatexParagraph,
+  reverseSelectedLines,
   sortUsepackagePreamble,
   stripLatexComments,
   stripLatexCommentsText,
@@ -219,5 +222,34 @@ describe("paragraphActions", () => {
     const s2 = EditorState.create({ doc: messy });
     const norm = s2.update(normalizeLatexWhitespace(s2)!).state;
     expect(norm.doc.toString()).toBe("  Hello world\n  a  &  b\nPlain text.");
+
+    const revDoc = "one\ntwo\nthree";
+    const s3 = EditorState.create({ doc: revDoc, selection: { anchor: 0, head: revDoc.length } });
+    const rev = s3.update(reverseSelectedLines(s3)!).state;
+    expect(rev.doc.toString()).toBe("three\ntwo\none");
+  });
+
+  it("inserts non-breaking spaces before \\ref/\\cite and converts typographic dashes safely", () => {
+    const doc = [
+      "See Fig. \\ref{fig:1} and \\cite{smith2024} in pp. 10-20 - a key result.",
+      "Math $a - b = 1-2$ and \\label{fig:1-2} % comment 1-2 \\ref{x}",
+    ].join("\n");
+
+    const s1 = EditorState.create({ doc });
+    const nbsp = s1.update(addNonBreakingSpaces(s1)!).state;
+    expect(nbsp.doc.toString()).toBe(
+      [
+        "See Fig.~\\ref{fig:1} and~\\cite{smith2024} in pp. 10-20 - a key result.",
+        "Math $a - b = 1-2$ and \\label{fig:1-2} % comment 1-2 \\ref{x}",
+      ].join("\n"),
+    );
+
+    const dashed = nbsp.update(convertTypographicDashes(nbsp)!).state;
+    expect(dashed.doc.toString()).toBe(
+      [
+        "See Fig.~\\ref{fig:1} and~\\cite{smith2024} in pp. 10--20 --- a key result.",
+        "Math $a - b = 1-2$ and \\label{fig:1-2} % comment 1-2 \\ref{x}",
+      ].join("\n"),
+    );
   });
 });
