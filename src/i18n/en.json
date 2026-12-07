@@ -473,5 +473,6 @@
   "editor.reflowParagraph": "Reflow paragraph (wrap at 80 columns)",
   "editor.stripComments": "Strip LaTeX comments (%)",
   "editor.insertTableColumn": "Insert LaTeX table column after cursor",
-  "editor.deleteTableColumn": "Delete LaTeX table column under cursor"
+  "editor.deleteTableColumn": "Delete LaTeX table column under cursor",
+  "editor.cycleDelimiters": "Cycle LaTeX delimiter size (\\left/\\right, \\big…\\Bigg)"
 }

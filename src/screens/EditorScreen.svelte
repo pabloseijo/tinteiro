@@ -471,6 +471,12 @@
         run: () => editorPane?.deleteTableColumn(),
       }),
       commands.register({
+        id: "editor.cycleDelimiters",
+        titleKey: "editor.cycleDelimiters",
+        defaultKeys: null,
+        run: () => editorPane?.cycleDelimiters(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
