@@ -591,6 +591,12 @@
         run: () => editorPane?.collapseBlanks(),
       }),
       commands.register({
+        id: "editor.unwrapCommand",
+        titleKey: "editor.unwrapCommand",
+        defaultKeys: null,
+        run: () => editorPane?.unwrapCommand(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

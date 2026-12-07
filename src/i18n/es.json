@@ -506,5 +506,6 @@
   "editor.toUppercase": "Convertir selección a MAYÚSCULAS",
   "editor.toLowercase": "Convertir selección a minúsculas",
   "editor.deduplicateLines": "Eliminar líneas duplicadas en la selección",
-  "editor.collapseBlanks": "Colapsar líneas en blanco consecutivas"
+  "editor.collapseBlanks": "Colapsar líneas en blanco consecutivas",
+  "editor.unwrapCommand": "Desenvolver comando LaTeX envolvente"
 }

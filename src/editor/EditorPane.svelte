@@ -214,6 +214,10 @@
     surface?.collapseBlanks();
   }
 
+  export function unwrapCommand(): void {
+    surface?.unwrapCommand();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }
