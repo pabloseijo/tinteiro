@@ -471,5 +471,7 @@
   "editor.copyPlainText": "Copy as plain text (strip LaTeX)",
   "editor.copiedPlainText": "Copied plain text ({count} words).",
   "editor.reflowParagraph": "Reflow paragraph (wrap at 80 columns)",
-  "editor.stripComments": "Strip LaTeX comments (%)"
+  "editor.stripComments": "Strip LaTeX comments (%)",
+  "editor.insertTableColumn": "Insert LaTeX table column after cursor",
+  "editor.deleteTableColumn": "Delete LaTeX table column under cursor"
 }

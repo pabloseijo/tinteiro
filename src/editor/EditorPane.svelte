@@ -126,6 +126,14 @@
     surface?.stripComments();
   }
 
+  export function insertTableColumn(): void {
+    surface?.insertTableColumn();
+  }
+
+  export function deleteTableColumn(): void {
+    surface?.deleteTableColumn();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

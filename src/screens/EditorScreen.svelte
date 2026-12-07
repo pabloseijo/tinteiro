@@ -459,6 +459,18 @@
         run: () => editorPane?.stripComments(),
       }),
       commands.register({
+        id: "editor.insertTableColumn",
+        titleKey: "editor.insertTableColumn",
+        defaultKeys: null,
+        run: () => editorPane?.insertTableColumn(),
+      }),
+      commands.register({
+        id: "editor.deleteTableColumn",
+        titleKey: "editor.deleteTableColumn",
+        defaultKeys: null,
+        run: () => editorPane?.deleteTableColumn(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

@@ -471,5 +471,7 @@
   "editor.copyPlainText": "Copiar como texto plano (sin LaTeX)",
   "editor.copiedPlainText": "Texto plano copiado ({count} palabras).",
   "editor.reflowParagraph": "Reajustar párrafo (80 columnas)",
-  "editor.stripComments": "Eliminar comentarios LaTeX (%)"
+  "editor.stripComments": "Eliminar comentarios LaTeX (%)",
+  "editor.insertTableColumn": "Insertar columna en tabla LaTeX tras el cursor",
+  "editor.deleteTableColumn": "Eliminar columna de tabla LaTeX bajo el cursor"
 }

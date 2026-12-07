@@ -19,6 +19,7 @@
   import { formatAndSortBibtex } from "./bibtexActions";
   import { convertMarkdownToLatex } from "./markdownToLatex";
   import { reflowLatexParagraph, stripLatexComments } from "./paragraphActions";
+  import { deleteLatexTableColumn, insertLatexTableColumn } from "./tableActions";
   import { applyFormat, type FormatAction } from "./format";
   import { figureTemplate, insertSnippet, safeFigurePath } from "./insert";
   import { findDuplicateLabels, findUnresolvedRefs, setUnresolvedRefs } from "./refDiagnostics";
@@ -558,6 +559,24 @@
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = stripLatexComments(view.state);
     if (spec) view.dispatch(spec);
+  }
+
+  export function insertTableColumn(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = insertLatexTableColumn(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function deleteTableColumn(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = deleteLatexTableColumn(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
   }
 
   export function format(action: FormatAction): void {
