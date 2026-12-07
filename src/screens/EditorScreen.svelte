@@ -405,6 +405,12 @@
         run: () => editorPane?.formatBibtex(),
       }),
       commands.register({
+        id: "editor.insertSmartLabel",
+        titleKey: "editor.insertSmartLabel",
+        defaultKeys: null,
+        run: () => editorPane?.insertLabel(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

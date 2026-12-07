@@ -25,6 +25,7 @@
   import {
     alignLatexTable,
     convertToLatexQuotes,
+    insertSmartLabel,
     insertTodayDate,
     jumpToMatchingEnv,
     selectEnclosingEnv,
@@ -474,6 +475,15 @@
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = formatAndSortBibtex(view.state);
     if (spec) view.dispatch(spec);
+  }
+
+  export function insertLabel(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = insertSmartLabel(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
   }
 
   export function format(action: FormatAction): void {

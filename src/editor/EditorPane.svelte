@@ -88,6 +88,10 @@
     surface?.formatBibtex();
   }
 
+  export function insertLabel(): void {
+    surface?.insertLabel();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }
