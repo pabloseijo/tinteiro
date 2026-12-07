@@ -533,5 +533,7 @@
   "editor.copyTableCsv": "Copiar tabla LaTeX como CSV",
   "editor.noTableFound": "Coloca primero el cursor dentro de una tabla LaTeX.",
   "editor.copiedTableCsv": "Copiadas {count} filas de la tabla como CSV.",
-  "editor.upgradeBooktabs": "Convertir tabla \\hline a booktabs (\\toprule/\\midrule/\\bottomrule)"
+  "editor.upgradeBooktabs": "Convertir tabla \\hline a booktabs (\\toprule/\\midrule/\\bottomrule)",
+  "editor.linkifyUrl": "Envolver URL en \\url{…} o alternar \\url ↔ \\href",
+  "editor.cycleStyleText": "Envolver o alternar estilo de texto (\\emph → \\textbf → \\textit → \\texttt → \\underline → \\textsc)"
 }

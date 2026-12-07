@@ -66,10 +66,12 @@
     cycleMathMultiply,
     cycleMatrixEnvironment,
     cycleRefCommand,
+    cycleTextStyle,
     insertLatexFootnote,
     insertSmartLabel,
     insertTodayDate,
     jumpToMatchingEnv,
+    linkifyUrlToLatex,
     selectEnclosingEnv,
     shiftSectionLevel,
     slashMathFunctions,
@@ -1033,6 +1035,24 @@
   export function upgradeBooktabs(): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = upgradeTableToBooktabs(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function linkifyUrl(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = linkifyUrlToLatex(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function cycleStyleText(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleTextStyle(view.state);
     if (spec) {
       view.dispatch(spec);
       view.focus();

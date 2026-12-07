@@ -729,6 +729,18 @@
         run: () => editorPane?.upgradeBooktabs(),
       }),
       commands.register({
+        id: "editor.linkifyUrl",
+        titleKey: "editor.linkifyUrl",
+        defaultKeys: null,
+        run: () => editorPane?.linkifyUrl(),
+      }),
+      commands.register({
+        id: "editor.cycleStyleText",
+        titleKey: "editor.cycleStyleText",
+        defaultKeys: null,
+        run: () => editorPane?.cycleStyleText(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
