@@ -495,5 +495,7 @@
   "editor.sortCiteKeys": "Ordenar e deduplicar claves en \\cite{…}",
   "editor.deduplicateBibtex": "Eliminar entradas BibTeX duplicadas",
   "editor.noDuplicateBibtex": "Non se atoparon entradas BibTeX duplicadas.",
-  "editor.deduplicatedBibtex": "Eliminadas {count} entradas BibTeX duplicadas."
+  "editor.deduplicatedBibtex": "Eliminadas {count} entradas BibTeX duplicadas.",
+  "editor.joinLines": "Unir liñas",
+  "editor.duplicateLine": "Duplicar liña ou selección"
 }

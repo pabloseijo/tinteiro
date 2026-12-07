@@ -266,3 +266,79 @@ export function sortUsepackagePreamble(state: EditorState): TransactionSpec | nu
     userEvent: "input",
   };
 }
+
+/**
+ * Joins selected lines (or the current line with the next line when selection is empty)
+ * into a single space-separated line, stripping leading indentation and duplicate `%` prefixes
+ * when joining consecutive comment lines.
+ */
+export function joinSelectedLines(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  const startLine = state.doc.lineAt(sel.from).number;
+  let endLine: number;
+
+  if (sel.empty) {
+    if (startLine >= state.doc.lines) return null;
+    endLine = startLine + 1;
+  } else {
+    const endPos = state.doc.lineAt(sel.to).from === sel.to ? sel.to - 1 : sel.to;
+    endLine = state.doc.lineAt(endPos).number;
+    if (endLine === startLine) {
+      if (startLine >= state.doc.lines) return null;
+      endLine = startLine + 1;
+    }
+  }
+
+  const firstText = state.doc.line(startLine).text;
+  const firstIsComment = /^\s*%/.test(firstText);
+  const parts: string[] = [firstText.replace(/[ \t]+$/, "")];
+
+  for (let n = startLine + 1; n <= endLine; n++) {
+    let nextText = state.doc.line(n).text.trim();
+    if (!nextText) continue;
+    if (firstIsComment && nextText.startsWith("%")) {
+      nextText = nextText.replace(/^%+\s*/, "");
+    }
+    if (nextText) parts.push(nextText);
+  }
+
+  const joined = parts.join(" ");
+  const from = state.doc.line(startLine).from;
+  const to = state.doc.line(endLine).to;
+  return {
+    changes: { from, to, insert: joined },
+    selection: { anchor: from + joined.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}
+
+/**
+ * Duplicates the active selection inline immediately after it, or duplicates the current
+ * line directly below when the selection is empty (preserving the cursor column).
+ */
+export function duplicateLineOrSelection(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+
+  if (!sel.empty) {
+    const selected = state.doc.sliceString(sel.from, sel.to);
+    return {
+      changes: { from: sel.to, to: sel.to, insert: selected },
+      selection: { anchor: sel.to, head: sel.to + selected.length },
+      scrollIntoView: true,
+      userEvent: "input",
+    };
+  }
+
+  const line = state.doc.lineAt(sel.head);
+  const col = sel.head - line.from;
+  const insert = `\n${line.text}`;
+  return {
+    changes: { from: line.to, to: line.to, insert },
+    selection: { anchor: line.to + 1 + col },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}

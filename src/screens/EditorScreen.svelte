@@ -537,6 +537,18 @@
         run: () => editorPane?.deduplicateBibtex(),
       }),
       commands.register({
+        id: "editor.joinLines",
+        titleKey: "editor.joinLines",
+        defaultKeys: null,
+        run: () => editorPane?.joinLines(),
+      }),
+      commands.register({
+        id: "editor.duplicateLine",
+        titleKey: "editor.duplicateLine",
+        defaultKeys: null,
+        run: () => editorPane?.duplicateLine(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

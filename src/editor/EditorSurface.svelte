@@ -21,7 +21,9 @@
   import { normalizeExtractPath, suggestExtractPath } from "./extractActions";
   import { convertMarkdownToLatex } from "./markdownToLatex";
   import {
+    duplicateLineOrSelection,
     escapeLatexSelection,
+    joinSelectedLines,
     reflowLatexParagraph,
     sortUsepackagePreamble,
     stripLatexComments,
@@ -731,6 +733,24 @@
     }
     view.dispatch(res.spec);
     showNotice(t("editor.deduplicatedBibtex", { count: res.removed }));
+  }
+
+  export function joinLines(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = joinSelectedLines(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function duplicateLine(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = duplicateLineOrSelection(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
   }
 
   export function format(action: FormatAction): void {
