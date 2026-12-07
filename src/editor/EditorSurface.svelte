@@ -21,6 +21,8 @@
   import { normalizeExtractPath, suggestExtractPath } from "./extractActions";
   import { convertMarkdownToLatex } from "./markdownToLatex";
   import {
+    collapseBlankLines,
+    deduplicateSelectedLines,
     duplicateLineOrSelection,
     escapeLatexSelection,
     insertTodoComment,
@@ -796,6 +798,18 @@
   export function toLowercase(): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = transformLatexCase(view.state, "lower");
+    if (spec) view.dispatch(spec);
+  }
+
+  export function deduplicateLines(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = deduplicateSelectedLines(view.state);
+    if (spec) view.dispatch(spec);
+  }
+
+  export function collapseBlanks(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = collapseBlankLines(view.state);
     if (spec) view.dispatch(spec);
   }
 

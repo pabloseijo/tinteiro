@@ -404,3 +404,89 @@ export function jumpNextTodo(
     total: hits.length,
   };
 }
+
+/**
+ * Removes duplicate lines within the active selection while preserving the order
+ * of first occurrence.
+ */
+export function deduplicateSelectedLines(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  if (sel.empty) return null;
+
+  const startLine = state.doc.lineAt(sel.from).number;
+  const endPos = state.doc.lineAt(sel.to).from === sel.to ? sel.to - 1 : sel.to;
+  const endLine = state.doc.lineAt(endPos).number;
+  if (endLine <= startLine) return null;
+
+  const seen = new Set<string>();
+  const kept: string[] = [];
+  for (let n = startLine; n <= endLine; n++) {
+    const text = state.doc.line(n).text;
+    if (!seen.has(text)) {
+      seen.add(text);
+      kept.push(text);
+    }
+  }
+
+  if (kept.length === endLine - startLine + 1) return null;
+
+  const from = state.doc.line(startLine).from;
+  const to = state.doc.line(endLine).to;
+  const insert = kept.join("\n");
+  return {
+    changes: { from, to, insert },
+    selection: { anchor: from, head: from + insert.length },
+    scrollIntoView: true,
+    userEvent: "delete",
+  };
+}
+
+/**
+ * Collapses runs of two or more consecutive blank (or whitespace-only) lines into
+ * a single blank line across the active selection, or the full document when empty.
+ */
+export function collapseBlankLines(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  let startLine: number;
+  let endLine: number;
+
+  if (sel.empty) {
+    startLine = 1;
+    endLine = state.doc.lines;
+  } else {
+    startLine = state.doc.lineAt(sel.from).number;
+    const endPos = state.doc.lineAt(sel.to).from === sel.to ? sel.to - 1 : sel.to;
+    endLine = state.doc.lineAt(endPos).number;
+  }
+
+  const from = state.doc.line(startLine).from;
+  const to = state.doc.line(endLine).to;
+  const original = state.doc.sliceString(from, to);
+
+  const out: string[] = [];
+  let prevBlank = false;
+  for (let n = startLine; n <= endLine; n++) {
+    const text = state.doc.line(n).text;
+    const isBlank = /^[ \t]*$/.test(text);
+    if (isBlank) {
+      if (prevBlank) continue;
+      out.push("");
+      prevBlank = true;
+    } else {
+      out.push(text);
+      prevBlank = false;
+    }
+  }
+
+  const collapsed = out.join("\n");
+  if (collapsed === original) return null;
+
+  return {
+    changes: { from, to, insert: collapsed },
+    selection: sel.empty ? undefined : { anchor: from, head: from + collapsed.length },
+    scrollIntoView: true,
+    userEvent: "delete",
+  };
+}
