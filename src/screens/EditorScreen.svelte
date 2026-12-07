@@ -621,6 +621,18 @@
         run: () => editorPane?.toUnicodeAccents(),
       }),
       commands.register({
+        id: "editor.nextSection",
+        titleKey: "editor.nextSection",
+        defaultKeys: null,
+        run: () => editorPane?.nextSection(),
+      }),
+      commands.register({
+        id: "editor.prevSection",
+        titleKey: "editor.prevSection",
+        defaultKeys: null,
+        run: () => editorPane?.prevSection(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

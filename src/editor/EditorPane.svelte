@@ -234,6 +234,14 @@
     surface?.toUnicodeAccents();
   }
 
+  export function nextSection(): void {
+    surface?.nextSection();
+  }
+
+  export function prevSection(): void {
+    surface?.prevSection();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

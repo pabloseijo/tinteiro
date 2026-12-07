@@ -511,5 +511,9 @@
   "editor.cycleMatrixEnv": "Alternar contorna de matriz (pmatrix → bmatrix → Bmatrix → vmatrix → Vmatrix)",
   "editor.toggleInlineMath": "Alternar delimitadores de matemática en liña ($…$ ↔ \\(…\\))",
   "editor.toLatexAccents": "Converter acentos Unicode a macros LaTeX",
-  "editor.toUnicodeAccents": "Converter macros de acentos LaTeX a Unicode"
+  "editor.toUnicodeAccents": "Converter macros de acentos LaTeX a Unicode",
+  "editor.nextSection": "Ir ao seguinte encabezado de sección",
+  "editor.prevSection": "Ir ao encabezado de sección anterior",
+  "editor.noSectionFound": "Non se atoparon encabezados de sección neste ficheiro.",
+  "editor.sectionCounter": "Sección {index} de {total}: {title}"
 }
