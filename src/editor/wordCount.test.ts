@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countLatexStats } from "./wordCount";
+import { countLatexStats, stripLatexToPlainText } from "./wordCount";
 
 describe("countLatexStats", () => {
   it("ignores preamble, comments, and citations while counting prose", () => {
@@ -32,5 +32,33 @@ Con \\href{https://example.org}{ligazón pública} e 50\\% de éxito.`;
 
   it("handles empty documents cleanly", () => {
     expect(countLatexStats("")).toEqual({ words: 0, chars: 0, lines: 1, mathBlocks: 0 });
+  });
+});
+
+describe("stripLatexToPlainText", () => {
+  it("strips preamble, comments, and LaTeX markup while preserving paragraphs and list items", () => {
+    const tex = [
+      "\\documentclass{article}",
+      "\\begin{document}",
+      "% Ignored comment",
+      "\\section{Abstract}",
+      "We present \\textbf{Tinteiro} --- a ``fast'' editor with 100\\% local privacy \\cite{ref2026}.",
+      "",
+      "\\begin{itemize}",
+      "  \\item First \\emph{point} with \\href{https://tinteiro.org}{docs}",
+      "  \\item Second point",
+      "\\end{itemize}",
+      "\\end{document}",
+    ].join("\n");
+
+    expect(stripLatexToPlainText(tex)).toBe(
+      [
+        "Abstract",
+        'We present Tinteiro — a "fast" editor with 100% local privacy.',
+        "",
+        "- First point with docs",
+        "- Second point",
+      ].join("\n"),
+    );
   });
 });

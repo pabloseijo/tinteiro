@@ -114,6 +114,10 @@
     surface?.convertMarkdown();
   }
 
+  export function copyPlainText(): void {
+    surface?.copyPlainText();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

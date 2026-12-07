@@ -10,7 +10,7 @@
   import { build } from "../state/compile.svelte";
   import { isCollabReadOnly, publishCursor, remotePeers } from "../state/collab.svelte";
   import type { Buffer } from "../state/editor.svelte";
-  import { showError } from "../state/feedback.svelte";
+  import { showError, showNotice } from "../state/feedback.svelte";
   import { layout } from "../state/layout.svelte";
   import { projectIndex } from "../state/index.svelte";
   import { reloadTree } from "../state/session.svelte";
@@ -41,7 +41,7 @@
     wrapInEnvironment,
   } from "./textActions";
   import { visualModeExtension } from "./visualMode";
-  import { countLatexStats, type LatexStats } from "./wordCount";
+  import { countLatexStats, stripLatexToPlainText, type LatexStats } from "./wordCount";
 
   import { markersFor, setCompileMarkers } from "./compileGutter";
 
@@ -527,6 +527,21 @@
       view.dispatch(spec);
       view.focus();
     }
+  }
+
+  export function copyPlainText(): void {
+    if (!view) return;
+    const sel = view.state.selection.main;
+    const source = sel.empty ? view.state.doc.toString() : view.state.sliceDoc(sel.from, sel.to);
+    const plain = stripLatexToPlainText(source);
+    if (!plain) return;
+    void navigator.clipboard
+      ?.writeText(plain)
+      .then(() => {
+        const words = plain.split(/\s+/).filter(Boolean).length;
+        showNotice(t("editor.copiedPlainText", { count: words }));
+      })
+      .catch((error: unknown) => showError(error));
   }
 
   export function format(action: FormatAction): void {

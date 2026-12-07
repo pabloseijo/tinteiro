@@ -467,5 +467,7 @@
   "editor.promoteSection": "Promote LaTeX section level",
   "editor.demoteSection": "Demote LaTeX section level",
   "editor.toggleLatexList": "Convert lines to list / toggle itemize ↔ enumerate",
-  "editor.convertMarkdown": "Convert Markdown to LaTeX"
+  "editor.convertMarkdown": "Convert Markdown to LaTeX",
+  "editor.copyPlainText": "Copy as plain text (strip LaTeX)",
+  "editor.copiedPlainText": "Copied plain text ({count} words)."
 }
