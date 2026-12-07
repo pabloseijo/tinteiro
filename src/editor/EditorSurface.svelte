@@ -46,6 +46,7 @@
   import {
     alignLatexTable,
     convertOrToggleLatexList,
+    convertSlashToFrac,
     convertToLatexQuotes,
     cycleMathEnvironment,
     insertSmartLabel,
@@ -57,6 +58,7 @@
     titleCaseSelection,
     toggleMathStyle,
     toggleStarAtCursor,
+    transformLatexCase,
     trimTrailingWhitespace,
     unwrapEnclosingEnv,
     wrapInEnvironment,
@@ -774,6 +776,27 @@
     view.dispatch(hit.spec);
     view.focus();
     showNotice(t("editor.todoCounter", { index: hit.index, total: hit.total }));
+  }
+
+  export function slashToFrac(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = convertSlashToFrac(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function toUppercase(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = transformLatexCase(view.state, "upper");
+    if (spec) view.dispatch(spec);
+  }
+
+  export function toLowercase(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = transformLatexCase(view.state, "lower");
+    if (spec) view.dispatch(spec);
   }
 
   export function format(action: FormatAction): void {

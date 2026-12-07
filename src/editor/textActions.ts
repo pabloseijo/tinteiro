@@ -745,3 +745,109 @@ export function cycleMathEnvironment(state: EditorState): TransactionSpec | null
     userEvent: "input",
   };
 }
+
+function stripOuterParens(expr: string): string {
+  const trimmed = expr.trim();
+  if (!trimmed.startsWith("(") || !trimmed.endsWith(")")) return trimmed;
+  let depth = 0;
+  for (let i = 0; i < trimmed.length; i++) {
+    if (trimmed[i] === "(") depth++;
+    else if (trimmed[i] === ")") {
+      depth--;
+      if (depth === 0 && i < trimmed.length - 1) return trimmed;
+    }
+  }
+  return trimmed.slice(1, -1).trim();
+}
+
+function splitTopLevelSlash(expr: string): [string, string] | null {
+  let parenDepth = 0;
+  let braceDepth = 0;
+  let bracketDepth = 0;
+  let slashIdx = -1;
+  for (let i = 0; i < expr.length; i++) {
+    const ch = expr[i]!;
+    if (ch === "\\" && i + 1 < expr.length) {
+      i++;
+      continue;
+    }
+    if (ch === "(") parenDepth++;
+    else if (ch === ")" && parenDepth > 0) parenDepth--;
+    else if (ch === "{") braceDepth++;
+    else if (ch === "}" && braceDepth > 0) braceDepth--;
+    else if (ch === "[") bracketDepth++;
+    else if (ch === "]" && bracketDepth > 0) bracketDepth--;
+    else if (ch === "/" && parenDepth === 0 && braceDepth === 0 && bracketDepth === 0) {
+      slashIdx = i;
+      break;
+    }
+  }
+  if (slashIdx <= 0 || slashIdx >= expr.length - 1) return null;
+  const num = stripOuterParens(expr.slice(0, slashIdx));
+  const den = stripOuterParens(expr.slice(slashIdx + 1));
+  if (!num || !den) return null;
+  return [num, den];
+}
+
+/**
+ * Converts a selected `num/den` expression (or the `num/den` token under the cursor)
+ * into `\frac{num}{den}`, unwrapping redundant outer parentheses like `(a + b)/(c + d)`.
+ */
+export function convertSlashToFrac(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  let from = sel.from;
+  let to = sel.to;
+
+  if (sel.empty) {
+    const line = state.doc.lineAt(sel.head);
+    const rel = sel.head - line.from;
+    const text = line.text;
+    let start = rel;
+    while (start > 0 && !/[\s$,;:=<>]/.test(text[start - 1]!)) start--;
+    let end = rel;
+    while (end < text.length && !/[\s$,;:=<>]/.test(text[end]!)) end++;
+    from = line.from + start;
+    to = line.from + end;
+  }
+
+  const raw = state.doc.sliceString(from, to);
+  const parts = splitTopLevelSlash(raw);
+  if (!parts) return null;
+
+  const insert = `\\frac{${parts[0]}}{${parts[1]}}`;
+  return {
+    changes: { from, to, insert },
+    selection: { anchor: from, head: from + insert.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}
+
+/**
+ * Transforms the selected text to UPPERCASE or lowercase while leaving LaTeX
+ * commands (`\LaTeX`, `\emph`, etc.) untouched.
+ */
+export function transformLatexCase(
+  state: EditorState,
+  mode: "upper" | "lower",
+): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  if (sel.empty) return null;
+
+  const original = state.doc.sliceString(sel.from, sel.to);
+  const transformed = original
+    .split(/(\\[a-zA-Z@]+\*?)/g)
+    .map((part, idx) =>
+      idx % 2 === 1 ? part : mode === "upper" ? part.toUpperCase() : part.toLowerCase(),
+    )
+    .join("");
+
+  if (transformed === original) return null;
+  return {
+    changes: { from: sel.from, to: sel.to, insert: transformed },
+    selection: { anchor: sel.from, head: sel.from + transformed.length },
+    userEvent: "input",
+  };
+}
