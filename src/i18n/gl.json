@@ -525,5 +525,7 @@
   "editor.wrapMathText": "Envolver ou alternar texto matemático (\\text → \\mathrm → \\operatorname)",
   "editor.fixMathFunctions": "Engadir barra a funcións matemáticas (sin → \\sin, log → \\log, …)",
   "editor.sortTableByColumn": "Ordenar filas de táboa LaTeX pola columna actual (asc / desc)",
-  "editor.reverseLines": "Inverter orde das liñas seleccionadas"
+  "editor.reverseLines": "Inverter orde das liñas seleccionadas",
+  "editor.insertNbsp": "Inserir espazo inseparable (~) antes de \\ref e \\cite",
+  "editor.smartDashes": "Converter guións en raias tipográficas (-- e ---)"
 }

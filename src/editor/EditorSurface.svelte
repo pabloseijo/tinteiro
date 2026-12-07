@@ -22,7 +22,9 @@
   import { normalizeExtractPath, suggestExtractPath } from "./extractActions";
   import { convertMarkdownToLatex } from "./markdownToLatex";
   import {
+    addNonBreakingSpaces,
     collapseBlankLines,
+    convertTypographicDashes,
     deduplicateSelectedLines,
     duplicateLineOrSelection,
     escapeLatexSelection,
@@ -976,6 +978,18 @@
   export function reverseLines(): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = reverseSelectedLines(view.state);
+    if (spec) view.dispatch(spec);
+  }
+
+  export function insertNbsp(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = addNonBreakingSpaces(view.state);
+    if (spec) view.dispatch(spec);
+  }
+
+  export function smartDashes(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = convertTypographicDashes(view.state);
     if (spec) view.dispatch(spec);
   }
 

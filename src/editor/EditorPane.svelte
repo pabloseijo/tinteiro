@@ -282,6 +282,14 @@
     surface?.reverseLines();
   }
 
+  export function insertNbsp(): void {
+    surface?.insertNbsp();
+  }
+
+  export function smartDashes(): void {
+    surface?.smartDashes();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }
