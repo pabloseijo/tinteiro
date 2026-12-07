@@ -393,6 +393,12 @@
         run: () => editorPane?.titleCase(),
       }),
       commands.register({
+        id: "editor.alignTable",
+        titleKey: "editor.alignTable",
+        defaultKeys: null,
+        run: () => editorPane?.alignTable(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

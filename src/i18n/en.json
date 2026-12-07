@@ -459,5 +459,6 @@
   "editor.jumpMatchingEnv": "Jump to matching \\begin / \\end",
   "editor.selectEnvironment": "Select enclosing LaTeX environment",
   "editor.convertQuotes": "Convert quotes to LaTeX (``…'')",
-  "editor.titleCase": "Transform selection to Title Case"
+  "editor.titleCase": "Transform selection to Title Case",
+  "editor.alignTable": "Align LaTeX table columns (&)"
 }
