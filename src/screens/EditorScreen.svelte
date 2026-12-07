@@ -411,6 +411,12 @@
         run: () => editorPane?.insertLabel(),
       }),
       commands.register({
+        id: "editor.unwrapEnvironment",
+        titleKey: "editor.unwrapEnvironment",
+        defaultKeys: null,
+        run: () => editorPane?.unwrapEnvironment(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
@@ -665,7 +671,7 @@
       bind:this={work}
       style:grid-template-columns="minmax(0, {layout.split}fr) 4px minmax(0, {1 - layout.split}fr)"
     >
-      <EditorPane bind:this={editorPane} />
+      <EditorPane bind:this={editorPane} ongotoline={() => (goToLineOpen = true)} />
       <div class="pdf-divider">
         <Splitter
           label={t("splitter.pdf")}

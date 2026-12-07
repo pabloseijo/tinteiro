@@ -20,6 +20,8 @@
   import { figureTemplate, symbolText } from "./insert";
   import SpellSettings from "./SpellSettings.svelte";
 
+  let { ongotoline }: { ongotoline?: () => void } = $props();
+
   const active = $derived(editor.active === null ? undefined : buffers.get(editor.active));
   let surface = $state<EditorSurface>();
   let visualMode = $state(false);
@@ -90,6 +92,10 @@
 
   export function insertLabel(): void {
     surface?.insertLabel();
+  }
+
+  export function unwrapEnvironment(): void {
+    surface?.unwrapEnvironment();
   }
 
   function runFormat(action: FormatAction): void {
@@ -430,7 +436,14 @@
     {#if status}
       <div class="status-bar" aria-live="off">
         <span class="status-group">
-          <span>{t("status.position", { line: status.line, col: status.col })}</span>
+          <button
+            type="button"
+            class="status-toggle"
+            title={t("goToLine.title")}
+            onclick={() => ongotoline?.()}
+          >
+            {t("status.position", { line: status.line, col: status.col })}
+          </button>
           {#if status.selected > 0}
             <span class="status-sep" aria-hidden="true">·</span>
             <span>{t("status.selected", { count: status.selected })}</span>
