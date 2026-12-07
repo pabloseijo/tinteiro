@@ -753,6 +753,18 @@
         run: () => editorPane?.toggleMathDisplayStyle(),
       }),
       commands.register({
+        id: "editor.cleanBibtexFields",
+        titleKey: "editor.cleanBibtexFields",
+        defaultKeys: null,
+        run: () => editorPane?.cleanBibtexFields(),
+      }),
+      commands.register({
+        id: "editor.normalizeDois",
+        titleKey: "editor.normalizeDois",
+        defaultKeys: null,
+        run: () => editorPane?.normalizeDois(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

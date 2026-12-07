@@ -292,3 +292,132 @@ export function sortCitationKeys(state: EditorState): TransactionSpec | null {
     userEvent: "input",
   };
 }
+
+const NOISY_BIBTEX_FIELDS = new Set([
+  "abstract",
+  "annote",
+  "date-added",
+  "date-modified",
+  "file",
+  "isbn",
+  "issn",
+  "keywords",
+  "mendeley-groups",
+  "mendeley-tags",
+  "urldate",
+]);
+
+function parseBibtexBlocks(source: string): { specials: string[]; entries: ParsedEntry[] } {
+  const specials: string[] = [];
+  const entries: ParsedEntry[] = [];
+  let cursor = 0;
+
+  while (cursor < source.length) {
+    const at = source.indexOf("@", cursor);
+    if (at < 0) break;
+    const typeMatch = /^@([a-zA-Z]+)\s*([{(])/.exec(source.slice(at));
+    if (!typeMatch) {
+      cursor = at + 1;
+      continue;
+    }
+    const type = typeMatch[1]!.toLowerCase();
+    const openChar = typeMatch[2]!;
+    const closeChar = openChar === "{" ? "}" : ")";
+    const openIndex = at + typeMatch[0].length - 1;
+    const closeIndex = findMatchingDelim(source, openIndex, openChar, closeChar);
+    if (closeIndex < 0) break;
+
+    const raw = source.slice(at, closeIndex + 1).trim();
+    cursor = closeIndex + 1;
+
+    if (type === "comment" || type === "preamble" || type === "string") {
+      specials.push(raw);
+      continue;
+    }
+
+    const inner = source.slice(openIndex + 1, closeIndex);
+    const comma = inner.indexOf(",");
+    const key = (comma >= 0 ? inner.slice(0, comma) : inner).trim();
+    if (!key) continue;
+    const fields = comma >= 0 ? parseFields(inner.slice(comma + 1)) : [];
+    entries.push({ type, key, fields, raw });
+  }
+
+  return { specials, entries };
+}
+
+/**
+ * Strips noisy export fields (`abstract`, `file`, `keywords`, `mendeley-*`, `bdsk-*`,
+ * `urldate`, `annote`, `issn`, `isbn`, `date-added`, `date-modified`) from all BibTeX entries.
+ */
+export function stripNoisyBibtexFields(
+  state: EditorState,
+): { spec: TransactionSpec; removed: number } | null {
+  if (state.readOnly) return null;
+  const { specials, entries } = parseBibtexBlocks(state.doc.toString());
+  if (entries.length === 0) return null;
+
+  let removed = 0;
+  const cleaned = entries.map((entry) => {
+    const kept = entry.fields.filter((f) => {
+      const name = f.name.toLowerCase();
+      if (NOISY_BIBTEX_FIELDS.has(name) || name.startsWith("bdsk-")) {
+        removed++;
+        return false;
+      }
+      return true;
+    });
+    return { ...entry, fields: kept };
+  });
+
+  if (removed === 0) return null;
+  const blocks = [...specials, ...cleaned.map(formatEntry)];
+  const next = `${blocks.join("\n\n")}\n`;
+  return {
+    spec: {
+      changes: { from: 0, to: state.doc.length, insert: next },
+      userEvent: "delete",
+    },
+    removed,
+  };
+}
+
+/**
+ * Normalizes `doi` fields across BibTeX entries by stripping `https://doi.org/`,
+ * `http://dx.doi.org/`, or `doi:` prefixes.
+ */
+export function normalizeBibtexDoi(
+  state: EditorState,
+): { spec: TransactionSpec; updated: number } | null {
+  if (state.readOnly) return null;
+  const { specials, entries } = parseBibtexBlocks(state.doc.toString());
+  if (entries.length === 0) return null;
+
+  let updated = 0;
+  const normalized = entries.map((entry) => ({
+    ...entry,
+    fields: entry.fields.map((f) => {
+      if (f.name.toLowerCase() !== "doi") return f;
+      const nextValue = f.value.replace(
+        /^([{"]?)\s*(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)/i,
+        "$1",
+      );
+      if (nextValue !== f.value) {
+        updated++;
+        return { ...f, value: nextValue };
+      }
+      return f;
+    }),
+  }));
+
+  if (updated === 0) return null;
+  const blocks = [...specials, ...normalized.map(formatEntry)];
+  const next = `${blocks.join("\n\n")}\n`;
+  return {
+    spec: {
+      changes: { from: 0, to: state.doc.length, insert: next },
+      userEvent: "input",
+    },
+    updated,
+  };
+}
