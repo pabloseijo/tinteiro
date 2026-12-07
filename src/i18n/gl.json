@@ -517,5 +517,7 @@
   "editor.noSectionFound": "Non se atoparon encabezados de sección neste ficheiro.",
   "editor.sectionCounter": "Sección {index} de {total}: {title}",
   "editor.sentencePerLine": "Formatar parágrafo cunha frase por liña",
-  "editor.normalizeWhitespace": "Normalizar espazos e colapsar espazos repetidos"
+  "editor.normalizeWhitespace": "Normalizar espazos e colapsar espazos repetidos",
+  "editor.cycleCite": "Alternar variante de \\cite (\\cite → \\citep → \\citet → \\parencite → \\textcite → \\autocite)",
+  "editor.cycleRef": "Alternar variante de \\ref (\\ref → \\eqref → \\cref → \\Cref → \\autoref → \\pageref)"
 }

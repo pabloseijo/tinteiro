@@ -517,5 +517,7 @@
   "editor.noSectionFound": "No section headings found in this file.",
   "editor.sectionCounter": "Section {index} of {total}: {title}",
   "editor.sentencePerLine": "Format paragraph with one sentence per line",
-  "editor.normalizeWhitespace": "Normalize whitespace and collapse extra spaces"
+  "editor.normalizeWhitespace": "Normalize whitespace and collapse extra spaces",
+  "editor.cycleCite": "Cycle \\cite variant (\\cite → \\citep → \\citet → \\parencite → \\textcite → \\autocite)",
+  "editor.cycleRef": "Cycle \\ref variant (\\ref → \\eqref → \\cref → \\Cref → \\autoref → \\pageref)"
 }

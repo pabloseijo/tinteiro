@@ -645,6 +645,18 @@
         run: () => editorPane?.normalizeWhitespace(),
       }),
       commands.register({
+        id: "editor.cycleCite",
+        titleKey: "editor.cycleCite",
+        defaultKeys: null,
+        run: () => editorPane?.cycleCite(),
+      }),
+      commands.register({
+        id: "editor.cycleRef",
+        titleKey: "editor.cycleRef",
+        defaultKeys: null,
+        run: () => editorPane?.cycleRef(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

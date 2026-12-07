@@ -250,6 +250,14 @@
     surface?.normalizeWhitespace();
   }
 
+  export function cycleCite(): void {
+    surface?.cycleCite();
+  }
+
+  export function cycleRef(): void {
+    surface?.cycleRef();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }
