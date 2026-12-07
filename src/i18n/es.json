@@ -481,5 +481,10 @@
   "editor.extractAction": "Extraer",
   "editor.extractSelectFirst": "Selecciona primero el contenido LaTeX que quieres extraer.",
   "editor.extractInvalidPath": "Introduce una ruta relativa .tex válida.",
-  "editor.extractedToFile": "Selección extraída a {path}."
+  "editor.extractedToFile": "Selección extraída a {path}.",
+  "editor.renameLabel": "Renombrar \\label{…} y todas sus referencias",
+  "editor.renameLabelTitle": "Renombrar etiqueta LaTeX",
+  "editor.renameLabelAction": "Renombrar",
+  "editor.renameLabelNotFound": "Coloca el cursor dentro de una clave \\label o \\ref primero.",
+  "editor.renamedLabel": "Renombrada {oldKey} → {newKey} ({count} apariciones)."
 }

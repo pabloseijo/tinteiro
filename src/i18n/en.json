@@ -481,5 +481,10 @@
   "editor.extractAction": "Extract",
   "editor.extractSelectFirst": "Select the LaTeX content to extract first.",
   "editor.extractInvalidPath": "Enter a valid relative .tex file path.",
-  "editor.extractedToFile": "Extracted selection to {path}."
+  "editor.extractedToFile": "Extracted selection to {path}.",
+  "editor.renameLabel": "Rename \\label{…} and all references",
+  "editor.renameLabelTitle": "Rename LaTeX label",
+  "editor.renameLabelAction": "Rename",
+  "editor.renameLabelNotFound": "Place the cursor inside a \\label or \\ref key first.",
+  "editor.renamedLabel": "Renamed {oldKey} → {newKey} ({count} occurrences)."
 }
