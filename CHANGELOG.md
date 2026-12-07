@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.8.9]
+
+This release adds paragraph reflow (80 columns), LaTeX comment stripping, LaTeX table column insertion & deletion, and math delimiter size cycling to the Command Palette across Windows, macOS, and Linux.
+
+- **Reflow paragraph (80 columns) & Strip LaTeX comments (`%`):** Hard-wraps prose paragraphs to 80 columns without breaking inline math (`$…$`) or brace arguments (`\cite{…}`), and strips `%` comments cleanly before submission while preserving escaped `\%` and `verbatim`/`lstlisting`/`minted` blocks.
+- **Insert & Delete LaTeX table columns:** Inserts a column after the cursor or deletes the column under the cursor across `tabular`, `tabular*`, `tabularx`, `tabulary`, `longtable`, `array`, and matrix environments — updating both the column specification and every data row while skipping rules and `\multicolumn` rows.
+- **Cycle LaTeX delimiter size:** Cycles the innermost matched delimiter pair under the cursor (`(…)`, `[…]`, `\{…\}`, `\langle…\rangle`, `\lvert…\rvert`, `\lfloor…\rfloor`, `\lceil…\rceil`) through plain → `\left`/`\right` → `\bigl`/`\bigr` → `\Bigl`/`\Bigr` → `\biggl`/`\biggr` → `\Biggl`/`\Biggr` → plain.
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.8.8]
 
 This release adds LaTeX section level promote/demote & list conversion commands, a Markdown-to-LaTeX converter, and a Copy as plain text (strip LaTeX) command in the Command Palette across Windows, macOS, and Linux.

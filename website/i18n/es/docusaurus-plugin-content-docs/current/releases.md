@@ -2,6 +2,12 @@
 title: "Notas de versión"
 ---
 
+## 0.8.9
+
+Esta versión añade **Reajustar párrafo (80 columnas)** y **Eliminar comentarios LaTeX (`%`)** (conservando `\%` y bloques `verbatim`/`lstlisting`/`minted`), **Insertar y Eliminar columnas en tablas LaTeX** (`tabular`, `tabularx`, `longtable`, `array`) y **Alternar tamaño de delimitadores LaTeX** (`\left`/`\right`, `\bigl`…`\Biggl`).
+
+Consulta [Tinteiro 0.8.9 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.8.9) para obtener los instaladores, sus sumas de verificación y las notas de versión.
+
 ## 0.8.8
 
 Esta versión añade **Subir / Bajar nivel de sección LaTeX** y **Convertir líneas en lista / alternar `itemize` ↔ `enumerate`**, **Convertir Markdown a LaTeX** (encabezados, listas, bloques de código, negrita, cursiva y enlaces preservando fórmulas) y **Copiar como texto plano (sin LaTeX)** con aviso de recuento de palabras.
