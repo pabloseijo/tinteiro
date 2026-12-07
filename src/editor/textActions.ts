@@ -1280,3 +1280,107 @@ export function slashMathFunctions(state: EditorState): TransactionSpec | null {
     userEvent: "input",
   };
 }
+
+const MATH_FONT_CYCLE = [
+  "mathbf",
+  "mathcal",
+  "mathbb",
+  "mathfrak",
+  "mathsf",
+  "mathtt",
+  "boldsymbol",
+] as const;
+
+/**
+ * Cycles the enclosing math font style (`\mathbf` → `\mathcal` → `\mathbb` →
+ * `\mathfrak` → `\mathsf` → `\mathtt` → `\boldsymbol` → `\mathbf`), or wraps the
+ * selection in `\mathbf{…}` (inserting `\mathbf{}` when selection is empty).
+ */
+export function cycleMathFont(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  if (sel.empty) {
+    const cycled = cycleCommandVariantAtCursor(state, MATH_FONT_CYCLE);
+    if (cycled) return cycled;
+    const insert = "\\mathbf{}";
+    return {
+      changes: { from: sel.from, to: sel.to, insert },
+      selection: { anchor: sel.from + "\\mathbf{".length },
+      scrollIntoView: true,
+      userEvent: "input",
+    };
+  }
+
+  const selected = state.doc.sliceString(sel.from, sel.to);
+  const wrapped = /^\\(mathbf|mathcal|mathbb|mathfrak|mathsf|mathtt|boldsymbol)\{([\s\S]*)\}$/.exec(
+    selected,
+  );
+  if (wrapped) {
+    const idx = MATH_FONT_CYCLE.indexOf(wrapped[1] as (typeof MATH_FONT_CYCLE)[number]);
+    const next = MATH_FONT_CYCLE[(idx + 1) % MATH_FONT_CYCLE.length]!;
+    const insert = `\\${next}{${wrapped[2]!}}`;
+    return {
+      changes: { from: sel.from, to: sel.to, insert },
+      selection: { anchor: sel.from, head: sel.from + insert.length },
+      scrollIntoView: true,
+      userEvent: "input",
+    };
+  }
+
+  const insert = `\\mathbf{${selected}}`;
+  return {
+    changes: { from: sel.from, to: sel.to, insert },
+    selection: { anchor: sel.from, head: sel.from + insert.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}
+
+/**
+ * Replaces bare `*` multiplication operators with `\cdot` in the selection or enclosing
+ * math block (preserving starred environments and `^*`), or toggles `\cdot` ↔ `\times`
+ * when no bare `*` operators are present.
+ */
+export function cycleMathMultiply(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  let from = sel.from;
+  let to = sel.to;
+
+  if (sel.empty) {
+    const hit = findMathAt(state.doc.toString(), sel.head);
+    if (!hit) return null;
+    from = hit.from;
+    to = hit.to;
+  }
+
+  const original = state.doc.sliceString(from, to);
+  const segments = original.split(/(\\(?:begin|end)\{[^{}]*\}|\^\*)/g);
+  const bareStarRe = /(?<![\\^])\s*\*\s*/g;
+  const hasBareStar = segments.some((seg, idx) => idx % 2 === 0 && bareStarRe.test(seg));
+
+  let replaced: string;
+  if (hasBareStar) {
+    replaced = segments
+      .map((seg, idx) => (idx % 2 === 1 ? seg : seg.replace(/(?<![\\^])\s*\*\s*/g, " \\cdot ")))
+      .join("");
+  } else if (/\\cdot\b/.test(original)) {
+    replaced = segments
+      .map((seg, idx) => (idx % 2 === 1 ? seg : seg.replace(/\\cdot\b/g, "\\times")))
+      .join("");
+  } else if (/\\times\b/.test(original)) {
+    replaced = segments
+      .map((seg, idx) => (idx % 2 === 1 ? seg : seg.replace(/\\times\b/g, "\\cdot")))
+      .join("");
+  } else {
+    return null;
+  }
+
+  if (replaced === original) return null;
+  return {
+    changes: { from, to, insert: replaced },
+    selection: sel.empty ? undefined : { anchor: from, head: from + replaced.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}

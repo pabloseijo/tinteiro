@@ -290,6 +290,14 @@
     surface?.smartDashes();
   }
 
+  export function cycleFontMath(): void {
+    surface?.cycleFontMath();
+  }
+
+  export function cycleMultiply(): void {
+    surface?.cycleMultiply();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

@@ -705,6 +705,18 @@
         run: () => editorPane?.smartDashes(),
       }),
       commands.register({
+        id: "editor.cycleFontMath",
+        titleKey: "editor.cycleFontMath",
+        defaultKeys: null,
+        run: () => editorPane?.cycleFontMath(),
+      }),
+      commands.register({
+        id: "editor.cycleMultiply",
+        titleKey: "editor.cycleMultiply",
+        defaultKeys: null,
+        run: () => editorPane?.cycleMultiply(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
