@@ -486,5 +486,7 @@
   "editor.renameLabelTitle": "Renomear etiqueta LaTeX",
   "editor.renameLabelAction": "Renomear",
   "editor.renameLabelNotFound": "Coloca o cursor dentro dunha clave \\label ou \\ref primeiro.",
-  "editor.renamedLabel": "Renomeada {oldKey} → {newKey} ({count} aparicións)."
+  "editor.renamedLabel": "Renomeada {oldKey} → {newKey} ({count} aparicións).",
+  "editor.duplicateTableRow": "Duplicar fila de táboa LaTeX",
+  "editor.transposeTable": "Transpor táboa LaTeX (intercambiar filas e columnas)"
 }

@@ -495,6 +495,18 @@
         run: () => editorPane?.renameLabel(),
       }),
       commands.register({
+        id: "editor.duplicateTableRow",
+        titleKey: "editor.duplicateTableRow",
+        defaultKeys: null,
+        run: () => editorPane?.duplicateTableRow(),
+      }),
+      commands.register({
+        id: "editor.transposeTable",
+        titleKey: "editor.transposeTable",
+        defaultKeys: null,
+        run: () => editorPane?.transposeTable(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

@@ -24,7 +24,9 @@
   import {
     convertCsvToLatexTable,
     deleteLatexTableColumn,
+    duplicateLatexTableRow,
     insertLatexTableColumn,
+    transposeLatexTable,
   } from "./tableActions";
   import { applyFormat, type FormatAction } from "./format";
   import { figureTemplate, insertSnippet, safeFigurePath } from "./insert";
@@ -664,6 +666,24 @@
         count: result.count,
       }),
     );
+  }
+
+  export function duplicateTableRow(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = duplicateLatexTableRow(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function transposeTable(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = transposeLatexTable(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
   }
 
   export function format(action: FormatAction): void {
