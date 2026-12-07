@@ -619,3 +619,103 @@ export function sortLatexTableByColumn(state: EditorState): TransactionSpec | nu
     userEvent: "input",
   };
 }
+
+function unescapeLatexCellForCsv(cell: string): string {
+  return cell
+    .replace(/\\([%&_#$])/g, "$1")
+    .replace(/\\textasciitilde\{\}/g, "~")
+    .replace(/\\textasciicircum\{\}/g, "^")
+    .trim();
+}
+
+function formatCsvField(value: string): string {
+  if (/[",\r\n]/.test(value)) {
+    return `"${value.replace(/"/g, '""')}"`;
+  }
+  return value;
+}
+
+/**
+ * Extracts all data rows from the enclosing LaTeX table at the cursor as RFC 4180 CSV.
+ */
+export function latexTableToCsv(state: EditorState): { csv: string; rows: number } | null {
+  const pos = state.selection.main.head;
+  const docText = state.doc.toString();
+  const env = findEnclosingTableEnv(docText, pos);
+  if (!env) return null;
+
+  const openLineNum = state.doc.lineAt(env.openFrom).number;
+  const closeLineNum = state.doc.lineAt(env.closeFrom).number;
+  const csvLines: string[] = [];
+
+  for (let n = openLineNum + 1; n < closeLineNum; n++) {
+    const parsed = splitRowLine(state.doc.line(n).text);
+    if (!parsed) continue;
+    csvLines.push(parsed.cells.map((c) => formatCsvField(unescapeLatexCellForCsv(c))).join(","));
+  }
+
+  if (csvLines.length === 0) return null;
+  return { csv: csvLines.join("\n"), rows: csvLines.length };
+}
+
+/**
+ * Upgrades a classic `\hline` + vertical-bar (`|l|c|r|`) LaTeX table into a clean
+ * `booktabs` table (`\toprule`, `\midrule`, `\bottomrule`, without vertical rules).
+ */
+export function upgradeTableToBooktabs(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const docText = state.doc.toString();
+  const env = findEnclosingTableEnv(docText, pos);
+  if (!env) return null;
+
+  const openLineNum = state.doc.lineAt(env.openFrom).number;
+  const closeLineNum = state.doc.lineAt(env.closeFrom).number;
+  if (closeLineNum - openLineNum < 2) return null;
+
+  const changes: Array<{ from: number; to: number; insert: string }> = [];
+
+  // Strip vertical rules `|` from column specification.
+  const colSpec = findColSpecRange(docText, env);
+  if (colSpec) {
+    const inner = docText.slice(colSpec.from + 1, colSpec.to - 1);
+    const stripped = inner.replace(/\|/g, "");
+    if (stripped && stripped !== inner) {
+      changes.push({ from: colSpec.from + 1, to: colSpec.to - 1, insert: stripped });
+    }
+  }
+
+  // Locate first and last data rows so we know which \hline is top, mid, or bottom.
+  let firstDataLine = -1;
+  let lastDataLine = -1;
+  for (let n = openLineNum + 1; n < closeLineNum; n++) {
+    if (splitRowLine(state.doc.line(n).text)) {
+      if (firstDataLine === -1) firstDataLine = n;
+      lastDataLine = n;
+    }
+  }
+
+  for (let n = openLineNum + 1; n < closeLineNum; n++) {
+    const line = state.doc.line(n);
+    const hlineOnly = /^([ \t]*)(?:\\hline\s*)+$/.exec(line.text);
+    if (!hlineOnly) continue;
+    const indent = hlineOnly[1] ?? "";
+    let replacement: string;
+    if (firstDataLine !== -1 && n < firstDataLine) {
+      replacement = `${indent}\\toprule`;
+    } else if (lastDataLine !== -1 && n > lastDataLine) {
+      replacement = `${indent}\\bottomrule`;
+    } else {
+      replacement = `${indent}\\midrule`;
+    }
+    if (replacement !== line.text) {
+      changes.push({ from: line.from, to: line.to, insert: replacement });
+    }
+  }
+
+  if (changes.length === 0) return null;
+  return {
+    changes,
+    userEvent: "input",
+  };
+}

@@ -298,6 +298,14 @@
     surface?.cycleMultiply();
   }
 
+  export function copyTableCsv(): void {
+    surface?.copyTableCsv();
+  }
+
+  export function upgradeBooktabs(): void {
+    surface?.upgradeBooktabs();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

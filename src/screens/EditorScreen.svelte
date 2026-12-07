@@ -717,6 +717,18 @@
         run: () => editorPane?.cycleMultiply(),
       }),
       commands.register({
+        id: "editor.copyTableCsv",
+        titleKey: "editor.copyTableCsv",
+        defaultKeys: null,
+        run: () => editorPane?.copyTableCsv(),
+      }),
+      commands.register({
+        id: "editor.upgradeBooktabs",
+        titleKey: "editor.upgradeBooktabs",
+        defaultKeys: null,
+        run: () => editorPane?.upgradeBooktabs(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
