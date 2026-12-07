@@ -158,6 +158,10 @@
     surface?.transposeTable();
   }
 
+  export function cycleMathEnv(): void {
+    surface?.cycleMathEnv();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

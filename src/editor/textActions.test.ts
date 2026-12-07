@@ -4,6 +4,7 @@ import {
   alignLatexTable,
   convertOrToggleLatexList,
   convertToLatexQuotes,
+  cycleMathEnvironment,
   insertSmartLabel,
   insertTodayDate,
   jumpToMatchingEnv,
@@ -229,5 +230,24 @@ describe("editor text actions", () => {
     const toggled = insideCursor.update(convertOrToggleLatexList(insideCursor)!).state;
     expect(toggled.doc.toString()).toContain("\\begin{enumerate}");
     expect(toggled.doc.toString()).toContain("\\end{enumerate}");
+  });
+
+  it("cycles display math environments preserving stars and upgrades \\[...\\] to equation", () => {
+    let state = EditorState.create({
+      doc: "\\begin{equation*}\n  x = 1\n\\end{equation*}",
+      selection: { anchor: 20 },
+    });
+    for (const expected of ["align*", "gather*", "multline*", "equation*"]) {
+      state = state.update(cycleMathEnvironment(state)!).state;
+      expect(state.doc.toString()).toBe(`\\begin{${expected}}\n  x = 1\n\\end{${expected}}`);
+      state = EditorState.create({
+        doc: state.doc.toString(),
+        selection: { anchor: state.doc.toString().indexOf("x = 1") },
+      });
+    }
+
+    const bracket = EditorState.create({ doc: "\\[ E = mc^2 \\]", selection: { anchor: 5 } });
+    const upgraded = bracket.update(cycleMathEnvironment(bracket)!).state;
+    expect(upgraded.doc.toString()).toBe("\\begin{equation}\n  E = mc^2\n\\end{equation}");
   });
 });

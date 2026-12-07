@@ -488,5 +488,6 @@
   "editor.renameLabelNotFound": "Place the cursor inside a \\label or \\ref key first.",
   "editor.renamedLabel": "Renamed {oldKey} → {newKey} ({count} occurrences).",
   "editor.duplicateTableRow": "Duplicate LaTeX table row",
-  "editor.transposeTable": "Transpose LaTeX table (swap rows and columns)"
+  "editor.transposeTable": "Transpose LaTeX table (swap rows and columns)",
+  "editor.cycleMathEnv": "Cycle math environment (equation → align → gather → multline)"
 }
