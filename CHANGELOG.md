@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.10.3]
+
+This release adds `\limits`/`\nolimits` cycling on big math operators, fraction command cycling (`\frac` → `\dfrac` → `\tfrac` → `\cfrac`), clearing the current LaTeX table cell, inserting an empty table row below, BibTeX `month` field normalization (`jan`..`dec`), and enclosing list environment cycling (`itemize` → `enumerate` → `description`) in the Command Palette across Windows, macOS, and Linux.
+
+- **Toggle `\limits`/`\nolimits` & Cycle fraction commands:** Cycles `\limits` / `\nolimits` on big math operators (`\sum`, `\prod`, `\int`, `\lim`, `\bigcup`, etc.) and cycles fraction commands (`\frac` → `\dfrac` → `\tfrac` → `\cfrac`) under or enclosing the cursor.
+- **Clear table cell & Insert empty table row below:** Empties the current cell inside a LaTeX table while keeping `&` separators and `\\` intact, and inserts a new empty row matching the table's column count directly below the current row.
+- **Normalize BibTeX months & Cycle list environment:** Normalizes BibTeX `month` fields (`{January}`, `"Sept."`, `{03}`, etc.) to standard unbraced three-letter macros (`jan`..`dec`), and cycles the enclosing list environment between `itemize`, `enumerate`, and `description`.
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.10.2]
 
 This release adds LaTeX math spacing cycling (`\,` → `\:` → `\;` → `\quad` → `\qquad` → `\!`), Greek letter case/variant toggling (`\delta` ↔ `\Delta`, `\phi` → `\Phi` → `\varphi`), table header row `\textbf` toggling, `\midrule`/`\hline` insertion below the current table row, copying all unique `\label` keys, and `\centering` toggling inside floats in the Command Palette across Windows, macOS, and Linux.

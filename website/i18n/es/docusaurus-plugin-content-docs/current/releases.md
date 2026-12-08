@@ -2,6 +2,12 @@
 title: "Notas de versión"
 ---
 
+## 0.10.3
+
+Esta versión añade **Alternar `\limits` / `\nolimits` en operador matemático grande** y **Alternar comando de fracción** (`\frac` → `\dfrac` → `\tfrac` → `\cfrac`), **Vaciar celda actual de la tabla LaTeX** e **Insertar fila vacía debajo en la tabla LaTeX**, y **Normalizar campos `month` de BibTeX a macros estándar** (`jan`..`dec`) junto con **Alternar entorno de lista actual** (`itemize` → `enumerate` → `description`).
+
+Consulta [Tinteiro 0.10.3 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.10.3) para obtener los instaladores, sus sumas de verificación y las notas de versión.
+
 ## 0.10.2
 
 Esta versión añade **Insertar o alternar espacio matemático** (`\,` → `\:` → `\;` → `\quad` → `\qquad` → `\!`) y **Alternar mayúscula/variante de letra griega** (`\delta` ↔ `\Delta`, `\phi` → `\Phi` → `\varphi`), **Alternar `\textbf` en la fila de cabecera de la tabla LaTeX** e **Insertar `\midrule` / `\hline` debajo de la fila actual**, y **Copiar todas las claves `\label` únicas de este archivo** junto con **Alternar `\centering` en la figura/tabla actual**.

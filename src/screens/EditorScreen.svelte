@@ -933,6 +933,42 @@
         run: () => editorPane?.toggleCentering(),
       }),
       commands.register({
+        id: "editor.toggleLimitsMath",
+        titleKey: "editor.toggleLimitsMath",
+        defaultKeys: null,
+        run: () => editorPane?.toggleLimitsMath(),
+      }),
+      commands.register({
+        id: "editor.cycleFrac",
+        titleKey: "editor.cycleFrac",
+        defaultKeys: null,
+        run: () => editorPane?.cycleFrac(),
+      }),
+      commands.register({
+        id: "editor.clearTableCell",
+        titleKey: "editor.clearTableCell",
+        defaultKeys: null,
+        run: () => editorPane?.clearTableCell(),
+      }),
+      commands.register({
+        id: "editor.insertEmptyTableRow",
+        titleKey: "editor.insertEmptyTableRow",
+        defaultKeys: null,
+        run: () => editorPane?.insertEmptyTableRow(),
+      }),
+      commands.register({
+        id: "editor.normalizeMonths",
+        titleKey: "editor.normalizeMonths",
+        defaultKeys: null,
+        run: () => editorPane?.normalizeMonths(),
+      }),
+      commands.register({
+        id: "editor.cycleListEnv",
+        titleKey: "editor.cycleListEnv",
+        defaultKeys: null,
+        run: () => editorPane?.cycleListEnv(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.10.3
+
+This release adds **Cycle `\limits` / `\nolimits` on big math operator** and **Cycle fraction command** (`\frac` → `\dfrac` → `\tfrac` → `\cfrac`), **Clear current LaTeX table cell** and **Insert empty LaTeX table row below**, and **Normalize BibTeX month fields to standard macros** (`jan`..`dec`) with **Cycle enclosing list environment** (`itemize` → `enumerate` → `description`).
+
+See [Tinteiro 0.10.3 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.10.3) for installers, checksums and release notes.
+
 ## 0.10.2
 
 This release adds **Insert or cycle math spacing** (`\,` → `\:` → `\;` → `\quad` → `\qquad` → `\!`) and **Toggle Greek letter case / variant** (`\delta` ↔ `\Delta`, `\phi` → `\Phi` → `\varphi`), **Toggle `\textbf` on LaTeX table header row** and **Insert `\midrule` / `\hline` below current table row**, and **Copy all unique `\label` keys in this file** with **Toggle `\centering` in enclosing figure/table**.

@@ -22,6 +22,7 @@
     extractUniqueCiteKeys,
     formatAndSortBibtex,
     normalizeBibtexDoi,
+    normalizeBibtexMonths,
     normalizeBibtexPages,
     protectBibtexAcronyms,
     sortCitationKeys,
@@ -35,6 +36,7 @@
     collapseBlankLines,
     convertTypographicDashes,
     cycleFloatPlacement,
+    cycleListEnvironment,
     cycleTheoremEnvironment,
     deduplicateSelectedLines,
     deduplicateUsepackages,
@@ -58,10 +60,12 @@
     toggleItemPrefix,
   } from "./paragraphActions";
   import {
+    clearLatexTableCell,
     convertCsvToLatexTable,
     cycleTableColumnAlignment,
     deleteLatexTableColumn,
     duplicateLatexTableRow,
+    insertEmptyLatexTableRow,
     insertLatexTableColumn,
     insertTableRuleBelow,
     latexTableToCsv,
@@ -86,6 +90,7 @@
     convertToLatexQuotes,
     cycleBigOperator,
     cycleCiteCommand,
+    cycleFracCommand,
     cycleLatexDots,
     cycleMathAccent,
     cycleMathEnvironment,
@@ -112,6 +117,7 @@
     toggleDisplayStyle,
     toggleGreekCase,
     toggleInlineMathDelimiters,
+    toggleMathLimits,
     toggleMathStyle,
     toggleSqrt,
     toggleStarAtCursor,
@@ -1409,6 +1415,62 @@
   export function toggleCentering(): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = toggleFloatCentering(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function toggleLimitsMath(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = toggleMathLimits(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function cycleFrac(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleFracCommand(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function clearTableCell(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = clearLatexTableCell(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function insertEmptyTableRow(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = insertEmptyLatexTableRow(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function normalizeMonths(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const res = normalizeBibtexMonths(view.state);
+    if (!res) {
+      showNotice(t("editor.noBibtexMonths"));
+      return;
+    }
+    view.dispatch(res.spec);
+    showNotice(t("editor.normalizedBibtexMonths", { count: res.updated }));
+  }
+
+  export function cycleListEnv(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleListEnvironment(view.state);
     if (spec) {
       view.dispatch(spec);
       view.focus();

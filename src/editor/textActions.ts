@@ -1992,3 +1992,107 @@ export function toggleGreekCase(state: EditorState): TransactionSpec | null {
   }
   return null;
 }
+
+const LIMITS_OPERATOR_RE =
+  /\\(?:sum|prod|coprod|iiint|iint|int|oint|limsup|liminf|lim|sup|inf|max|min|bigcup|bigcap|bigoplus|bigotimes|bigsqcup|bigvee|bigwedge)(?![a-zA-Z])(\\limits(?![a-zA-Z])|\\nolimits(?![a-zA-Z]))?/g;
+
+/**
+ * Cycles `\limits` / `\nolimits` on a big math operator under the cursor:
+ * `\sum` → `\sum\limits` → `\sum\nolimits` → `\sum`.
+ */
+export function toggleMathLimits(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const line = state.doc.lineAt(pos);
+  const rel = pos - line.from;
+
+  LIMITS_OPERATOR_RE.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = LIMITS_OPERATOR_RE.exec(line.text)) !== null) {
+    const start = match.index;
+    const end = start + match[0].length;
+    if (start <= rel && rel <= end) {
+      const mod = match[1] ?? "";
+      const base = mod ? match[0].slice(0, match[0].length - mod.length) : match[0];
+      const nextMod = mod === "" ? "\\limits" : mod === "\\limits" ? "\\nolimits" : "";
+      const nextText = base + nextMod;
+      const needsSpace = nextMod.length > 0 && /[a-zA-Z]/.test(line.text[end] ?? "");
+      const insert = needsSpace ? `${nextText} ` : nextText;
+      return {
+        changes: { from: line.from + start, to: line.from + end, insert },
+        selection: { anchor: line.from + start + nextText.length },
+        scrollIntoView: true,
+        userEvent: "input",
+      };
+    }
+  }
+  return null;
+}
+
+const FRAC_CYCLE = ["\\frac", "\\dfrac", "\\tfrac", "\\cfrac"] as const;
+const FRAC_CMD_RE = /\\(?:frac|dfrac|tfrac|cfrac)(?![a-zA-Z])/g;
+
+function findBalancedBraceEnd(text: string, openIdx: number): number {
+  if (text[openIdx] !== "{") return -1;
+  let depth = 0;
+  for (let i = openIdx; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === "\\" && i + 1 < text.length) {
+      i++;
+      continue;
+    }
+    if (ch === "{") depth++;
+    else if (ch === "}") {
+      depth--;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+/**
+ * Cycles the fraction command under or enclosing the cursor:
+ * `\frac` → `\dfrac` → `\tfrac` → `\cfrac` → `\frac`.
+ */
+export function cycleFracCommand(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const line = state.doc.lineAt(pos);
+  const rel = pos - line.from;
+
+  FRAC_CMD_RE.lastIndex = 0;
+  let best: { start: number; end: number; cmd: string; spanEnd: number } | null = null;
+  let match: RegExpExecArray | null;
+  while ((match = FRAC_CMD_RE.exec(line.text)) !== null) {
+    const start = match.index;
+    const end = start + match[0].length;
+    let spanEnd = end;
+    let i = end;
+    while (i < line.text.length && line.text[i] === " ") i++;
+    const numEnd = findBalancedBraceEnd(line.text, i);
+    if (numEnd !== -1) {
+      let j = numEnd + 1;
+      while (j < line.text.length && line.text[j] === " ") j++;
+      const denEnd = findBalancedBraceEnd(line.text, j);
+      if (denEnd !== -1) spanEnd = denEnd + 1;
+    }
+    if (start <= rel && rel <= spanEnd) {
+      if (!best || spanEnd - start <= best.spanEnd - best.start) {
+        best = { start, end, cmd: match[0], spanEnd };
+      }
+    }
+  }
+
+  if (!best) return null;
+  const idx = FRAC_CYCLE.indexOf(best.cmd as (typeof FRAC_CYCLE)[number]);
+  if (idx === -1) return null;
+  const next = FRAC_CYCLE[(idx + 1) % FRAC_CYCLE.length]!;
+  const delta = next.length - best.cmd.length;
+  const newAnchor = rel <= best.end ? line.from + best.start + next.length : pos + delta;
+  return {
+    changes: { from: line.from + best.start, to: line.from + best.end, insert: next },
+    selection: { anchor: newAnchor },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}

@@ -583,5 +583,13 @@
   "editor.copyAllLabels": "Copiar todas las claves \\label únicas de este archivo",
   "editor.noLabelsFound": "No se encontraron claves \\label en este archivo.",
   "editor.copiedLabels": "Copiadas {count} claves \\label únicas.",
-  "editor.toggleCentering": "Alternar \\centering en la figura/tabla actual"
+  "editor.toggleCentering": "Alternar \\centering en la figura/tabla actual",
+  "editor.toggleLimitsMath": "Alternar \\limits / \\nolimits en operador matemático grande",
+  "editor.cycleFrac": "Alternar comando de fracción (\\frac → \\dfrac → \\tfrac → \\cfrac)",
+  "editor.clearTableCell": "Vaciar celda actual de la tabla LaTeX",
+  "editor.insertEmptyTableRow": "Insertar fila vacía debajo en la tabla LaTeX",
+  "editor.normalizeMonths": "Normalizar campos month de BibTeX a macros estándar (jan..dec)",
+  "editor.noBibtexMonths": "Ningún campo month de BibTeX necesitó normalización.",
+  "editor.normalizedBibtexMonths": "Normalizados {count} campos month de BibTeX.",
+  "editor.cycleListEnv": "Alternar entorno de lista actual (itemize → enumerate → description)"
 }

@@ -442,6 +442,30 @@
     surface?.toggleCentering();
   }
 
+  export function toggleLimitsMath(): void {
+    surface?.toggleLimitsMath();
+  }
+
+  export function cycleFrac(): void {
+    surface?.cycleFrac();
+  }
+
+  export function clearTableCell(): void {
+    surface?.clearTableCell();
+  }
+
+  export function insertEmptyTableRow(): void {
+    surface?.insertEmptyTableRow();
+  }
+
+  export function normalizeMonths(): void {
+    surface?.normalizeMonths();
+  }
+
+  export function cycleListEnv(): void {
+    surface?.cycleListEnv();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

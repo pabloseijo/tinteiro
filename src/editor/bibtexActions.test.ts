@@ -5,6 +5,7 @@ import {
   extractUniqueCiteKeys,
   formatBibtexText,
   normalizeBibtexDoi,
+  normalizeBibtexMonths,
   normalizeBibtexPages,
   protectBibtexAcronyms,
   sortCitationKeys,
@@ -124,5 +125,33 @@ year={1984},
     const bib = "@article{zeta2024, title={Z}}\n@book{alpha2020, title={A}}";
     const resBib = extractUniqueCiteKeys(EditorState.create({ doc: bib }))!;
     expect(resBib.keys).toEqual(["alpha2020", "zeta2024"]);
+  });
+
+  it("normalizes BibTeX month fields to standard three-letter macros", () => {
+    const doc = [
+      "@article{a2024,",
+      "  title = {One},",
+      "  month = {January}",
+      "}",
+      "",
+      "@inproceedings{b2024,",
+      "  title = {Two},",
+      '  month = "Sept."',
+      "}",
+      "",
+      "@misc{c2024,",
+      "  title = {Three},",
+      "  month = {03}",
+      "}",
+    ].join("\n");
+
+    const s1 = EditorState.create({ doc });
+    const res = normalizeBibtexMonths(s1)!;
+    expect(res.updated).toBe(3);
+    const s2 = s1.update(res.spec).state;
+    expect(s2.doc.toString()).toContain("month = jan");
+    expect(s2.doc.toString()).toContain("month = sep");
+    expect(s2.doc.toString()).toContain("month = mar");
+    expect(normalizeBibtexMonths(s2)).toBeNull();
   });
 });
