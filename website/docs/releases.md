@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.9.9
+
+This release adds **Wrap or cycle math accent** (`\hat` → `\tilde` → `\bar` → `\vec`…) and **Insert or cycle big math operator** (`\sum` → `\prod` → `\int`…), **Copy LaTeX table as Markdown** and **Cycle current table column alignment** (`l` → `c` → `r`), **Cycle figure/table float placement** (`[htbp]` → `[t]` → `[b]` → `[p]` → `[H]`) and **Remove duplicate `\usepackage` lines in preamble**, plus **Protect uppercase acronyms in BibTeX titles** and **Normalize BibTeX page ranges** (`10-20` → `10--20`).
+
+See [Tinteiro 0.9.9 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.9.9) for installers, checksums and release notes.
+
 ## 0.9.8
 
 This release adds **Upgrade or cycle math relation / arrow** (`<=` → `\le` → `\ge`, `->` → `\to` → `\Rightarrow`) and **Toggle `\displaystyle` in inline math**, **Strip noisy BibTeX fields** (`abstract`, `file`, `keywords`, `urldate`…) and **Normalize BibTeX DOI fields** (strip `https://doi.org/`), and **Toggle `\item` prefix on selected lines** with **Copy document outline as Markdown list**.
