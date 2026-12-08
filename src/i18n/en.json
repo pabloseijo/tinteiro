@@ -575,5 +575,7 @@
   "editor.cycleTheoremEnv": "Wrap or cycle theorem environment (theorem → lemma → proposition → corollary…)",
   "editor.copyCiteKeys": "Copy all unique citation keys in this file",
   "editor.noCiteKeysFound": "No citation keys found in this file.",
-  "editor.copiedCiteKeys": "Copied {count} unique citation keys."
+  "editor.copiedCiteKeys": "Copied {count} unique citation keys.",
+  "editor.cycleSpaceMath": "Insert or cycle math spacing (\\, → \\: → \\; → \\quad → \\qquad → \\!)",
+  "editor.toggleGreek": "Toggle Greek letter case / variant (\\delta ↔ \\Delta, \\phi → \\Phi → \\varphi)"
 }
