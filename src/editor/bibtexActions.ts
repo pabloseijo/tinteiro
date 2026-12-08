@@ -552,3 +552,54 @@ export function normalizeBibtexPages(
     updated,
   };
 }
+
+/**
+ * Extracts all unique citation keys referenced in `\cite*` commands (skipping `%` comments),
+ * or all BibTeX entry keys when invoked on a `.bib` buffer, sorted alphabetically.
+ */
+export function extractUniqueCiteKeys(state: EditorState): { keys: string[]; text: string } | null {
+  const doc = state.doc.toString();
+  const seen = new Map<string, string>();
+
+  // First try extracting keys from \cite* commands in uncommented lines.
+  const uncommented = doc
+    .split("\n")
+    .map((line) => {
+      for (let i = 0; i < line.length; i++) {
+        if (line[i] === "\\") {
+          i++;
+          continue;
+        }
+        if (line[i] === "%") return line.slice(0, i);
+      }
+      return line;
+    })
+    .join("\n");
+
+  CITE_CMD_RE.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = CITE_CMD_RE.exec(uncommented)) !== null) {
+    for (const part of match[1]!.split(",")) {
+      const key = part.trim();
+      if (key && !seen.has(key.toLowerCase())) {
+        seen.set(key.toLowerCase(), key);
+      }
+    }
+  }
+
+  // Fallback for .bib files: extract all @entry{key, ...} keys.
+  if (seen.size === 0) {
+    const { entries } = parseBibtexBlocks(doc);
+    for (const entry of entries) {
+      if (!seen.has(entry.key.toLowerCase())) {
+        seen.set(entry.key.toLowerCase(), entry.key);
+      }
+    }
+  }
+
+  if (seen.size === 0) return null;
+  const keys = [...seen.values()].sort((a, b) =>
+    a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }),
+  );
+  return { keys, text: keys.join(", ") };
+}

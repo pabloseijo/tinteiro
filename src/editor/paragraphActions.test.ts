@@ -5,6 +5,7 @@ import {
   collapseBlankLines,
   convertTypographicDashes,
   cycleFloatPlacement,
+  cycleTheoremEnvironment,
   deduplicateSelectedLines,
   deduplicateUsepackages,
   duplicateLineOrSelection,
@@ -376,5 +377,22 @@ describe("paragraphActions", () => {
         "\\end{itemize}",
       ].join("\n"),
     );
+  });
+
+  it("wraps text in a theorem environment and cycles theorem-like environments", () => {
+    const raw = "Every bounded sequence has a convergent subsequence.";
+    const s1 = EditorState.create({ doc: raw, selection: { anchor: 0, head: raw.length } });
+    const s2 = s1.update(cycleTheoremEnvironment(s1)!).state;
+    expect(s2.doc.toString()).toBe(
+      "\\begin{theorem}\n  Every bounded sequence has a convergent subsequence.\n\\end{theorem}",
+    );
+
+    const inside = EditorState.create({
+      doc: s2.doc.toString(),
+      selection: { anchor: s2.doc.toString().indexOf("bounded") },
+    });
+    const s3 = inside.update(cycleTheoremEnvironment(inside)!).state;
+    expect(s3.doc.toString()).toContain("\\begin{lemma}");
+    expect(s3.doc.toString()).toContain("\\end{lemma}");
   });
 });

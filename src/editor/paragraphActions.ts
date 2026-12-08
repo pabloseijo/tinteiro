@@ -1197,3 +1197,128 @@ export function sortLatexListItems(state: EditorState): TransactionSpec | null {
     userEvent: "input",
   };
 }
+
+const THEOREM_ENV_CYCLE = [
+  "theorem",
+  "lemma",
+  "proposition",
+  "corollary",
+  "definition",
+  "remark",
+  "example",
+  "proof",
+] as const;
+
+const THEOREM_BEGIN_RE =
+  /\\begin\{(theorem|lemma|proposition|corollary|definition|remark|example|proof)(\*?)\}/;
+const THEOREM_END_RE =
+  /\\end\{(theorem|lemma|proposition|corollary|definition|remark|example|proof)(\*?)\}/;
+
+/**
+ * Cycles an enclosing theorem-like environment (`theorem` → `lemma` → `proposition` →
+ * `corollary` → `definition` → `remark` → `example` → `proof` → `theorem`, preserving `*`),
+ * or wraps the active selection (or inserts at cursor) in `\begin{theorem} … \end{theorem}`.
+ */
+export function cycleTheoremEnvironment(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  const curLineNum = state.doc.lineAt(sel.head).number;
+
+  // Check if cursor is inside a theorem-like environment.
+  let depth = 0;
+  let openLineNum = -1;
+  let openMatch: RegExpExecArray | null = null;
+  for (let n = curLineNum; n >= 1; n--) {
+    const text = state.doc.line(n).text;
+    if (/^\s*%/.test(text)) continue;
+    if (n < curLineNum && THEOREM_END_RE.test(text)) {
+      depth++;
+      continue;
+    }
+    const m = THEOREM_BEGIN_RE.exec(text);
+    if (m) {
+      if (depth === 0) {
+        openLineNum = n;
+        openMatch = m;
+        break;
+      }
+      depth--;
+    }
+  }
+
+  if (openLineNum !== -1 && openMatch) {
+    const baseName = openMatch[1]! as (typeof THEOREM_ENV_CYCLE)[number];
+    const star = openMatch[2] ?? "";
+    const fullOld = `${baseName}${star}`;
+    let closeLineNum = -1;
+    let closeMatch: RegExpExecArray | null = null;
+    let nest = 0;
+
+    for (let n = openLineNum + 1; n <= state.doc.lines; n++) {
+      const text = state.doc.line(n).text;
+      if (/^\s*%/.test(text)) continue;
+      const b = THEOREM_BEGIN_RE.exec(text);
+      if (b && `${b[1]!}${b[2] ?? ""}` === fullOld) {
+        nest++;
+        continue;
+      }
+      const e = THEOREM_END_RE.exec(text);
+      if (e && `${e[1]!}${e[2] ?? ""}` === fullOld) {
+        if (nest === 0) {
+          closeLineNum = n;
+          closeMatch = e;
+          break;
+        }
+        nest--;
+      }
+    }
+
+    if (closeLineNum !== -1 && closeMatch) {
+      const idx = THEOREM_ENV_CYCLE.indexOf(baseName);
+      const nextBase = THEOREM_ENV_CYCLE[(idx + 1) % THEOREM_ENV_CYCLE.length]!;
+      const nextStar = nextBase === "proof" ? "" : star;
+      const openLine = state.doc.line(openLineNum);
+      const closeLine = state.doc.line(closeLineNum);
+      const openFrom = openLine.from + openMatch.index + "\\begin{".length;
+      const openTo = openFrom + fullOld.length;
+      const closeFrom = closeLine.from + closeMatch.index + "\\end{".length;
+      const closeTo = closeFrom + fullOld.length;
+      const nextFull = `${nextBase}${nextStar}`;
+      return {
+        changes: [
+          { from: openFrom, to: openTo, insert: nextFull },
+          { from: closeFrom, to: closeTo, insert: nextFull },
+        ],
+        userEvent: "input",
+      };
+    }
+  }
+
+  const line = state.doc.lineAt(sel.from);
+  const indent = /^([ \t]*)/.exec(line.text)?.[1] ?? "";
+  if (sel.empty) {
+    const insert = `\\begin{theorem}\n${indent}  \n${indent}\\end{theorem}`;
+    return {
+      changes: { from: sel.from, to: sel.to, insert },
+      selection: { anchor: sel.from + "\\begin{theorem}\n".length + indent.length + 2 },
+      scrollIntoView: true,
+      userEvent: "input",
+    };
+  }
+
+  const selected = state.doc.sliceString(sel.from, sel.to);
+  const indented = selected
+    .split("\n")
+    .map((l) => (l.trim() ? `${indent}  ${l.trimStart()}` : l))
+    .join("\n");
+  const insert = `${indent}\\begin{theorem}\n${indented}\n${indent}\\end{theorem}`;
+  const from = state.doc.lineAt(sel.from).from;
+  const endPos = state.doc.lineAt(sel.to).from === sel.to ? sel.to - 1 : sel.to;
+  const to = state.doc.lineAt(endPos).to;
+  return {
+    changes: { from, to, insert },
+    selection: { anchor: from, head: from + insert.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}

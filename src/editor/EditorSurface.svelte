@@ -19,6 +19,7 @@
   import { latexAccentsToUnicode, unicodeToLatexAccents } from "./accentActions";
   import {
     deduplicateBibtexEntries,
+    extractUniqueCiteKeys,
     formatAndSortBibtex,
     normalizeBibtexDoi,
     normalizeBibtexPages,
@@ -34,6 +35,7 @@
     collapseBlankLines,
     convertTypographicDashes,
     cycleFloatPlacement,
+    cycleTheoremEnvironment,
     deduplicateSelectedLines,
     deduplicateUsepackages,
     duplicateLineOrSelection,
@@ -1321,6 +1323,30 @@
       view.dispatch(spec);
       view.focus();
     }
+  }
+
+  export function cycleTheoremEnv(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleTheoremEnvironment(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function copyCiteKeys(): void {
+    if (!view) return;
+    const res = extractUniqueCiteKeys(view.state);
+    if (!res) {
+      showNotice(t("editor.noCiteKeysFound"));
+      return;
+    }
+    void navigator.clipboard
+      ?.writeText(res.text)
+      .then(() => {
+        showNotice(t("editor.copiedCiteKeys", { count: res.keys.length }));
+      })
+      .catch((error: unknown) => showError(error));
   }
   export function format(action: FormatAction): void {
     if (view && !buffer.readOnly) applyFormat(view, action);

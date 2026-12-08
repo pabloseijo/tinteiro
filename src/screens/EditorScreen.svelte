@@ -885,6 +885,18 @@
         run: () => editorPane?.moveTableRowDown(),
       }),
       commands.register({
+        id: "editor.cycleTheoremEnv",
+        titleKey: "editor.cycleTheoremEnv",
+        defaultKeys: null,
+        run: () => editorPane?.cycleTheoremEnv(),
+      }),
+      commands.register({
+        id: "editor.copyCiteKeys",
+        titleKey: "editor.copyCiteKeys",
+        defaultKeys: null,
+        run: () => editorPane?.copyCiteKeys(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

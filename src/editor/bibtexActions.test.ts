@@ -2,6 +2,7 @@ import { EditorState } from "@codemirror/state";
 import { describe, expect, it } from "vitest";
 import {
   deduplicateBibtexEntries,
+  extractUniqueCiteKeys,
   formatBibtexText,
   normalizeBibtexDoi,
   normalizeBibtexPages,
@@ -111,5 +112,17 @@ year={1984},
     expect(pages.updated).toBe(1);
     const s3 = s2.update(pages.spec).state;
     expect(s3.doc.toString()).toContain("pages = {10--25}");
+  });
+
+  it("extracts unique sorted citation keys from TeX documents and BibTeX files", () => {
+    const tex =
+      "See \\cite{zhao2025, adams2020} and \\parencite{adams2020, brown2022}. % \\cite{ignored}";
+    const resTex = extractUniqueCiteKeys(EditorState.create({ doc: tex }))!;
+    expect(resTex.keys).toEqual(["adams2020", "brown2022", "zhao2025"]);
+    expect(resTex.text).toBe("adams2020, brown2022, zhao2025");
+
+    const bib = "@article{zeta2024, title={Z}}\n@book{alpha2020, title={A}}";
+    const resBib = extractUniqueCiteKeys(EditorState.create({ doc: bib }))!;
+    expect(resBib.keys).toEqual(["alpha2020", "zeta2024"]);
   });
 });
