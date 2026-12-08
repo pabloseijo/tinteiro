@@ -153,6 +153,15 @@
     "body": "Tinteiro amosa o Esquema do documento baixo a árbore de ficheiros. Escolle un título para abrir o seu ficheiro na liña correspondente. O esquema parte do ficheiro principal, segue as rutas literais de \\input e \\include na orde en que aparecen e actualízase ao editar, mesmo antes de gardar. As inclusións que se calculan mediante macros de LaTeX resólvense durante a compilación e quedan fóra do esquema. Se un ficheiro se inclúe varias veces, o esquema amósao na primeira aparición."
   },
   {
+    "id": "releases#0100",
+    "slug": "releases",
+    "anchor": "0100",
+    "pageTitle": "Notas da versión",
+    "heading": "0.10.0",
+    "excerpt": "Esta versión engade Converter ou alternar puntos suspensivos (... → \\dots → \\cdots → \\ldots → \\vdots → \\ddots) e Alternar delimitadores de matemática en bloque (\\[…\\] ↔ $$…$$), Mover columna actual da táboa LaTeX á esquerda / dereita (actualizando a especif…",
+    "body": "Esta versión engade Converter ou alternar puntos suspensivos (... → \\dots → \\cdots → \\ldots → \\vdots → \\ddots) e Alternar delimitadores de matemática en bloque (\\[…\\] ↔ $$…$$), Mover columna actual da táboa LaTeX á esquerda / dereita (actualizando a especificación tabular), e Inserir ou envolver selección en \\begin{cases} xunto con Ordenar elementos \\item da lista LaTeX actual (asc / desc, con soporte para elementos multiliña). Consulta Tinteiro 0.10.0 en GitHub para obter os instaladores, as súas sumas de verificación e as notas da versión."
+  },
+  {
     "id": "releases#099",
     "slug": "releases",
     "anchor": "099",

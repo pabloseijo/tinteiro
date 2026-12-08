@@ -370,6 +370,30 @@
     surface?.deduplicatePackages();
   }
 
+  export function cycleDots(): void {
+    surface?.cycleDots();
+  }
+
+  export function toggleDisplayMath(): void {
+    surface?.toggleDisplayMath();
+  }
+
+  export function moveTableColLeft(): void {
+    surface?.moveTableColLeft();
+  }
+
+  export function moveTableColRight(): void {
+    surface?.moveTableColRight();
+  }
+
+  export function insertCases(): void {
+    surface?.insertCases();
+  }
+
+  export function sortListItems(): void {
+    surface?.sortListItems();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

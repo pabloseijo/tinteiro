@@ -561,5 +561,11 @@
   "editor.cycleFloat": "Cycle figure/table float placement ([htbp] → [t] → [b] → [p] → [H])",
   "editor.deduplicatePackages": "Remove duplicate \\usepackage lines in preamble",
   "editor.noDuplicatePackages": "No duplicate \\usepackage lines found in preamble.",
-  "editor.deduplicatedPackages": "Removed {count} duplicate \\usepackage lines."
+  "editor.deduplicatedPackages": "Removed {count} duplicate \\usepackage lines.",
+  "editor.cycleDots": "Upgrade or cycle LaTeX dots (... → \\dots → \\cdots → \\ldots → \\vdots → \\ddots)",
+  "editor.toggleDisplayMath": "Toggle display math delimiters (\\[…\\] ↔ $$…$$)",
+  "editor.moveTableColLeft": "Move current LaTeX table column left",
+  "editor.moveTableColRight": "Move current LaTeX table column right",
+  "editor.insertCases": "Insert or wrap selection in \\begin{cases} piecewise block",
+  "editor.sortListItems": "Sort \\item entries in enclosing LaTeX list (asc / desc)"
 }

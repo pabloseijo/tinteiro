@@ -39,6 +39,7 @@
     duplicateLineOrSelection,
     escapeLatexSelection,
     extractDocumentOutlineMarkdown,
+    insertCasesEnvironment,
     insertTodoComment,
     joinSelectedLines,
     jumpLatexSection,
@@ -47,6 +48,7 @@
     oneSentencePerLine,
     reflowLatexParagraph,
     reverseSelectedLines,
+    sortLatexListItems,
     sortUsepackagePreamble,
     stripLatexComments,
     toggleItemPrefix,
@@ -59,6 +61,7 @@
     insertLatexTableColumn,
     latexTableToCsv,
     latexTableToMarkdown,
+    moveLatexTableColumn,
     sortLatexTableByColumn,
     transposeLatexTable,
     upgradeTableToBooktabs,
@@ -76,6 +79,7 @@
     convertToLatexQuotes,
     cycleBigOperator,
     cycleCiteCommand,
+    cycleLatexDots,
     cycleMathAccent,
     cycleMathEnvironment,
     cycleMathFont,
@@ -95,6 +99,7 @@
     sortSelectedLines,
     swapSubSuperscript,
     titleCaseSelection,
+    toggleDisplayMathDelimiters,
     toggleDisplayStyle,
     toggleInlineMathDelimiters,
     toggleMathStyle,
@@ -1223,6 +1228,60 @@
     }
     view.dispatch(res.spec);
     showNotice(t("editor.deduplicatedPackages", { count: res.removed }));
+  }
+
+  export function cycleDots(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleLatexDots(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function toggleDisplayMath(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = toggleDisplayMathDelimiters(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function moveTableColLeft(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = moveLatexTableColumn(view.state, -1);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function moveTableColRight(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = moveLatexTableColumn(view.state, 1);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function insertCases(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = insertCasesEnvironment(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function sortListItems(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = sortLatexListItems(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
   }
   export function format(action: FormatAction): void {
     if (view && !buffer.readOnly) applyFormat(view, action);

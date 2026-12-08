@@ -817,3 +817,74 @@ export function cycleTableColumnAlignment(state: EditorState): TransactionSpec |
     userEvent: "input",
   };
 }
+
+/**
+ * Moves the current column of the enclosing LaTeX table one position left (`direction = -1`)
+ * or right (`direction = 1`) across all data rows and updates the column specification.
+ */
+export function moveLatexTableColumn(
+  state: EditorState,
+  direction: -1 | 1,
+): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const docText = state.doc.toString();
+  const env = findEnclosingTableEnv(docText, pos);
+  if (!env) return null;
+
+  const curLine = state.doc.lineAt(pos);
+  const prefixOnLine = curLine.text.slice(0, pos - curLine.from);
+  const colIdx = findUnescapedAmpersands(prefixOnLine).length;
+  const targetIdx = colIdx + direction;
+  if (targetIdx < 0) return null;
+
+  const openLineNum = state.doc.lineAt(env.openFrom).number;
+  const closeLineNum = state.doc.lineAt(env.closeFrom).number;
+  const maxIdx = Math.max(colIdx, targetIdx);
+
+  const rowChanges: Array<{ from: number; to: number; insert: string }> = [];
+  for (let n = openLineNum + 1; n < closeLineNum; n++) {
+    const line = state.doc.line(n);
+    const parsed = splitRowLine(line.text);
+    if (!parsed || maxIdx >= parsed.cells.length) continue;
+    const nextCells = [...parsed.cells];
+    const tmp = nextCells[colIdx]!;
+    nextCells[colIdx] = nextCells[targetIdx]!;
+    nextCells[targetIdx] = tmp;
+    const suffix = parsed.rowBreak ? ` ${parsed.rowBreak}` : "";
+    const insert = `${parsed.indent}${nextCells.join(" & ")}${suffix}${parsed.comment}`;
+    if (insert !== line.text) {
+      rowChanges.push({ from: line.from, to: line.to, insert });
+    }
+  }
+
+  if (rowChanges.length === 0) return null;
+
+  const changes: Array<{ from: number; to: number; insert: string }> = [];
+  const colSpec = findColSpecRange(docText, env);
+  if (colSpec) {
+    const inner = docText.slice(colSpec.from + 1, colSpec.to - 1);
+    const tokens = tokenizeColSpec(inner);
+    const colPositions: number[] = [];
+    tokens.forEach((tok, idx) => {
+      if (tok.isColumn) colPositions.push(idx);
+    });
+    if (maxIdx < colPositions.length) {
+      const iA = colPositions[colIdx]!;
+      const iB = colPositions[targetIdx]!;
+      const tmpTok = tokens[iA]!;
+      tokens[iA] = tokens[iB]!;
+      tokens[iB] = tmpTok;
+      const nextSpec = tokens.map((t) => t.text).join("");
+      if (nextSpec !== inner) {
+        changes.push({ from: colSpec.from + 1, to: colSpec.to - 1, insert: nextSpec });
+      }
+    }
+  }
+
+  changes.push(...rowChanges);
+  return {
+    changes,
+    userEvent: "input",
+  };
+}

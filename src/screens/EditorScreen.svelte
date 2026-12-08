@@ -825,6 +825,42 @@
         run: () => editorPane?.deduplicatePackages(),
       }),
       commands.register({
+        id: "editor.cycleDots",
+        titleKey: "editor.cycleDots",
+        defaultKeys: null,
+        run: () => editorPane?.cycleDots(),
+      }),
+      commands.register({
+        id: "editor.toggleDisplayMath",
+        titleKey: "editor.toggleDisplayMath",
+        defaultKeys: null,
+        run: () => editorPane?.toggleDisplayMath(),
+      }),
+      commands.register({
+        id: "editor.moveTableColLeft",
+        titleKey: "editor.moveTableColLeft",
+        defaultKeys: null,
+        run: () => editorPane?.moveTableColLeft(),
+      }),
+      commands.register({
+        id: "editor.moveTableColRight",
+        titleKey: "editor.moveTableColRight",
+        defaultKeys: null,
+        run: () => editorPane?.moveTableColRight(),
+      }),
+      commands.register({
+        id: "editor.insertCases",
+        titleKey: "editor.insertCases",
+        defaultKeys: null,
+        run: () => editorPane?.insertCases(),
+      }),
+      commands.register({
+        id: "editor.sortListItems",
+        titleKey: "editor.sortListItems",
+        defaultKeys: null,
+        run: () => editorPane?.sortListItems(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
