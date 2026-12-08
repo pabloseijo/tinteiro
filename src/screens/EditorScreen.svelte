@@ -789,6 +789,18 @@
         run: () => editorPane?.cycleBigOp(),
       }),
       commands.register({
+        id: "editor.protectAcronyms",
+        titleKey: "editor.protectAcronyms",
+        defaultKeys: null,
+        run: () => editorPane?.protectAcronyms(),
+      }),
+      commands.register({
+        id: "editor.normalizePages",
+        titleKey: "editor.normalizePages",
+        defaultKeys: null,
+        run: () => editorPane?.normalizePages(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

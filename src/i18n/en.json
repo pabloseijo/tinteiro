@@ -548,5 +548,11 @@
   "editor.copyOutline": "Copy document outline as Markdown list",
   "editor.copiedOutline": "Copied {count} section headings as Markdown outline.",
   "editor.cycleAccentMath": "Wrap or cycle math accent (\\hat → \\tilde → \\bar → \\vec → \\dot…)",
-  "editor.cycleBigOp": "Insert or cycle big math operator (\\sum → \\prod → \\int → \\bigcup…)"
+  "editor.cycleBigOp": "Insert or cycle big math operator (\\sum → \\prod → \\int → \\bigcup…)",
+  "editor.protectAcronyms": "Protect uppercase acronyms in BibTeX titles ({LLM}, {LaTeX}…)",
+  "editor.noBibtexAcronyms": "No unprotected acronyms found in BibTeX titles.",
+  "editor.protectedBibtexAcronyms": "Protected {count} acronyms in BibTeX titles.",
+  "editor.normalizePages": "Normalize BibTeX page ranges to en-dashes (10-20 → 10--20)",
+  "editor.noBibtexPages": "All BibTeX page ranges are already normalized.",
+  "editor.normalizedBibtexPages": "Normalized {count} BibTeX page ranges."
 }

@@ -548,5 +548,11 @@
   "editor.copyOutline": "Copiar esquema do documento como lista Markdown",
   "editor.copiedOutline": "Copiados {count} encabezados de sección como esquema Markdown.",
   "editor.cycleAccentMath": "Envolver ou alternar acento matemático (\\hat → \\tilde → \\bar → \\vec → \\dot…)",
-  "editor.cycleBigOp": "Inserir ou alternar operador grande (\\sum → \\prod → \\int → \\bigcup…)"
+  "editor.cycleBigOp": "Inserir ou alternar operador grande (\\sum → \\prod → \\int → \\bigcup…)",
+  "editor.protectAcronyms": "Protexer siglas en títulos BibTeX ({LLM}, {LaTeX}…)",
+  "editor.noBibtexAcronyms": "Non se atoparon siglas sen protexer en títulos BibTeX.",
+  "editor.protectedBibtexAcronyms": "Protexidas {count} siglas en títulos BibTeX.",
+  "editor.normalizePages": "Normalizar rangos de páxinas en BibTeX (10-20 → 10--20)",
+  "editor.noBibtexPages": "Todos os rangos de páxinas en BibTeX xa están normalizados.",
+  "editor.normalizedBibtexPages": "Normalizados {count} rangos de páxinas en BibTeX."
 }
