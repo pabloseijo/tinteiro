@@ -6,6 +6,7 @@ import {
   csvToLatexTableText,
   cycleTableColumnAlignment,
   deleteLatexTableColumn,
+  deleteLatexTableRow,
   duplicateLatexTableRow,
   insertEmptyLatexTableRow,
   insertLatexTableColumn,
@@ -16,6 +17,7 @@ import {
   moveLatexTableRow,
   sortLatexTableByColumn,
   toggleTableHeaderBold,
+  toggleTableRowBreak,
   transposeLatexTable,
   upgradeTableToBooktabs,
 } from "./tableActions";
@@ -353,5 +355,27 @@ describe("tableActions", () => {
     expect(withRow.doc.toString()).toContain(
       "  Alpha & Base & 95 \\\\\n   &  &  \\\\\n  \\bottomrule",
     );
+  });
+
+  it("deletes the current table row and toggles trailing \\\\ row breaks", () => {
+    const doc = [
+      "\\begin{tabular}{lr}",
+      "  \\toprule",
+      "  Alice & 90 \\\\ % best",
+      "  Bob & 80 \\\\",
+      "  \\bottomrule",
+      "\\end{tabular}",
+    ].join("\n");
+
+    const sAlice = EditorState.create({ doc, selection: { anchor: doc.indexOf("Alice") } });
+    const noBreak = sAlice.update(toggleTableRowBreak(sAlice)!).state;
+    expect(noBreak.doc.toString()).toContain("  Alice & 90 % best");
+    const restored = noBreak.update(toggleTableRowBreak(noBreak)!).state;
+    expect(restored.doc.toString()).toContain("  Alice & 90 \\\\ % best");
+
+    const sBob = EditorState.create({ doc, selection: { anchor: doc.indexOf("Bob") } });
+    const deleted = sBob.update(deleteLatexTableRow(sBob)!).state;
+    expect(deleted.doc.toString()).not.toContain("Bob & 80");
+    expect(deleted.doc.toString()).toContain("  Alice & 90 \\\\ % best\n  \\bottomrule");
   });
 });

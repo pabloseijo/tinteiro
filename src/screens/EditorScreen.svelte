@@ -981,6 +981,18 @@
         run: () => editorPane?.cycleBraceAnnot(),
       }),
       commands.register({
+        id: "editor.deleteTableRow",
+        titleKey: "editor.deleteTableRow",
+        defaultKeys: null,
+        run: () => editorPane?.deleteTableRow(),
+      }),
+      commands.register({
+        id: "editor.toggleRowBreak",
+        titleKey: "editor.toggleRowBreak",
+        defaultKeys: null,
+        run: () => editorPane?.toggleRowBreak(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

@@ -474,6 +474,14 @@
     surface?.cycleBraceAnnot();
   }
 
+  export function deleteTableRow(): void {
+    surface?.deleteTableRow();
+  }
+
+  export function toggleRowBreak(): void {
+    surface?.toggleRowBreak();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

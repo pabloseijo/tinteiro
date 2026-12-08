@@ -593,5 +593,7 @@
   "editor.normalizedBibtexMonths": "Normalized {count} BibTeX month fields.",
   "editor.cycleListEnv": "Cycle enclosing list environment (itemize → enumerate → description)",
   "editor.cycleBinom": "Cycle binomial command (\\binom → \\dbinom → \\tbinom)",
-  "editor.cycleBraceAnnot": "Wrap or cycle brace/line annotation (\\overbrace → \\underbrace → \\overline → \\underline)"
+  "editor.cycleBraceAnnot": "Wrap or cycle brace/line annotation (\\overbrace → \\underbrace → \\overline → \\underline)",
+  "editor.deleteTableRow": "Delete current LaTeX table row",
+  "editor.toggleRowBreak": "Toggle trailing \\\\ on current LaTeX table row"
 }
