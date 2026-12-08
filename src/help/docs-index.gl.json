@@ -153,6 +153,15 @@
     "body": "Tinteiro amosa o Esquema do documento baixo a árbore de ficheiros. Escolle un título para abrir o seu ficheiro na liña correspondente. O esquema parte do ficheiro principal, segue as rutas literais de \\input e \\include na orde en que aparecen e actualízase ao editar, mesmo antes de gardar. As inclusións que se calculan mediante macros de LaTeX resólvense durante a compilación e quedan fóra do esquema. Se un ficheiro se inclúe varias veces, o esquema amósao na primeira aparición."
   },
   {
+    "id": "releases#0101",
+    "slug": "releases",
+    "anchor": "0101",
+    "pageTitle": "Notas da versión",
+    "heading": "0.10.1",
+    "excerpt": "Esta versión engade Alternar operador de conxuntos/lóxica (\\in → \\notin → \\subset…, \\forall → \\exists…) e Envolver ou alternar raíz \\sqrt{…} → \\sqrt[n]{…}, Mover fila actual da táboa LaTeX cara arriba / abaixo (respectando as regras horizontais), e Envolver…",
+    "body": "Esta versión engade Alternar operador de conxuntos/lóxica (\\in → \\notin → \\subset…, \\forall → \\exists…) e Envolver ou alternar raíz \\sqrt{…} → \\sqrt[n]{…}, Mover fila actual da táboa LaTeX cara arriba / abaixo (respectando as regras horizontais), e Envolver ou alternar contorna de teorema (theorem → lemma → proposition → corollary…) xunto con Copiar todas as claves de cita únicas deste ficheiro. Consulta Tinteiro 0.10.1 en GitHub para obter os instaladores, as súas sumas de verificación e as notas da versión."
+  },
+  {
     "id": "releases#0100",
     "slug": "releases",
     "anchor": "0100",

@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.10.1
+
+This release adds **Cycle set/logic operator** (`\in` → `\notin` → `\subset`…, `\forall` → `\exists`…) and **Wrap or cycle `\sqrt{…}` → `\sqrt[n]{…}`**, **Move current LaTeX table row up / down** (respecting horizontal rules), and **Wrap or cycle theorem environment** (`theorem` → `lemma` → `proposition` → `corollary`…) with **Copy all unique citation keys in this file**.
+
+See [Tinteiro 0.10.1 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.10.1) for installers, checksums and release notes.
+
 ## 0.10.0
 
 This release adds **Upgrade or cycle LaTeX dots** (`...` → `\dots` → `\cdots` → `\ldots` → `\vdots` → `\ddots`) and **Toggle display math delimiters** (`\[…\]` ↔ `$$…$$`), **Move current LaTeX table column left / right** (updating the `tabular` column spec), and **Insert or wrap selection in `\begin{cases}`** with **Sort `\item` entries in enclosing LaTeX list** (asc / desc, supporting multi-line items).
