@@ -153,6 +153,15 @@
     "body": "Tinteiro amosa o Esquema do documento baixo a árbore de ficheiros. Escolle un título para abrir o seu ficheiro na liña correspondente. O esquema parte do ficheiro principal, segue as rutas literais de \\input e \\include na orde en que aparecen e actualízase ao editar, mesmo antes de gardar. As inclusións que se calculan mediante macros de LaTeX resólvense durante a compilación e quedan fóra do esquema. Se un ficheiro se inclúe varias veces, o esquema amósao na primeira aparición."
   },
   {
+    "id": "releases#0102",
+    "slug": "releases",
+    "anchor": "0102",
+    "pageTitle": "Notas da versión",
+    "heading": "0.10.2",
+    "excerpt": "Esta versión engade Inserir ou alternar espazo matemático (\\, → \\: → \\; → \\quad → \\qquad → \\!) e Alternar maiúscula/variante de letra grega (\\delta ↔ \\Delta, \\phi → \\Phi → \\varphi), Alternar \\textbf na fila de cabeceira da táboa LaTeX e Inserir \\midrule / \\…",
+    "body": "Esta versión engade Inserir ou alternar espazo matemático (\\, → \\: → \\; → \\quad → \\qquad → \\!) e Alternar maiúscula/variante de letra grega (\\delta ↔ \\Delta, \\phi → \\Phi → \\varphi), Alternar \\textbf na fila de cabeceira da táboa LaTeX e Inserir \\midrule / \\hline debaixo da fila actual, e Copiar todas as claves \\label únicas deste ficheiro xunto con Alternar \\centering na figura/táboa actual. Consulta Tinteiro 0.10.2 en GitHub para obter os instaladores, as súas sumas de verificación e as notas da versión."
+  },
+  {
     "id": "releases#0101",
     "slug": "releases",
     "anchor": "0101",
