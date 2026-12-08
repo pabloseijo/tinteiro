@@ -11,6 +11,7 @@ import {
   escapeLatexSelection,
   escapeLatexSpecialsText,
   extractDocumentOutlineMarkdown,
+  insertCasesEnvironment,
   insertTodoComment,
   joinSelectedLines,
   jumpLatexSection,
@@ -19,6 +20,7 @@ import {
   oneSentencePerLine,
   reflowLatexParagraph,
   reverseSelectedLines,
+  sortLatexListItems,
   sortUsepackagePreamble,
   stripLatexComments,
   stripLatexCommentsText,
@@ -320,6 +322,58 @@ describe("paragraphActions", () => {
         "\\begin{document}",
         "\\usepackage{amsmath}",
         "\\end{document}",
+      ].join("\n"),
+    );
+  });
+
+  it("wraps selected lines in cases environment and sorts list items asc/desc", () => {
+    const selDoc = "  x^2\n  0";
+    const sCases = EditorState.create({
+      doc: selDoc,
+      selection: { anchor: 0, head: selDoc.length },
+    });
+    expect(sCases.update(insertCasesEnvironment(sCases)!).state.doc.toString()).toBe(
+      [
+        "  \\begin{cases}",
+        "    x^2 & \\text{if } \\dots \\\\",
+        "    0 & \\text{otherwise}",
+        "  \\end{cases}",
+      ].join("\n"),
+    );
+
+    const listDoc = [
+      "\\begin{itemize}",
+      "  \\item Zebra",
+      "  \\item Alpha",
+      "    continuation line",
+      "  \\item Middle",
+      "\\end{itemize}",
+    ].join("\n");
+    const s1 = EditorState.create({
+      doc: listDoc,
+      selection: { anchor: listDoc.indexOf("Zebra") },
+    });
+    const asc = s1.update(sortLatexListItems(s1)!).state;
+    expect(asc.doc.toString()).toBe(
+      [
+        "\\begin{itemize}",
+        "  \\item Alpha",
+        "    continuation line",
+        "  \\item Middle",
+        "  \\item Zebra",
+        "\\end{itemize}",
+      ].join("\n"),
+    );
+
+    const desc = asc.update(sortLatexListItems(asc)!).state;
+    expect(desc.doc.toString()).toBe(
+      [
+        "\\begin{itemize}",
+        "  \\item Zebra",
+        "  \\item Middle",
+        "  \\item Alpha",
+        "    continuation line",
+        "\\end{itemize}",
       ].join("\n"),
     );
   });

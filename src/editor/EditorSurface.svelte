@@ -39,6 +39,7 @@
     duplicateLineOrSelection,
     escapeLatexSelection,
     extractDocumentOutlineMarkdown,
+    insertCasesEnvironment,
     insertTodoComment,
     joinSelectedLines,
     jumpLatexSection,
@@ -47,6 +48,7 @@
     oneSentencePerLine,
     reflowLatexParagraph,
     reverseSelectedLines,
+    sortLatexListItems,
     sortUsepackagePreamble,
     stripLatexComments,
     toggleItemPrefix,
@@ -1258,6 +1260,24 @@
   export function moveTableColRight(): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = moveLatexTableColumn(view.state, 1);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function insertCases(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = insertCasesEnvironment(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function sortListItems(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = sortLatexListItems(view.state);
     if (spec) {
       view.dispatch(spec);
       view.focus();

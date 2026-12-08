@@ -565,5 +565,7 @@
   "editor.cycleDots": "Upgrade or cycle LaTeX dots (... → \\dots → \\cdots → \\ldots → \\vdots → \\ddots)",
   "editor.toggleDisplayMath": "Toggle display math delimiters (\\[…\\] ↔ $$…$$)",
   "editor.moveTableColLeft": "Move current LaTeX table column left",
-  "editor.moveTableColRight": "Move current LaTeX table column right"
+  "editor.moveTableColRight": "Move current LaTeX table column right",
+  "editor.insertCases": "Insert or wrap selection in \\begin{cases} piecewise block",
+  "editor.sortListItems": "Sort \\item entries in enclosing LaTeX list (asc / desc)"
 }
