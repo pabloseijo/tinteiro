@@ -2016,8 +2016,7 @@ export function toggleMathLimits(state: EditorState): TransactionSpec | null {
       const base = mod ? match[0].slice(0, match[0].length - mod.length) : match[0];
       const nextMod = mod === "" ? "\\limits" : mod === "\\limits" ? "\\nolimits" : "";
       const nextText = base + nextMod;
-      const needsSpace =
-        nextMod.length > 0 && /[a-zA-Z]/.test(line.text[end] ?? "");
+      const needsSpace = nextMod.length > 0 && /[a-zA-Z]/.test(line.text[end] ?? "");
       const insert = needsSpace ? `${nextText} ` : nextText;
       return {
         changes: { from: line.from + start, to: line.from + end, insert },
@@ -2089,8 +2088,7 @@ export function cycleFracCommand(state: EditorState): TransactionSpec | null {
   if (idx === -1) return null;
   const next = FRAC_CYCLE[(idx + 1) % FRAC_CYCLE.length]!;
   const delta = next.length - best.cmd.length;
-  const newAnchor =
-    rel <= best.end ? line.from + best.start + next.length : pos + delta;
+  const newAnchor = rel <= best.end ? line.from + best.start + next.length : pos + delta;
   return {
     changes: { from: line.from + best.start, to: line.from + best.end, insert: next },
     selection: { anchor: newAnchor },
