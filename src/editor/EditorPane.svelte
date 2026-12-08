@@ -378,6 +378,14 @@
     surface?.toggleDisplayMath();
   }
 
+  export function moveTableColLeft(): void {
+    surface?.moveTableColLeft();
+  }
+
+  export function moveTableColRight(): void {
+    surface?.moveTableColRight();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

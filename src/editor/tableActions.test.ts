@@ -9,6 +9,7 @@ import {
   insertLatexTableColumn,
   latexTableToCsv,
   latexTableToMarkdown,
+  moveLatexTableColumn,
   sortLatexTableByColumn,
   transposeLatexTable,
   upgradeTableToBooktabs,
@@ -245,5 +246,30 @@ describe("tableActions", () => {
     expect(s2.doc.toString()).toContain("\\begin{tabular}{lrr}");
     const s3 = s2.update(cycleTableColumnAlignment(s2)!).state;
     expect(s3.doc.toString()).toContain("\\begin{tabular}{llr}");
+  });
+
+  it("moves the current table column left and right along with its column spec", () => {
+    const doc = [
+      "\\begin{tabular}{lcr}",
+      "  A & B & C \\\\",
+      "  1 & 2 & 3 \\\\",
+      "\\end{tabular}",
+    ].join("\n");
+
+    const s1 = EditorState.create({ doc, selection: { anchor: doc.indexOf("B") } });
+    const right = s1.update(moveLatexTableColumn(s1, 1)!).state;
+    expect(right.doc.toString()).toBe(
+      ["\\begin{tabular}{lrc}", "  A & C & B \\\\", "  1 & 3 & 2 \\\\", "\\end{tabular}"].join(
+        "\n",
+      ),
+    );
+
+    const s2 = EditorState.create({ doc, selection: { anchor: doc.indexOf("B") } });
+    const left = s2.update(moveLatexTableColumn(s2, -1)!).state;
+    expect(left.doc.toString()).toBe(
+      ["\\begin{tabular}{clr}", "  B & A & C \\\\", "  2 & 1 & 3 \\\\", "\\end{tabular}"].join(
+        "\n",
+      ),
+    );
   });
 });

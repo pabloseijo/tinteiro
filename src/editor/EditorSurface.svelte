@@ -59,6 +59,7 @@
     insertLatexTableColumn,
     latexTableToCsv,
     latexTableToMarkdown,
+    moveLatexTableColumn,
     sortLatexTableByColumn,
     transposeLatexTable,
     upgradeTableToBooktabs,
@@ -1239,6 +1240,24 @@
   export function toggleDisplayMath(): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = toggleDisplayMathDelimiters(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function moveTableColLeft(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = moveLatexTableColumn(view.state, -1);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function moveTableColRight(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = moveLatexTableColumn(view.state, 1);
     if (spec) {
       view.dispatch(spec);
       view.focus();

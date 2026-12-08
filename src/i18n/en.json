@@ -563,5 +563,7 @@
   "editor.noDuplicatePackages": "No duplicate \\usepackage lines found in preamble.",
   "editor.deduplicatedPackages": "Removed {count} duplicate \\usepackage lines.",
   "editor.cycleDots": "Upgrade or cycle LaTeX dots (... → \\dots → \\cdots → \\ldots → \\vdots → \\ddots)",
-  "editor.toggleDisplayMath": "Toggle display math delimiters (\\[…\\] ↔ $$…$$)"
+  "editor.toggleDisplayMath": "Toggle display math delimiters (\\[…\\] ↔ $$…$$)",
+  "editor.moveTableColLeft": "Move current LaTeX table column left",
+  "editor.moveTableColRight": "Move current LaTeX table column right"
 }

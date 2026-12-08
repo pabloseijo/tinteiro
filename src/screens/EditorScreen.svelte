@@ -837,6 +837,18 @@
         run: () => editorPane?.toggleDisplayMath(),
       }),
       commands.register({
+        id: "editor.moveTableColLeft",
+        titleKey: "editor.moveTableColLeft",
+        defaultKeys: null,
+        run: () => editorPane?.moveTableColLeft(),
+      }),
+      commands.register({
+        id: "editor.moveTableColRight",
+        titleKey: "editor.moveTableColRight",
+        defaultKeys: null,
+        run: () => editorPane?.moveTableColRight(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
