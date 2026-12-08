@@ -88,6 +88,7 @@
     cycleMathFont,
     cycleMathMultiply,
     cycleMathRelation,
+    cycleMathSpace,
     cycleMatrixEnvironment,
     cycleRefCommand,
     cycleSetOperator,
@@ -105,6 +106,7 @@
     titleCaseSelection,
     toggleDisplayMathDelimiters,
     toggleDisplayStyle,
+    toggleGreekCase,
     toggleInlineMathDelimiters,
     toggleMathStyle,
     toggleSqrt,
@@ -1347,6 +1349,24 @@
         showNotice(t("editor.copiedCiteKeys", { count: res.keys.length }));
       })
       .catch((error: unknown) => showError(error));
+  }
+
+  export function cycleSpaceMath(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleMathSpace(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function toggleGreek(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = toggleGreekCase(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
   }
   export function format(action: FormatAction): void {
     if (view && !buffer.readOnly) applyFormat(view, action);

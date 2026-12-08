@@ -13,6 +13,7 @@ import {
   cycleMathFont,
   cycleMathMultiply,
   cycleMathRelation,
+  cycleMathSpace,
   cycleMatrixEnvironment,
   cycleRefCommand,
   cycleSetOperator,
@@ -30,6 +31,7 @@ import {
   titleCaseSelection,
   toggleDisplayMathDelimiters,
   toggleDisplayStyle,
+  toggleGreekCase,
   toggleInlineMathDelimiters,
   toggleMathStyle,
   toggleSqrt,
@@ -540,5 +542,26 @@ describe("editor text actions", () => {
     expect(r.doc.toString()).toBe("$\\sqrt[n]{x + 1}$");
     r = r.update(toggleSqrt(r)!).state;
     expect(r.doc.toString()).toBe("$x + 1$");
+  });
+
+  it("cycles LaTeX math spacing commands and toggles Greek letter variants", () => {
+    let sp = EditorState.create({ doc: "$\\int f(x)dx$", selection: { anchor: 10 } });
+    sp = sp.update(cycleMathSpace(sp)!).state;
+    expect(sp.doc.toString()).toBe("$\\int f(x)\\,dx$");
+    sp = sp.update(cycleMathSpace(sp)!).state;
+    expect(sp.doc.toString()).toBe("$\\int f(x)\\:dx$");
+    sp = sp.update(cycleMathSpace(sp)!).state;
+    expect(sp.doc.toString()).toBe("$\\int f(x)\\;dx$");
+    sp = sp.update(cycleMathSpace(sp)!).state;
+    expect(sp.doc.toString()).toBe("$\\int f(x)\\quad dx$");
+
+    let g = EditorState.create({ doc: "$\\delta + \\epsilon$", selection: { anchor: 3 } });
+    g = g.update(toggleGreekCase(g)!).state;
+    expect(g.doc.toString()).toBe("$\\Delta + \\epsilon$");
+    g = EditorState.create({ doc: "$\\phi$", selection: { anchor: 3 } });
+    g = g.update(toggleGreekCase(g)!).state;
+    expect(g.doc.toString()).toBe("$\\Phi$");
+    g = g.update(toggleGreekCase(g)!).state;
+    expect(g.doc.toString()).toBe("$\\varphi$");
   });
 });

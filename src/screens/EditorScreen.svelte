@@ -897,6 +897,18 @@
         run: () => editorPane?.copyCiteKeys(),
       }),
       commands.register({
+        id: "editor.cycleSpaceMath",
+        titleKey: "editor.cycleSpaceMath",
+        defaultKeys: null,
+        run: () => editorPane?.cycleSpaceMath(),
+      }),
+      commands.register({
+        id: "editor.toggleGreek",
+        titleKey: "editor.toggleGreek",
+        defaultKeys: null,
+        run: () => editorPane?.toggleGreek(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

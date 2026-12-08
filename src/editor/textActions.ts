@@ -1886,3 +1886,109 @@ export function toggleSqrt(state: EditorState): TransactionSpec | null {
     userEvent: "input",
   };
 }
+
+const MATH_SPACE_CYCLE = ["\\,", "\\:", "\\;", "\\quad", "\\qquad", "\\!"] as const;
+const MATH_SPACE_RE = /\\(?:qquad|quad)(?![a-zA-Z])|\\[,:;!]/g;
+
+/**
+ * Inserts `\,` or cycles a LaTeX math spacing command under the cursor through
+ * `\,` → `\:` → `\;` → `\quad` → `\qquad` → `\!` → `\,`.
+ */
+export function cycleMathSpace(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  const pos = sel.head;
+  const line = state.doc.lineAt(pos);
+  const rel = pos - line.from;
+
+  MATH_SPACE_RE.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = MATH_SPACE_RE.exec(line.text)) !== null) {
+    const start = match.index;
+    const end = start + match[0].length;
+    if (start <= rel && rel <= end) {
+      const idx = MATH_SPACE_CYCLE.indexOf(match[0] as (typeof MATH_SPACE_CYCLE)[number]);
+      if (idx === -1) return null;
+      const next = MATH_SPACE_CYCLE[(idx + 1) % MATH_SPACE_CYCLE.length]!;
+      const needsSpace = /[a-zA-Z]$/.test(next) && /[a-zA-Z]/.test(line.text[end] ?? "");
+      const insert = needsSpace ? `${next} ` : next;
+      return {
+        changes: { from: line.from + start, to: line.from + end, insert },
+        selection: { anchor: line.from + start + next.length },
+        scrollIntoView: true,
+        userEvent: "input",
+      };
+    }
+  }
+
+  const insert = "\\,";
+  return {
+    changes: { from: sel.from, to: sel.to, insert },
+    selection: { anchor: sel.from + insert.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}
+
+const GREEK_TOGGLE_MAP: Record<string, string> = {
+  "\\gamma": "\\Gamma",
+  "\\Gamma": "\\gamma",
+  "\\delta": "\\Delta",
+  "\\Delta": "\\delta",
+  "\\theta": "\\Theta",
+  "\\Theta": "\\vartheta",
+  "\\vartheta": "\\theta",
+  "\\lambda": "\\Lambda",
+  "\\Lambda": "\\lambda",
+  "\\xi": "\\Xi",
+  "\\Xi": "\\xi",
+  "\\pi": "\\Pi",
+  "\\Pi": "\\pi",
+  "\\sigma": "\\Sigma",
+  "\\Sigma": "\\varsigma",
+  "\\varsigma": "\\sigma",
+  "\\upsilon": "\\Upsilon",
+  "\\Upsilon": "\\upsilon",
+  "\\phi": "\\Phi",
+  "\\Phi": "\\varphi",
+  "\\varphi": "\\phi",
+  "\\psi": "\\Psi",
+  "\\Psi": "\\psi",
+  "\\omega": "\\Omega",
+  "\\Omega": "\\omega",
+  "\\epsilon": "\\varepsilon",
+  "\\varepsilon": "\\epsilon",
+  "\\rho": "\\varrho",
+  "\\varrho": "\\rho",
+};
+
+const GREEK_CMD_RE = /\\[a-zA-Z]+(?![a-zA-Z])/g;
+
+/**
+ * Toggles a LaTeX Greek letter macro under the cursor between lowercase, uppercase,
+ * and `var` variants (e.g. `\delta` ↔ `\Delta`, `\phi` → `\Phi` → `\varphi`, `\epsilon` ↔ `\varepsilon`).
+ */
+export function toggleGreekCase(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const line = state.doc.lineAt(pos);
+  const rel = pos - line.from;
+
+  GREEK_CMD_RE.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = GREEK_CMD_RE.exec(line.text)) !== null) {
+    const start = match.index;
+    const end = start + match[0].length;
+    if (start <= rel && rel <= end) {
+      const next = GREEK_TOGGLE_MAP[match[0]];
+      if (!next) return null;
+      return {
+        changes: { from: line.from + start, to: line.from + end, insert: next },
+        selection: { anchor: line.from + start + next.length },
+        scrollIntoView: true,
+        userEvent: "input",
+      };
+    }
+  }
+  return null;
+}

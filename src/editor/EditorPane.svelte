@@ -418,6 +418,14 @@
     surface?.copyCiteKeys();
   }
 
+  export function cycleSpaceMath(): void {
+    surface?.cycleSpaceMath();
+  }
+
+  export function toggleGreek(): void {
+    surface?.toggleGreek();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }
