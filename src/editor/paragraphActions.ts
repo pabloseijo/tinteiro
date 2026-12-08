@@ -1419,3 +1419,79 @@ export function toggleFloatCentering(state: EditorState): TransactionSpec | null
     userEvent: "input",
   };
 }
+
+const LIST_ENV_CYCLE = ["itemize", "enumerate", "description"] as const;
+const LIST_BEGIN_RE = /\\begin\{(itemize|enumerate|description)\}/;
+const LIST_END_RE = /\\end\{(itemize|enumerate|description)\}/;
+
+/**
+ * Cycles the enclosing LaTeX list environment at the cursor:
+ * `itemize` → `enumerate` → `description` → `itemize`.
+ */
+export function cycleListEnvironment(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const curLineNum = state.doc.lineAt(state.selection.main.head).number;
+
+  let depth = 0;
+  let openLineNum = -1;
+  let openMatch: RegExpExecArray | null = null;
+  for (let n = curLineNum; n >= 1; n--) {
+    const text = state.doc.line(n).text;
+    if (/^\s*%/.test(text)) continue;
+    if (n < curLineNum && LIST_END_RE.test(text)) {
+      depth++;
+      continue;
+    }
+    const m = LIST_BEGIN_RE.exec(text);
+    if (m) {
+      if (depth === 0) {
+        openLineNum = n;
+        openMatch = m;
+        break;
+      }
+      depth--;
+    }
+  }
+  if (openLineNum === -1 || !openMatch) return null;
+
+  const currentEnv = openMatch[1]! as (typeof LIST_ENV_CYCLE)[number];
+  let closeLineNum = -1;
+  let closeMatch: RegExpExecArray | null = null;
+  let nest = 0;
+  for (let n = openLineNum + 1; n <= state.doc.lines; n++) {
+    const text = state.doc.line(n).text;
+    if (/^\s*%/.test(text)) continue;
+    const b = LIST_BEGIN_RE.exec(text);
+    if (b && b[1] === currentEnv) {
+      nest++;
+      continue;
+    }
+    const e = LIST_END_RE.exec(text);
+    if (e && e[1] === currentEnv) {
+      if (nest === 0) {
+        closeLineNum = n;
+        closeMatch = e;
+        break;
+      }
+      nest--;
+    }
+  }
+  if (closeLineNum === -1 || !closeMatch) return null;
+
+  const idx = LIST_ENV_CYCLE.indexOf(currentEnv);
+  const nextEnv = LIST_ENV_CYCLE[(idx + 1) % LIST_ENV_CYCLE.length]!;
+  const openLine = state.doc.line(openLineNum);
+  const closeLine = state.doc.line(closeLineNum);
+  const openFrom = openLine.from + openMatch.index + "\\begin{".length;
+  const openTo = openFrom + currentEnv.length;
+  const closeFrom = closeLine.from + closeMatch.index + "\\end{".length;
+  const closeTo = closeFrom + currentEnv.length;
+
+  return {
+    changes: [
+      { from: openFrom, to: openTo, insert: nextEnv },
+      { from: closeFrom, to: closeTo, insert: nextEnv },
+    ],
+    userEvent: "input",
+  };
+}

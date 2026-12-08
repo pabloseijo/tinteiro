@@ -603,3 +603,95 @@ export function extractUniqueCiteKeys(state: EditorState): { keys: string[]; tex
   );
   return { keys, text: keys.join(", ") };
 }
+
+const BIBTEX_MONTH_MAP: Record<string, string> = {
+  "1": "jan",
+  "01": "jan",
+  jan: "jan",
+  january: "jan",
+  "2": "feb",
+  "02": "feb",
+  feb: "feb",
+  february: "feb",
+  "3": "mar",
+  "03": "mar",
+  mar: "mar",
+  march: "mar",
+  "4": "apr",
+  "04": "apr",
+  apr: "apr",
+  april: "apr",
+  "5": "may",
+  "05": "may",
+  may: "may",
+  "6": "jun",
+  "06": "jun",
+  jun: "jun",
+  june: "jun",
+  "7": "jul",
+  "07": "jul",
+  jul: "jul",
+  july: "jul",
+  "8": "aug",
+  "08": "aug",
+  aug: "aug",
+  august: "aug",
+  "9": "sep",
+  "09": "sep",
+  sep: "sep",
+  sept: "sep",
+  september: "sep",
+  "10": "oct",
+  oct: "oct",
+  october: "oct",
+  "11": "nov",
+  nov: "nov",
+  november: "nov",
+  "12": "dec",
+  dec: "dec",
+  december: "dec",
+};
+
+/**
+ * Normalizes BibTeX `month` fields (`{January}`, `"Feb."`, `{03}`, etc.)
+ * to standard unbraced three-letter BibTeX macros (`jan`..`dec`).
+ */
+export function normalizeBibtexMonths(
+  state: EditorState,
+): { spec: TransactionSpec; updated: number } | null {
+  if (state.readOnly) return null;
+  const { specials, entries } = parseBibtexBlocks(state.doc.toString());
+  if (entries.length === 0) return null;
+
+  let updated = 0;
+  const nextEntries = entries.map((entry) => ({
+    ...entry,
+    fields: entry.fields.map((f) => {
+      if (f.name.toLowerCase() !== "month") return f;
+      const unwrapped = f.value
+        .trim()
+        .replace(/^\{([\s\S]*)\}$/, "$1")
+        .replace(/^"([\s\S]*)"$/, "$1")
+        .trim()
+        .replace(/\.$/, "")
+        .toLowerCase();
+      const macro = BIBTEX_MONTH_MAP[unwrapped];
+      if (macro && f.value.trim() !== macro) {
+        updated++;
+        return { ...f, value: macro };
+      }
+      return f;
+    }),
+  }));
+
+  if (updated === 0) return null;
+  const blocks = [...specials, ...nextEntries.map(formatEntry)];
+  const next = `${blocks.join("\n\n")}\n`;
+  return {
+    spec: {
+      changes: { from: 0, to: state.doc.length, insert: next },
+      userEvent: "input",
+    },
+    updated,
+  };
+}

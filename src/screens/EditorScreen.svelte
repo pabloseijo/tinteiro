@@ -957,6 +957,18 @@
         run: () => editorPane?.insertEmptyTableRow(),
       }),
       commands.register({
+        id: "editor.normalizeMonths",
+        titleKey: "editor.normalizeMonths",
+        defaultKeys: null,
+        run: () => editorPane?.normalizeMonths(),
+      }),
+      commands.register({
+        id: "editor.cycleListEnv",
+        titleKey: "editor.cycleListEnv",
+        defaultKeys: null,
+        run: () => editorPane?.cycleListEnv(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

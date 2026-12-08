@@ -587,5 +587,9 @@
   "editor.toggleLimitsMath": "Alternar \\limits / \\nolimits en operador matemático grande",
   "editor.cycleFrac": "Alternar comando de fracción (\\frac → \\dfrac → \\tfrac → \\cfrac)",
   "editor.clearTableCell": "Baleirar cela actual da táboa LaTeX",
-  "editor.insertEmptyTableRow": "Inserir fila baleira debaixo na táboa LaTeX"
+  "editor.insertEmptyTableRow": "Inserir fila baleira debaixo na táboa LaTeX",
+  "editor.normalizeMonths": "Normalizar campos month de BibTeX a macros estándar (jan..dec)",
+  "editor.noBibtexMonths": "Ningún campo month de BibTeX precisou normalización.",
+  "editor.normalizedBibtexMonths": "Normalizados {count} campos month de BibTeX.",
+  "editor.cycleListEnv": "Alternar contorno de lista actual (itemize → enumerate → description)"
 }
