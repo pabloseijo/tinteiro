@@ -426,6 +426,14 @@
     surface?.toggleGreek();
   }
 
+  export function boldTableHeader(): void {
+    surface?.boldTableHeader();
+  }
+
+  export function insertTableMidrule(): void {
+    surface?.insertTableMidrule();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }
