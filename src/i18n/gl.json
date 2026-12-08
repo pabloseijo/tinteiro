@@ -571,5 +571,9 @@
   "editor.cycleSetOp": "Alternar operador de conxuntos/lóxica (\\in → \\notin → \\subset…, \\forall → \\exists…)",
   "editor.toggleMathSqrt": "Envolver ou alternar raíz \\sqrt{…} → \\sqrt[n]{…}",
   "editor.moveTableRowUp": "Mover fila actual da táboa LaTeX cara arriba",
-  "editor.moveTableRowDown": "Mover fila actual da táboa LaTeX cara abaixo"
+  "editor.moveTableRowDown": "Mover fila actual da táboa LaTeX cara abaixo",
+  "editor.cycleTheoremEnv": "Envolver ou alternar contorna de teorema (theorem → lemma → proposition → corollary…)",
+  "editor.copyCiteKeys": "Copiar todas as claves de cita únicas deste ficheiro",
+  "editor.noCiteKeysFound": "Non se atoparon claves de cita neste ficheiro.",
+  "editor.copiedCiteKeys": "Copiadas {count} claves de cita únicas."
 }

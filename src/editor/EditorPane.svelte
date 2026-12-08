@@ -410,6 +410,14 @@
     surface?.moveTableRowDown();
   }
 
+  export function cycleTheoremEnv(): void {
+    surface?.cycleTheoremEnv();
+  }
+
+  export function copyCiteKeys(): void {
+    surface?.copyCiteKeys();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

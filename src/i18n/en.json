@@ -571,5 +571,9 @@
   "editor.cycleSetOp": "Cycle set/logic operator (\\in → \\notin → \\subset…, \\forall → \\exists…)",
   "editor.toggleMathSqrt": "Wrap or cycle \\sqrt{…} → \\sqrt[n]{…}",
   "editor.moveTableRowUp": "Move current LaTeX table row up",
-  "editor.moveTableRowDown": "Move current LaTeX table row down"
+  "editor.moveTableRowDown": "Move current LaTeX table row down",
+  "editor.cycleTheoremEnv": "Wrap or cycle theorem environment (theorem → lemma → proposition → corollary…)",
+  "editor.copyCiteKeys": "Copy all unique citation keys in this file",
+  "editor.noCiteKeysFound": "No citation keys found in this file.",
+  "editor.copiedCiteKeys": "Copied {count} unique citation keys."
 }
