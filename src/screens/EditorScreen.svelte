@@ -969,6 +969,18 @@
         run: () => editorPane?.cycleListEnv(),
       }),
       commands.register({
+        id: "editor.cycleBinom",
+        titleKey: "editor.cycleBinom",
+        defaultKeys: null,
+        run: () => editorPane?.cycleBinom(),
+      }),
+      commands.register({
+        id: "editor.cycleBraceAnnot",
+        titleKey: "editor.cycleBraceAnnot",
+        defaultKeys: null,
+        run: () => editorPane?.cycleBraceAnnot(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

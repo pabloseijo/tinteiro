@@ -89,6 +89,8 @@
     convertSlashToFrac,
     convertToLatexQuotes,
     cycleBigOperator,
+    cycleBinomCommand,
+    cycleBraceAnnotation,
     cycleCiteCommand,
     cycleFracCommand,
     cycleLatexDots,
@@ -1471,6 +1473,24 @@
   export function cycleListEnv(): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = cycleListEnvironment(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function cycleBinom(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleBinomCommand(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function cycleBraceAnnot(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleBraceAnnotation(view.state);
     if (spec) {
       view.dispatch(spec);
       view.focus();
