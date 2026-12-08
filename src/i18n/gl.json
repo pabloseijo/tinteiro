@@ -591,5 +591,7 @@
   "editor.normalizeMonths": "Normalizar campos month de BibTeX a macros estándar (jan..dec)",
   "editor.noBibtexMonths": "Ningún campo month de BibTeX precisou normalización.",
   "editor.normalizedBibtexMonths": "Normalizados {count} campos month de BibTeX.",
-  "editor.cycleListEnv": "Alternar contorno de lista actual (itemize → enumerate → description)"
+  "editor.cycleListEnv": "Alternar contorno de lista actual (itemize → enumerate → description)",
+  "editor.cycleBinom": "Alternar comando binomial (\\binom → \\dbinom → \\tbinom)",
+  "editor.cycleBraceAnnot": "Envolver ou alternar anotación de chave/liña (\\overbrace → \\underbrace → \\overline → \\underline)"
 }

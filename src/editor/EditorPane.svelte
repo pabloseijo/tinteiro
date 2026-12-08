@@ -466,6 +466,14 @@
     surface?.cycleListEnv();
   }
 
+  export function cycleBinom(): void {
+    surface?.cycleBinom();
+  }
+
+  export function cycleBraceAnnot(): void {
+    surface?.cycleBraceAnnot();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }
