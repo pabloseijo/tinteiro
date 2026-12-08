@@ -394,6 +394,14 @@
     surface?.sortListItems();
   }
 
+  export function cycleSetOp(): void {
+    surface?.cycleSetOp();
+  }
+
+  export function toggleMathSqrt(): void {
+    surface?.toggleMathSqrt();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

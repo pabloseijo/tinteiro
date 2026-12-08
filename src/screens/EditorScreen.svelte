@@ -861,6 +861,18 @@
         run: () => editorPane?.sortListItems(),
       }),
       commands.register({
+        id: "editor.cycleSetOp",
+        titleKey: "editor.cycleSetOp",
+        defaultKeys: null,
+        run: () => editorPane?.cycleSetOp(),
+      }),
+      commands.register({
+        id: "editor.toggleMathSqrt",
+        titleKey: "editor.toggleMathSqrt",
+        defaultKeys: null,
+        run: () => editorPane?.toggleMathSqrt(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
