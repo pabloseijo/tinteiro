@@ -567,5 +567,7 @@
   "editor.moveTableColLeft": "Move current LaTeX table column left",
   "editor.moveTableColRight": "Move current LaTeX table column right",
   "editor.insertCases": "Insert or wrap selection in \\begin{cases} piecewise block",
-  "editor.sortListItems": "Sort \\item entries in enclosing LaTeX list (asc / desc)"
+  "editor.sortListItems": "Sort \\item entries in enclosing LaTeX list (asc / desc)",
+  "editor.cycleSetOp": "Cycle set/logic operator (\\in → \\notin → \\subset…, \\forall → \\exists…)",
+  "editor.toggleMathSqrt": "Wrap or cycle \\sqrt{…} → \\sqrt[n]{…}"
 }

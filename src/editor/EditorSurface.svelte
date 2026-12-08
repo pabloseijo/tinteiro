@@ -87,6 +87,7 @@
     cycleMathRelation,
     cycleMatrixEnvironment,
     cycleRefCommand,
+    cycleSetOperator,
     cycleTextStyle,
     insertLatexFootnote,
     insertSmartLabel,
@@ -103,6 +104,7 @@
     toggleDisplayStyle,
     toggleInlineMathDelimiters,
     toggleMathStyle,
+    toggleSqrt,
     toggleStarAtCursor,
     transformLatexCase,
     trimTrailingWhitespace,
@@ -1278,6 +1280,24 @@
   export function sortListItems(): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = sortLatexListItems(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function cycleSetOp(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleSetOperator(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function toggleMathSqrt(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = toggleSqrt(view.state);
     if (spec) {
       view.dispatch(spec);
       view.focus();
