@@ -2,6 +2,12 @@
 title: "Notas da versión"
 ---
 
+## 0.10.1
+
+Esta versión engade **Alternar operador de conxuntos/lóxica** (`\in` → `\notin` → `\subset`…, `\forall` → `\exists`…) e **Envolver ou alternar raíz `\sqrt{…}` → `\sqrt[n]{…}`**, **Mover fila actual da táboa LaTeX cara arriba / abaixo** (respectando as regras horizontais), e **Envolver ou alternar contorna de teorema** (`theorem` → `lemma` → `proposition` → `corollary`…) xunto con **Copiar todas as claves de cita únicas deste ficheiro**.
+
+Consulta [Tinteiro 0.10.1 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.10.1) para obter os instaladores, as súas sumas de verificación e as notas da versión.
+
 ## 0.10.0
 
 Esta versión engade **Converter ou alternar puntos suspensivos** (`...` → `\dots` → `\cdots` → `\ldots` → `\vdots` → `\ddots`) e **Alternar delimitadores de matemática en bloque** (`\[…\]` ↔ `$$…$$`), **Mover columna actual da táboa LaTeX á esquerda / dereita** (actualizando a especificación `tabular`), e **Inserir ou envolver selección en `\begin{cases}`** xunto con **Ordenar elementos `\item` da lista LaTeX actual** (asc / desc, con soporte para elementos multiliña).
