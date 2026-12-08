@@ -153,6 +153,15 @@
     "body": "Tinteiro muestra el Esquema del documento bajo el árbol de archivos. Selecciona un título para abrir su archivo en la línea correspondiente. El esquema parte del archivo principal, sigue las rutas literales de \\input y \\include en el orden en que aparecen y se actualiza al editar, incluso antes de guardar. Las inclusiones que se calculan mediante macros de LaTeX se resuelven durante la compilación y quedan fuera del esquema. Si un archivo se incluye varias veces, el esquema lo muestra en la primera aparición."
   },
   {
+    "id": "releases#0103",
+    "slug": "releases",
+    "anchor": "0103",
+    "pageTitle": "Notas de versión",
+    "heading": "0.10.3",
+    "excerpt": "Esta versión añade Alternar \\limits / \\nolimits en operador matemático grande y Alternar comando de fracción (\\frac → \\dfrac → \\tfrac → \\cfrac), Vaciar celda actual de la tabla LaTeX e Insertar fila vacía debajo en la tabla LaTeX, y Normalizar campos month…",
+    "body": "Esta versión añade Alternar \\limits / \\nolimits en operador matemático grande y Alternar comando de fracción (\\frac → \\dfrac → \\tfrac → \\cfrac), Vaciar celda actual de la tabla LaTeX e Insertar fila vacía debajo en la tabla LaTeX, y Normalizar campos month de BibTeX a macros estándar (jan..dec) junto con Alternar entorno de lista actual (itemize → enumerate → description). Consulta Tinteiro 0.10.3 en GitHub para obtener los instaladores, sus sumas de verificación y las notas de versión."
+  },
+  {
     "id": "releases#0102",
     "slug": "releases",
     "anchor": "0102",
