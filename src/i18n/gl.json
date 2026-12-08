@@ -561,5 +561,7 @@
   "editor.cycleFloat": "Alternar posición de figura/táboa ([htbp] → [t] → [b] → [p] → [H])",
   "editor.deduplicatePackages": "Eliminar liñas \\usepackage duplicadas no preámbulo",
   "editor.noDuplicatePackages": "Non se atoparon liñas \\usepackage duplicadas no preámbulo.",
-  "editor.deduplicatedPackages": "Eliminadas {count} liñas \\usepackage duplicadas."
+  "editor.deduplicatedPackages": "Eliminadas {count} liñas \\usepackage duplicadas.",
+  "editor.cycleDots": "Converter ou alternar puntos suspensivos (... → \\dots → \\cdots → \\ldots → \\vdots → \\ddots)",
+  "editor.toggleDisplayMath": "Alternar delimitadores de matemática en bloque (\\[…\\] ↔ $$…$$)"
 }

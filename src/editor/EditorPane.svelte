@@ -370,6 +370,14 @@
     surface?.deduplicatePackages();
   }
 
+  export function cycleDots(): void {
+    surface?.cycleDots();
+  }
+
+  export function toggleDisplayMath(): void {
+    surface?.toggleDisplayMath();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

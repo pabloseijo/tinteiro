@@ -561,5 +561,7 @@
   "editor.cycleFloat": "Cycle figure/table float placement ([htbp] → [t] → [b] → [p] → [H])",
   "editor.deduplicatePackages": "Remove duplicate \\usepackage lines in preamble",
   "editor.noDuplicatePackages": "No duplicate \\usepackage lines found in preamble.",
-  "editor.deduplicatedPackages": "Removed {count} duplicate \\usepackage lines."
+  "editor.deduplicatedPackages": "Removed {count} duplicate \\usepackage lines.",
+  "editor.cycleDots": "Upgrade or cycle LaTeX dots (... → \\dots → \\cdots → \\ldots → \\vdots → \\ddots)",
+  "editor.toggleDisplayMath": "Toggle display math delimiters (\\[…\\] ↔ $$…$$)"
 }

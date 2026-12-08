@@ -1717,3 +1717,68 @@ export function cycleBigOperator(state: EditorState): TransactionSpec | null {
     userEvent: "input",
   };
 }
+
+const LATEX_DOTS_CYCLE = ["\\dots", "\\cdots", "\\ldots", "\\vdots", "\\ddots"] as const;
+const LATEX_DOTS_RE = /\\(?:dots|cdots|ldots|vdots|ddots)(?![a-zA-Z])|\.\.\./g;
+
+/**
+ * Upgrades `...` under the cursor to `\dots` and cycles through
+ * `\dots` → `\cdots` → `\ldots` → `\vdots` → `\ddots` → `\dots`.
+ */
+export function cycleLatexDots(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const line = state.doc.lineAt(pos);
+  const rel = pos - line.from;
+
+  LATEX_DOTS_RE.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = LATEX_DOTS_RE.exec(line.text)) !== null) {
+    const start = match.index;
+    const end = start + match[0].length;
+    if (start <= rel && rel <= end) {
+      const token = match[0];
+      const next =
+        token === "..."
+          ? "\\dots"
+          : LATEX_DOTS_CYCLE[
+              (LATEX_DOTS_CYCLE.indexOf(token as (typeof LATEX_DOTS_CYCLE)[number]) + 1) %
+                LATEX_DOTS_CYCLE.length
+            ]!;
+      return {
+        changes: { from: line.from + start, to: line.from + end, insert: next },
+        selection: { anchor: line.from + start + next.length },
+        scrollIntoView: true,
+        userEvent: "input",
+      };
+    }
+  }
+  return null;
+}
+
+/**
+ * Toggles enclosing display math delimiters between `\[…\]` and `$$…$$`.
+ */
+export function toggleDisplayMathDelimiters(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const docText = state.doc.toString();
+  const hit = findMathAt(docText, pos);
+  if (!hit || !hit.displayMode) return null;
+
+  const raw = docText.slice(hit.from, hit.to);
+  let next: string | null = null;
+  if (raw.startsWith("$$") && raw.endsWith("$$") && raw.length >= 4) {
+    next = `\\[${raw.slice(2, -2)}\\]`;
+  } else if (raw.startsWith("\\[") && raw.endsWith("\\]") && raw.length >= 4) {
+    next = `$$${raw.slice(2, -2)}$$`;
+  }
+  if (!next) return null;
+
+  return {
+    changes: { from: hit.from, to: hit.to, insert: next },
+    selection: { anchor: Math.min(pos, hit.from + next.length - 2) },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}
