@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.9.9]
+
+This release adds math accent cycling (`\hat` → `\tilde` → `\bar` → `\vec`…), big math operator cycling (`\sum` → `\prod` → `\int`…), Copy LaTeX table as Markdown, table column alignment cycling (`l` → `c` → `r`), figure/table float placement cycling (`[htbp]` → `[t]` → `[b]` → `[p]` → `[H]`), duplicate `\usepackage` removal, and BibTeX acronym protection & page-range normalization in the Command Palette across Windows, macOS, and Linux.
+
+- **Cycle math accents & Big math operators:** Wraps selections or cycles enclosing math accents (`\hat`, `\tilde`, `\bar`, `\vec`, `\dot`, `\ddot`, `\overline`, `\widehat`, `\widetilde`), and inserts `\sum_{i=1}^{n}` or cycles big operators (`\sum`, `\prod`, `\int`, `\iint`, `\oint`, `\bigcup`, `\bigcap`, `\bigoplus`, `\bigotimes`).
+- **Copy LaTeX table as Markdown & Cycle column alignment:** Exports the enclosing LaTeX table to the clipboard as a GitHub-Flavored Markdown table preserving `l`/`c`/`r` alignments, and cycles the current column's alignment (`l` → `c` → `r`) directly in the `tabular` column specification.
+- **Cycle float placement & Deduplicate preamble `\usepackage` lines:** Cycles placement options (`[htbp]` → `[t]` → `[b]` → `[p]` → `[H]`) on the enclosing `figure`/`table` environment, and removes duplicate `\usepackage` declarations from the preamble while keeping the first occurrence.
+- **Protect BibTeX title acronyms & Normalize page ranges:** Wraps unprotected uppercase acronyms and CamelCase terms (`{LLM}`, `{PyTorch}`, `{LaTeX}`) in BibTeX `title`/`booktitle` fields, and normalizes `pages` ranges (`10-20` or en-dash) to BibTeX double-hyphen (`10--20`).
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.9.8]
 
 This release adds math relation/arrow upgrading and cycling (`<=` → `\le` → `\ge`, `->` → `\to` → `\Rightarrow`), inline math `\displaystyle` toggling, BibTeX noisy-field stripping and DOI normalization, `\item` prefix toggling on selected lines, and Markdown outline copying in the Command Palette across Windows, macOS, and Linux.

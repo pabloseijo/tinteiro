@@ -2,6 +2,12 @@
 title: "Notas de versión"
 ---
 
+## 0.9.9
+
+Esta versión añade **Envolver o alternar acento matemático** (`\hat` → `\tilde` → `\bar` → `\vec`…) e **Insertar o alternar operador grande** (`\sum` → `\prod` → `\int`…), **Copiar tabla LaTeX como Markdown** y **Alternar alineación de la columna actual** (`l` → `c` → `r`), **Alternar posición de figura/tabla** (`[htbp]` → `[t]` → `[b]` → `[p]` → `[H]`) y **Eliminar líneas `\usepackage` duplicadas en el preámbulo**, además de **Proteger siglas en títulos BibTeX** y **Normalizar rangos de páginas en BibTeX** (`10-20` → `10--20`).
+
+Consulta [Tinteiro 0.9.9 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.9.9) para obtener los instaladores, sus sumas de verificación y las notas de versión.
+
 ## 0.9.8
 
 Esta versión añade **Convertir o alternar relación / flecha matemática** (`<=` → `\le` → `\ge`, `->` → `\to` → `\Rightarrow`) y **Alternar `\displaystyle` en matemática en línea**, **Limpiar campos BibTeX ruidosos** (`abstract`, `file`, `keywords`, `urldate`…) y **Normalizar campos DOI en BibTeX** (quitar `https://doi.org/`), y **Alternar prefijo `\item` en las líneas seleccionadas** junto con **Copiar esquema del documento como lista Markdown**.
