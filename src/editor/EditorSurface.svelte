@@ -64,6 +64,7 @@
     convertCsvToLatexTable,
     cycleTableColumnAlignment,
     deleteLatexTableColumn,
+    deleteLatexTableRow,
     duplicateLatexTableRow,
     insertEmptyLatexTableRow,
     insertLatexTableColumn,
@@ -74,6 +75,7 @@
     moveLatexTableRow,
     sortLatexTableByColumn,
     toggleTableHeaderBold,
+    toggleTableRowBreak,
     transposeLatexTable,
     upgradeTableToBooktabs,
   } from "./tableActions";
@@ -1491,6 +1493,24 @@
   export function cycleBraceAnnot(): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = cycleBraceAnnotation(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function deleteTableRow(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = deleteLatexTableRow(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function toggleRowBreak(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = toggleTableRowBreak(view.state);
     if (spec) {
       view.dispatch(spec);
       view.focus();

@@ -593,5 +593,7 @@
   "editor.normalizedBibtexMonths": "Normalizados {count} campos month de BibTeX.",
   "editor.cycleListEnv": "Alternar contorno de lista actual (itemize → enumerate → description)",
   "editor.cycleBinom": "Alternar comando binomial (\\binom → \\dbinom → \\tbinom)",
-  "editor.cycleBraceAnnot": "Envolver ou alternar anotación de chave/liña (\\overbrace → \\underbrace → \\overline → \\underline)"
+  "editor.cycleBraceAnnot": "Envolver ou alternar anotación de chave/liña (\\overbrace → \\underbrace → \\overline → \\underline)",
+  "editor.deleteTableRow": "Eliminar fila actual da táboa LaTeX",
+  "editor.toggleRowBreak": "Alternar salto \\\\ ao final da fila actual da táboa"
 }
