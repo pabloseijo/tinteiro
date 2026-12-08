@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.10.0
+
+This release adds **Upgrade or cycle LaTeX dots** (`...` → `\dots` → `\cdots` → `\ldots` → `\vdots` → `\ddots`) and **Toggle display math delimiters** (`\[…\]` ↔ `$$…$$`), **Move current LaTeX table column left / right** (updating the `tabular` column spec), and **Insert or wrap selection in `\begin{cases}`** with **Sort `\item` entries in enclosing LaTeX list** (asc / desc, supporting multi-line items).
+
+See [Tinteiro 0.10.0 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.10.0) for installers, checksums and release notes.
+
 ## 0.9.9
 
 This release adds **Wrap or cycle math accent** (`\hat` → `\tilde` → `\bar` → `\vec`…) and **Insert or cycle big math operator** (`\sum` → `\prod` → `\int`…), **Copy LaTeX table as Markdown** and **Cycle current table column alignment** (`l` → `c` → `r`), **Cycle figure/table float placement** (`[htbp]` → `[t]` → `[b]` → `[p]` → `[H]`) and **Remove duplicate `\usepackage` lines in preamble**, plus **Protect uppercase acronyms in BibTeX titles** and **Normalize BibTeX page ranges** (`10-20` → `10--20`).

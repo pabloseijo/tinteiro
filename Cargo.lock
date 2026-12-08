@@ -4419,7 +4419,7 @@ dependencies = [
 
 [[package]]
 name = "tinteiro"
-version = "0.9.9"
+version = "0.10.0"
 dependencies = [
  "command-group",
  "dunce",
@@ -4454,7 +4454,7 @@ dependencies = [
 
 [[package]]
 name = "tinteiro-core"
-version = "0.9.9"
+version = "0.10.0"
 dependencies = [
  "base64 0.22.1",
  "biblatex",
@@ -4473,7 +4473,7 @@ dependencies = [
 
 [[package]]
 name = "tinteiro-fasttex"
-version = "0.9.9"
+version = "0.10.0"
 dependencies = [
  "pdf-writer",
  "tinteiro-core",
@@ -4481,7 +4481,7 @@ dependencies = [
 
 [[package]]
 name = "tinteiro-sync"
-version = "0.9.9"
+version = "0.10.0"
 dependencies = [
  "axum",
  "futures-util",

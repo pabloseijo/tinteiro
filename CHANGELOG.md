@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.10.0]
+
+This release adds LaTeX dots cycling (`...` → `\dots` → `\cdots` → `\ldots` → `\vdots` → `\ddots`), display math delimiter toggling (`\[…\]` ↔ `$$…$$`), moving LaTeX table columns left and right, `\begin{cases}` piecewise block insertion/wrapping, and multi-line LaTeX list item sorting in the Command Palette across Windows, macOS, and Linux.
+
+- **Cycle LaTeX dots & Toggle display math delimiters:** Upgrades plain `...` to `\dots` and cycles through `\dots` → `\cdots` → `\ldots` → `\vdots` → `\ddots`, and toggles enclosing display math delimiters cleanly between `\[…\]` and `$$…$$`.
+- **Move LaTeX table column left / right:** Swaps the current column with its left or right neighbor across all data rows of the enclosing LaTeX table while keeping the `tabular` column specification in sync.
+- **Insert `\begin{cases}` block & Sort LaTeX list items:** Inserts a two-branch piecewise `cases` template or wraps selected lines into `\begin{cases} … \end{cases}`, and sorts multi-line `\item` blocks inside the enclosing `itemize`, `enumerate`, or `description` list (toggling ascending/descending on repeat).
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.9.9]
 
 This release adds math accent cycling (`\hat` → `\tilde` → `\bar` → `\vec`…), big math operator cycling (`\sum` → `\prod` → `\int`…), Copy LaTeX table as Markdown, table column alignment cycling (`l` → `c` → `r`), figure/table float placement cycling (`[htbp]` → `[t]` → `[b]` → `[p]` → `[H]`), duplicate `\usepackage` removal, and BibTeX acronym protection & page-range normalization in the Command Palette across Windows, macOS, and Linux.
