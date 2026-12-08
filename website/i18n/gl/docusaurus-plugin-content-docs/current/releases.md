@@ -2,6 +2,12 @@
 title: "Notas da versión"
 ---
 
+## 0.10.0
+
+Esta versión engade **Converter ou alternar puntos suspensivos** (`...` → `\dots` → `\cdots` → `\ldots` → `\vdots` → `\ddots`) e **Alternar delimitadores de matemática en bloque** (`\[…\]` ↔ `$$…$$`), **Mover columna actual da táboa LaTeX á esquerda / dereita** (actualizando a especificación `tabular`), e **Inserir ou envolver selección en `\begin{cases}`** xunto con **Ordenar elementos `\item` da lista LaTeX actual** (asc / desc, con soporte para elementos multiliña).
+
+Consulta [Tinteiro 0.10.0 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.10.0) para obter os instaladores, as súas sumas de verificación e as notas da versión.
+
 ## 0.9.9
 
 Esta versión engade **Envolver ou alternar acento matemático** (`\hat` → `\tilde` → `\bar` → `\vec`…) e **Inserir ou alternar operador grande** (`\sum` → `\prod` → `\int`…), **Copiar táboa LaTeX como Markdown** e **Alternar aliñación da columna actual** (`l` → `c` → `r`), **Alternar posición de figura/táboa** (`[htbp]` → `[t]` → `[b]` → `[p]` → `[H]`) e **Eliminar liñas `\usepackage` duplicadas no preámbulo**, ademais de **Protexer siglas en títulos BibTeX** e **Normalizar rangos de páxinas en BibTeX** (`10-20` → `10--20`).
