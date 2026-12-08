@@ -583,5 +583,7 @@
   "editor.copyAllLabels": "Copy all unique \\label keys in this file",
   "editor.noLabelsFound": "No \\label keys found in this file.",
   "editor.copiedLabels": "Copied {count} unique \\label keys.",
-  "editor.toggleCentering": "Toggle \\centering in enclosing figure/table"
+  "editor.toggleCentering": "Toggle \\centering in enclosing figure/table",
+  "editor.toggleLimitsMath": "Cycle \\limits / \\nolimits on big math operator",
+  "editor.cycleFrac": "Cycle fraction command (\\frac → \\dfrac → \\tfrac → \\cfrac)"
 }

@@ -7,6 +7,7 @@ import {
   convertToLatexQuotes,
   cycleBigOperator,
   cycleCiteCommand,
+  cycleFracCommand,
   cycleLatexDots,
   cycleMathAccent,
   cycleMathEnvironment,
@@ -33,6 +34,7 @@ import {
   toggleDisplayStyle,
   toggleGreekCase,
   toggleInlineMathDelimiters,
+  toggleMathLimits,
   toggleMathStyle,
   toggleSqrt,
   toggleStarAtCursor,
@@ -563,5 +565,29 @@ describe("editor text actions", () => {
     expect(g.doc.toString()).toBe("$\\Phi$");
     g = g.update(toggleGreekCase(g)!).state;
     expect(g.doc.toString()).toBe("$\\varphi$");
+  });
+
+  it("toggles \\limits/\\nolimits on big operators and cycles fraction commands", () => {
+    let lim = EditorState.create({ doc: "$\\sum_{i=1}^n x_i$", selection: { anchor: 3 } });
+    lim = lim.update(toggleMathLimits(lim)!).state;
+    expect(lim.doc.toString()).toBe("$\\sum\\limits_{i=1}^n x_i$");
+    lim = lim.update(toggleMathLimits(lim)!).state;
+    expect(lim.doc.toString()).toBe("$\\sum\\nolimits_{i=1}^n x_i$");
+    lim = lim.update(toggleMathLimits(lim)!).state;
+    expect(lim.doc.toString()).toBe("$\\sum_{i=1}^n x_i$");
+
+    // Cursor inside nested fraction numerator still cycles innermost fraction
+    let fr = EditorState.create({
+      doc: "$\\frac{1}{\\frac{a_{1}}{b}}$",
+      selection: { anchor: 18 },
+    });
+    fr = fr.update(cycleFracCommand(fr)!).state;
+    expect(fr.doc.toString()).toBe("$\\frac{1}{\\dfrac{a_{1}}{b}}$");
+    fr = fr.update(cycleFracCommand(fr)!).state;
+    expect(fr.doc.toString()).toBe("$\\frac{1}{\\tfrac{a_{1}}{b}}$");
+    fr = fr.update(cycleFracCommand(fr)!).state;
+    expect(fr.doc.toString()).toBe("$\\frac{1}{\\cfrac{a_{1}}{b}}$");
+    fr = fr.update(cycleFracCommand(fr)!).state;
+    expect(fr.doc.toString()).toBe("$\\frac{1}{\\frac{a_{1}}{b}}$");
   });
 });

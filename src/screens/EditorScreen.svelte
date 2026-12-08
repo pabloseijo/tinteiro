@@ -933,6 +933,18 @@
         run: () => editorPane?.toggleCentering(),
       }),
       commands.register({
+        id: "editor.toggleLimitsMath",
+        titleKey: "editor.toggleLimitsMath",
+        defaultKeys: null,
+        run: () => editorPane?.toggleLimitsMath(),
+      }),
+      commands.register({
+        id: "editor.cycleFrac",
+        titleKey: "editor.cycleFrac",
+        defaultKeys: null,
+        run: () => editorPane?.cycleFrac(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

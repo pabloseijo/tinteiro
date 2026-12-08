@@ -86,6 +86,7 @@
     convertToLatexQuotes,
     cycleBigOperator,
     cycleCiteCommand,
+    cycleFracCommand,
     cycleLatexDots,
     cycleMathAccent,
     cycleMathEnvironment,
@@ -112,6 +113,7 @@
     toggleDisplayStyle,
     toggleGreekCase,
     toggleInlineMathDelimiters,
+    toggleMathLimits,
     toggleMathStyle,
     toggleSqrt,
     toggleStarAtCursor,
@@ -1409,6 +1411,24 @@
   export function toggleCentering(): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = toggleFloatCentering(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function toggleLimitsMath(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = toggleMathLimits(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function cycleFrac(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleFracCommand(view.state);
     if (spec) {
       view.dispatch(spec);
       view.focus();
