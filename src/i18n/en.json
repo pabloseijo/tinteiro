@@ -579,5 +579,9 @@
   "editor.cycleSpaceMath": "Insert or cycle math spacing (\\, → \\: → \\; → \\quad → \\qquad → \\!)",
   "editor.toggleGreek": "Toggle Greek letter case / variant (\\delta ↔ \\Delta, \\phi → \\Phi → \\varphi)",
   "editor.boldTableHeader": "Toggle \\textbf on LaTeX table header row",
-  "editor.insertTableMidrule": "Insert \\midrule / \\hline below current table row"
+  "editor.insertTableMidrule": "Insert \\midrule / \\hline below current table row",
+  "editor.copyAllLabels": "Copy all unique \\label keys in this file",
+  "editor.noLabelsFound": "No \\label keys found in this file.",
+  "editor.copiedLabels": "Copied {count} unique \\label keys.",
+  "editor.toggleCentering": "Toggle \\centering in enclosing figure/table"
 }

@@ -41,6 +41,7 @@
     duplicateLineOrSelection,
     escapeLatexSelection,
     extractDocumentOutlineMarkdown,
+    extractUniqueLabels,
     insertCasesEnvironment,
     insertTodoComment,
     joinSelectedLines,
@@ -53,6 +54,7 @@
     sortLatexListItems,
     sortUsepackagePreamble,
     stripLatexComments,
+    toggleFloatCentering,
     toggleItemPrefix,
   } from "./paragraphActions";
   import {
@@ -1383,6 +1385,30 @@
   export function insertTableMidrule(): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = insertTableRuleBelow(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function copyAllLabels(): void {
+    if (!view) return;
+    const res = extractUniqueLabels(view.state);
+    if (!res) {
+      showNotice(t("editor.noLabelsFound"));
+      return;
+    }
+    void navigator.clipboard
+      ?.writeText(res.text)
+      .then(() => {
+        showNotice(t("editor.copiedLabels", { count: res.labels.length }));
+      })
+      .catch((error: unknown) => showError(error));
+  }
+
+  export function toggleCentering(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = toggleFloatCentering(view.state);
     if (spec) {
       view.dispatch(spec);
       view.focus();

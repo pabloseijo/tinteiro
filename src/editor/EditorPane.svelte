@@ -434,6 +434,14 @@
     surface?.insertTableMidrule();
   }
 
+  export function copyAllLabels(): void {
+    surface?.copyAllLabels();
+  }
+
+  export function toggleCentering(): void {
+    surface?.toggleCentering();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

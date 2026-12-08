@@ -12,6 +12,7 @@ import {
   escapeLatexSelection,
   escapeLatexSpecialsText,
   extractDocumentOutlineMarkdown,
+  extractUniqueLabels,
   insertCasesEnvironment,
   insertTodoComment,
   joinSelectedLines,
@@ -25,6 +26,7 @@ import {
   sortUsepackagePreamble,
   stripLatexComments,
   stripLatexCommentsText,
+  toggleFloatCentering,
   toggleItemPrefix,
   wrapLatexProse,
 } from "./paragraphActions";
@@ -394,5 +396,26 @@ describe("paragraphActions", () => {
     const s3 = inside.update(cycleTheoremEnvironment(inside)!).state;
     expect(s3.doc.toString()).toContain("\\begin{lemma}");
     expect(s3.doc.toString()).toContain("\\end{lemma}");
+  });
+
+  it("extracts unique sorted labels and toggles \\centering inside floats", () => {
+    const doc = [
+      "\\section{Intro}\\label{sec:intro}",
+      "% \\label{sec:ignored}",
+      "\\begin{figure}[htbp]",
+      "  \\includegraphics{plot.pdf}",
+      "  \\label{fig:plot}",
+      "\\end{figure}",
+    ].join("\n");
+
+    const s1 = EditorState.create({ doc, selection: { anchor: doc.indexOf("plot.pdf") } });
+    const labels = extractUniqueLabels(s1)!;
+    expect(labels.labels).toEqual(["fig:plot", "sec:intro"]);
+    expect(labels.text).toBe("fig:plot, sec:intro");
+
+    const centered = s1.update(toggleFloatCentering(s1)!).state;
+    expect(centered.doc.toString()).toContain("\\begin{figure}[htbp]\n  \\centering\n");
+    const uncentered = centered.update(toggleFloatCentering(centered)!).state;
+    expect(uncentered.doc.toString()).toBe(doc);
   });
 });
