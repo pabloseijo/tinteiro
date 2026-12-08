@@ -5,6 +5,7 @@ import {
   collapseBlankLines,
   convertTypographicDashes,
   cycleFloatPlacement,
+  cycleListEnvironment,
   cycleTheoremEnvironment,
   deduplicateSelectedLines,
   deduplicateUsepackages,
@@ -417,5 +418,24 @@ describe("paragraphActions", () => {
     expect(centered.doc.toString()).toContain("\\begin{figure}[htbp]\n  \\centering\n");
     const uncentered = centered.update(toggleFloatCentering(centered)!).state;
     expect(uncentered.doc.toString()).toBe(doc);
+  });
+
+  it("cycles enclosing list environment between itemize, enumerate, and description", () => {
+    const doc = ["\\begin{itemize}", "  \\item First", "  \\item Second", "\\end{itemize}"].join(
+      "\n",
+    );
+    let s = EditorState.create({ doc, selection: { anchor: doc.indexOf("First") } });
+    s = s.update(cycleListEnvironment(s)!).state;
+    expect(s.doc.toString()).toBe(
+      ["\\begin{enumerate}", "  \\item First", "  \\item Second", "\\end{enumerate}"].join("\n"),
+    );
+    s = s.update(cycleListEnvironment(s)!).state;
+    expect(s.doc.toString()).toBe(
+      ["\\begin{description}", "  \\item First", "  \\item Second", "\\end{description}"].join(
+        "\n",
+      ),
+    );
+    s = s.update(cycleListEnvironment(s)!).state;
+    expect(s.doc.toString()).toBe(doc);
   });
 });

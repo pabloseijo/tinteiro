@@ -458,6 +458,14 @@
     surface?.insertEmptyTableRow();
   }
 
+  export function normalizeMonths(): void {
+    surface?.normalizeMonths();
+  }
+
+  export function cycleListEnv(): void {
+    surface?.cycleListEnv();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

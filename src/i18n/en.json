@@ -587,5 +587,9 @@
   "editor.toggleLimitsMath": "Cycle \\limits / \\nolimits on big math operator",
   "editor.cycleFrac": "Cycle fraction command (\\frac → \\dfrac → \\tfrac → \\cfrac)",
   "editor.clearTableCell": "Clear current LaTeX table cell",
-  "editor.insertEmptyTableRow": "Insert empty LaTeX table row below"
+  "editor.insertEmptyTableRow": "Insert empty LaTeX table row below",
+  "editor.normalizeMonths": "Normalize BibTeX month fields to standard macros (jan..dec)",
+  "editor.noBibtexMonths": "No BibTeX month fields needed normalization.",
+  "editor.normalizedBibtexMonths": "Normalized {count} BibTeX month fields.",
+  "editor.cycleListEnv": "Cycle enclosing list environment (itemize → enumerate → description)"
 }

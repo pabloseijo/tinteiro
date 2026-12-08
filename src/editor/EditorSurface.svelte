@@ -22,6 +22,7 @@
     extractUniqueCiteKeys,
     formatAndSortBibtex,
     normalizeBibtexDoi,
+    normalizeBibtexMonths,
     normalizeBibtexPages,
     protectBibtexAcronyms,
     sortCitationKeys,
@@ -35,6 +36,7 @@
     collapseBlankLines,
     convertTypographicDashes,
     cycleFloatPlacement,
+    cycleListEnvironment,
     cycleTheoremEnvironment,
     deduplicateSelectedLines,
     deduplicateUsepackages,
@@ -1449,6 +1451,26 @@
   export function insertEmptyTableRow(): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = insertEmptyLatexTableRow(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function normalizeMonths(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const res = normalizeBibtexMonths(view.state);
+    if (!res) {
+      showNotice(t("editor.noBibtexMonths"));
+      return;
+    }
+    view.dispatch(res.spec);
+    showNotice(t("editor.normalizedBibtexMonths", { count: res.updated }));
+  }
+
+  export function cycleListEnv(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleListEnvironment(view.state);
     if (spec) {
       view.dispatch(spec);
       view.focus();
