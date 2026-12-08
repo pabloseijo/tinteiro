@@ -418,6 +418,30 @@
     surface?.copyCiteKeys();
   }
 
+  export function cycleSpaceMath(): void {
+    surface?.cycleSpaceMath();
+  }
+
+  export function toggleGreek(): void {
+    surface?.toggleGreek();
+  }
+
+  export function boldTableHeader(): void {
+    surface?.boldTableHeader();
+  }
+
+  export function insertTableMidrule(): void {
+    surface?.insertTableMidrule();
+  }
+
+  export function copyAllLabels(): void {
+    surface?.copyAllLabels();
+  }
+
+  export function toggleCentering(): void {
+    surface?.toggleCentering();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

@@ -2,6 +2,12 @@
 title: "Notas da versión"
 ---
 
+## 0.10.2
+
+Esta versión engade **Inserir ou alternar espazo matemático** (`\,` → `\:` → `\;` → `\quad` → `\qquad` → `\!`) e **Alternar maiúscula/variante de letra grega** (`\delta` ↔ `\Delta`, `\phi` → `\Phi` → `\varphi`), **Alternar `\textbf` na fila de cabeceira da táboa LaTeX** e **Inserir `\midrule` / `\hline` debaixo da fila actual**, e **Copiar todas as claves `\label` únicas deste ficheiro** xunto con **Alternar `\centering` na figura/táboa actual**.
+
+Consulta [Tinteiro 0.10.2 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.10.2) para obter os instaladores, as súas sumas de verificación e as notas da versión.
+
 ## 0.10.1
 
 Esta versión engade **Alternar operador de conxuntos/lóxica** (`\in` → `\notin` → `\subset`…, `\forall` → `\exists`…) e **Envolver ou alternar raíz `\sqrt{…}` → `\sqrt[n]{…}`**, **Mover fila actual da táboa LaTeX cara arriba / abaixo** (respectando as regras horizontais), e **Envolver ou alternar contorna de teorema** (`theorem` → `lemma` → `proposition` → `corollary`…) xunto con **Copiar todas as claves de cita únicas deste ficheiro**.

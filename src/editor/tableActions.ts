@@ -925,3 +925,78 @@ export function moveLatexTableRow(state: EditorState, direction: -1 | 1): Transa
     userEvent: "input",
   };
 }
+
+const TEXTBF_WRAP_RE = /^\\textbf\{([\s\S]*)\}$/;
+
+/**
+ * Toggles `\textbf{…}` on all non-empty cells of the first data row (header row)
+ * of the enclosing LaTeX table.
+ */
+export function toggleTableHeaderBold(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const docText = state.doc.toString();
+  const env = findEnclosingTableEnv(docText, pos);
+  if (!env) return null;
+
+  const openLineNum = state.doc.lineAt(env.openFrom).number;
+  const closeLineNum = state.doc.lineAt(env.closeFrom).number;
+  for (let n = openLineNum + 1; n < closeLineNum; n++) {
+    const line = state.doc.line(n);
+    const parsed = splitRowLine(line.text);
+    if (!parsed) continue;
+    const nonEmpty = parsed.cells.filter((c) => c.trim().length > 0);
+    if (nonEmpty.length === 0) return null;
+
+    const allBold = nonEmpty.every((c) => TEXTBF_WRAP_RE.test(c.trim()));
+    const nextCells = parsed.cells.map((cell) => {
+      const trimmed = cell.trim();
+      if (!trimmed) return cell;
+      if (allBold) {
+        return trimmed.replace(TEXTBF_WRAP_RE, "$1");
+      }
+      return TEXTBF_WRAP_RE.test(trimmed) ? trimmed : `\\textbf{${trimmed}}`;
+    });
+
+    const suffix = parsed.rowBreak ? ` ${parsed.rowBreak}` : "";
+    const insert = `${parsed.indent}${nextCells.join(" & ")}${suffix}${parsed.comment}`;
+    if (insert === line.text) return null;
+    return {
+      changes: { from: line.from, to: line.to, insert },
+      scrollIntoView: true,
+      userEvent: "input",
+    };
+  }
+  return null;
+}
+
+/**
+ * Inserts a `\midrule` (or `\hline` when the enclosing table uses `\hline` instead
+ * of `booktabs`) directly below the current table row, matching its indentation.
+ */
+export function insertTableRuleBelow(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const docText = state.doc.toString();
+  const env = findEnclosingTableEnv(docText, pos);
+  if (!env) return null;
+
+  const openLineNum = state.doc.lineAt(env.openFrom).number;
+  const closeLineNum = state.doc.lineAt(env.closeFrom).number;
+  const curLine = state.doc.lineAt(pos);
+  if (curLine.number <= openLineNum || curLine.number >= closeLineNum) return null;
+
+  const envBody = docText.slice(env.openFrom, env.closeFrom);
+  const usesBooktabs =
+    /\\(?:toprule|midrule|bottomrule)\b/.test(envBody) || !/\\hline\b/.test(envBody);
+  const rule = usesBooktabs ? "\\midrule" : "\\hline";
+  const indent = /^([ \t]*)/.exec(curLine.text)?.[1] ?? "  ";
+  const insert = `\n${indent}${rule}`;
+
+  return {
+    changes: { from: curLine.to, to: curLine.to, insert },
+    selection: { anchor: curLine.to + insert.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}

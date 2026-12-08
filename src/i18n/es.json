@@ -575,5 +575,13 @@
   "editor.cycleTheoremEnv": "Envolver o alternar entorno de teorema (theorem → lemma → proposition → corollary…)",
   "editor.copyCiteKeys": "Copiar todas las claves de cita únicas de este archivo",
   "editor.noCiteKeysFound": "No se encontraron claves de cita en este archivo.",
-  "editor.copiedCiteKeys": "Copiadas {count} claves de cita únicas."
+  "editor.copiedCiteKeys": "Copiadas {count} claves de cita únicas.",
+  "editor.cycleSpaceMath": "Insertar o alternar espacio matemático (\\, → \\: → \\; → \\quad → \\qquad → \\!)",
+  "editor.toggleGreek": "Alternar mayúscula/variante de letra griega (\\delta ↔ \\Delta, \\phi → \\Phi → \\varphi)",
+  "editor.boldTableHeader": "Alternar \\textbf en la fila de cabecera de la tabla LaTeX",
+  "editor.insertTableMidrule": "Insertar \\midrule / \\hline debajo de la fila actual de la tabla",
+  "editor.copyAllLabels": "Copiar todas las claves \\label únicas de este archivo",
+  "editor.noLabelsFound": "No se encontraron claves \\label en este archivo.",
+  "editor.copiedLabels": "Copiadas {count} claves \\label únicas.",
+  "editor.toggleCentering": "Alternar \\centering en la figura/tabla actual"
 }

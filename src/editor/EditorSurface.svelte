@@ -41,6 +41,7 @@
     duplicateLineOrSelection,
     escapeLatexSelection,
     extractDocumentOutlineMarkdown,
+    extractUniqueLabels,
     insertCasesEnvironment,
     insertTodoComment,
     joinSelectedLines,
@@ -53,6 +54,7 @@
     sortLatexListItems,
     sortUsepackagePreamble,
     stripLatexComments,
+    toggleFloatCentering,
     toggleItemPrefix,
   } from "./paragraphActions";
   import {
@@ -61,11 +63,13 @@
     deleteLatexTableColumn,
     duplicateLatexTableRow,
     insertLatexTableColumn,
+    insertTableRuleBelow,
     latexTableToCsv,
     latexTableToMarkdown,
     moveLatexTableColumn,
     moveLatexTableRow,
     sortLatexTableByColumn,
+    toggleTableHeaderBold,
     transposeLatexTable,
     upgradeTableToBooktabs,
   } from "./tableActions";
@@ -88,6 +92,7 @@
     cycleMathFont,
     cycleMathMultiply,
     cycleMathRelation,
+    cycleMathSpace,
     cycleMatrixEnvironment,
     cycleRefCommand,
     cycleSetOperator,
@@ -105,6 +110,7 @@
     titleCaseSelection,
     toggleDisplayMathDelimiters,
     toggleDisplayStyle,
+    toggleGreekCase,
     toggleInlineMathDelimiters,
     toggleMathStyle,
     toggleSqrt,
@@ -1347,6 +1353,66 @@
         showNotice(t("editor.copiedCiteKeys", { count: res.keys.length }));
       })
       .catch((error: unknown) => showError(error));
+  }
+
+  export function cycleSpaceMath(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleMathSpace(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function toggleGreek(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = toggleGreekCase(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function boldTableHeader(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = toggleTableHeaderBold(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function insertTableMidrule(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = insertTableRuleBelow(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function copyAllLabels(): void {
+    if (!view) return;
+    const res = extractUniqueLabels(view.state);
+    if (!res) {
+      showNotice(t("editor.noLabelsFound"));
+      return;
+    }
+    void navigator.clipboard
+      ?.writeText(res.text)
+      .then(() => {
+        showNotice(t("editor.copiedLabels", { count: res.labels.length }));
+      })
+      .catch((error: unknown) => showError(error));
+  }
+
+  export function toggleCentering(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = toggleFloatCentering(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
   }
   export function format(action: FormatAction): void {
     if (view && !buffer.readOnly) applyFormat(view, action);

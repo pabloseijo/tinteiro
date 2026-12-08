@@ -1322,3 +1322,100 @@ export function cycleTheoremEnvironment(state: EditorState): TransactionSpec | n
     userEvent: "input",
   };
 }
+
+const LABEL_EXTRACT_RE = /\\label\{([^{}]+)\}/g;
+
+/**
+ * Extracts all unique `\label{…}` keys in the document (skipping `%` comments),
+ * sorted alphabetically.
+ */
+export function extractUniqueLabels(state: EditorState): { labels: string[]; text: string } | null {
+  const seen = new Map<string, string>();
+  for (let n = 1; n <= state.doc.lines; n++) {
+    const [code] = splitUnescapedComment(state.doc.line(n).text);
+    LABEL_EXTRACT_RE.lastIndex = 0;
+    let match: RegExpExecArray | null;
+    while ((match = LABEL_EXTRACT_RE.exec(code)) !== null) {
+      const key = match[1]!.trim();
+      if (key && !seen.has(key)) {
+        seen.set(key, key);
+      }
+    }
+  }
+  if (seen.size === 0) return null;
+  const labels = [...seen.values()].sort((a, b) =>
+    a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }),
+  );
+  return { labels, text: labels.join(", ") };
+}
+
+/**
+ * Toggles `\centering` inside the enclosing `figure` or `table` float environment
+ * (inserting `  \centering` right after `\begin{...}` if absent, or removing the
+ * `\centering` line if already present).
+ */
+export function toggleFloatCentering(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const curLineNum = state.doc.lineAt(state.selection.main.head).number;
+
+  let depth = 0;
+  let openLineNum = -1;
+  for (let n = curLineNum; n >= 1; n--) {
+    const text = state.doc.line(n).text;
+    if (/^\s*%/.test(text)) continue;
+    if (n < curLineNum && FLOAT_END_RE.test(text)) {
+      depth++;
+      continue;
+    }
+    if (FLOAT_BEGIN_RE.test(text)) {
+      if (depth === 0) {
+        openLineNum = n;
+        break;
+      }
+      depth--;
+    }
+  }
+  if (openLineNum === -1) return null;
+
+  let closeLineNum = -1;
+  let nest = 0;
+  for (let n = openLineNum + 1; n <= state.doc.lines; n++) {
+    const text = state.doc.line(n).text;
+    if (/^\s*%/.test(text)) continue;
+    if (FLOAT_BEGIN_RE.test(text)) {
+      nest++;
+      continue;
+    }
+    if (FLOAT_END_RE.test(text)) {
+      if (nest === 0) {
+        closeLineNum = n;
+        break;
+      }
+      nest--;
+    }
+  }
+  if (closeLineNum === -1) return null;
+
+  for (let n = openLineNum + 1; n < closeLineNum; n++) {
+    const line = state.doc.line(n);
+    if (/^[ \t]*\\centering\s*(?:%.*)?$/.test(line.text)) {
+      const from = line.from;
+      const to = n < state.doc.lines ? line.to + 1 : line.to;
+      return {
+        changes: { from, to, insert: "" },
+        scrollIntoView: true,
+        userEvent: "delete",
+      };
+    }
+  }
+
+  const openLine = state.doc.line(openLineNum);
+  const indent = /^([ \t]*)/.exec(openLine.text)?.[1] ?? "";
+  const insert = `\n${indent}  \\centering`;
+  return {
+    changes: { from: openLine.to, to: openLine.to, insert },
+    selection: { anchor: openLine.to + insert.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}

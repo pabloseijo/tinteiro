@@ -897,6 +897,42 @@
         run: () => editorPane?.copyCiteKeys(),
       }),
       commands.register({
+        id: "editor.cycleSpaceMath",
+        titleKey: "editor.cycleSpaceMath",
+        defaultKeys: null,
+        run: () => editorPane?.cycleSpaceMath(),
+      }),
+      commands.register({
+        id: "editor.toggleGreek",
+        titleKey: "editor.toggleGreek",
+        defaultKeys: null,
+        run: () => editorPane?.toggleGreek(),
+      }),
+      commands.register({
+        id: "editor.boldTableHeader",
+        titleKey: "editor.boldTableHeader",
+        defaultKeys: null,
+        run: () => editorPane?.boldTableHeader(),
+      }),
+      commands.register({
+        id: "editor.insertTableMidrule",
+        titleKey: "editor.insertTableMidrule",
+        defaultKeys: null,
+        run: () => editorPane?.insertTableMidrule(),
+      }),
+      commands.register({
+        id: "editor.copyAllLabels",
+        titleKey: "editor.copyAllLabels",
+        defaultKeys: null,
+        run: () => editorPane?.copyAllLabels(),
+      }),
+      commands.register({
+        id: "editor.toggleCentering",
+        titleKey: "editor.toggleCentering",
+        defaultKeys: null,
+        run: () => editorPane?.toggleCentering(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

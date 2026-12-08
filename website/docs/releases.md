@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.10.2
+
+This release adds **Insert or cycle math spacing** (`\,` → `\:` → `\;` → `\quad` → `\qquad` → `\!`) and **Toggle Greek letter case / variant** (`\delta` ↔ `\Delta`, `\phi` → `\Phi` → `\varphi`), **Toggle `\textbf` on LaTeX table header row** and **Insert `\midrule` / `\hline` below current table row**, and **Copy all unique `\label` keys in this file** with **Toggle `\centering` in enclosing figure/table**.
+
+See [Tinteiro 0.10.2 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.10.2) for installers, checksums and release notes.
+
 ## 0.10.1
 
 This release adds **Cycle set/logic operator** (`\in` → `\notin` → `\subset`…, `\forall` → `\exists`…) and **Wrap or cycle `\sqrt{…}` → `\sqrt[n]{…}`**, **Move current LaTeX table row up / down** (respecting horizontal rules), and **Wrap or cycle theorem environment** (`theorem` → `lemma` → `proposition` → `corollary`…) with **Copy all unique citation keys in this file**.
