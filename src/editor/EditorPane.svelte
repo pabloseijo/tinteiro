@@ -402,6 +402,14 @@
     surface?.toggleMathSqrt();
   }
 
+  export function moveTableRowUp(): void {
+    surface?.moveTableRowUp();
+  }
+
+  export function moveTableRowDown(): void {
+    surface?.moveTableRowDown();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

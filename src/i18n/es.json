@@ -569,5 +569,7 @@
   "editor.insertCases": "Insertar o envolver selección en bloque \\begin{cases}",
   "editor.sortListItems": "Ordenar elementos \\item de la lista LaTeX actual (asc / desc)",
   "editor.cycleSetOp": "Alternar operador de conjuntos/lógica (\\in → \\notin → \\subset…, \\forall → \\exists…)",
-  "editor.toggleMathSqrt": "Envolver o alternar raíz \\sqrt{…} → \\sqrt[n]{…}"
+  "editor.toggleMathSqrt": "Envolver o alternar raíz \\sqrt{…} → \\sqrt[n]{…}",
+  "editor.moveTableRowUp": "Mover fila actual de tabla LaTeX hacia arriba",
+  "editor.moveTableRowDown": "Mover fila actual de tabla LaTeX hacia abajo"
 }

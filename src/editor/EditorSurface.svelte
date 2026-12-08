@@ -62,6 +62,7 @@
     latexTableToCsv,
     latexTableToMarkdown,
     moveLatexTableColumn,
+    moveLatexTableRow,
     sortLatexTableByColumn,
     transposeLatexTable,
     upgradeTableToBooktabs,
@@ -1298,6 +1299,24 @@
   export function toggleMathSqrt(): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = toggleSqrt(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function moveTableRowUp(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = moveLatexTableRow(view.state, -1);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function moveTableRowDown(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = moveLatexTableRow(view.state, 1);
     if (spec) {
       view.dispatch(spec);
       view.focus();
