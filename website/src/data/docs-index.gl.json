@@ -153,6 +153,15 @@
     "body": "Tinteiro amosa o Esquema do documento baixo a árbore de ficheiros. Escolle un título para abrir o seu ficheiro na liña correspondente. O esquema parte do ficheiro principal, segue as rutas literais de \\input e \\include na orde en que aparecen e actualízase ao editar, mesmo antes de gardar. As inclusións que se calculan mediante macros de LaTeX resólvense durante a compilación e quedan fóra do esquema. Se un ficheiro se inclúe varias veces, o esquema amósao na primeira aparición."
   },
   {
+    "id": "releases#099",
+    "slug": "releases",
+    "anchor": "099",
+    "pageTitle": "Notas da versión",
+    "heading": "0.9.9",
+    "excerpt": "Esta versión engade Envolver ou alternar acento matemático (\\hat → \\tilde → \\bar → \\vec…) e Inserir ou alternar operador grande (\\sum → \\prod → \\int…), Copiar táboa LaTeX como Markdown e Alternar aliñación da columna actual (l → c → r), Alternar posición de…",
+    "body": "Esta versión engade Envolver ou alternar acento matemático (\\hat → \\tilde → \\bar → \\vec…) e Inserir ou alternar operador grande (\\sum → \\prod → \\int…), Copiar táboa LaTeX como Markdown e Alternar aliñación da columna actual (l → c → r), Alternar posición de figura/táboa ([htbp] → [t] → [b] → [p] → [H]) e Eliminar liñas \\usepackage duplicadas no preámbulo, ademais de Protexer siglas en títulos BibTeX e Normalizar rangos de páxinas en BibTeX (10-20 → 10--20). Consulta Tinteiro 0.9.9 en GitHub para obter os instaladores, as súas sumas de verificación e as notas da versión."
+  },
+  {
     "id": "releases#098",
     "slug": "releases",
     "anchor": "098",

@@ -3,10 +3,12 @@ import { describe, expect, it } from "vitest";
 import {
   convertCsvToLatexTable,
   csvToLatexTableText,
+  cycleTableColumnAlignment,
   deleteLatexTableColumn,
   duplicateLatexTableRow,
   insertLatexTableColumn,
   latexTableToCsv,
+  latexTableToMarkdown,
   sortLatexTableByColumn,
   transposeLatexTable,
   upgradeTableToBooktabs,
@@ -217,5 +219,31 @@ describe("tableActions", () => {
         "\\end{tabular}",
       ].join("\n"),
     );
+  });
+
+  it("exports a LaTeX table to Markdown with column alignments and cycles column alignment", () => {
+    const doc = [
+      "\\begin{tabular}{lcr}",
+      "  \\toprule",
+      "  Model & Type & Score \\\\",
+      "  \\midrule",
+      "  Base\\_1 & Small & 91.2\\% \\\\",
+      "  \\bottomrule",
+      "\\end{tabular}",
+    ].join("\n");
+
+    const state = EditorState.create({ doc, selection: { anchor: doc.indexOf("Small") } });
+    const exported = latexTableToMarkdown(state)!;
+    expect(exported.rows).toBe(2);
+    expect(exported.markdown).toBe(
+      ["| Model | Type | Score |", "| --- | :---: | ---: |", "| Base_1 | Small | 91.2% |"].join(
+        "\n",
+      ),
+    );
+
+    const s2 = state.update(cycleTableColumnAlignment(state)!).state;
+    expect(s2.doc.toString()).toContain("\\begin{tabular}{lrr}");
+    const s3 = s2.update(cycleTableColumnAlignment(s2)!).state;
+    expect(s3.doc.toString()).toContain("\\begin{tabular}{llr}");
   });
 });

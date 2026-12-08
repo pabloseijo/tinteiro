@@ -21,6 +21,8 @@
     deduplicateBibtexEntries,
     formatAndSortBibtex,
     normalizeBibtexDoi,
+    normalizeBibtexPages,
+    protectBibtexAcronyms,
     sortCitationKeys,
     stripNoisyBibtexFields,
   } from "./bibtexActions";
@@ -31,7 +33,9 @@
     addNonBreakingSpaces,
     collapseBlankLines,
     convertTypographicDashes,
+    cycleFloatPlacement,
     deduplicateSelectedLines,
+    deduplicateUsepackages,
     duplicateLineOrSelection,
     escapeLatexSelection,
     extractDocumentOutlineMarkdown,
@@ -49,10 +53,12 @@
   } from "./paragraphActions";
   import {
     convertCsvToLatexTable,
+    cycleTableColumnAlignment,
     deleteLatexTableColumn,
     duplicateLatexTableRow,
     insertLatexTableColumn,
     latexTableToCsv,
+    latexTableToMarkdown,
     sortLatexTableByColumn,
     transposeLatexTable,
     upgradeTableToBooktabs,
@@ -68,7 +74,9 @@
     convertOrToggleLatexList,
     convertSlashToFrac,
     convertToLatexQuotes,
+    cycleBigOperator,
     cycleCiteCommand,
+    cycleMathAccent,
     cycleMathEnvironment,
     cycleMathFont,
     cycleMathMultiply,
@@ -1133,6 +1141,89 @@
       .catch((error: unknown) => showError(error));
   }
 
+  export function cycleAccentMath(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleMathAccent(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function cycleBigOp(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleBigOperator(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function protectAcronyms(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const res = protectBibtexAcronyms(view.state);
+    if (!res) {
+      showNotice(t("editor.noBibtexAcronyms"));
+      return;
+    }
+    view.dispatch(res.spec);
+    showNotice(t("editor.protectedBibtexAcronyms", { count: res.updated }));
+  }
+
+  export function normalizePages(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const res = normalizeBibtexPages(view.state);
+    if (!res) {
+      showNotice(t("editor.noBibtexPages"));
+      return;
+    }
+    view.dispatch(res.spec);
+    showNotice(t("editor.normalizedBibtexPages", { count: res.updated }));
+  }
+
+  export function copyTableMarkdown(): void {
+    if (!view) return;
+    const exported = latexTableToMarkdown(view.state);
+    if (!exported) {
+      showNotice(t("editor.noTableFound"));
+      return;
+    }
+    void navigator.clipboard
+      ?.writeText(exported.markdown)
+      .then(() => {
+        showNotice(t("editor.copiedTableMarkdown", { count: exported.rows }));
+      })
+      .catch((error: unknown) => showError(error));
+  }
+
+  export function cycleColumnAlign(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleTableColumnAlignment(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function cycleFloat(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleFloatPlacement(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function deduplicatePackages(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const res = deduplicateUsepackages(view.state);
+    if (!res) {
+      showNotice(t("editor.noDuplicatePackages"));
+      return;
+    }
+    view.dispatch(res.spec);
+    showNotice(t("editor.deduplicatedPackages", { count: res.removed }));
+  }
   export function format(action: FormatAction): void {
     if (view && !buffer.readOnly) applyFormat(view, action);
   }

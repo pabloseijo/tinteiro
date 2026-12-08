@@ -421,3 +421,134 @@ export function normalizeBibtexDoi(
     updated,
   };
 }
+
+function protectAcronymsInTitleValue(rawValue: string): { value: string; count: number } {
+  const open = rawValue[0];
+  const close = rawValue[rawValue.length - 1];
+  if (!((open === "{" && close === "}") || (open === '"' && close === '"'))) {
+    return { value: rawValue, count: 0 };
+  }
+  const inner = rawValue.slice(1, -1);
+  let out = "";
+  let depth = 0;
+  let i = 0;
+  let count = 0;
+
+  while (i < inner.length) {
+    const ch = inner[i]!;
+    if (ch === "\\" && i + 1 < inner.length) {
+      let j = i + 1;
+      if (/[a-zA-Z@]/.test(inner[j]!)) {
+        while (j < inner.length && /[a-zA-Z@]/.test(inner[j]!)) j++;
+      } else {
+        j++;
+      }
+      out += inner.slice(i, j);
+      i = j;
+      continue;
+    }
+    if (ch === "{") {
+      depth++;
+      out += ch;
+      i++;
+      continue;
+    }
+    if (ch === "}" && depth > 0) {
+      depth--;
+      out += ch;
+      i++;
+      continue;
+    }
+    if (depth === 0 && /[A-Za-z]/.test(ch)) {
+      let j = i;
+      while (j < inner.length && /[A-Za-z0-9]/.test(inner[j]!)) j++;
+      const word = inner.slice(i, j);
+      if (/[A-Z].*[A-Z]/.test(word) || /[a-z][A-Z]/.test(word)) {
+        out += `{${word}}`;
+        count++;
+      } else {
+        out += word;
+      }
+      i = j;
+      continue;
+    }
+    out += ch;
+    i++;
+  }
+
+  return { value: `${open}${out}${close}`, count };
+}
+
+/**
+ * Protects uppercase acronyms and CamelCase terms (e.g. `LLM`, `GPU`, `LaTeX`, `PyTorch`)
+ * inside BibTeX `title` and `booktitle` fields by wrapping unprotected words in `{…}`.
+ */
+export function protectBibtexAcronyms(
+  state: EditorState,
+): { spec: TransactionSpec; updated: number } | null {
+  if (state.readOnly) return null;
+  const { specials, entries } = parseBibtexBlocks(state.doc.toString());
+  if (entries.length === 0) return null;
+
+  let updated = 0;
+  const nextEntries = entries.map((entry) => ({
+    ...entry,
+    fields: entry.fields.map((f) => {
+      const name = f.name.toLowerCase();
+      if (name !== "title" && name !== "booktitle") return f;
+      const res = protectAcronymsInTitleValue(f.value);
+      if (res.count > 0) {
+        updated += res.count;
+        return { ...f, value: res.value };
+      }
+      return f;
+    }),
+  }));
+
+  if (updated === 0) return null;
+  const blocks = [...specials, ...nextEntries.map(formatEntry)];
+  const next = `${blocks.join("\n\n")}\n`;
+  return {
+    spec: {
+      changes: { from: 0, to: state.doc.length, insert: next },
+      userEvent: "input",
+    },
+    updated,
+  };
+}
+
+/**
+ * Normalizes `pages` ranges across BibTeX entries to double-hyphen en-dashes (`10-20` or `10–20` → `10--20`).
+ */
+export function normalizeBibtexPages(
+  state: EditorState,
+): { spec: TransactionSpec; updated: number } | null {
+  if (state.readOnly) return null;
+  const { specials, entries } = parseBibtexBlocks(state.doc.toString());
+  if (entries.length === 0) return null;
+
+  let updated = 0;
+  const nextEntries = entries.map((entry) => ({
+    ...entry,
+    fields: entry.fields.map((f) => {
+      if (f.name.toLowerCase() !== "pages") return f;
+      const nextValue = f.value.replace(/(?<!-)(\d+)\s*(?:–|—|-(?!-))\s*(\d+)(?!-)/g, "$1--$2");
+      if (nextValue !== f.value) {
+        updated++;
+        return { ...f, value: nextValue };
+      }
+      return f;
+    }),
+  }));
+
+  if (updated === 0) return null;
+  const blocks = [...specials, ...nextEntries.map(formatEntry)];
+  const next = `${blocks.join("\n\n")}\n`;
+  return {
+    spec: {
+      changes: { from: 0, to: state.doc.length, insert: next },
+      userEvent: "input",
+    },
+    updated,
+  };
+}

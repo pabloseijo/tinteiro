@@ -338,6 +338,38 @@
     surface?.copyOutline();
   }
 
+  export function cycleAccentMath(): void {
+    surface?.cycleAccentMath();
+  }
+
+  export function cycleBigOp(): void {
+    surface?.cycleBigOp();
+  }
+
+  export function protectAcronyms(): void {
+    surface?.protectAcronyms();
+  }
+
+  export function normalizePages(): void {
+    surface?.normalizePages();
+  }
+
+  export function copyTableMarkdown(): void {
+    surface?.copyTableMarkdown();
+  }
+
+  export function cycleColumnAlign(): void {
+    surface?.cycleColumnAlign();
+  }
+
+  export function cycleFloat(): void {
+    surface?.cycleFloat();
+  }
+
+  export function deduplicatePackages(): void {
+    surface?.deduplicatePackages();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

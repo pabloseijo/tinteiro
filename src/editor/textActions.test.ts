@@ -5,7 +5,9 @@ import {
   convertOrToggleLatexList,
   convertSlashToFrac,
   convertToLatexQuotes,
+  cycleBigOperator,
   cycleCiteCommand,
+  cycleMathAccent,
   cycleMathEnvironment,
   cycleMathFont,
   cycleMathMultiply,
@@ -478,5 +480,25 @@ describe("editor text actions", () => {
     expect(withDs.doc.toString()).toBe("$\\displaystyle \\sum_{i=1}^n i$");
     const withoutDs = withDs.update(toggleDisplayStyle(withDs)!).state;
     expect(withoutDs.doc.toString()).toBe("$\\sum_{i=1}^n i$");
+  });
+
+  it("wraps or cycles math accents and cycles big math operators", () => {
+    let acc = EditorState.create({ doc: "$x$", selection: { anchor: 1, head: 2 } });
+    acc = acc.update(cycleMathAccent(acc)!).state;
+    expect(acc.doc.toString()).toBe("$\\hat{x}$");
+    acc = acc.update(cycleMathAccent(acc)!).state;
+    expect(acc.doc.toString()).toBe("$\\tilde{x}$");
+    acc = EditorState.create({ doc: "$\\bar{y}$", selection: { anchor: 6 } });
+    acc = acc.update(cycleMathAccent(acc)!).state;
+    expect(acc.doc.toString()).toBe("$\\vec{y}$");
+
+    let op = EditorState.create({ doc: "$\\sum_{i=1}^n x_i$", selection: { anchor: 3 } });
+    op = op.update(cycleBigOperator(op)!).state;
+    expect(op.doc.toString()).toBe("$\\prod_{i=1}^n x_i$");
+    op = op.update(cycleBigOperator(op)!).state;
+    expect(op.doc.toString()).toBe("$\\int_{i=1}^n x_i$");
+
+    const blank = EditorState.create({ doc: "$$", selection: { anchor: 1 } });
+    expect(blank.update(cycleBigOperator(blank)!).state.doc.toString()).toBe("$\\sum_{i=1}^{n}$");
   });
 });
