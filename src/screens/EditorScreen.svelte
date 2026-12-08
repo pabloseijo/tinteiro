@@ -825,6 +825,18 @@
         run: () => editorPane?.deduplicatePackages(),
       }),
       commands.register({
+        id: "editor.cycleDots",
+        titleKey: "editor.cycleDots",
+        defaultKeys: null,
+        run: () => editorPane?.cycleDots(),
+      }),
+      commands.register({
+        id: "editor.toggleDisplayMath",
+        titleKey: "editor.toggleDisplayMath",
+        defaultKeys: null,
+        run: () => editorPane?.toggleDisplayMath(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

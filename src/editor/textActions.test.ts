@@ -7,6 +7,7 @@ import {
   convertToLatexQuotes,
   cycleBigOperator,
   cycleCiteCommand,
+  cycleLatexDots,
   cycleMathAccent,
   cycleMathEnvironment,
   cycleMathFont,
@@ -26,6 +27,7 @@ import {
   sortSelectedLines,
   swapSubSuperscript,
   titleCaseSelection,
+  toggleDisplayMathDelimiters,
   toggleDisplayStyle,
   toggleInlineMathDelimiters,
   toggleMathStyle,
@@ -500,5 +502,21 @@ describe("editor text actions", () => {
 
     const blank = EditorState.create({ doc: "$$", selection: { anchor: 1 } });
     expect(blank.update(cycleBigOperator(blank)!).state.doc.toString()).toBe("$\\sum_{i=1}^{n}$");
+  });
+
+  it("cycles LaTeX ellipsis macros and toggles display math delimiters", () => {
+    let d = EditorState.create({ doc: "$a_1 + ... + a_n$", selection: { anchor: 9 } });
+    d = d.update(cycleLatexDots(d)!).state;
+    expect(d.doc.toString()).toBe("$a_1 + \\dots + a_n$");
+    d = d.update(cycleLatexDots(d)!).state;
+    expect(d.doc.toString()).toBe("$a_1 + \\cdots + a_n$");
+    d = d.update(cycleLatexDots(d)!).state;
+    expect(d.doc.toString()).toBe("$a_1 + \\ldots + a_n$");
+
+    let m = EditorState.create({ doc: "$$E = mc^2$$", selection: { anchor: 5 } });
+    m = m.update(toggleDisplayMathDelimiters(m)!).state;
+    expect(m.doc.toString()).toBe("\\[E = mc^2\\]");
+    m = m.update(toggleDisplayMathDelimiters(m)!).state;
+    expect(m.doc.toString()).toBe("$$E = mc^2$$");
   });
 });

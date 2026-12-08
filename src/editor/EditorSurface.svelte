@@ -76,6 +76,7 @@
     convertToLatexQuotes,
     cycleBigOperator,
     cycleCiteCommand,
+    cycleLatexDots,
     cycleMathAccent,
     cycleMathEnvironment,
     cycleMathFont,
@@ -95,6 +96,7 @@
     sortSelectedLines,
     swapSubSuperscript,
     titleCaseSelection,
+    toggleDisplayMathDelimiters,
     toggleDisplayStyle,
     toggleInlineMathDelimiters,
     toggleMathStyle,
@@ -1223,6 +1225,24 @@
     }
     view.dispatch(res.spec);
     showNotice(t("editor.deduplicatedPackages", { count: res.removed }));
+  }
+
+  export function cycleDots(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleLatexDots(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function toggleDisplayMath(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = toggleDisplayMathDelimiters(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
   }
   export function format(action: FormatAction): void {
     if (view && !buffer.readOnly) applyFormat(view, action);
