@@ -801,6 +801,18 @@
         run: () => editorPane?.normalizePages(),
       }),
       commands.register({
+        id: "editor.copyTableMarkdown",
+        titleKey: "editor.copyTableMarkdown",
+        defaultKeys: null,
+        run: () => editorPane?.copyTableMarkdown(),
+      }),
+      commands.register({
+        id: "editor.cycleColumnAlign",
+        titleKey: "editor.cycleColumnAlign",
+        defaultKeys: null,
+        run: () => editorPane?.cycleColumnAlign(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

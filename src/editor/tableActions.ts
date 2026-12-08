@@ -719,3 +719,101 @@ export function upgradeTableToBooktabs(state: EditorState): TransactionSpec | nu
     userEvent: "input",
   };
 }
+
+/**
+ * Exports all data rows of the enclosing LaTeX table at the cursor as a GitHub-Flavored
+ * Markdown table, preserving column alignments (`l`, `c`, `r`) from the column spec.
+ */
+export function latexTableToMarkdown(
+  state: EditorState,
+): { markdown: string; rows: number } | null {
+  const pos = state.selection.main.head;
+  const docText = state.doc.toString();
+  const env = findEnclosingTableEnv(docText, pos);
+  if (!env) return null;
+
+  const openLineNum = state.doc.lineAt(env.openFrom).number;
+  const closeLineNum = state.doc.lineAt(env.closeFrom).number;
+  const dataRows: string[][] = [];
+
+  for (let n = openLineNum + 1; n < closeLineNum; n++) {
+    const parsed = splitRowLine(state.doc.line(n).text);
+    if (!parsed) continue;
+    dataRows.push(parsed.cells.map((c) => unescapeLatexCellForCsv(c).replace(/\|/g, "\\|")));
+  }
+
+  if (dataRows.length === 0) return null;
+  const numCols = Math.max(...dataRows.map((r) => r.length));
+  if (numCols === 0) return null;
+
+  const colSpec = findColSpecRange(docText, env);
+  const specCols = colSpec
+    ? tokenizeColSpec(docText.slice(colSpec.from + 1, colSpec.to - 1))
+        .filter((tok) => tok.isColumn)
+        .map((tok) => tok.text)
+    : [];
+
+  const alignments = Array.from({ length: numCols }, (_, c) => {
+    const spec = specCols[c] ?? "l";
+    if (spec === "c") return ":---:";
+    if (spec === "r" || spec === "S") return "---:";
+    return "---";
+  });
+
+  const formatRow = (cells: string[]) =>
+    `| ${Array.from({ length: numCols }, (_, c) => cells[c] ?? "").join(" | ")} |`;
+
+  const lines: string[] = [formatRow(dataRows[0]!), `| ${alignments.join(" | ")} |`];
+  for (let i = 1; i < dataRows.length; i++) {
+    lines.push(formatRow(dataRows[i]!));
+  }
+
+  return { markdown: lines.join("\n"), rows: dataRows.length };
+}
+
+const COL_ALIGN_CYCLE: Record<string, string> = {
+  l: "c",
+  c: "r",
+  r: "l",
+};
+
+/**
+ * Cycles the alignment of the current column (`l` → `c` → `r` → `l`) in the
+ * enclosing LaTeX table's column specification.
+ */
+export function cycleTableColumnAlignment(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const docText = state.doc.toString();
+  const env = findEnclosingTableEnv(docText, pos);
+  if (!env) return null;
+
+  const colSpec = findColSpecRange(docText, env);
+  if (!colSpec) return null;
+
+  const curLine = state.doc.lineAt(pos);
+  const prefixOnLine = curLine.text.slice(0, pos - curLine.from);
+  const colIdx = findUnescapedAmpersands(prefixOnLine).length;
+
+  const inner = docText.slice(colSpec.from + 1, colSpec.to - 1);
+  const tokens = tokenizeColSpec(inner);
+  const colPositions: number[] = [];
+  tokens.forEach((tok, idx) => {
+    if (tok.isColumn) colPositions.push(idx);
+  });
+  if (colIdx >= colPositions.length) return null;
+
+  const tokIdx = colPositions[colIdx]!;
+  const current = tokens[tokIdx]!.text;
+  const next = COL_ALIGN_CYCLE[current];
+  if (!next) return null;
+
+  tokens[tokIdx] = { text: next, isColumn: true };
+  const updated = tokens.map((t) => t.text).join("");
+  if (updated === inner) return null;
+
+  return {
+    changes: { from: colSpec.from + 1, to: colSpec.to - 1, insert: updated },
+    userEvent: "input",
+  };
+}
