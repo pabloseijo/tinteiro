@@ -583,5 +583,7 @@
   "editor.copyAllLabels": "Copiar todas as claves \\label únicas deste ficheiro",
   "editor.noLabelsFound": "Non se atoparon claves \\label neste ficheiro.",
   "editor.copiedLabels": "Copiadas {count} claves \\label únicas.",
-  "editor.toggleCentering": "Alternar \\centering na figura/táboa actual"
+  "editor.toggleCentering": "Alternar \\centering na figura/táboa actual",
+  "editor.toggleLimitsMath": "Alternar \\limits / \\nolimits en operador matemático grande",
+  "editor.cycleFrac": "Alternar comando de fracción (\\frac → \\dfrac → \\tfrac → \\cfrac)"
 }

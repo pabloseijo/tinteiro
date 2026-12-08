@@ -442,6 +442,14 @@
     surface?.toggleCentering();
   }
 
+  export function toggleLimitsMath(): void {
+    surface?.toggleLimitsMath();
+  }
+
+  export function cycleFrac(): void {
+    surface?.cycleFrac();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }
