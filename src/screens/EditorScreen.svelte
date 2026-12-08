@@ -873,6 +873,18 @@
         run: () => editorPane?.toggleMathSqrt(),
       }),
       commands.register({
+        id: "editor.moveTableRowUp",
+        titleKey: "editor.moveTableRowUp",
+        defaultKeys: null,
+        run: () => editorPane?.moveTableRowUp(),
+      }),
+      commands.register({
+        id: "editor.moveTableRowDown",
+        titleKey: "editor.moveTableRowDown",
+        defaultKeys: null,
+        run: () => editorPane?.moveTableRowDown(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

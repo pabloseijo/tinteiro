@@ -10,6 +10,7 @@ import {
   latexTableToCsv,
   latexTableToMarkdown,
   moveLatexTableColumn,
+  moveLatexTableRow,
   sortLatexTableByColumn,
   transposeLatexTable,
   upgradeTableToBooktabs,
@@ -271,5 +272,39 @@ describe("tableActions", () => {
         "\n",
       ),
     );
+  });
+
+  it("moves table rows up and down while stopping at \\midrule boundaries", () => {
+    const doc = [
+      "\\begin{tabular}{lr}",
+      "  \\toprule",
+      "  Name & Score \\\\",
+      "  \\midrule",
+      "  Alice & 90 \\\\",
+      "  Bob & 80 \\\\",
+      "  \\bottomrule",
+      "\\end{tabular}",
+    ].join("\n");
+
+    const sAlice = EditorState.create({ doc, selection: { anchor: doc.indexOf("Alice") } });
+    // Cannot cross \midrule upward
+    expect(moveLatexTableRow(sAlice, -1)).toBeNull();
+    // Moves down below Bob
+    const down = sAlice.update(moveLatexTableRow(sAlice, 1)!).state;
+    expect(down.doc.toString()).toBe(
+      [
+        "\\begin{tabular}{lr}",
+        "  \\toprule",
+        "  Name & Score \\\\",
+        "  \\midrule",
+        "  Bob & 80 \\\\",
+        "  Alice & 90 \\\\",
+        "  \\bottomrule",
+        "\\end{tabular}",
+      ].join("\n"),
+    );
+    // Moves back up above Bob
+    const backUp = down.update(moveLatexTableRow(down, -1)!).state;
+    expect(backUp.doc.toString()).toBe(doc);
   });
 });
