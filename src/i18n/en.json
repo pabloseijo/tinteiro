@@ -585,5 +585,7 @@
   "editor.copiedLabels": "Copied {count} unique \\label keys.",
   "editor.toggleCentering": "Toggle \\centering in enclosing figure/table",
   "editor.toggleLimitsMath": "Cycle \\limits / \\nolimits on big math operator",
-  "editor.cycleFrac": "Cycle fraction command (\\frac → \\dfrac → \\tfrac → \\cfrac)"
+  "editor.cycleFrac": "Cycle fraction command (\\frac → \\dfrac → \\tfrac → \\cfrac)",
+  "editor.clearTableCell": "Clear current LaTeX table cell",
+  "editor.insertEmptyTableRow": "Insert empty LaTeX table row below"
 }

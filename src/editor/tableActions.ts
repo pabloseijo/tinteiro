@@ -1000,3 +1000,98 @@ export function insertTableRuleBelow(state: EditorState): TransactionSpec | null
     userEvent: "input",
   };
 }
+
+/**
+ * Clears the contents of the table cell under the cursor while preserving
+ * column separators (`&`), row break (`\\`), and indentation.
+ */
+export function clearLatexTableCell(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const docText = state.doc.toString();
+  const env = findEnclosingTableEnv(docText, pos);
+  if (!env) return null;
+
+  const openLineNum = state.doc.lineAt(env.openFrom).number;
+  const closeLineNum = state.doc.lineAt(env.closeFrom).number;
+  const curLine = state.doc.lineAt(pos);
+  if (curLine.number <= openLineNum || curLine.number >= closeLineNum) return null;
+
+  const parsed = splitRowLine(curLine.text);
+  if (!parsed) return null;
+
+  const commentMatch = /(^|[^\\])%/.exec(curLine.text);
+  const codeEnd = commentMatch ? commentMatch.index + commentMatch[1]!.length : curLine.text.length;
+  const code = curLine.text.slice(0, codeEnd);
+  const amps = findUnescapedAmpersands(code);
+  const rel = pos - curLine.from;
+  let colIdx = 0;
+  for (const ampPos of amps) {
+    if (ampPos < rel) colIdx++;
+  }
+  if (colIdx >= parsed.cells.length) colIdx = parsed.cells.length - 1;
+  if (parsed.cells[colIdx] === "") return null;
+
+  const nextCells = parsed.cells.slice();
+  nextCells[colIdx] = "";
+  const insert = formatRowLine(parsed.indent, nextCells, parsed.rowBreak, parsed.comment);
+  let cursorOffset = parsed.indent.length;
+  for (let i = 0; i < colIdx; i++) {
+    cursorOffset += nextCells[i]!.length + 3;
+  }
+
+  return {
+    changes: { from: curLine.from, to: curLine.to, insert },
+    selection: { anchor: curLine.from + cursorOffset },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}
+
+/**
+ * Inserts a new empty row matching the enclosing table's column count directly
+ * below the current row, placing the cursor in the first cell.
+ */
+export function insertEmptyLatexTableRow(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const docText = state.doc.toString();
+  const env = findEnclosingTableEnv(docText, pos);
+  if (!env) return null;
+
+  const openLineNum = state.doc.lineAt(env.openFrom).number;
+  const closeLineNum = state.doc.lineAt(env.closeFrom).number;
+  const curLine = state.doc.lineAt(pos);
+  if (curLine.number <= openLineNum || curLine.number >= closeLineNum) return null;
+
+  let colCount = splitRowLine(curLine.text)?.cells.length ?? 0;
+  if (colCount === 0) {
+    for (let n = openLineNum + 1; n < closeLineNum; n++) {
+      const parsed = splitRowLine(state.doc.line(n).text);
+      if (parsed) {
+        colCount = parsed.cells.length;
+        break;
+      }
+    }
+  }
+  if (colCount === 0) {
+    const specRange = findColSpecRange(docText, env);
+    if (specRange) {
+      const tokens = tokenizeColSpec(docText.slice(specRange.from, specRange.to));
+      colCount = tokens.filter((t) => t.isColumn).length;
+    }
+  }
+  if (colCount < 1) return null;
+
+  const indent = /^([ \t]*)/.exec(curLine.text)?.[1] ?? "  ";
+  const emptyCells = Array<string>(colCount).fill("");
+  const rowText = formatRowLine(indent, emptyCells, "\\\\", "");
+  const insert = `\n${rowText}`;
+
+  return {
+    changes: { from: curLine.to, to: curLine.to, insert },
+    selection: { anchor: curLine.to + 1 + indent.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}

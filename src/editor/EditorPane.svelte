@@ -450,6 +450,14 @@
     surface?.cycleFrac();
   }
 
+  export function clearTableCell(): void {
+    surface?.clearTableCell();
+  }
+
+  export function insertEmptyTableRow(): void {
+    surface?.insertEmptyTableRow();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

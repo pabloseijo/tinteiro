@@ -585,5 +585,7 @@
   "editor.copiedLabels": "Copiadas {count} claves \\label únicas.",
   "editor.toggleCentering": "Alternar \\centering na figura/táboa actual",
   "editor.toggleLimitsMath": "Alternar \\limits / \\nolimits en operador matemático grande",
-  "editor.cycleFrac": "Alternar comando de fracción (\\frac → \\dfrac → \\tfrac → \\cfrac)"
+  "editor.cycleFrac": "Alternar comando de fracción (\\frac → \\dfrac → \\tfrac → \\cfrac)",
+  "editor.clearTableCell": "Baleirar cela actual da táboa LaTeX",
+  "editor.insertEmptyTableRow": "Inserir fila baleira debaixo na táboa LaTeX"
 }

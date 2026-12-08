@@ -58,10 +58,12 @@
     toggleItemPrefix,
   } from "./paragraphActions";
   import {
+    clearLatexTableCell,
     convertCsvToLatexTable,
     cycleTableColumnAlignment,
     deleteLatexTableColumn,
     duplicateLatexTableRow,
+    insertEmptyLatexTableRow,
     insertLatexTableColumn,
     insertTableRuleBelow,
     latexTableToCsv,
@@ -1429,6 +1431,24 @@
   export function cycleFrac(): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = cycleFracCommand(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function clearTableCell(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = clearLatexTableCell(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function insertEmptyTableRow(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = insertEmptyLatexTableRow(view.state);
     if (spec) {
       view.dispatch(spec);
       view.focus();

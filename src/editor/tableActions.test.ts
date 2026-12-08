@@ -1,11 +1,13 @@
 import { EditorState } from "@codemirror/state";
 import { describe, expect, it } from "vitest";
 import {
+  clearLatexTableCell,
   convertCsvToLatexTable,
   csvToLatexTableText,
   cycleTableColumnAlignment,
   deleteLatexTableColumn,
   duplicateLatexTableRow,
+  insertEmptyLatexTableRow,
   insertLatexTableColumn,
   insertTableRuleBelow,
   latexTableToCsv,
@@ -329,5 +331,27 @@ describe("tableActions", () => {
 
     const withRule = s1.update(insertTableRuleBelow(s1)!).state;
     expect(withRule.doc.toString()).toContain("  Alpha & 95 \\\\\n  \\midrule\n  \\bottomrule");
+  });
+
+  it("clears the current table cell and inserts an empty table row below", () => {
+    const doc = [
+      "\\begin{tabular}{lcr}",
+      "  \\toprule",
+      "  Model & Type & Score \\\\",
+      "  \\midrule",
+      "  Alpha & Base & 95 \\\\",
+      "  \\bottomrule",
+      "\\end{tabular}",
+    ].join("\n");
+
+    const s1 = EditorState.create({ doc, selection: { anchor: doc.indexOf("Base") + 2 } });
+    const cleared = s1.update(clearLatexTableCell(s1)!).state;
+    expect(cleared.doc.toString()).toContain("  Alpha &  & 95 \\\\");
+    expect(clearLatexTableCell(cleared)).toBeNull();
+
+    const withRow = s1.update(insertEmptyLatexTableRow(s1)!).state;
+    expect(withRow.doc.toString()).toContain(
+      "  Alpha & Base & 95 \\\\\n   &  &  \\\\\n  \\bottomrule",
+    );
   });
 });
