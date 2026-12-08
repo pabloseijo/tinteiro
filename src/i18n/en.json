@@ -557,5 +557,9 @@
   "editor.normalizedBibtexPages": "Normalized {count} BibTeX page ranges.",
   "editor.copyTableMarkdown": "Copy LaTeX table as Markdown",
   "editor.copiedTableMarkdown": "Copied {count} table rows as Markdown.",
-  "editor.cycleColumnAlign": "Cycle current table column alignment (l → c → r)"
+  "editor.cycleColumnAlign": "Cycle current table column alignment (l → c → r)",
+  "editor.cycleFloat": "Cycle figure/table float placement ([htbp] → [t] → [b] → [p] → [H])",
+  "editor.deduplicatePackages": "Remove duplicate \\usepackage lines in preamble",
+  "editor.noDuplicatePackages": "No duplicate \\usepackage lines found in preamble.",
+  "editor.deduplicatedPackages": "Removed {count} duplicate \\usepackage lines."
 }

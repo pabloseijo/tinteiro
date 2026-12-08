@@ -33,7 +33,9 @@
     addNonBreakingSpaces,
     collapseBlankLines,
     convertTypographicDashes,
+    cycleFloatPlacement,
     deduplicateSelectedLines,
+    deduplicateUsepackages,
     duplicateLineOrSelection,
     escapeLatexSelection,
     extractDocumentOutlineMarkdown,
@@ -1203,6 +1205,25 @@
     }
   }
 
+  export function cycleFloat(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleFloatPlacement(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function deduplicatePackages(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const res = deduplicateUsepackages(view.state);
+    if (!res) {
+      showNotice(t("editor.noDuplicatePackages"));
+      return;
+    }
+    view.dispatch(res.spec);
+    showNotice(t("editor.deduplicatedPackages", { count: res.removed }));
+  }
   export function format(action: FormatAction): void {
     if (view && !buffer.readOnly) applyFormat(view, action);
   }

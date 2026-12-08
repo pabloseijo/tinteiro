@@ -362,6 +362,14 @@
     surface?.cycleColumnAlign();
   }
 
+  export function cycleFloat(): void {
+    surface?.cycleFloat();
+  }
+
+  export function deduplicatePackages(): void {
+    surface?.deduplicatePackages();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }
