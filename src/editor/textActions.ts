@@ -1782,3 +1782,107 @@ export function toggleDisplayMathDelimiters(state: EditorState): TransactionSpec
     userEvent: "input",
   };
 }
+
+const SET_OP_CYCLES: ReadonlyArray<readonly string[]> = [
+  [
+    "\\in",
+    "\\notin",
+    "\\subset",
+    "\\subseteq",
+    "\\supset",
+    "\\supseteq",
+    "\\cup",
+    "\\cap",
+    "\\setminus",
+  ],
+  ["\\forall", "\\exists", "\\neg", "\\land", "\\lor", "\\implies", "\\iff"],
+];
+
+const SET_OP_RE =
+  /\\(?:notin|subseteq|subset|supseteq|supset|setminus|implies|forall|exists|in|cup|cap|neg|land|lor|iff)(?![a-zA-Z])/g;
+
+/**
+ * Cycles a LaTeX set or logic operator under the cursor through its semantic group
+ * (`\in` → `\notin` → `\subset` → `\subseteq` → `\supset` → `\supseteq` → `\cup` → `\cap` → `\setminus`,
+ * or `\forall` → `\exists` → `\neg` → `\land` → `\lor` → `\implies` → `\iff`).
+ */
+export function cycleSetOperator(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const line = state.doc.lineAt(pos);
+  const rel = pos - line.from;
+
+  SET_OP_RE.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = SET_OP_RE.exec(line.text)) !== null) {
+    const start = match.index;
+    const end = start + match[0].length;
+    if (start <= rel && rel <= end) {
+      const token = match[0];
+      for (const group of SET_OP_CYCLES) {
+        const idx = group.indexOf(token);
+        if (idx !== -1) {
+          const next = group[(idx + 1) % group.length]!;
+          return {
+            changes: { from: line.from + start, to: line.from + end, insert: next },
+            selection: { anchor: line.from + start + next.length },
+            scrollIntoView: true,
+            userEvent: "input",
+          };
+        }
+      }
+    }
+  }
+  return null;
+}
+
+const SQRT_CMD_RE = /\\sqrt(\[[^\]]*\])?\{([^{}]*)\}/g;
+
+/**
+ * Wraps the active selection in `\sqrt{…}`, or cycles an enclosing/selected `\sqrt`
+ * through `\sqrt{x}` → `\sqrt[n]{x}` → `x`. When selection is empty and outside `\sqrt`,
+ * inserts `\sqrt{}` with the cursor inside the braces.
+ */
+export function toggleSqrt(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  const line = state.doc.lineAt(sel.head);
+
+  if (sel.empty) {
+    const rel = sel.head - line.from;
+    SQRT_CMD_RE.lastIndex = 0;
+    let match: RegExpExecArray | null;
+    while ((match = SQRT_CMD_RE.exec(line.text)) !== null) {
+      const start = match.index;
+      const end = start + match[0].length;
+      if (start <= rel && rel <= end) {
+        const opt = match[1];
+        const body = match[2]!;
+        const insert = opt ? body : `\\sqrt[n]{${body}}`;
+        return {
+          changes: { from: line.from + start, to: line.from + end, insert },
+          selection: { anchor: line.from + start + insert.length },
+          scrollIntoView: true,
+          userEvent: "input",
+        };
+      }
+    }
+    const insert = "\\sqrt{}";
+    return {
+      changes: { from: sel.from, to: sel.to, insert },
+      selection: { anchor: sel.from + "\\sqrt{".length },
+      scrollIntoView: true,
+      userEvent: "input",
+    };
+  }
+
+  const selected = state.doc.sliceString(sel.from, sel.to);
+  const m = /^\\sqrt(\[[^\]]*\])?\{([\s\S]*)\}$/.exec(selected);
+  const insert = m ? (m[1] ? m[2]! : `\\sqrt[n]{${m[2]!}}`) : `\\sqrt{${selected}}`;
+  return {
+    changes: { from: sel.from, to: sel.to, insert },
+    selection: { anchor: sel.from, head: sel.from + insert.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}

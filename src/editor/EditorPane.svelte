@@ -394,6 +394,30 @@
     surface?.sortListItems();
   }
 
+  export function cycleSetOp(): void {
+    surface?.cycleSetOp();
+  }
+
+  export function toggleMathSqrt(): void {
+    surface?.toggleMathSqrt();
+  }
+
+  export function moveTableRowUp(): void {
+    surface?.moveTableRowUp();
+  }
+
+  export function moveTableRowDown(): void {
+    surface?.moveTableRowDown();
+  }
+
+  export function cycleTheoremEnv(): void {
+    surface?.cycleTheoremEnv();
+  }
+
+  export function copyCiteKeys(): void {
+    surface?.copyCiteKeys();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

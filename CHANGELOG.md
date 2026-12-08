@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.10.1]
+
+This release adds set and logic operator cycling (`\in` → `\notin` → `\subset`…, `\forall` → `\exists`…), `\sqrt` wrapping/cycling, moving LaTeX table rows up and down, theorem-like environment cycling (`theorem` → `lemma` → `proposition` → `corollary`…), and copying all unique citation keys in the Command Palette across Windows, macOS, and Linux.
+
+- **Cycle set/logic operators & Toggle `\sqrt`:** Cycles set operators (`\in`, `\notin`, `\subset`, `\subseteq`, `\supset`, `\supseteq`, `\cup`, `\cap`, `\setminus`) and logic operators (`\forall`, `\exists`, `\neg`, `\land`, `\lor`, `\implies`, `\iff`), and wraps selections or cycles `\sqrt{…}` → `\sqrt[n]{…}` → unwrapped.
+- **Move LaTeX table row up / down:** Swaps the current data row with the row above or below inside the enclosing LaTeX table, stopping cleanly at horizontal rule boundaries (`\toprule`, `\midrule`, `\hline`, `\bottomrule`) and preserving the cursor column.
+- **Cycle theorem environment & Copy unique citation keys:** Wraps selections in `\begin{theorem}` or cycles enclosing theorem-like environments (`theorem`, `lemma`, `proposition`, `corollary`, `definition`, `remark`, `example`, `proof`, preserving `*`), and copies all unique sorted citation keys referenced in the file (or all BibTeX entry keys in `.bib` files).
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.10.0]
 
 This release adds LaTeX dots cycling (`...` → `\dots` → `\cdots` → `\ldots` → `\vdots` → `\ddots`), display math delimiter toggling (`\[…\]` ↔ `$$…$$`), moving LaTeX table columns left and right, `\begin{cases}` piecewise block insertion/wrapping, and multi-line LaTeX list item sorting in the Command Palette across Windows, macOS, and Linux.

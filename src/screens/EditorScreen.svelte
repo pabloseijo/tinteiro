@@ -861,6 +861,42 @@
         run: () => editorPane?.sortListItems(),
       }),
       commands.register({
+        id: "editor.cycleSetOp",
+        titleKey: "editor.cycleSetOp",
+        defaultKeys: null,
+        run: () => editorPane?.cycleSetOp(),
+      }),
+      commands.register({
+        id: "editor.toggleMathSqrt",
+        titleKey: "editor.toggleMathSqrt",
+        defaultKeys: null,
+        run: () => editorPane?.toggleMathSqrt(),
+      }),
+      commands.register({
+        id: "editor.moveTableRowUp",
+        titleKey: "editor.moveTableRowUp",
+        defaultKeys: null,
+        run: () => editorPane?.moveTableRowUp(),
+      }),
+      commands.register({
+        id: "editor.moveTableRowDown",
+        titleKey: "editor.moveTableRowDown",
+        defaultKeys: null,
+        run: () => editorPane?.moveTableRowDown(),
+      }),
+      commands.register({
+        id: "editor.cycleTheoremEnv",
+        titleKey: "editor.cycleTheoremEnv",
+        defaultKeys: null,
+        run: () => editorPane?.cycleTheoremEnv(),
+      }),
+      commands.register({
+        id: "editor.copyCiteKeys",
+        titleKey: "editor.copyCiteKeys",
+        defaultKeys: null,
+        run: () => editorPane?.copyCiteKeys(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

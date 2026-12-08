@@ -15,6 +15,7 @@ import {
   cycleMathRelation,
   cycleMatrixEnvironment,
   cycleRefCommand,
+  cycleSetOperator,
   cycleTextStyle,
   insertLatexFootnote,
   insertSmartLabel,
@@ -31,6 +32,7 @@ import {
   toggleDisplayStyle,
   toggleInlineMathDelimiters,
   toggleMathStyle,
+  toggleSqrt,
   toggleStarAtCursor,
   transformLatexCase,
   trimTrailingWhitespace,
@@ -518,5 +520,25 @@ describe("editor text actions", () => {
     expect(m.doc.toString()).toBe("\\[E = mc^2\\]");
     m = m.update(toggleDisplayMathDelimiters(m)!).state;
     expect(m.doc.toString()).toBe("$$E = mc^2$$");
+  });
+
+  it("cycles set/logic operators and wraps or cycles \\sqrt", () => {
+    let s = EditorState.create({ doc: "$x \\in A$", selection: { anchor: 5 } });
+    s = s.update(cycleSetOperator(s)!).state;
+    expect(s.doc.toString()).toBe("$x \\notin A$");
+    s = s.update(cycleSetOperator(s)!).state;
+    expect(s.doc.toString()).toBe("$x \\subset A$");
+
+    let l = EditorState.create({ doc: "$\\forall x$", selection: { anchor: 4 } });
+    l = l.update(cycleSetOperator(l)!).state;
+    expect(l.doc.toString()).toBe("$\\exists x$");
+
+    let r = EditorState.create({ doc: "$x + 1$", selection: { anchor: 1, head: 6 } });
+    r = r.update(toggleSqrt(r)!).state;
+    expect(r.doc.toString()).toBe("$\\sqrt{x + 1}$");
+    r = r.update(toggleSqrt(r)!).state;
+    expect(r.doc.toString()).toBe("$\\sqrt[n]{x + 1}$");
+    r = r.update(toggleSqrt(r)!).state;
+    expect(r.doc.toString()).toBe("$x + 1$");
   });
 });

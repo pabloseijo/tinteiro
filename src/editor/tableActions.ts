@@ -888,3 +888,40 @@ export function moveLatexTableColumn(
     userEvent: "input",
   };
 }
+
+/**
+ * Moves the current data row of the enclosing LaTeX table one row up (`direction = -1`)
+ * or down (`direction = 1`), stopping at horizontal rules (`\toprule`, `\midrule`, `\hline`,
+ * `\bottomrule`) and preserving the cursor column on the moved row.
+ */
+export function moveLatexTableRow(state: EditorState, direction: -1 | 1): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const docText = state.doc.toString();
+  const env = findEnclosingTableEnv(docText, pos);
+  if (!env) return null;
+
+  const openLineNum = state.doc.lineAt(env.openFrom).number;
+  const closeLineNum = state.doc.lineAt(env.closeFrom).number;
+  const curLine = state.doc.lineAt(pos);
+  if (curLine.number <= openLineNum || curLine.number >= closeLineNum) return null;
+  if (!splitRowLine(curLine.text)) return null;
+
+  const targetNum = curLine.number + direction;
+  if (targetNum <= openLineNum || targetNum >= closeLineNum) return null;
+  const targetLine = state.doc.line(targetNum);
+  if (!splitRowLine(targetLine.text)) return null;
+
+  const col = pos - curLine.from;
+  const first = direction === -1 ? targetLine : curLine;
+  const second = direction === -1 ? curLine : targetLine;
+  const swapped = `${second.text}\n${first.text}`;
+  const nextLineStart = direction === -1 ? first.from : first.from + second.text.length + 1;
+
+  return {
+    changes: { from: first.from, to: second.to, insert: swapped },
+    selection: { anchor: nextLineStart + Math.min(col, curLine.text.length) },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}
