@@ -909,6 +909,18 @@
         run: () => editorPane?.toggleGreek(),
       }),
       commands.register({
+        id: "editor.boldTableHeader",
+        titleKey: "editor.boldTableHeader",
+        defaultKeys: null,
+        run: () => editorPane?.boldTableHeader(),
+      }),
+      commands.register({
+        id: "editor.insertTableMidrule",
+        titleKey: "editor.insertTableMidrule",
+        defaultKeys: null,
+        run: () => editorPane?.insertTableMidrule(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

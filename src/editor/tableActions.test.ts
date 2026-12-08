@@ -7,11 +7,13 @@ import {
   deleteLatexTableColumn,
   duplicateLatexTableRow,
   insertLatexTableColumn,
+  insertTableRuleBelow,
   latexTableToCsv,
   latexTableToMarkdown,
   moveLatexTableColumn,
   moveLatexTableRow,
   sortLatexTableByColumn,
+  toggleTableHeaderBold,
   transposeLatexTable,
   upgradeTableToBooktabs,
 } from "./tableActions";
@@ -306,5 +308,26 @@ describe("tableActions", () => {
     // Moves back up above Bob
     const backUp = down.update(moveLatexTableRow(down, -1)!).state;
     expect(backUp.doc.toString()).toBe(doc);
+  });
+
+  it("toggles \\textbf on table header cells and inserts \\midrule/\\hline below row", () => {
+    const doc = [
+      "\\begin{tabular}{lr}",
+      "  \\toprule",
+      "  Model & Score \\\\",
+      "  \\midrule",
+      "  Alpha & 95 \\\\",
+      "  \\bottomrule",
+      "\\end{tabular}",
+    ].join("\n");
+
+    const s1 = EditorState.create({ doc, selection: { anchor: doc.indexOf("Alpha") } });
+    const bolded = s1.update(toggleTableHeaderBold(s1)!).state;
+    expect(bolded.doc.toString()).toContain("  \\textbf{Model} & \\textbf{Score} \\\\");
+    const unbolded = bolded.update(toggleTableHeaderBold(bolded)!).state;
+    expect(unbolded.doc.toString()).toBe(doc);
+
+    const withRule = s1.update(insertTableRuleBelow(s1)!).state;
+    expect(withRule.doc.toString()).toContain("  Alpha & 95 \\\\\n  \\midrule\n  \\bottomrule");
   });
 });

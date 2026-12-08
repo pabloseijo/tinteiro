@@ -577,5 +577,7 @@
   "editor.noCiteKeysFound": "No se encontraron claves de cita en este archivo.",
   "editor.copiedCiteKeys": "Copiadas {count} claves de cita únicas.",
   "editor.cycleSpaceMath": "Insertar o alternar espacio matemático (\\, → \\: → \\; → \\quad → \\qquad → \\!)",
-  "editor.toggleGreek": "Alternar mayúscula/variante de letra griega (\\delta ↔ \\Delta, \\phi → \\Phi → \\varphi)"
+  "editor.toggleGreek": "Alternar mayúscula/variante de letra griega (\\delta ↔ \\Delta, \\phi → \\Phi → \\varphi)",
+  "editor.boldTableHeader": "Alternar \\textbf en la fila de cabecera de la tabla LaTeX",
+  "editor.insertTableMidrule": "Insertar \\midrule / \\hline debajo de la fila actual de la tabla"
 }

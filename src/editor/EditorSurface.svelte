@@ -61,11 +61,13 @@
     deleteLatexTableColumn,
     duplicateLatexTableRow,
     insertLatexTableColumn,
+    insertTableRuleBelow,
     latexTableToCsv,
     latexTableToMarkdown,
     moveLatexTableColumn,
     moveLatexTableRow,
     sortLatexTableByColumn,
+    toggleTableHeaderBold,
     transposeLatexTable,
     upgradeTableToBooktabs,
   } from "./tableActions";
@@ -1363,6 +1365,24 @@
   export function toggleGreek(): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = toggleGreekCase(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function boldTableHeader(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = toggleTableHeaderBold(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function insertTableMidrule(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = insertTableRuleBelow(view.state);
     if (spec) {
       view.dispatch(spec);
       view.focus();
