@@ -1043,3 +1043,157 @@ export function deduplicateUsepackages(
     removed,
   };
 }
+
+/**
+ * Wraps selected non-empty lines into a `\begin{cases} … \end{cases}` piecewise block
+ * (preserving existing `&` alignments), or inserts a two-branch `cases` template when empty.
+ */
+export function insertCasesEnvironment(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+
+  if (sel.empty) {
+    const line = state.doc.lineAt(sel.head);
+    const indent = /^([ \t]*)/.exec(line.text)?.[1] ?? "";
+    const insert = [
+      "\\begin{cases}",
+      `${indent}  x & \\text{if } x \\ge 0 \\\\`,
+      `${indent}  -x & \\text{otherwise}`,
+      `${indent}\\end{cases}`,
+    ].join("\n");
+    return {
+      changes: { from: sel.from, to: sel.to, insert },
+      selection: { anchor: sel.from + "\\begin{cases}\n".length + indent.length + 2 },
+      scrollIntoView: true,
+      userEvent: "input",
+    };
+  }
+
+  const startLine = state.doc.lineAt(sel.from).number;
+  const endPos = state.doc.lineAt(sel.to).from === sel.to ? sel.to - 1 : sel.to;
+  const endLine = state.doc.lineAt(endPos).number;
+  const indent = /^([ \t]*)/.exec(state.doc.line(startLine).text)?.[1] ?? "";
+
+  const entries: string[] = [];
+  for (let n = startLine; n <= endLine; n++) {
+    const trimmed = state.doc.line(n).text.trim().replace(/\\\\$/, "").trim();
+    if (trimmed) entries.push(trimmed);
+  }
+  if (entries.length === 0) return null;
+
+  const body = entries.map((entry, idx) => {
+    const isLast = idx === entries.length - 1;
+    const aligned = entry.includes("&")
+      ? entry
+      : isLast && entries.length > 1
+        ? `${entry} & \\text{otherwise}`
+        : `${entry} & \\text{if } \\dots`;
+    return `${indent}  ${aligned}${isLast ? "" : " \\\\"}`;
+  });
+
+  const insert = [`${indent}\\begin{cases}`, ...body, `${indent}\\end{cases}`].join("\n");
+  const from = state.doc.line(startLine).from;
+  const to = state.doc.line(endLine).to;
+  return {
+    changes: { from, to, insert },
+    selection: { anchor: from, head: from + insert.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}
+
+const LIST_ENV_BEGIN_RE = /^[ \t]*\\begin\{(itemize|enumerate|description)\*?\}/;
+const LIST_ENV_END_RE = /^[ \t]*\\end\{(itemize|enumerate|description)\*?\}/;
+const LIST_ITEM_START_RE = /^[ \t]*\\item(?:\[[^\]]*\])?(?:[ \t]+|$)/;
+
+/**
+ * Sorts `\item` blocks (including multi-line items) inside the enclosing `itemize`,
+ * `enumerate`, or `description` list alphabetically (natural case-insensitive),
+ * toggling ascending/descending order when invoked repeatedly.
+ */
+export function sortLatexListItems(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const curLineNum = state.doc.lineAt(state.selection.main.head).number;
+
+  // Find innermost enclosing list \begin{...}
+  let depth = 0;
+  let openLineNum = -1;
+  let envName = "";
+  for (let n = curLineNum; n >= 1; n--) {
+    const text = state.doc.line(n).text;
+    if (n < curLineNum && LIST_ENV_END_RE.test(text)) {
+      depth++;
+      continue;
+    }
+    const m = LIST_ENV_BEGIN_RE.exec(text);
+    if (m) {
+      if (depth === 0) {
+        openLineNum = n;
+        envName = m[1]!;
+        break;
+      }
+      depth--;
+    }
+  }
+  if (openLineNum === -1) return null;
+
+  // Find matching \end{envName}
+  let closeLineNum = -1;
+  let nest = 0;
+  for (let n = openLineNum + 1; n <= state.doc.lines; n++) {
+    const text = state.doc.line(n).text;
+    const b = LIST_ENV_BEGIN_RE.exec(text);
+    if (b && b[1] === envName) {
+      nest++;
+      continue;
+    }
+    const e = LIST_ENV_END_RE.exec(text);
+    if (e && e[1] === envName) {
+      if (nest === 0) {
+        closeLineNum = n;
+        break;
+      }
+      nest--;
+    }
+  }
+  if (closeLineNum === -1 || closeLineNum - openLineNum < 3) return null;
+
+  // Group top-level \item blocks inside [openLineNum + 1, closeLineNum - 1].
+  const items: Array<{ startLine: number; endLine: number; text: string; key: string }> = [];
+  let subDepth = 0;
+  for (let n = openLineNum + 1; n < closeLineNum; n++) {
+    const text = state.doc.line(n).text;
+    if (LIST_ENV_BEGIN_RE.test(text)) {
+      subDepth++;
+    } else if (LIST_ENV_END_RE.test(text) && subDepth > 0) {
+      subDepth--;
+    }
+
+    if (subDepth === 0 && LIST_ITEM_START_RE.test(text)) {
+      const key = text.replace(/^[ \t]*\\item(?:\[([^\]]*)\])?[ \t]*/, "$1 ").trim();
+      items.push({ startLine: n, endLine: n, text, key });
+    } else if (items.length > 0) {
+      const last = items[items.length - 1]!;
+      last.endLine = n;
+      last.text += `\n${text}`;
+    }
+  }
+
+  if (items.length < 2) return null;
+
+  const asc = [...items].sort((a, b) =>
+    a.key.localeCompare(b.key, undefined, { numeric: true, sensitivity: "base" }),
+  );
+  const alreadyAsc = asc.every((item, i) => item.text === items[i]!.text);
+  const sorted = alreadyAsc ? [...asc].reverse() : asc;
+  if (sorted.every((item, i) => item.text === items[i]!.text)) return null;
+
+  const from = state.doc.line(items[0]!.startLine).from;
+  const to = state.doc.line(items[items.length - 1]!.endLine).to;
+  const insert = sorted.map((item) => item.text).join("\n");
+
+  return {
+    changes: { from, to, insert },
+    userEvent: "input",
+  };
+}

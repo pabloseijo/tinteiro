@@ -849,6 +849,18 @@
         run: () => editorPane?.moveTableColRight(),
       }),
       commands.register({
+        id: "editor.insertCases",
+        titleKey: "editor.insertCases",
+        defaultKeys: null,
+        run: () => editorPane?.insertCases(),
+      }),
+      commands.register({
+        id: "editor.sortListItems",
+        titleKey: "editor.sortListItems",
+        defaultKeys: null,
+        run: () => editorPane?.sortListItems(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

@@ -386,6 +386,14 @@
     surface?.moveTableColRight();
   }
 
+  export function insertCases(): void {
+    surface?.insertCases();
+  }
+
+  export function sortListItems(): void {
+    surface?.sortListItems();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

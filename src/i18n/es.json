@@ -565,5 +565,7 @@
   "editor.cycleDots": "Convertir o alternar puntos suspensivos (... → \\dots → \\cdots → \\ldots → \\vdots → \\ddots)",
   "editor.toggleDisplayMath": "Alternar delimitadores de matemática en bloque (\\[…\\] ↔ $$…$$)",
   "editor.moveTableColLeft": "Mover columna actual de tabla LaTeX a la izquierda",
-  "editor.moveTableColRight": "Mover columna actual de tabla LaTeX a la derecha"
+  "editor.moveTableColRight": "Mover columna actual de tabla LaTeX a la derecha",
+  "editor.insertCases": "Insertar o envolver selección en bloque \\begin{cases}",
+  "editor.sortListItems": "Ordenar elementos \\item de la lista LaTeX actual (asc / desc)"
 }
