@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.10.2]
+
+This release adds LaTeX math spacing cycling (`\,` → `\:` → `\;` → `\quad` → `\qquad` → `\!`), Greek letter case/variant toggling (`\delta` ↔ `\Delta`, `\phi` → `\Phi` → `\varphi`), table header row `\textbf` toggling, `\midrule`/`\hline` insertion below the current table row, copying all unique `\label` keys, and `\centering` toggling inside floats in the Command Palette across Windows, macOS, and Linux.
+
+- **Cycle math spacing & Toggle Greek letter variants:** Inserts `\,` or cycles math spacing commands (`\,`, `\:`, `\;`, `\quad`, `\qquad`, `\!`, adding a space before following letters when needed), and toggles Greek letter macros between lowercase, uppercase, and `var` variants (`\delta` ↔ `\Delta`, `\phi` → `\Phi` → `\varphi`, `\epsilon` ↔ `\varepsilon`, etc.).
+- **Toggle table header `\textbf` & Insert `\midrule`/`\hline` below:** Toggles `\textbf{…}` across all non-empty cells of the first data row in the enclosing LaTeX table, and inserts `\midrule` (or `\hline` for classic tables) directly below the current row matching its indentation.
+- **Copy unique `\label` keys & Toggle float `\centering`:** Copies all unique sorted `\label{…}` keys in the file (skipping `%` comments) to the clipboard, and toggles `\centering` inside the enclosing `figure` or `table` float environment.
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.10.1]
 
 This release adds set and logic operator cycling (`\in` → `\notin` → `\subset`…, `\forall` → `\exists`…), `\sqrt` wrapping/cycling, moving LaTeX table rows up and down, theorem-like environment cycling (`theorem` → `lemma` → `proposition` → `corollary`…), and copying all unique citation keys in the Command Palette across Windows, macOS, and Linux.
