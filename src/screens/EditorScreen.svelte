@@ -921,6 +921,18 @@
         run: () => editorPane?.insertTableMidrule(),
       }),
       commands.register({
+        id: "editor.copyAllLabels",
+        titleKey: "editor.copyAllLabels",
+        defaultKeys: null,
+        run: () => editorPane?.copyAllLabels(),
+      }),
+      commands.register({
+        id: "editor.toggleCentering",
+        titleKey: "editor.toggleCentering",
+        defaultKeys: null,
+        run: () => editorPane?.toggleCentering(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
