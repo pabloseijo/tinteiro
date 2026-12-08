@@ -945,6 +945,18 @@
         run: () => editorPane?.cycleFrac(),
       }),
       commands.register({
+        id: "editor.clearTableCell",
+        titleKey: "editor.clearTableCell",
+        defaultKeys: null,
+        run: () => editorPane?.clearTableCell(),
+      }),
+      commands.register({
+        id: "editor.insertEmptyTableRow",
+        titleKey: "editor.insertEmptyTableRow",
+        defaultKeys: null,
+        run: () => editorPane?.insertEmptyTableRow(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",
