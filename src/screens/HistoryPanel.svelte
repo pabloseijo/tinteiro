@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { save } from "@tauri-apps/plugin-dialog";
   import { language, t } from "../i18n/index.svelte";
   import type { FileDiff } from "../ipc/bindings/FileDiff";
   import type { HistoryVersion } from "../ipc/bindings/HistoryVersion";
@@ -6,6 +7,7 @@
     historyCompare,
     historyCompilePdf,
     historyDiff,
+    historyExportZip,
     historyList,
     historyRestore,
     historySnapshot,
@@ -25,6 +27,7 @@
   let diffs = $state<FileDiff[]>([]);
   let loading = $state(false);
   let compilingPdf = $state(false);
+  let exportingZip = false;
   let comparePdf = $state<{ label: string; bytes: ArrayBuffer } | null>(null);
   let listToken = 0;
   let diffToken = 0;
@@ -107,6 +110,24 @@
     }
   }
 
+  async function exportVersion(): Promise<void> {
+    if (!selectedId || exportingZip) return;
+    const activeProject = project;
+    const versionId = selectedId;
+    exportingZip = true;
+    try {
+      const destination = await save({
+        defaultPath: `history-${versionId.slice(0, 12)}.zip`,
+        filters: [{ name: "ZIP", extensions: ["zip"] }],
+      });
+      if (destination) await historyExportZip(activeProject, versionId, destination);
+    } catch (error) {
+      showError(error);
+    } finally {
+      exportingZip = false;
+    }
+  }
+
   async function restore(diff: FileDiff): Promise<void> {
     if (!selectedId) return;
     const versionId = selectedId;
@@ -183,6 +204,7 @@
         <Button disabled={compilingPdf} onclick={openPdfCompare}>
           {t("history.comparePdf")}
         </Button>
+        <IconButton icon="download" label={t("history.exportZip")} onclick={exportVersion} />
       </div>
       <div class="diffs">
         {#each diffs as diff (diff.path)}

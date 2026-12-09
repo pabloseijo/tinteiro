@@ -13,3 +13,7 @@ Usa el árbol para crear, renombrar, mover o enviar archivos a la papelera del s
 ## Navegar por el esquema del documento
 
 Tinteiro muestra el **Esquema del documento** bajo el árbol de archivos. Selecciona un título para abrir su archivo en la línea correspondiente. El esquema parte del archivo principal, sigue las rutas literales de `\input` y `\include` en el orden en que aparecen y se actualiza al editar, incluso antes de guardar. Las inclusiones que se calculan mediante macros de LaTeX se resuelven durante la compilación y quedan fuera del esquema. Si un archivo se incluye varias veces, el esquema lo muestra en la primera aparición.
+
+## Exportar una versión anterior
+
+Abre **Historial**, selecciona una instantánea o un commit de Git y pulsa **Exportar esta versión como ZIP**. Importa el ZIP como proyecto independiente para abrir los archivos de esa versión. El ZIP aplica las mismas exclusiones que una exportación normal, y las instantáneas locales omiten los archivos de más de 5 MiB.

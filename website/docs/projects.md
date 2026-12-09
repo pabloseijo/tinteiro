@@ -13,3 +13,7 @@ Use the tree to create, rename, move or send files to the system trash. Keep ima
 ## Navigate the document outline
 
 Tinteiro shows **Document outline** below the file tree. Select a heading to open its source file at that line. The outline starts from the main file and follows literal `\input` and `\include` paths in source order. It updates as you edit, including before you save. Includes computed by LaTeX macros are resolved by the compiler and are outside the static outline. If a file is included more than once, the outline lists it at its first occurrence.
+
+## Export an earlier version
+
+Open **History**, select a saved snapshot or Git commit and choose **Export this version as ZIP**. Import the ZIP as a separate project to reopen the archived sources. The archive follows the same exclusions as a regular project ZIP, and local snapshots omit files larger than 5 MiB.

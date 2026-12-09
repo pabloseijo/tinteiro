@@ -15,7 +15,7 @@ use tinteiro_core::history::{
 use tinteiro_core::paths::RelPath;
 use tinteiro_core::project::is_ignored;
 
-use super::now_seconds;
+use super::{archive, now_seconds};
 use crate::adapters::atomic::write_atomic;
 use crate::engines::{CompileJob, Compiler, Tectonic, discover};
 use crate::error::{AppError, AppResult, ErrorCode};
@@ -84,6 +84,15 @@ impl HistoryService {
         }
     }
 
+    /// Writes the selected historical sources to a ZIP without restoring the working tree.
+    pub fn export_zip(&self, project: &str, version_id: &str, destination: &Path) -> AppResult<()> {
+        let session = self.sessions.get(project)?;
+        fs::create_dir_all(&self.builds)?;
+        let scratch = tempfile::tempdir_in(&self.builds)?;
+        export_version(&session.root, version_id, scratch.path())?;
+        archive::export_zip(scratch.path(), destination)
+    }
+
     /// Compiles a historical version in an isolated temporary directory under the build cache
     /// without touching the project folder, returning the PDF bytes.
     pub fn compile_pdf(&self, project: &str, version_id: &str) -> AppResult<Vec<u8>> {
@@ -101,11 +110,7 @@ impl HistoryService {
         fs::create_dir_all(&src_dir)?;
         fs::create_dir_all(&out_dir)?;
 
-        if is_git_repo(&session.root) {
-            git_export_version(&session.root, version_id, &src_dir)?;
-        } else {
-            snapshot_export_version(&session.root, version_id, &src_dir)?;
-        }
+        export_version(&session.root, version_id, &src_dir)?;
 
         let pdf = out_dir.join(format!("{}.pdf", main.file_name().trim_end_matches(".tex")));
         let output = Tectonic { exe }
@@ -141,6 +146,14 @@ impl HistoryService {
             bytes
         };
         write_restored(&session, rel, &bytes)
+    }
+}
+
+fn export_version(root: &Path, version_id: &str, destination: &Path) -> AppResult<()> {
+    if is_git_repo(root) {
+        git_export_version(root, version_id, destination)
+    } else {
+        snapshot_export_version(root, version_id, destination)
     }
 }
 

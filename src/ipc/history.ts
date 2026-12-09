@@ -30,3 +30,11 @@ export function historyCompare(
 export function historyCompilePdf(id: string, versionId: string): Promise<ArrayBuffer> {
   return invoke<ArrayBuffer>("history_compile_pdf", { id, versionId });
 }
+
+export function historyExportZip(
+  id: string,
+  versionId: string,
+  destination: string,
+): Promise<void> {
+  return invoke("history_export_zip", { id, versionId, destination });
+}

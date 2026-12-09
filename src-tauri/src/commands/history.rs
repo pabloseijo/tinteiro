@@ -1,9 +1,11 @@
+use std::path::Path;
+
 use tauri::State;
 use tauri::ipc::Response;
 use tinteiro_core::history::{FileDiff, HistoryVersion};
 use tinteiro_core::paths::RelPath;
 
-use crate::error::AppResult;
+use crate::error::{AppError, AppResult, ErrorCode};
 use crate::state::AppState;
 
 #[tauri::command]
@@ -64,4 +66,19 @@ pub async fn history_compile_pdf(
         .history
         .compile_pdf(&id, &version_id)
         .map(Response::new)
+}
+
+#[tauri::command]
+pub async fn history_export_zip(
+    state: State<'_, AppState>,
+    id: String,
+    version_id: String,
+    destination: String,
+) -> AppResult<()> {
+    let history = state.history.clone();
+    tokio::task::spawn_blocking(move || {
+        history.export_zip(&id, &version_id, Path::new(&destination))
+    })
+    .await
+    .map_err(|error| AppError::new(ErrorCode::Io, error.to_string()))?
 }

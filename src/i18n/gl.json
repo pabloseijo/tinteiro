@@ -195,6 +195,7 @@
   "history.compareParent": "Versión anterior",
   "history.compareWorking": "Copia de traballo",
   "history.comparePdf": "Comparar PDFs",
+  "history.exportZip": "Exportar esta versión como ZIP",
   "history.comparePdfTitle": "Comparación de PDF lado a lado",
   "history.currentPdf": "PDF actual",
   "projects.new": "Novo proxecto",

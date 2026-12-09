@@ -13,7 +13,7 @@ use tinteiro_core::history::{DiffLineKind, HistorySource};
 use tinteiro_core::paths::RelPath;
 
 struct Fixture {
-    _sandbox: TempDir,
+    sandbox: TempDir,
     root: PathBuf,
     service: HistoryService,
 }
@@ -28,7 +28,7 @@ impl Fixture {
         sessions.insert(Arc::new(Session::new("p".into(), canonical.clone(), None)));
         let builds = sandbox.path().join("builds");
         Self {
-            _sandbox: sandbox,
+            sandbox,
             root: canonical,
             service: HistoryService::new(sessions, builds),
         }
@@ -109,6 +109,61 @@ fn snapshots_diff_and_save_current_state_before_restore() {
         .restore("p", &after[0].id, &rel("main.tex"))
         .unwrap();
     assert_eq!(fx.read("main.tex"), "line 1\nversion three\n");
+}
+
+#[test]
+fn exports_selected_snapshot_or_commit_as_a_source_zip() {
+    for use_git in [false, true] {
+        let fx = Fixture::new();
+        if use_git {
+            git(&fx.root, &["init"]);
+            git(&fx.root, &["config", "user.name", "Test"]);
+            git(&fx.root, &["config", "user.email", "test@example.com"]);
+        }
+        fx.write("main.tex", "historical source");
+        fx.write("capítulos/niñez.tex", "historical chapter");
+        fs::write(fx.root.join("image.png"), [0_u8, 255, 13, 10]).unwrap();
+        if use_git {
+            git(&fx.root, &["add", "."]);
+            git(&fx.root, &["commit", "-m", "Original"]);
+        } else {
+            fx.service.snapshot("p", "Original").unwrap().unwrap();
+        }
+        let version = fx.service.list("p").unwrap().remove(0);
+        fx.write("main.tex", "working source");
+        fs::remove_file(fx.root.join("capítulos/niñez.tex")).unwrap();
+        fx.write("new.tex", "only in the working tree");
+
+        let zip = fx.sandbox.path().join("version.zip");
+        let unpacked = fx.sandbox.path().join("unpacked");
+        fx.service.export_zip("p", &version.id, &zip).unwrap();
+        tinteiro_app::services::archive::import_zip(&zip, &unpacked).unwrap();
+
+        assert_eq!(
+            fs::read_to_string(unpacked.join("main.tex")).unwrap(),
+            "historical source"
+        );
+        assert_eq!(
+            fs::read_to_string(unpacked.join("capítulos/niñez.tex")).unwrap(),
+            "historical chapter"
+        );
+        assert_eq!(
+            fs::read(unpacked.join("image.png")).unwrap(),
+            [0, 255, 13, 10]
+        );
+        assert!(!unpacked.join("new.tex").exists());
+        assert!(!unpacked.join(".tinteiro").exists());
+        assert!(!unpacked.join(".git").exists());
+        assert_eq!(fx.read("main.tex"), "working source");
+
+        let original_zip = fs::read(&zip).unwrap();
+        let missing = "0000000000000000000000000000000000000000";
+        assert_eq!(
+            fx.service.export_zip("p", missing, &zip).unwrap_err().code,
+            ErrorCode::NotFound
+        );
+        assert_eq!(fs::read(&zip).unwrap(), original_zip);
+    }
 }
 
 #[test]
