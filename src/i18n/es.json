@@ -591,5 +591,13 @@
   "editor.normalizeMonths": "Normalizar campos month de BibTeX a macros estándar (jan..dec)",
   "editor.noBibtexMonths": "Ningún campo month de BibTeX necesitó normalización.",
   "editor.normalizedBibtexMonths": "Normalizados {count} campos month de BibTeX.",
-  "editor.cycleListEnv": "Alternar entorno de lista actual (itemize → enumerate → description)"
+  "editor.cycleListEnv": "Alternar entorno de lista actual (itemize → enumerate → description)",
+  "editor.cycleBinom": "Alternar comando binomial (\\binom → \\dbinom → \\tbinom)",
+  "editor.cycleBraceAnnot": "Envolver o alternar anotación de llave/línea (\\overbrace → \\underbrace → \\overline → \\underline)",
+  "editor.deleteTableRow": "Eliminar fila actual de la tabla LaTeX",
+  "editor.toggleRowBreak": "Alternar salto \\\\ al final de la fila actual de la tabla",
+  "editor.stripBibUrlsWithDoi": "Eliminar campos url redundantes en BibTeX cuando existe doi",
+  "editor.noBibtexRedundantUrls": "No se encontraron campos url redundantes en BibTeX.",
+  "editor.strippedBibtexUrls": "Eliminados {count} campos url redundantes en BibTeX.",
+  "editor.toggleCommentEnv": "Alternar comentarios % en el entorno LaTeX actual"
 }

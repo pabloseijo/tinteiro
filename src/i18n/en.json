@@ -591,5 +591,13 @@
   "editor.normalizeMonths": "Normalize BibTeX month fields to standard macros (jan..dec)",
   "editor.noBibtexMonths": "No BibTeX month fields needed normalization.",
   "editor.normalizedBibtexMonths": "Normalized {count} BibTeX month fields.",
-  "editor.cycleListEnv": "Cycle enclosing list environment (itemize → enumerate → description)"
+  "editor.cycleListEnv": "Cycle enclosing list environment (itemize → enumerate → description)",
+  "editor.cycleBinom": "Cycle binomial command (\\binom → \\dbinom → \\tbinom)",
+  "editor.cycleBraceAnnot": "Wrap or cycle brace/line annotation (\\overbrace → \\underbrace → \\overline → \\underline)",
+  "editor.deleteTableRow": "Delete current LaTeX table row",
+  "editor.toggleRowBreak": "Toggle trailing \\\\ on current LaTeX table row",
+  "editor.stripBibUrlsWithDoi": "Remove redundant BibTeX url fields when doi is present",
+  "editor.noBibtexRedundantUrls": "No redundant BibTeX url fields found.",
+  "editor.strippedBibtexUrls": "Removed {count} redundant BibTeX url fields.",
+  "editor.toggleCommentEnv": "Toggle % comments on enclosing LaTeX environment"
 }

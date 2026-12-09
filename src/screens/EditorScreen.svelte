@@ -969,6 +969,42 @@
         run: () => editorPane?.cycleListEnv(),
       }),
       commands.register({
+        id: "editor.cycleBinom",
+        titleKey: "editor.cycleBinom",
+        defaultKeys: null,
+        run: () => editorPane?.cycleBinom(),
+      }),
+      commands.register({
+        id: "editor.cycleBraceAnnot",
+        titleKey: "editor.cycleBraceAnnot",
+        defaultKeys: null,
+        run: () => editorPane?.cycleBraceAnnot(),
+      }),
+      commands.register({
+        id: "editor.deleteTableRow",
+        titleKey: "editor.deleteTableRow",
+        defaultKeys: null,
+        run: () => editorPane?.deleteTableRow(),
+      }),
+      commands.register({
+        id: "editor.toggleRowBreak",
+        titleKey: "editor.toggleRowBreak",
+        defaultKeys: null,
+        run: () => editorPane?.toggleRowBreak(),
+      }),
+      commands.register({
+        id: "editor.stripBibUrlsWithDoi",
+        titleKey: "editor.stripBibUrlsWithDoi",
+        defaultKeys: null,
+        run: () => editorPane?.stripBibUrlsWithDoi(),
+      }),
+      commands.register({
+        id: "editor.toggleCommentEnv",
+        titleKey: "editor.toggleCommentEnv",
+        defaultKeys: null,
+        run: () => editorPane?.toggleCommentEnv(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

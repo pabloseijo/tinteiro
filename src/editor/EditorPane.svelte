@@ -466,6 +466,30 @@
     surface?.cycleListEnv();
   }
 
+  export function cycleBinom(): void {
+    surface?.cycleBinom();
+  }
+
+  export function cycleBraceAnnot(): void {
+    surface?.cycleBraceAnnot();
+  }
+
+  export function deleteTableRow(): void {
+    surface?.deleteTableRow();
+  }
+
+  export function toggleRowBreak(): void {
+    surface?.toggleRowBreak();
+  }
+
+  export function stripBibUrlsWithDoi(): void {
+    surface?.stripBibUrlsWithDoi();
+  }
+
+  export function toggleCommentEnv(): void {
+    surface?.toggleCommentEnv();
+  }
+
   function runFormat(action: FormatAction): void {
     surface?.format(action);
   }

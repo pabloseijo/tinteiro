@@ -27,6 +27,7 @@ import {
   sortUsepackagePreamble,
   stripLatexComments,
   stripLatexCommentsText,
+  toggleCommentEnvironment,
   toggleFloatCentering,
   toggleItemPrefix,
   wrapLatexProse,
@@ -437,5 +438,32 @@ describe("paragraphActions", () => {
     );
     s = s.update(cycleListEnvironment(s)!).state;
     expect(s.doc.toString()).toBe(doc);
+  });
+
+  it("toggles % comments across the entire enclosing environment", () => {
+    const doc = [
+      "\\begin{document}",
+      "  \\begin{figure}[t]",
+      "    \\centering",
+      "    \\includegraphics{a.pdf}",
+      "  \\end{figure}",
+      "\\end{document}",
+    ].join("\n");
+
+    const s1 = EditorState.create({ doc, selection: { anchor: doc.indexOf("\\centering") } });
+    const commented = s1.update(toggleCommentEnvironment(s1)!).state;
+    expect(commented.doc.toString()).toBe(
+      [
+        "\\begin{document}",
+        "  % \\begin{figure}[t]",
+        "    % \\centering",
+        "    % \\includegraphics{a.pdf}",
+        "  % \\end{figure}",
+        "\\end{document}",
+      ].join("\n"),
+    );
+
+    const uncommented = commented.update(toggleCommentEnvironment(commented)!).state;
+    expect(uncommented.doc.toString()).toBe(doc);
   });
 });

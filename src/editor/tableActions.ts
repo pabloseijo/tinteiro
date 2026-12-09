@@ -1095,3 +1095,59 @@ export function insertEmptyLatexTableRow(state: EditorState): TransactionSpec | 
     userEvent: "input",
   };
 }
+
+/**
+ * Deletes the current row inside the enclosing LaTeX table environment.
+ */
+export function deleteLatexTableRow(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const docText = state.doc.toString();
+  const env = findEnclosingTableEnv(docText, pos);
+  if (!env) return null;
+
+  const openLineNum = state.doc.lineAt(env.openFrom).number;
+  const closeLineNum = state.doc.lineAt(env.closeFrom).number;
+  const curLine = state.doc.lineAt(pos);
+  if (curLine.number <= openLineNum || curLine.number >= closeLineNum) return null;
+
+  const from = curLine.from;
+  const to = curLine.number < state.doc.lines ? curLine.to + 1 : curLine.to;
+  return {
+    changes: { from, to, insert: "" },
+    selection: { anchor: Math.min(from, state.doc.length - (to - from)) },
+    scrollIntoView: true,
+    userEvent: "delete",
+  };
+}
+
+/**
+ * Toggles the trailing `\\` row break on the current LaTeX table data row
+ * while preserving indentation and any trailing `%` comment.
+ */
+export function toggleTableRowBreak(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const docText = state.doc.toString();
+  const env = findEnclosingTableEnv(docText, pos);
+  if (!env) return null;
+
+  const openLineNum = state.doc.lineAt(env.openFrom).number;
+  const closeLineNum = state.doc.lineAt(env.closeFrom).number;
+  const curLine = state.doc.lineAt(pos);
+  if (curLine.number <= openLineNum || curLine.number >= closeLineNum) return null;
+
+  const parsed = splitRowLine(curLine.text);
+  if (!parsed) return null;
+
+  const nextBreak = parsed.rowBreak ? "" : "\\\\";
+  const insert = formatRowLine(parsed.indent, parsed.cells, nextBreak, parsed.comment);
+  if (insert === curLine.text) return null;
+
+  return {
+    changes: { from: curLine.from, to: curLine.to, insert },
+    selection: { anchor: curLine.from + Math.min(pos - curLine.from, insert.length) },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}

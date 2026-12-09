@@ -26,6 +26,7 @@
     normalizeBibtexPages,
     protectBibtexAcronyms,
     sortCitationKeys,
+    stripBibtexUrlWhenDoi,
     stripNoisyBibtexFields,
   } from "./bibtexActions";
   import { cycleLatexDelimiters } from "./delimActions";
@@ -56,6 +57,7 @@
     sortLatexListItems,
     sortUsepackagePreamble,
     stripLatexComments,
+    toggleCommentEnvironment,
     toggleFloatCentering,
     toggleItemPrefix,
   } from "./paragraphActions";
@@ -64,6 +66,7 @@
     convertCsvToLatexTable,
     cycleTableColumnAlignment,
     deleteLatexTableColumn,
+    deleteLatexTableRow,
     duplicateLatexTableRow,
     insertEmptyLatexTableRow,
     insertLatexTableColumn,
@@ -74,6 +77,7 @@
     moveLatexTableRow,
     sortLatexTableByColumn,
     toggleTableHeaderBold,
+    toggleTableRowBreak,
     transposeLatexTable,
     upgradeTableToBooktabs,
   } from "./tableActions";
@@ -89,6 +93,8 @@
     convertSlashToFrac,
     convertToLatexQuotes,
     cycleBigOperator,
+    cycleBinomCommand,
+    cycleBraceAnnotation,
     cycleCiteCommand,
     cycleFracCommand,
     cycleLatexDots,
@@ -1471,6 +1477,62 @@
   export function cycleListEnv(): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = cycleListEnvironment(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function cycleBinom(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleBinomCommand(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function cycleBraceAnnot(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = cycleBraceAnnotation(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function deleteTableRow(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = deleteLatexTableRow(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function toggleRowBreak(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = toggleTableRowBreak(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function stripBibUrlsWithDoi(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const res = stripBibtexUrlWhenDoi(view.state);
+    if (!res) {
+      showNotice(t("editor.noBibtexRedundantUrls"));
+      return;
+    }
+    view.dispatch(res.spec);
+    showNotice(t("editor.strippedBibtexUrls", { count: res.removed }));
+  }
+
+  export function toggleCommentEnv(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = toggleCommentEnvironment(view.state);
     if (spec) {
       view.dispatch(spec);
       view.focus();

@@ -2096,3 +2096,132 @@ export function cycleFracCommand(state: EditorState): TransactionSpec | null {
     userEvent: "input",
   };
 }
+
+const BINOM_CYCLE = ["\\binom", "\\dbinom", "\\tbinom"] as const;
+const BINOM_CMD_RE = /\\(?:binom|dbinom|tbinom)(?![a-zA-Z])/g;
+
+/**
+ * Cycles the binomial coefficient command under or enclosing the cursor:
+ * `\binom` → `\dbinom` → `\tbinom` → `\binom`.
+ */
+export function cycleBinomCommand(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const pos = state.selection.main.head;
+  const line = state.doc.lineAt(pos);
+  const rel = pos - line.from;
+
+  BINOM_CMD_RE.lastIndex = 0;
+  let best: { start: number; end: number; cmd: string; spanEnd: number } | null = null;
+  let match: RegExpExecArray | null;
+  while ((match = BINOM_CMD_RE.exec(line.text)) !== null) {
+    const start = match.index;
+    const end = start + match[0].length;
+    let spanEnd = end;
+    let i = end;
+    while (i < line.text.length && line.text[i] === " ") i++;
+    const topEnd = findBalancedBraceEnd(line.text, i);
+    if (topEnd !== -1) {
+      let j = topEnd + 1;
+      while (j < line.text.length && line.text[j] === " ") j++;
+      const botEnd = findBalancedBraceEnd(line.text, j);
+      if (botEnd !== -1) spanEnd = botEnd + 1;
+    }
+    if (start <= rel && rel <= spanEnd) {
+      if (!best || spanEnd - start <= best.spanEnd - best.start) {
+        best = { start, end, cmd: match[0], spanEnd };
+      }
+    }
+  }
+
+  if (!best) return null;
+  const idx = BINOM_CYCLE.indexOf(best.cmd as (typeof BINOM_CYCLE)[number]);
+  if (idx === -1) return null;
+  const next = BINOM_CYCLE[(idx + 1) % BINOM_CYCLE.length]!;
+  const delta = next.length - best.cmd.length;
+  const newAnchor = rel <= best.end ? line.from + best.start + next.length : pos + delta;
+  return {
+    changes: { from: line.from + best.start, to: line.from + best.end, insert: next },
+    selection: { anchor: newAnchor },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}
+
+const BRACE_ANNOT_CYCLE = ["\\overbrace", "\\underbrace", "\\overline", "\\underline"] as const;
+const BRACE_ANNOT_RE = /\\(?:overbrace|underbrace|overline|underline)(?![a-zA-Z])/g;
+
+/**
+ * Cycles or wraps horizontal math annotations:
+ * `\overbrace{…}` → `\underbrace{…}` → `\overline{…}` → `\underline{…}` → unwrapped.
+ */
+export function cycleBraceAnnotation(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const sel = state.selection.main;
+  const pos = sel.head;
+  const line = state.doc.lineAt(pos);
+  const rel = pos - line.from;
+
+  BRACE_ANNOT_RE.lastIndex = 0;
+  let best: {
+    start: number;
+    end: number;
+    cmd: string;
+    openBrace: number;
+    closeBrace: number;
+  } | null = null;
+  let match: RegExpExecArray | null;
+  while ((match = BRACE_ANNOT_RE.exec(line.text)) !== null) {
+    const start = match.index;
+    const end = start + match[0].length;
+    let i = end;
+    while (i < line.text.length && line.text[i] === " ") i++;
+    const closeBrace = findBalancedBraceEnd(line.text, i);
+    if (closeBrace === -1) continue;
+    const spanEnd = closeBrace + 1;
+    if (start <= rel && rel <= spanEnd) {
+      if (!best || spanEnd - start <= best.closeBrace + 1 - best.start) {
+        best = { start, end, cmd: match[0], openBrace: i, closeBrace };
+      }
+    }
+  }
+
+  if (best) {
+    const idx = BRACE_ANNOT_CYCLE.indexOf(best.cmd as (typeof BRACE_ANNOT_CYCLE)[number]);
+    if (idx === -1) return null;
+    if (idx === BRACE_ANNOT_CYCLE.length - 1) {
+      const inner = line.text.slice(best.openBrace + 1, best.closeBrace);
+      return {
+        changes: {
+          from: line.from + best.start,
+          to: line.from + best.closeBrace + 1,
+          insert: inner,
+        },
+        selection: { anchor: line.from + best.start, head: line.from + best.start + inner.length },
+        scrollIntoView: true,
+        userEvent: "input",
+      };
+    }
+    const next = BRACE_ANNOT_CYCLE[idx + 1]!;
+    const delta = next.length - best.cmd.length;
+    const newAnchor = rel <= best.end ? line.from + best.start + next.length : pos + delta;
+    return {
+      changes: { from: line.from + best.start, to: line.from + best.end, insert: next },
+      selection: { anchor: newAnchor },
+      scrollIntoView: true,
+      userEvent: "input",
+    };
+  }
+
+  if (sel.empty) return null;
+  const selected = state.doc.sliceString(sel.from, sel.to);
+  const insert = `\\overbrace{${selected}}`;
+  return {
+    changes: { from: sel.from, to: sel.to, insert },
+    selection: {
+      anchor: sel.from + "\\overbrace{".length,
+      head: sel.from + "\\overbrace{".length + selected.length,
+    },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}

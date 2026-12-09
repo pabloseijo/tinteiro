@@ -2,6 +2,12 @@
 title: "Release notes"
 ---
 
+## 0.10.4
+
+This release adds **Cycle binomial command** (`\binom` → `\dbinom` → `\tbinom`) and **Wrap or cycle brace/line annotation** (`\overbrace` → `\underbrace` → `\overline` → `\underline`), **Delete current LaTeX table row** and **Toggle trailing `\\` on current LaTeX table row**, and **Remove redundant BibTeX url fields when doi is present** with **Toggle % comments on enclosing LaTeX environment**.
+
+See [Tinteiro 0.10.4 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.10.4) for installers, checksums and release notes.
+
 ## 0.10.3
 
 This release adds **Cycle `\limits` / `\nolimits` on big math operator** and **Cycle fraction command** (`\frac` → `\dfrac` → `\tfrac` → `\cfrac`), **Clear current LaTeX table cell** and **Insert empty LaTeX table row below**, and **Normalize BibTeX month fields to standard macros** (`jan`..`dec`) with **Cycle enclosing list environment** (`itemize` → `enumerate` → `description`).

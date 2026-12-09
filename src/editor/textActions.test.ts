@@ -6,6 +6,8 @@ import {
   convertSlashToFrac,
   convertToLatexQuotes,
   cycleBigOperator,
+  cycleBinomCommand,
+  cycleBraceAnnotation,
   cycleCiteCommand,
   cycleFracCommand,
   cycleLatexDots,
@@ -589,5 +591,27 @@ describe("editor text actions", () => {
     expect(fr.doc.toString()).toBe("$\\frac{1}{\\cfrac{a_{1}}{b}}$");
     fr = fr.update(cycleFracCommand(fr)!).state;
     expect(fr.doc.toString()).toBe("$\\frac{1}{\\frac{a_{1}}{b}}$");
+  });
+
+  it("cycles binomial commands and wraps/cycles horizontal brace annotations", () => {
+    let b = EditorState.create({ doc: "$\\binom{n}{k}$", selection: { anchor: 9 } });
+    b = b.update(cycleBinomCommand(b)!).state;
+    expect(b.doc.toString()).toBe("$\\dbinom{n}{k}$");
+    b = b.update(cycleBinomCommand(b)!).state;
+    expect(b.doc.toString()).toBe("$\\tbinom{n}{k}$");
+    b = b.update(cycleBinomCommand(b)!).state;
+    expect(b.doc.toString()).toBe("$\\binom{n}{k}$");
+
+    let a = EditorState.create({ doc: "$x + y$", selection: { anchor: 1, head: 6 } });
+    a = a.update(cycleBraceAnnotation(a)!).state;
+    expect(a.doc.toString()).toBe("$\\overbrace{x + y}$");
+    a = a.update(cycleBraceAnnotation(a)!).state;
+    expect(a.doc.toString()).toBe("$\\underbrace{x + y}$");
+    a = a.update(cycleBraceAnnotation(a)!).state;
+    expect(a.doc.toString()).toBe("$\\overline{x + y}$");
+    a = a.update(cycleBraceAnnotation(a)!).state;
+    expect(a.doc.toString()).toBe("$\\underline{x + y}$");
+    a = a.update(cycleBraceAnnotation(a)!).state;
+    expect(a.doc.toString()).toBe("$x + y$");
   });
 });

@@ -1495,3 +1495,81 @@ export function cycleListEnvironment(state: EditorState): TransactionSpec | null
     userEvent: "input",
   };
 }
+
+const ANY_ENV_BEGIN_RE = /^[ \t]*(?:%[ \t]*)?\\begin\{([^{}]+)\}/;
+const ANY_ENV_END_RE = /^[ \t]*(?:%[ \t]*)?\\end\{([^{}]+)\}/;
+
+/**
+ * Toggles `% ` line comments across the entire enclosing LaTeX `\begin{…} … \end{…}`
+ * environment at the cursor (skipping `document`), allowing quick block commenting/uncommenting.
+ */
+export function toggleCommentEnvironment(state: EditorState): TransactionSpec | null {
+  if (state.readOnly) return null;
+  const curLineNum = state.doc.lineAt(state.selection.main.head).number;
+
+  const endStack: string[] = [];
+  let openLineNum = -1;
+  let envName = "";
+  for (let n = curLineNum; n >= 1; n--) {
+    const text = state.doc.line(n).text;
+    const endMatch = n < curLineNum ? ANY_ENV_END_RE.exec(text) : null;
+    if (endMatch) {
+      endStack.push(endMatch[1]!);
+      continue;
+    }
+    const beginMatch = ANY_ENV_BEGIN_RE.exec(text);
+    if (beginMatch) {
+      const name = beginMatch[1]!;
+      if (endStack.length > 0 && endStack[endStack.length - 1] === name) {
+        endStack.pop();
+        continue;
+      }
+      if (name === "document") return null;
+      openLineNum = n;
+      envName = name;
+      break;
+    }
+  }
+  if (openLineNum === -1 || !envName) return null;
+
+  let closeLineNum = -1;
+  let nest = 0;
+  for (let n = openLineNum + 1; n <= state.doc.lines; n++) {
+    const text = state.doc.line(n).text;
+    const b = ANY_ENV_BEGIN_RE.exec(text);
+    if (b && b[1] === envName) {
+      nest++;
+      continue;
+    }
+    const e = ANY_ENV_END_RE.exec(text);
+    if (e && e[1] === envName) {
+      if (nest === 0) {
+        closeLineNum = n;
+        break;
+      }
+      nest--;
+    }
+  }
+  if (closeLineNum === -1) return null;
+
+  const lines: string[] = [];
+  for (let n = openLineNum; n <= closeLineNum; n++) {
+    lines.push(state.doc.line(n).text);
+  }
+  const allCommented = lines.every((l) => l.trim() === "" || /^[ \t]*%/.test(l));
+  const transformed = lines.map((l) => {
+    if (l.trim() === "") return l;
+    if (allCommented) {
+      return l.replace(/^([ \t]*)% ?/, "$1");
+    }
+    return l.replace(/^([ \t]*)/, "$1% ");
+  });
+
+  const from = state.doc.line(openLineNum).from;
+  const to = state.doc.line(closeLineNum).to;
+  return {
+    changes: { from, to, insert: transformed.join("\n") },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}

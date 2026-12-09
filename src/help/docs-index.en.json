@@ -153,6 +153,15 @@
     "body": "Tinteiro shows Document outline below the file tree. Select a heading to open its source file at that line. The outline starts from the main file and follows literal \\input and \\include paths in source order. It updates as you edit, including before you save. Includes computed by LaTeX macros are resolved by the compiler and are outside the static outline. If a file is included more than once, the outline lists it at its first occurrence."
   },
   {
+    "id": "releases#0104",
+    "slug": "releases",
+    "anchor": "0104",
+    "pageTitle": "Release notes",
+    "heading": "0.10.4",
+    "excerpt": "This release adds Cycle binomial command (\\binom → \\dbinom → \\tbinom) and Wrap or cycle brace/line annotation (\\overbrace → \\underbrace → \\overline → \\underline), Delete current LaTeX table row and Toggle trailing \\\\ on current LaTeX table row, and Remove r…",
+    "body": "This release adds Cycle binomial command (\\binom → \\dbinom → \\tbinom) and Wrap or cycle brace/line annotation (\\overbrace → \\underbrace → \\overline → \\underline), Delete current LaTeX table row and Toggle trailing \\\\ on current LaTeX table row, and Remove redundant BibTeX url fields when doi is present with Toggle % comments on enclosing LaTeX environment. See Tinteiro 0.10.4 on GitHub for installers, checksums and release notes."
+  },
+  {
     "id": "releases#0103",
     "slug": "releases",
     "anchor": "0103",
