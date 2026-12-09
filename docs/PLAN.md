@@ -473,6 +473,22 @@ Baseline: Tinteiro v0.10.4 against the [Overleaf feature overview](https://www.o
 
 Verification uses the same documents and tasks in both products. Record the platform, compiler, observed outcome and limitations for each task. Check migration with original fixtures in public CI and with private project copies kept outside the repository. Treat identical source bytes as the criterion for ZIP round trips and equivalent text, layout and references as the criterion for compiled PDFs.
 
+## Release 1.0.0: stable desktop edition
+
+The proposed 1.0 scope is a desktop app for opening, editing, compiling, reviewing and recovering real LaTeX projects. Include M33 and the desktop migration and compilation workflows in M34. Browser access, managed hosting and the remaining Overleaf parity work keep their own milestones.
+
+| Release criterion | Evidence required |
+| --- | --- |
+| Projects survive an upgrade | Upgrade an installed 0.10.4 with projects, settings, history, comments and project dictionaries. Reopen them, check the project files, and exercise forced-exit recovery and external edits on disposable copies. Document the compatibility expectations for project files, ZIPs and stored metadata. |
+| Projects can move between editors | Import ZIPs for a thesis, an article and a presentation with nested sources, figures and a bibliography. Select the main file and compile with the intended engine. Verify SyncTeX, a clickable compile error, ZIP reimport and restoration from history. Record known engine and package limits. |
+| Advertised collaboration works | On an isolated relay, verify that two installed clients converge after simultaneous edits and reconnect, and exercise view-only invitations and revocation. Include a restore test if Cloud Vault is advertised in the release notes. |
+| Published installers work | Test clean install and upgrade on Windows x64, macOS Apple Silicon and Linux x64. Open a project, perform an initial compile and compile again offline. Verify hashes for every published artifact. Record the signing status and the first-launch experience on each platform. |
+| The release candidate is stable | Pass CI and documentation checks on the final candidate. Close reproducible data-loss, upgrade, startup and normal editing or compilation blockers. Record the exact commit, tested installers and any remaining limitations in the release notes. |
+
+Build and test a release candidate before tagging the stable version. The current tag workflow publishes directly, so use test artifacts for the rehearsal or add explicit GitHub prerelease handling before publishing any `-rc` tag. The in-app update check reads GitHub's latest stable release.
+
+Once the candidate passes, align the versions in `Cargo.toml`, `Cargo.lock`, `package.json`, `package-lock.json` and `src-tauri/tauri.conf.json`. Update `CHANGELOG.md` and the installation, migration and known-limitations guides. Open the release PR to `main`, tag its merge commit `v1.0.0`, verify the release page, installers, checksums and in-app update detection, then merge `main` back into `develop`.
+
 ## Screen-reference coverage
 
 | Reference area | Tinteiro delivery |
