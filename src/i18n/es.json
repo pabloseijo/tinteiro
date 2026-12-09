@@ -160,6 +160,7 @@
   "compile.latexmkMissing": "No se encontró latexmk. Instala una distribución de TeX con latexmk y añádela al PATH.",
   "compile.stop": "Detener",
   "compile.running": "Compilando…",
+  "compile.downloading": "Descargando paquetes de TeX ({count})…",
   "compile.succeeded": "Compilado",
   "compile.failed": "Con errores",
   "compile.unsaved": "Algunos archivos no se han podido guardar, así que no se ha compilado. Resuélvelo e inténtalo de nuevo.",
