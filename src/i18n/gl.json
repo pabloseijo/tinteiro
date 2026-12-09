@@ -595,5 +595,9 @@
   "editor.cycleBinom": "Alternar comando binomial (\\binom → \\dbinom → \\tbinom)",
   "editor.cycleBraceAnnot": "Envolver ou alternar anotación de chave/liña (\\overbrace → \\underbrace → \\overline → \\underline)",
   "editor.deleteTableRow": "Eliminar fila actual da táboa LaTeX",
-  "editor.toggleRowBreak": "Alternar salto \\\\ ao final da fila actual da táboa"
+  "editor.toggleRowBreak": "Alternar salto \\\\ ao final da fila actual da táboa",
+  "editor.stripBibUrlsWithDoi": "Eliminar campos url redundantes en BibTeX cando existe doi",
+  "editor.noBibtexRedundantUrls": "Non se atoparon campos url redundantes en BibTeX.",
+  "editor.strippedBibtexUrls": "Eliminados {count} campos url redundantes en BibTeX.",
+  "editor.toggleCommentEnv": "Alternar comentarios % no contorno LaTeX actual"
 }

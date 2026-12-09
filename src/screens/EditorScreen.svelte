@@ -993,6 +993,18 @@
         run: () => editorPane?.toggleRowBreak(),
       }),
       commands.register({
+        id: "editor.stripBibUrlsWithDoi",
+        titleKey: "editor.stripBibUrlsWithDoi",
+        defaultKeys: null,
+        run: () => editorPane?.stripBibUrlsWithDoi(),
+      }),
+      commands.register({
+        id: "editor.toggleCommentEnv",
+        titleKey: "editor.toggleCommentEnv",
+        defaultKeys: null,
+        run: () => editorPane?.toggleCommentEnv(),
+      }),
+      commands.register({
         id: "compile.nextError",
         titleKey: "compile.nextError",
         defaultKeys: "F8",

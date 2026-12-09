@@ -26,6 +26,7 @@
     normalizeBibtexPages,
     protectBibtexAcronyms,
     sortCitationKeys,
+    stripBibtexUrlWhenDoi,
     stripNoisyBibtexFields,
   } from "./bibtexActions";
   import { cycleLatexDelimiters } from "./delimActions";
@@ -56,6 +57,7 @@
     sortLatexListItems,
     sortUsepackagePreamble,
     stripLatexComments,
+    toggleCommentEnvironment,
     toggleFloatCentering,
     toggleItemPrefix,
   } from "./paragraphActions";
@@ -1511,6 +1513,26 @@
   export function toggleRowBreak(): void {
     if (!view || buffer.readOnly || buffer.locked) return;
     const spec = toggleTableRowBreak(view.state);
+    if (spec) {
+      view.dispatch(spec);
+      view.focus();
+    }
+  }
+
+  export function stripBibUrlsWithDoi(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const res = stripBibtexUrlWhenDoi(view.state);
+    if (!res) {
+      showNotice(t("editor.noBibtexRedundantUrls"));
+      return;
+    }
+    view.dispatch(res.spec);
+    showNotice(t("editor.strippedBibtexUrls", { count: res.removed }));
+  }
+
+  export function toggleCommentEnv(): void {
+    if (!view || buffer.readOnly || buffer.locked) return;
+    const spec = toggleCommentEnvironment(view.state);
     if (spec) {
       view.dispatch(spec);
       view.focus();

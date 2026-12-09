@@ -9,6 +9,7 @@ import {
   normalizeBibtexPages,
   protectBibtexAcronyms,
   sortCitationKeys,
+  stripBibtexUrlWhenDoi,
   stripNoisyBibtexFields,
 } from "./bibtexActions";
 
@@ -153,5 +154,28 @@ year={1984},
     expect(s2.doc.toString()).toContain("month = sep");
     expect(s2.doc.toString()).toContain("month = mar");
     expect(normalizeBibtexMonths(s2)).toBeNull();
+  });
+
+  it("strips redundant url fields only from entries that already have a doi", () => {
+    const doc = [
+      "@article{withdoi2024,",
+      "  title = {Has DOI},",
+      "  doi   = {10.1234/abc},",
+      "  url   = {https://example.com/abc}",
+      "}",
+      "",
+      "@misc{nodoi2024,",
+      "  title = {Web Only},",
+      "  url   = {https://example.com/web}",
+      "}",
+    ].join("\n");
+
+    const s1 = EditorState.create({ doc });
+    const res = stripBibtexUrlWhenDoi(s1)!;
+    expect(res.removed).toBe(1);
+    const s2 = s1.update(res.spec).state;
+    expect(s2.doc.toString()).not.toContain("https://example.com/abc");
+    expect(s2.doc.toString()).toContain("https://example.com/web");
+    expect(stripBibtexUrlWhenDoi(s2)).toBeNull();
   });
 });

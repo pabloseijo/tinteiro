@@ -695,3 +695,47 @@ export function normalizeBibtexMonths(
     updated,
   };
 }
+
+/**
+ * Strips redundant `url` fields from BibTeX entries that already specify a non-empty `doi` field.
+ */
+export function stripBibtexUrlWhenDoi(
+  state: EditorState,
+): { spec: TransactionSpec; removed: number } | null {
+  if (state.readOnly) return null;
+  const { specials, entries } = parseBibtexBlocks(state.doc.toString());
+  if (entries.length === 0) return null;
+
+  let removed = 0;
+  const nextEntries = entries.map((entry) => {
+    const hasDoi = entry.fields.some((f) => {
+      if (f.name.toLowerCase() !== "doi") return false;
+      const inner = f.value
+        .trim()
+        .replace(/^\{([\s\S]*)\}$/, "$1")
+        .replace(/^"([\s\S]*)"$/, "$1")
+        .trim();
+      return inner.length > 0;
+    });
+    if (!hasDoi) return entry;
+    const kept = entry.fields.filter((f) => {
+      if (f.name.toLowerCase() === "url") {
+        removed++;
+        return false;
+      }
+      return true;
+    });
+    return { ...entry, fields: kept };
+  });
+
+  if (removed === 0) return null;
+  const blocks = [...specials, ...nextEntries.map(formatEntry)];
+  const next = `${blocks.join("\n\n")}\n`;
+  return {
+    spec: {
+      changes: { from: 0, to: state.doc.length, insert: next },
+      userEvent: "input",
+    },
+    removed,
+  };
+}
