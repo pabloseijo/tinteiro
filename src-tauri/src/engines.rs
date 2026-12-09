@@ -37,7 +37,6 @@ pub struct CompileJob {
     pub out_dir: PathBuf,
     pub draft: bool,
     pub halt_on_error: bool,
-    pub fast_pass: bool,
 }
 
 pub trait Compiler: Send + Sync {
@@ -71,10 +70,10 @@ impl Compiler for Tectonic {
                 "--untrusted",
             ])
             .current_dir(&job.root);
+        // Always a full run: Tectonic never reads the .aux, .toc or .bbl of an earlier
+        // run, so a single pass loses the contents and every reference.
         if job.draft {
             command.args(["--outfmt", "xdv", "--pass", "tex"]);
-        } else if job.fast_pass {
-            command.args(["--reruns", "0", "--only-cached"]);
         }
         if !job.halt_on_error {
             command.args(["-Z", "continue-on-errors"]);
@@ -232,7 +231,6 @@ mod tests {
             out_dir: PathBuf::from("out"),
             draft: false,
             halt_on_error: true,
-            fast_pass: false,
         };
         let command = Tectonic {
             exe: "tectonic".into(),
@@ -243,6 +241,7 @@ mod tests {
             .map(|a| a.to_string_lossy().into_owned())
             .collect();
         assert_eq!(&args[..2], ["-X", "compile"]);
+        assert!(!args.iter().any(|arg| arg == "--reruns"), "{args:?}");
         assert_eq!(args.last().unwrap(), "sub/main.tex");
         assert_eq!(
             command.get_current_dir(),

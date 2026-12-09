@@ -115,7 +115,6 @@ impl HistoryService {
                 out_dir,
                 draft: false,
                 halt_on_error: true,
-                fast_pass: false,
             })
             .stdin(Stdio::null())
             .output()?;
