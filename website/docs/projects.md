@@ -19,3 +19,7 @@ Tinteiro shows **Document outline** below the file tree. Select a heading to ope
 Open **History**, select a saved snapshot or Git commit and choose **Export this version as ZIP**. Import the ZIP as a separate project to reopen the archived sources. The archive follows the same exclusions as a regular project ZIP, and local snapshots omit files larger than 5 MiB.
 
 Use **Add a version label** to mark a revision you want to find again. You can apply several labels to a revision and remove any of them from the selected version. Labels stay with the local project history.
+
+## Recover a deleted file
+
+Select a version that contains the file, then choose **Working copy** in the comparison menu. Click **Recover** next to the file. Tinteiro recreates missing parent folders and keeps any file already present at that path.

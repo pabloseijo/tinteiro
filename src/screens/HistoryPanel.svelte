@@ -3,6 +3,7 @@
   import { language, t } from "../i18n/index.svelte";
   import type { FileDiff } from "../ipc/bindings/FileDiff";
   import type { HistoryVersion } from "../ipc/bindings/HistoryVersion";
+  import type { RelPath } from "../ipc/bindings/RelPath";
   import {
     historyCompare,
     historyCompilePdf,
@@ -16,7 +17,7 @@
   import ComparePdfDialog from "../pdf/ComparePdfDialog.svelte";
   import { closeForFileOperation } from "../state/editor.svelte";
   import { confirmAction, promptText, showError } from "../state/feedback.svelte";
-  import { reloadTree } from "../state/session.svelte";
+  import { reloadTree, session } from "../state/session.svelte";
   import Button from "../ui/Button.svelte";
   import IconButton from "../ui/IconButton.svelte";
 
@@ -25,7 +26,7 @@
   let versions = $state<HistoryVersion[]>([]);
   let selectedId = $state<string | null>(null);
   let compareTarget = $state<string>("parent");
-  let diffs = $state<FileDiff[]>([]);
+  let diffs = $state<FileDiff[] | null>(null);
   let loading = $state(false);
   let compilingPdf = $state(false);
   let exportingZip = false;
@@ -43,18 +44,29 @@
     }).format(new Date(seconds * 1000));
   }
 
-  async function refresh(): Promise<void> {
+  async function refresh(preferredId?: string): Promise<void> {
     const mine = ++listToken;
     loading = true;
     try {
       const list = await historyList(project);
       if (mine !== listToken) return;
       versions = list;
-      if (selectedId && !list.some((v) => v.id === selectedId)) {
-        selectedId = null;
-        diffs = [];
+      if (
+        compareTarget !== "parent" &&
+        compareTarget !== "working" &&
+        !list.some((version) => version.id === compareTarget)
+      ) {
+        compareTarget = "parent";
       }
-      if (!selectedId && list[0]) void selectVersion(list[0].id);
+      const versionId = preferredId ?? selectedId;
+      const next = list.find((version) => version.id === versionId) ?? list[0];
+      if (next) {
+        await selectVersion(next.id);
+      } else {
+        selectedId = null;
+        diffToken += 1;
+        diffs = null;
+      }
     } catch (error) {
       if (mine === listToken) showError(error);
     } finally {
@@ -64,11 +76,13 @@
 
   async function selectVersion(versionId: string): Promise<void> {
     selectedId = versionId;
+    if (compareTarget === versionId) compareTarget = "parent";
     await loadDiff(versionId, compareTarget);
   }
 
   async function loadDiff(versionId: string, target: string): Promise<void> {
     const mine = ++diffToken;
+    diffs = null;
     try {
       const result =
         target === "parent"
@@ -105,8 +119,7 @@
     if (label === null) return;
     try {
       const created = await historySnapshot(project, label);
-      await refresh();
-      if (created) await selectVersion(created.id);
+      await refresh(created?.id);
     } catch (error) {
       showError(error);
     }
@@ -146,19 +159,21 @@
     }
   }
 
-  async function restore(diff: FileDiff): Promise<void> {
-    if (!selectedId) return;
-    const versionId = selectedId;
+  async function restore(versionId: string, path: RelPath, onlyMissing: boolean): Promise<void> {
+    const activeProject = project;
+    const action = t(onlyMissing ? "history.recover" : "history.restore");
     const confirmed = await confirmAction(
-      t("history.restoreTitle"),
-      t("history.restoreMessage", { path: diff.path }),
-      t("history.restore"),
+      t(onlyMissing ? "history.recoverTitle" : "history.restoreTitle"),
+      t(onlyMissing ? "history.recoverMessage" : "history.restoreMessage", { path }),
+      action,
     );
-    if (!confirmed || !closeForFileOperation(diff.path)) return;
+    if (!confirmed || session.project?.id !== activeProject || !closeForFileOperation(path)) return;
     try {
-      await historyRestore(project, versionId, diff.path);
-      await reloadTree();
-      await refresh();
+      await historyRestore(activeProject, versionId, path, onlyMissing);
+      if (session.project?.id === activeProject) {
+        await reloadTree();
+        await refresh();
+      }
     } catch (error) {
       showError(error);
     }
@@ -179,7 +194,7 @@
     {#if !isGit}
       <IconButton icon="plus" label={t("history.snapshot")} onclick={takeSnapshot} />
     {/if}
-    <IconButton icon="refresh" label={t("history.refresh")} onclick={refresh} />
+    <IconButton icon="refresh" label={t("history.refresh")} onclick={() => refresh()} />
   </span>
 </div>
 
@@ -211,8 +226,8 @@
     </ul>
 
     {#if selectedId}
+      {@const versionId = selectedId}
       {#if selectedVersion?.labels.length}
-        {@const versionId = selectedVersion.id}
         <ul class="labels">
           {#each selectedVersion.labels as label (label)}
             <li>
@@ -245,27 +260,36 @@
           {t("history.comparePdf")}
         </Button>
       </div>
-      <div class="diffs">
-        {#each diffs as diff (diff.path)}
-          <div class="file">
-            <div class="file-head">
-              <span class="path" title={diff.path}>{diff.path}</span>
-              {#if !diff.removed}
-                <Button onclick={() => restore(diff)}>{t("history.restore")}</Button>
+      {#if diffs}
+        <div class="diffs">
+          {#each diffs as diff (diff.path)}
+            {@const onlyMissing = compareTarget === "working" && diff.removed}
+            <div class="file">
+              <div class="file-head">
+                <span class="path" title={diff.path}>{diff.path}</span>
+                {#if compareTarget === "parent" ? !diff.removed : !diff.added}
+                  <Button onclick={() => restore(versionId, diff.path, onlyMissing)}>
+                    {t(onlyMissing ? "history.recover" : "history.restore")}
+                  </Button>
+                {/if}
+              </div>
+              {#if diff.lines.length > 0}
+                <pre class="lines">{#each diff.lines as line, i (i)}<span class="line {line.kind}"
+                      >{line.kind === "added"
+                        ? "+"
+                        : line.kind === "removed"
+                          ? "-"
+                          : " "} {line.text}
+</span>{/each}</pre>
+              {:else}
+                <p class="binary">{t("history.binaryOrEmpty")}</p>
               {/if}
             </div>
-            {#if diff.lines.length > 0}
-              <pre class="lines">{#each diff.lines as line, i (i)}<span class="line {line.kind}"
-                    >{line.kind === "added" ? "+" : line.kind === "removed" ? "-" : " "} {line.text}
-</span>{/each}</pre>
-            {:else}
-              <p class="binary">{t("history.binaryOrEmpty")}</p>
-            {/if}
-          </div>
-        {:else}
-          <p class="empty">{t("history.noChanges")}</p>
-        {/each}
-      </div>
+          {:else}
+            <p class="empty">{t("history.noChanges")}</p>
+          {/each}
+        </div>
+      {/if}
     {/if}
   {/if}
 </div>

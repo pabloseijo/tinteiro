@@ -12,6 +12,15 @@ pub fn write_atomic(path: &Path, bytes: &[u8]) -> io::Result<fs::Metadata> {
     write_atomic_checked(path, bytes, |_| Ok(()))
 }
 
+/// Publishes a complete file only when the destination does not already exist.
+pub fn write_atomic_new(path: &Path, bytes: &[u8]) -> io::Result<fs::Metadata> {
+    let temp = write_temp(path, bytes)?;
+    let written = temp.as_file().metadata()?;
+    temp.persist_noclobber(path)
+        .map_err(|failure| failure.error)?;
+    Ok(written)
+}
+
 /// Like [`write_atomic`], but runs `before_rename` once the temporary file is complete and
 /// right before it replaces the target. Returning an error abandons the write. Callers use it
 /// to re-check that the target did not change, which narrows the check-then-write window.
@@ -24,12 +33,7 @@ pub fn write_atomic_checked(
     bytes: &[u8],
     before_rename: impl FnOnce(&fs::Metadata) -> io::Result<()>,
 ) -> io::Result<fs::Metadata> {
-    let directory = path
-        .parent()
-        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "path has no parent"))?;
-    let mut temp = NamedTempFile::new_in(directory)?;
-    temp.write_all(bytes)?;
-    temp.as_file().sync_all()?;
+    let temp = write_temp(path, bytes)?;
     // The temporary file is created private; keep the mode the user's file had.
     if let Ok(existing) = fs::metadata(path) {
         fs::set_permissions(temp.path(), existing.permissions())?;
@@ -38,6 +42,16 @@ pub fn write_atomic_checked(
     before_rename(&written)?;
     temp.persist(path).map_err(|failure| failure.error)?;
     Ok(written)
+}
+
+fn write_temp(path: &Path, bytes: &[u8]) -> io::Result<NamedTempFile> {
+    let directory = path
+        .parent()
+        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "path has no parent"))?;
+    let mut temp = NamedTempFile::new_in(directory)?;
+    temp.write_all(bytes)?;
+    temp.as_file().sync_all()?;
+    Ok(temp)
 }
 
 #[cfg(test)]

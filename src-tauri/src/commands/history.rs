@@ -40,8 +40,13 @@ pub async fn history_restore(
     id: String,
     version_id: String,
     rel: RelPath,
+    only_missing: Option<bool>,
 ) -> AppResult<()> {
-    state.history.restore(&id, &version_id, &rel)
+    if only_missing.unwrap_or(false) {
+        state.history.recover(&id, &version_id, &rel)
+    } else {
+        state.history.restore(&id, &version_id, &rel)
+    }
 }
 
 #[tauri::command]

@@ -16,7 +16,7 @@ use tinteiro_core::paths::RelPath;
 use tinteiro_core::project::is_ignored;
 
 use super::{archive, now_seconds};
-use crate::adapters::atomic::write_atomic;
+use crate::adapters::atomic::{write_atomic, write_atomic_new};
 use crate::engines::{CompileJob, Compiler, Tectonic, discover};
 use crate::error::{AppError, AppResult, ErrorCode};
 use crate::model::Revision;
@@ -76,7 +76,7 @@ impl HistoryService {
                 labels.remove(&version);
             }
             let bytes = serde_json::to_vec_pretty(&labels).map_err(std::io::Error::other)?;
-            write_project_file(&session, &RelPath::new(LABELS_PATH)?, &bytes)?;
+            write_project_file(&session, &RelPath::new(LABELS_PATH)?, &bytes, write_atomic)?;
         }
         Ok(())
     }
@@ -172,16 +172,38 @@ impl HistoryService {
     /// Restores `rel` from `version_id`, writing atomically inside the project. In snapshot mode,
     /// the current state is saved as a snapshot first so nothing is ever lost.
     pub fn restore(&self, project: &str, version_id: &str, rel: &RelPath) -> AppResult<()> {
+        self.restore_file(project, version_id, rel, true)
+    }
+
+    /// Recovers a historical file only while its destination is vacant.
+    pub fn recover(&self, project: &str, version_id: &str, rel: &RelPath) -> AppResult<()> {
+        self.restore_file(project, version_id, rel, false)
+    }
+
+    fn restore_file(
+        &self,
+        project: &str,
+        version_id: &str,
+        rel: &RelPath,
+        replace: bool,
+    ) -> AppResult<()> {
         let session = self.sessions.get(project)?;
         let _guard = lock(&session.write_lock);
         let bytes = if is_git_repo(&session.root) {
             git_read_file(&session.root, version_id, rel)?
         } else {
             let bytes = snapshot_read_file(&session.root, version_id, rel)?;
-            let _ = take_snapshot_locked(&session.root, "Before restore")?;
+            if replace {
+                let _ = take_snapshot_locked(&session.root, "Before restore")?;
+            }
             bytes
         };
-        write_project_file(&session, rel, &bytes)
+        let write = if replace {
+            write_atomic
+        } else {
+            write_atomic_new
+        };
+        write_project_file(&session, rel, &bytes, write)
     }
 }
 
@@ -193,7 +215,12 @@ fn export_version(root: &Path, version_id: &str, destination: &Path) -> AppResul
     }
 }
 
-fn write_project_file(session: &Session, rel: &RelPath, bytes: &[u8]) -> AppResult<()> {
+fn write_project_file(
+    session: &Session,
+    rel: &RelPath,
+    bytes: &[u8],
+    write: impl FnOnce(&Path, &[u8]) -> std::io::Result<fs::Metadata>,
+) -> AppResult<()> {
     if let Some(parent) = rel.parent() {
         let mut cursor = session.root.clone();
         for component in parent.components() {
@@ -212,7 +239,7 @@ fn write_project_file(session: &Session, rel: &RelPath, bytes: &[u8]) -> AppResu
         }
     }
     let target = session.resolve_entry(rel)?;
-    let written = write_atomic(&target, bytes)?;
+    let written = write(&target, bytes)?;
     session.note_own_write(rel, Revision::of(&written));
     Ok(())
 }
@@ -385,13 +412,12 @@ fn valid_blob_hash(hash: &str) -> bool {
     hash.len() == 64 && hash.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
-fn read_blob_text(root: &Path, hash: Option<&String>) -> Option<String> {
+fn read_blob(root: &Path, hash: Option<&String>) -> Option<Vec<u8>> {
     let hash = hash?;
     if !valid_blob_hash(hash) {
         return None;
     }
-    let bytes = fs::read(blobs_dir(root).join(hash)).ok()?;
-    String::from_utf8(bytes).ok()
+    fs::read(blobs_dir(root).join(hash)).ok()
 }
 
 fn snapshot_diff(root: &Path, version_id: &str) -> AppResult<Vec<FileDiff>> {
@@ -414,8 +440,8 @@ fn snapshot_diff(root: &Path, version_id: &str) -> AppResult<Vec<FileDiff>> {
     let diffs = changed_files(previous, current)
         .into_iter()
         .map(|path| {
-            let old = read_blob_text(root, previous.get(&path));
-            let new = read_blob_text(root, current.get(&path));
+            let old = read_blob(root, previous.get(&path));
+            let new = read_blob(root, current.get(&path));
             line_diff(path, old.as_deref(), new.as_deref())
         })
         .collect();
@@ -565,10 +591,8 @@ fn git_diff(root: &Path, version_id: &str) -> AppResult<Vec<FileDiff>> {
         }
         let old = parent
             .as_deref()
-            .and_then(|p| git_show_bytes(root, &format!("{p}:{git_path}")))
-            .and_then(|b| String::from_utf8(b).ok());
-        let new = git_show_bytes(root, &format!("{version_id}:{git_path}"))
-            .and_then(|b| String::from_utf8(b).ok());
+            .and_then(|p| git_show_bytes(root, &format!("{p}:{git_path}")));
+        let new = git_show_bytes(root, &format!("{version_id}:{git_path}"));
         diffs.push(line_diff(rel, old.as_deref(), new.as_deref()));
     }
     Ok(diffs)
@@ -657,8 +681,8 @@ fn snapshot_compare(
         return Ok(changed_files(from, to)
             .into_iter()
             .map(|path| {
-                let old = read_blob_text(root, from.get(&path));
-                let new = read_blob_text(root, to.get(&path));
+                let old = read_blob(root, from.get(&path));
+                let new = read_blob(root, to.get(&path));
                 line_diff(path, old.as_deref(), new.as_deref())
             })
             .collect());
@@ -669,12 +693,11 @@ fn snapshot_compare(
     Ok(changed_files(from, &working)
         .into_iter()
         .map(|path| {
-            let old = read_blob_text(root, from.get(&path));
+            let old = read_blob(root, from.get(&path));
             let new = working
                 .contains_key(&path)
                 .then(|| fs::read(crate::tree::path_of(root, &path)).ok())
-                .flatten()
-                .and_then(|b| String::from_utf8(b).ok());
+                .flatten();
             line_diff(path, old.as_deref(), new.as_deref())
         })
         .collect())
@@ -751,15 +774,14 @@ fn git_compare(
         if is_ignored(&rel) {
             continue;
         }
-        let old = git_show_bytes(root, &format!("{from_version}:{git_path}"))
-            .and_then(|b| String::from_utf8(b).ok());
+        let old = git_show_bytes(root, &format!("{from_version}:{git_path}"));
         let new = match to_version {
-            Some(to_id) => git_show_bytes(root, &format!("{to_id}:{git_path}"))
-                .and_then(|b| String::from_utf8(b).ok()),
-            None => fs::read(crate::tree::path_of(root, &rel))
-                .ok()
-                .and_then(|b| String::from_utf8(b).ok()),
+            Some(to_id) => git_show_bytes(root, &format!("{to_id}:{git_path}")),
+            None => fs::read(crate::tree::path_of(root, &rel)).ok(),
         };
+        if to_version.is_none() && old.is_some() && old == new {
+            continue;
+        }
         diffs.push(line_diff(rel, old.as_deref(), new.as_deref()));
     }
     Ok(diffs)

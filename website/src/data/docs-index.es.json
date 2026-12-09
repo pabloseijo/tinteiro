@@ -162,6 +162,15 @@
     "body": "Abre Historial, selecciona una instantánea o un commit de Git y pulsa Exportar esta versión como ZIP. Importa el ZIP como proyecto independiente para abrir los archivos de esa versión. El ZIP aplica las mismas exclusiones que una exportación normal, y las instantáneas locales omiten los archivos de más de 5 MiB. Usa Añadir etiqueta a la versión para marcar una revisión que quieras recuperar más adelante. Puedes añadir varias etiquetas a una revisión y quitarlas desde la versión seleccionada. Las etiquetas se guardan en el historial local del proyecto."
   },
   {
+    "id": "projects#recuperar-un-archivo-borrado",
+    "slug": "projects",
+    "anchor": "recuperar-un-archivo-borrado",
+    "pageTitle": "Proyectos y archivos",
+    "heading": "Recuperar un archivo borrado",
+    "excerpt": "Selecciona una versión que contenga el archivo y elige Copia de trabajo en el menú de comparación. Pulsa Recuperar junto al archivo. Tinteiro vuelve a crear las carpetas que falten y conserva cualquier archivo que ya exista en esa ruta.",
+    "body": "Selecciona una versión que contenga el archivo y elige Copia de trabajo en el menú de comparación. Pulsa Recuperar junto al archivo. Tinteiro vuelve a crear las carpetas que falten y conserva cualquier archivo que ya exista en esa ruta."
+  },
+  {
     "id": "releases#0104",
     "slug": "releases",
     "anchor": "0104",

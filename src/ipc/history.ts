@@ -15,8 +15,13 @@ export function historyDiff(id: string, versionId: string): Promise<FileDiff[]> 
   return invoke("history_diff", { id, versionId });
 }
 
-export function historyRestore(id: string, versionId: string, rel: RelPath): Promise<void> {
-  return invoke("history_restore", { id, versionId, rel });
+export function historyRestore(
+  id: string,
+  versionId: string,
+  rel: RelPath,
+  onlyMissing: boolean,
+): Promise<void> {
+  return invoke("history_restore", { id, versionId, rel, onlyMissing });
 }
 
 export function historyCompare(

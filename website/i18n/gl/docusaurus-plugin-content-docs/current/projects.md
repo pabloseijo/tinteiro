@@ -19,3 +19,7 @@ Tinteiro amosa o **Esquema do documento** baixo a árbore de ficheiros. Escolle 
 Abre **Historial**, escolle unha instantánea ou un commit de Git e preme **Exportar esta versión como ZIP**. Importa o ZIP como proxecto independente para abrir os ficheiros desa versión. O ZIP aplica as mesmas exclusións ca unha exportación normal, e as instantáneas locais omiten os ficheiros de máis de 5 MiB.
 
 Usa **Engadir etiqueta á versión** para marcar unha revisión que queiras atopar de novo. Podes engadir varias etiquetas a unha revisión e quitalas desde a versión seleccionada. As etiquetas gárdanse no historial local do proxecto.
+
+## Recuperar un ficheiro borrado
+
+Escolle unha versión que conteña o ficheiro e selecciona **Copia de traballo** no menú de comparación. Preme **Recuperar** ao carón do ficheiro. Tinteiro volve crear os cartafoles que falten e conserva calquera ficheiro que xa exista nesa ruta.

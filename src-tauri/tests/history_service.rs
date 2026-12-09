@@ -229,6 +229,83 @@ fn labels_existing_versions_without_changing_their_content_or_summary() {
 }
 
 #[test]
+fn restores_deleted_files_from_snapshots_and_git() {
+    for use_git in [false, true] {
+        let fx = Fixture::new();
+        let source = rel("chapters/old.tex");
+        let figure = rel("figures/old.png");
+        fx.write("main.tex", "working copy");
+        fx.write(source.as_str(), "historical chapter");
+        fs::create_dir(fx.root.join("figures")).unwrap();
+        let binary = [0, 255, 13, 10];
+        fs::write(fx.root.join(figure.as_str()), binary).unwrap();
+        if use_git {
+            git(&fx.root, &["init"]);
+            git(&fx.root, &["config", "user.name", "Test"]);
+            git(&fx.root, &["config", "user.email", "test@example.com"]);
+            git(&fx.root, &["add", "."]);
+            git(&fx.root, &["commit", "-m", "Original"]);
+        } else {
+            fx.service.snapshot("p", "Original").unwrap().unwrap();
+        }
+        let original = fx.service.list("p").unwrap().remove(0);
+        fs::remove_file(fx.root.join(source.as_str())).unwrap();
+        fs::remove_dir(fx.root.join("chapters")).unwrap();
+        fs::remove_file(fx.root.join(figure.as_str())).unwrap();
+        if use_git {
+            git(&fx.root, &["add", "-u"]);
+            git(&fx.root, &["commit", "-m", "Delete source and figure"]);
+        } else {
+            fx.service
+                .snapshot("p", "Delete source and figure")
+                .unwrap()
+                .unwrap();
+        }
+        let deletion = fx.service.list("p").unwrap().remove(0);
+        for changes in [
+            fx.service.diff("p", &deletion.id).unwrap(),
+            fx.service
+                .compare("p", &original.id, Some(&deletion.id))
+                .unwrap(),
+            fx.service.compare("p", &original.id, None).unwrap(),
+        ] {
+            assert_eq!(changes.len(), 2);
+            assert!(changes.iter().all(|change| change.removed && !change.added));
+            let image = changes.iter().find(|change| change.path == figure).unwrap();
+            assert!(image.lines.is_empty());
+        }
+
+        assert_eq!(
+            fx.service
+                .recover("p", &deletion.id, &source)
+                .unwrap_err()
+                .code,
+            ErrorCode::NotFound
+        );
+        fx.service.recover("p", &original.id, &source).unwrap();
+        fx.service.recover("p", &original.id, &figure).unwrap();
+        assert_eq!(fx.read(source.as_str()), "historical chapter");
+        assert_eq!(fs::read(fx.root.join(figure.as_str())).unwrap(), binary);
+        assert!(
+            fx.service
+                .compare("p", &original.id, None)
+                .unwrap()
+                .is_empty()
+        );
+
+        fx.write(source.as_str(), "recreated separately");
+        assert_eq!(
+            fx.service
+                .recover("p", &original.id, &source)
+                .unwrap_err()
+                .code,
+            ErrorCode::AlreadyExists
+        );
+        assert_eq!(fx.read(source.as_str()), "recreated separately");
+    }
+}
+
+#[test]
 fn git_mode_lists_commits_diffs_and_restores_files() {
     let fx = Fixture::new();
     git(&fx.root, &["init"]);
