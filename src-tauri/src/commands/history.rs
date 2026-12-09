@@ -82,3 +82,14 @@ pub async fn history_export_zip(
     .await
     .map_err(|error| AppError::new(ErrorCode::Io, error.to_string()))?
 }
+
+#[tauri::command]
+pub async fn history_set_label(
+    state: State<'_, AppState>,
+    id: String,
+    version_id: String,
+    label: String,
+    add: bool,
+) -> AppResult<()> {
+    state.history.set_label(&id, &version_id, &label, add)
+}

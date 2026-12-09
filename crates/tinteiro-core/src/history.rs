@@ -29,6 +29,8 @@ pub struct HistoryVersion {
     pub timestamp: u64,
     pub summary: String,
     pub source: HistorySource,
+    #[serde(default)]
+    pub labels: Vec<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]

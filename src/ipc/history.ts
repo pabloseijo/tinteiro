@@ -38,3 +38,12 @@ export function historyExportZip(
 ): Promise<void> {
   return invoke("history_export_zip", { id, versionId, destination });
 }
+
+export function historySetLabel(
+  id: string,
+  versionId: string,
+  label: string,
+  add: boolean,
+): Promise<void> {
+  return invoke("history_set_label", { id, versionId, label, add });
+}

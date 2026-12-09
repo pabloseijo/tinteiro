@@ -196,6 +196,8 @@
   "history.compareWorking": "Working copy",
   "history.comparePdf": "Compare PDFs",
   "history.exportZip": "Export this version as ZIP",
+  "history.addLabel": "Add a version label",
+  "history.removeLabel": "Remove label {label}",
   "history.comparePdfTitle": "Side-by-side PDF comparison",
   "history.currentPdf": "Current PDF",
   "projects.new": "New project",

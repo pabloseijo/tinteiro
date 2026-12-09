@@ -167,6 +167,68 @@ fn exports_selected_snapshot_or_commit_as_a_source_zip() {
 }
 
 #[test]
+fn labels_existing_versions_without_changing_their_content_or_summary() {
+    for use_git in [false, true] {
+        let fx = Fixture::new();
+        fx.write("main.tex", "original source");
+        if use_git {
+            git(&fx.root, &["init"]);
+            git(&fx.root, &["config", "user.name", "Test"]);
+            git(&fx.root, &["config", "user.email", "test@example.com"]);
+            git(&fx.root, &["add", "main.tex"]);
+            git(&fx.root, &["commit", "-m", "Original"]);
+        } else {
+            fx.service.snapshot("p", "Original").unwrap().unwrap();
+        }
+        let original = fx.service.list("p").unwrap().remove(0);
+        assert!(original.labels.is_empty());
+        fx.service
+            .set_label("p", &original.id, " Envío ", true)
+            .unwrap();
+        fx.service
+            .set_label("p", &original.id, "Envío", true)
+            .unwrap();
+        fx.service
+            .set_label("p", &original.id, "Reviewed", true)
+            .unwrap();
+        let labelled = fx.service.list("p").unwrap().remove(0);
+        assert_eq!(labelled.id, original.id);
+        assert_eq!(labelled.summary, original.summary);
+        assert_eq!(labelled.timestamp, original.timestamp);
+        assert_eq!(labelled.labels, ["Envío", "Reviewed"]);
+
+        assert_eq!(
+            fx.service
+                .set_label("p", &original.id, " ", true)
+                .unwrap_err()
+                .code,
+            ErrorCode::InvalidPath
+        );
+        assert_eq!(
+            fx.service
+                .set_label(
+                    "p",
+                    "0000000000000000000000000000000000000000",
+                    "Other",
+                    true
+                )
+                .unwrap_err()
+                .code,
+            ErrorCode::NotFound
+        );
+        fx.service
+            .set_label("p", &original.id, "Envío", false)
+            .unwrap();
+        assert_eq!(fx.service.list("p").unwrap()[0].labels, ["Reviewed"]);
+        fx.service
+            .set_label("p", &original.id, "Reviewed", false)
+            .unwrap();
+        assert!(fx.service.list("p").unwrap()[0].labels.is_empty());
+        assert_eq!(fx.read("main.tex"), "original source");
+    }
+}
+
+#[test]
 fn git_mode_lists_commits_diffs_and_restores_files() {
     let fx = Fixture::new();
     git(&fx.root, &["init"]);

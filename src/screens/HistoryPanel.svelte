@@ -10,6 +10,7 @@
     historyExportZip,
     historyList,
     historyRestore,
+    historySetLabel,
     historySnapshot,
   } from "../ipc/history";
   import ComparePdfDialog from "../pdf/ComparePdfDialog.svelte";
@@ -33,6 +34,7 @@
   let diffToken = 0;
 
   const isGit = $derived(versions[0]?.source === "git");
+  const selectedVersion = $derived(versions.find((version) => version.id === selectedId));
 
   function formatDate(seconds: number): string {
     return new Intl.DateTimeFormat(language.current, {
@@ -128,6 +130,22 @@
     }
   }
 
+  async function addLabel(): Promise<void> {
+    if (!selectedId) return;
+    const versionId = selectedId;
+    const label = (await promptText(t("history.addLabel"), t("history.save")))?.trim();
+    if (label) await setLabel(versionId, label, true);
+  }
+
+  async function setLabel(versionId: string, label: string, add: boolean): Promise<void> {
+    try {
+      await historySetLabel(project, versionId, label, add);
+      await refresh();
+    } catch (error) {
+      showError(error);
+    }
+  }
+
   async function restore(diff: FileDiff): Promise<void> {
     if (!selectedId) return;
     const versionId = selectedId;
@@ -154,6 +172,10 @@
 <div class="head">
   <span>{t("history.title")}</span>
   <span class="tools">
+    {#if selectedVersion}
+      <IconButton icon="tag" label={t("history.addLabel")} onclick={addLabel} />
+      <IconButton icon="download" label={t("history.exportZip")} onclick={exportVersion} />
+    {/if}
     {#if !isGit}
       <IconButton icon="plus" label={t("history.snapshot")} onclick={takeSnapshot} />
     {/if}
@@ -180,12 +202,30 @@
           >
             <span class="summary">{version.summary}</span>
             <span class="meta">{formatDate(version.timestamp)}</span>
+            {#if version.id !== selectedId && version.labels.length}
+              <span class="meta version-labels">{version.labels.join(" · ")}</span>
+            {/if}
           </button>
         </li>
       {/each}
     </ul>
 
     {#if selectedId}
+      {#if selectedVersion?.labels.length}
+        {@const versionId = selectedVersion.id}
+        <ul class="labels">
+          {#each selectedVersion.labels as label (label)}
+            <li>
+              <span>{label}</span>
+              <IconButton
+                icon="x"
+                label={t("history.removeLabel", { label })}
+                onclick={() => setLabel(versionId, label, false)}
+              />
+            </li>
+          {/each}
+        </ul>
+      {/if}
       <div class="compare-bar">
         <select
           aria-label={t("history.compareWith")}
@@ -204,7 +244,6 @@
         <Button disabled={compilingPdf} onclick={openPdfCompare}>
           {t("history.comparePdf")}
         </Button>
-        <IconButton icon="download" label={t("history.exportZip")} onclick={exportVersion} />
       </div>
       <div class="diffs">
         {#each diffs as diff (diff.path)}
@@ -304,6 +343,34 @@
   .meta {
     font-size: 11px;
     color: var(--text-muted);
+  }
+
+  .version-labels {
+    overflow-wrap: anywhere;
+  }
+
+  .labels {
+    display: flex;
+    flex-wrap: wrap;
+    flex: 0 1 auto;
+    gap: 4px;
+    max-height: 88px;
+    overflow: auto;
+    margin: 0;
+    padding: 4px 8px;
+    list-style: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .labels li {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    max-width: 100%;
+    padding-left: 6px;
+    border-radius: var(--radius-sm);
+    background: var(--selection);
+    overflow-wrap: anywhere;
   }
 
   .compare-bar {

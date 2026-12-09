@@ -8,4 +8,4 @@ export type HistoryVersion = { id: string,
 /**
  * Seconds since the Unix epoch.
  */
-timestamp: number, summary: string, source: HistorySource, };
+timestamp: number, summary: string, source: HistorySource, labels: Array<string>, };

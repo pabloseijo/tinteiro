@@ -170,6 +170,7 @@ pub fn run() {
             commands::history::history_compare,
             commands::history::history_compile_pdf,
             commands::history::history_export_zip,
+            commands::history::history_set_label,
             commands::comments::comments_list,
             commands::comments::comments_add,
             commands::comments::comments_toggle_resolved,

@@ -1,7 +1,7 @@
 //! Project version history: reads commits through `git` when the project is in a repository,
 //! or stores content-addressed snapshots under `<project>/.tinteiro/history/` otherwise.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -25,6 +25,9 @@ use crate::session::{Session, Sessions, lock};
 /// Files larger than this are omitted from local snapshots so binaries do not bloat `.tinteiro/`.
 const MAX_SNAPSHOT_BYTES: u64 = 5 * 1024 * 1024;
 const GIT_LOG_LIMIT: &str = "50";
+const LABELS_PATH: &str = ".tinteiro/history/labels.json";
+
+type VersionLabels = BTreeMap<String, BTreeSet<String>>;
 
 pub struct HistoryService {
     sessions: Arc<Sessions>,
@@ -38,11 +41,44 @@ impl HistoryService {
 
     pub fn list(&self, project: &str) -> AppResult<Vec<HistoryVersion>> {
         let session = self.sessions.get(project)?;
-        if is_git_repo(&session.root) {
+        let mut versions = if is_git_repo(&session.root) {
             git_list(&session.root)
         } else {
             snapshot_list(&session.root)
+        }?;
+        let mut labels = read_labels(&session)?;
+        for version in &mut versions {
+            if let Some(version_labels) = labels.remove(&version.id) {
+                version.labels = version_labels.into_iter().collect();
+            }
         }
+        Ok(versions)
+    }
+
+    /// Updates a project-local label on a snapshot or Git commit.
+    pub fn set_label(&self, project: &str, version: &str, label: &str, add: bool) -> AppResult<()> {
+        let label = label.trim();
+        if label.is_empty() {
+            return Err(AppError::new(ErrorCode::InvalidPath, "empty history label"));
+        }
+        let session = self.sessions.get(project)?;
+        let _guard = lock(&session.write_lock);
+        let version = resolve_version_id(&session.root, version)?;
+        let mut labels = read_labels(&session)?;
+        let version_labels = labels.entry(version.clone()).or_default();
+        let changed = if add {
+            version_labels.insert(label.to_owned())
+        } else {
+            version_labels.remove(label)
+        };
+        if changed {
+            if version_labels.is_empty() {
+                labels.remove(&version);
+            }
+            let bytes = serde_json::to_vec_pretty(&labels).map_err(std::io::Error::other)?;
+            write_project_file(&session, &RelPath::new(LABELS_PATH)?, &bytes)?;
+        }
+        Ok(())
     }
 
     /// Saves a snapshot in non-git projects. Returns `None` in git projects or when nothing changed.
@@ -145,7 +181,7 @@ impl HistoryService {
             let _ = take_snapshot_locked(&session.root, "Before restore")?;
             bytes
         };
-        write_restored(&session, rel, &bytes)
+        write_project_file(&session, rel, &bytes)
     }
 }
 
@@ -157,7 +193,7 @@ fn export_version(root: &Path, version_id: &str, destination: &Path) -> AppResul
     }
 }
 
-fn write_restored(session: &Session, rel: &RelPath, bytes: &[u8]) -> AppResult<()> {
+fn write_project_file(session: &Session, rel: &RelPath, bytes: &[u8]) -> AppResult<()> {
     if let Some(parent) = rel.parent() {
         let mut cursor = session.root.clone();
         for component in parent.components() {
@@ -181,12 +217,46 @@ fn write_restored(session: &Session, rel: &RelPath, bytes: &[u8]) -> AppResult<(
     Ok(())
 }
 
+fn read_labels(session: &Session) -> AppResult<VersionLabels> {
+    let path = match session.resolve_existing(&RelPath::new(LABELS_PATH)?) {
+        Ok(path) => path,
+        Err(error) if error.code == ErrorCode::NotFound => return Ok(VersionLabels::new()),
+        Err(error) => return Err(error),
+    };
+    let bytes = fs::read(path)?;
+    serde_json::from_slice(&bytes).map_err(|error| std::io::Error::other(error).into())
+}
+
+fn resolve_version_id(root: &Path, version: &str) -> AppResult<String> {
+    if is_git_repo(root) {
+        valid_git_id(version)?;
+        let output = run_git(
+            root,
+            &["rev-parse", "--verify", &format!("{version}^{{commit}}")],
+        )?;
+        if output.status.success() {
+            return Ok(String::from_utf8_lossy(&output.stdout).trim().to_owned());
+        }
+    } else if read_manifest(root)?
+        .snapshots
+        .iter()
+        .any(|record| record.id == version)
+    {
+        return Ok(version.to_owned());
+    }
+    Err(AppError::new(
+        ErrorCode::NotFound,
+        format!("unknown version `{version}`"),
+    ))
+}
+
 fn record_to_version(record: SnapshotRecord) -> HistoryVersion {
     HistoryVersion {
         id: record.id,
         timestamp: record.timestamp,
         summary: record.summary,
         source: HistorySource::Snapshots,
+        labels: Vec::new(),
     }
 }
 
@@ -442,6 +512,7 @@ fn git_list(root: &Path) -> AppResult<Vec<HistoryVersion>> {
                 timestamp,
                 summary,
                 source: HistorySource::Git,
+                labels: Vec::new(),
             })
         })
         .collect();
