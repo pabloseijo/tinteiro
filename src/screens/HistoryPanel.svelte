@@ -9,14 +9,16 @@
     historyCompilePdf,
     historyDiff,
     historyExportZip,
+    historyHasRestorePoint,
     historyList,
     historyRestore,
+    historyRestoreProject,
     historySetLabel,
     historySnapshot,
   } from "../ipc/history";
   import ComparePdfDialog from "../pdf/ComparePdfDialog.svelte";
-  import { closeForFileOperation } from "../state/editor.svelte";
-  import { confirmAction, promptText, showError } from "../state/feedback.svelte";
+  import { closeForFileOperation, editProjectFiles } from "../state/editor.svelte";
+  import { confirmAction, promptText, showError, showNotice } from "../state/feedback.svelte";
   import { reloadTree, session } from "../state/session.svelte";
   import Button from "../ui/Button.svelte";
   import IconButton from "../ui/IconButton.svelte";
@@ -30,6 +32,8 @@
   let loading = $state(false);
   let compilingPdf = $state(false);
   let exportingZip = false;
+  let hasRestorePoint = $state(false);
+  let restoringProject = $state(false);
   let comparePdf = $state<{ label: string; bytes: ArrayBuffer } | null>(null);
   let listToken = 0;
   let diffToken = 0;
@@ -48,9 +52,16 @@
     const mine = ++listToken;
     loading = true;
     try {
-      const list = await historyList(project);
+      const [list, point] = await Promise.all([
+        historyList(project),
+        historyHasRestorePoint(project).catch((error) => {
+          showError(error);
+          return false;
+        }),
+      ]);
       if (mine !== listToken) return;
       versions = list;
+      hasRestorePoint = point;
       if (
         compareTarget !== "parent" &&
         compareTarget !== "working" &&
@@ -179,6 +190,36 @@
     }
   }
 
+  async function restoreProject(version: HistoryVersion | null): Promise<void> {
+    if (restoringProject) return;
+    const activeProject = project;
+    const action = t(version ? "history.restoreProject" : "history.undoProjectRestore");
+    const message = version
+      ? t("history.restoreProjectMessage", { version: version.summary })
+      : t("history.undoProjectRestoreMessage");
+    if (!(await confirmAction(action, message, action)) || session.project?.id !== activeProject)
+      return;
+    restoringProject = true;
+    try {
+      const files = await editProjectFiles(activeProject, (protectedFiles) =>
+        historyRestoreProject(activeProject, version?.id ?? null, protectedFiles),
+      );
+      showNotice(
+        t(files.length ? "history.projectRestoreApplied" : "history.noChanges", {
+          count: files.length,
+        }),
+      );
+    } catch (error) {
+      showError(error);
+    } finally {
+      if (session.project?.id === activeProject) {
+        await reloadTree();
+        await refresh();
+      }
+      restoringProject = false;
+    }
+  }
+
   $effect(() => {
     if (visible) void refresh();
   });
@@ -260,6 +301,19 @@
           {t("history.comparePdf")}
         </Button>
       </div>
+      {#if selectedVersion}
+        {@const version = selectedVersion}
+        <div class="restore-project-bar">
+          <Button disabled={restoringProject} onclick={() => restoreProject(version)}>
+            {t("history.restoreProject")}
+          </Button>
+          {#if hasRestorePoint}
+            <Button disabled={restoringProject} onclick={() => restoreProject(null)}>
+              {t("history.undoProjectRestore")}
+            </Button>
+          {/if}
+        </div>
+      {/if}
       {#if diffs}
         <div class="diffs">
           {#each diffs as diff (diff.path)}
@@ -416,6 +470,14 @@
     color: var(--text);
     font: inherit;
     font-size: 12px;
+  }
+
+  .restore-project-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border);
   }
 
   .diffs {

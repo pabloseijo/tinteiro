@@ -466,7 +466,7 @@ Baseline: Tinteiro v0.10.4 against the [Overleaf feature overview](https://www.o
    - [x] Export the selected snapshot or Git commit as a ZIP from History. The service test reimports both types and checks historical text, binary assets and a file deleted from the working copy.
    - [x] Add and remove project-local labels on saved snapshots and Git commits. The history test covers multiple labels, duplicates and missing revisions.
    - [x] Recover a deleted file from an earlier version by comparing against the working copy. Verify text and binary recovery from snapshots and Git, including a file recreated at the destination before confirmation.
-   - [ ] Restore the whole project with an undo checkpoint.
+   - [x] Restore the files of a local project with a durable recovery point. Verify snapshot and Git restores, undo after reopening, concurrent edits, and path collisions. Shared projects use the historical ZIP workflow.
 2. **M34 · Reproducible compilation and migration.** Establish the cross-platform project fixture matrix, compare outputs against Overleaf and add per-project TeX Live pinning and auxiliary output export.
 3. **M35 · Review and shared history.** Specify permissions and suggestion semantics before wiring accept/reject, author attribution and chat into the existing encrypted sync.
 4. **M36 · Visual editing and reference workflows.** Extend direct manipulation in the visual editor and test that source round trips preserve unsupported constructs. Add reference-provider and template workflows against the same fixtures.

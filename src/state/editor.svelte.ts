@@ -376,6 +376,7 @@ export async function editProjectFiles(
   const open = [...buffers.values()];
   for (const buffer of open) buffer.locked = true;
   const edit = (async () => {
+    let files: RelPath[] = [];
     try {
       await Promise.all([ready, ...open.map((buffer) => buffer.settled())]);
       const protectedFiles = [
@@ -384,7 +385,7 @@ export async function editProjectFiles(
           .map(({ path }) => path),
         ...editor.recovery.map(({ rel }) => rel),
       ];
-      const files = await operation(protectedFiles);
+      files = await operation(protectedFiles);
       if (files.length) editor.contentChanges++;
       return files;
     } finally {
@@ -393,7 +394,11 @@ export async function editProjectFiles(
       );
       for (const buffer of open) {
         buffer.locked = false;
-        buffer.scheduleSave();
+        if (!buffer.dirty && buffer.conflict === null && files.includes(buffer.path)) {
+          removeBuffer(buffer);
+        } else {
+          buffer.scheduleSave();
+        }
       }
       projectWrite = undefined;
     }

@@ -171,6 +171,8 @@ pub fn run() {
             commands::history::history_compile_pdf,
             commands::history::history_export_zip,
             commands::history::history_set_label,
+            commands::history::history_has_restore_point,
+            commands::history::history_restore_project,
             commands::comments::comments_list,
             commands::comments::comments_add,
             commands::comments::comments_toggle_resolved,

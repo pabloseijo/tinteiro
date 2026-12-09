@@ -1,6 +1,8 @@
 //! Project version history: reads commits through `git` when the project is in a repository,
 //! or stores content-addressed snapshots under `<project>/.tinteiro/history/` otherwise.
 
+mod restore_project;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -178,6 +180,24 @@ impl HistoryService {
     /// Recovers a historical file only while its destination is vacant.
     pub fn recover(&self, project: &str, version_id: &str, rel: &RelPath) -> AppResult<()> {
         self.restore_file(project, version_id, rel, false)
+    }
+
+    /// Reports whether the project has a durable point from a previous restore.
+    pub fn has_restore_point(&self, project: &str) -> AppResult<bool> {
+        let session = self.sessions.get(project)?;
+        restore_project::has_point(&session)
+    }
+
+    /// Restores the selected version, or reverses the last restore when no version is supplied.
+    pub fn restore_project(
+        &self,
+        project: &str,
+        version: Option<&str>,
+        protected: &[RelPath],
+    ) -> AppResult<Vec<RelPath>> {
+        let session = self.sessions.get(project)?;
+        let _guard = lock(&session.write_lock);
+        restore_project::run(&session, version, protected)
     }
 
     fn restore_file(

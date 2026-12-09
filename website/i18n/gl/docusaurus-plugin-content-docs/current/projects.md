@@ -23,3 +23,9 @@ Usa **Engadir etiqueta á versión** para marcar unha revisión que queiras atop
 ## Recuperar un ficheiro borrado
 
 Escolle unha versión que conteña o ficheiro e selecciona **Copia de traballo** no menú de comparación. Preme **Recuperar** ao carón do ficheiro. Tinteiro volve crear os cartafoles que falten e conserva calquera ficheiro que xa exista nesa ruta.
+
+## Restaurar un proxecto local
+
+Escolle unha instantánea ou un commit de Git e selecciona **Restaurar proxecto**. Tinteiro garda os ficheiros afectados nun punto de recuperación antes de substituílos, engadilos ou retiralos. **Desfacer a restauración** segue dispoñible ao volver abrir o proxecto e comproba se eses ficheiros cambiaron desde a restauración.
+
+Os ficheiros ocultos e os metadatos do proxecto consérvanse. Con Git, a operación actúa sobre os ficheiros do commit escollido e os que segue o índice. Os demais ficheiros sen seguimento, a rama e o índice consérvanse. As instantáneas locais abranguen ficheiros regulares de ata 5 MiB. Para proxectos compartidos ou versións con rutas ou ligazóns incompatibles, usa o ZIP histórico para recuperar os ficheiros noutro cartafol.

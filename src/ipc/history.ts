@@ -52,3 +52,15 @@ export function historySetLabel(
 ): Promise<void> {
   return invoke("history_set_label", { id, versionId, label, add });
 }
+
+export function historyHasRestorePoint(id: string): Promise<boolean> {
+  return invoke("history_has_restore_point", { id });
+}
+
+export function historyRestoreProject(
+  id: string,
+  versionId: string | null,
+  protectedFiles: RelPath[],
+): Promise<RelPath[]> {
+  return invoke("history_restore_project", { id, versionId, protectedFiles });
+}

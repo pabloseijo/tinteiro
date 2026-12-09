@@ -98,3 +98,31 @@ pub async fn history_set_label(
 ) -> AppResult<()> {
     state.history.set_label(&id, &version_id, &label, add)
 }
+
+#[tauri::command]
+pub async fn history_has_restore_point(state: State<'_, AppState>, id: String) -> AppResult<bool> {
+    state.history.has_restore_point(&id)
+}
+
+#[tauri::command]
+pub async fn history_restore_project(
+    state: State<'_, AppState>,
+    id: String,
+    version_id: Option<String>,
+    protected_files: Vec<RelPath>,
+) -> AppResult<Vec<RelPath>> {
+    if state.share.status(&id)?.is_some() {
+        let mut error = AppError::new(
+            ErrorCode::ReadOnly,
+            "project history restore requires a local project",
+        );
+        error.message_key = "history.projectRestoreShared".into();
+        return Err(error);
+    }
+    let history = state.history.clone();
+    tokio::task::spawn_blocking(move || {
+        history.restore_project(&id, version_id.as_deref(), &protected_files)
+    })
+    .await
+    .map_err(|error| AppError::new(ErrorCode::Io, error.to_string()))?
+}

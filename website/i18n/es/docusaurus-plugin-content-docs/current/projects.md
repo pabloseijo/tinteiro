@@ -23,3 +23,9 @@ Usa **Añadir etiqueta a la versión** para marcar una revisión que quieras rec
 ## Recuperar un archivo borrado
 
 Selecciona una versión que contenga el archivo y elige **Copia de trabajo** en el menú de comparación. Pulsa **Recuperar** junto al archivo. Tinteiro vuelve a crear las carpetas que falten y conserva cualquier archivo que ya exista en esa ruta.
+
+## Restaurar un proyecto local
+
+Selecciona una instantánea o un commit de Git y elige **Restaurar proyecto**. Tinteiro guarda los archivos afectados en un punto de recuperación antes de reemplazarlos, añadirlos o retirarlos. **Deshacer restauración** sigue disponible al volver a abrir el proyecto y comprueba si esos archivos han cambiado desde la restauración.
+
+Los archivos ocultos y los metadatos del proyecto se conservan. Con Git, la operación actúa sobre los archivos del commit seleccionado y los que sigue el índice. Los demás archivos sin seguimiento, la rama y el índice se conservan. Las instantáneas locales abarcan archivos regulares de hasta 5 MiB. Para proyectos compartidos o versiones con rutas o enlaces incompatibles, usa el ZIP histórico para recuperar los archivos en otra carpeta.

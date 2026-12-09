@@ -171,6 +171,15 @@
     "body": "Select a version that contains the file, then choose Working copy in the comparison menu. Click Recover next to the file. Tinteiro recreates missing parent folders and keeps any file already present at that path."
   },
   {
+    "id": "projects#restore-a-local-project",
+    "slug": "projects",
+    "anchor": "restore-a-local-project",
+    "pageTitle": "Projects and files",
+    "heading": "Restore a local project",
+    "excerpt": "Select a snapshot or Git commit and choose Restore project. Tinteiro saves the affected files in a recovery point before it replaces, adds or removes files. Undo project restore works after you reopen the project and checks for any edits made to those files…",
+    "body": "Select a snapshot or Git commit and choose Restore project. Tinteiro saves the affected files in a recovery point before it replaces, adds or removes files. Undo project restore works after you reopen the project and checks for any edits made to those files since the restore. Hidden files and project metadata are preserved. In Git mode the action uses the selected commit and files tracked by the index. Other untracked files and the Git branch and index stay in place. Local snapshots cover regular files up to 5 MiB. For shared projects or versions with incompatible paths or links, use the historical ZIP to recover the sources in a separate folder."
+  },
+  {
     "id": "releases#0104",
     "slug": "releases",
     "anchor": "0104",
