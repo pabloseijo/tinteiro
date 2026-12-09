@@ -153,6 +153,15 @@
     "body": "Tinteiro muestra el Esquema del documento bajo el árbol de archivos. Selecciona un título para abrir su archivo en la línea correspondiente. El esquema parte del archivo principal, sigue las rutas literales de \\input y \\include en el orden en que aparecen y se actualiza al editar, incluso antes de guardar. Las inclusiones que se calculan mediante macros de LaTeX se resuelven durante la compilación y quedan fuera del esquema. Si un archivo se incluye varias veces, el esquema lo muestra en la primera aparición."
   },
   {
+    "id": "releases#0104",
+    "slug": "releases",
+    "anchor": "0104",
+    "pageTitle": "Notas de versión",
+    "heading": "0.10.4",
+    "excerpt": "Esta versión añade Alternar comando binomial (\\binom → \\dbinom → \\tbinom) y Envolver o alternar anotación de llave/línea (\\overbrace → \\underbrace → \\overline → \\underline), Eliminar fila actual de la tabla LaTeX y Alternar salto \\\\ al final de la fila actu…",
+    "body": "Esta versión añade Alternar comando binomial (\\binom → \\dbinom → \\tbinom) y Envolver o alternar anotación de llave/línea (\\overbrace → \\underbrace → \\overline → \\underline), Eliminar fila actual de la tabla LaTeX y Alternar salto \\\\ al final de la fila actual de la tabla, y Eliminar campos url redundantes en BibTeX cuando existe doi junto con Alternar comentarios % en el entorno LaTeX actual. Consulta Tinteiro 0.10.4 en GitHub para obtener los instaladores, sus sumas de verificación y las notas de versión."
+  },
+  {
     "id": "releases#0103",
     "slug": "releases",
     "anchor": "0103",
