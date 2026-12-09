@@ -4,7 +4,15 @@ title: "Tu primer proyecto"
 
 ## Instalar
 
-Busca un instalador para tu sistema en [GitHub Releases](https://github.com/pabloseijo/tinteiro/releases). Mientras no haya una versión empaquetada, consulta las [instrucciones de compilación](https://github.com/pabloseijo/tinteiro#development).
+En Windows y Linux, descarga el instalador de tu sistema en [GitHub Releases](https://github.com/pabloseijo/tinteiro/releases/latest).
+
+En un Mac con chip Apple, abre Terminal y pega esta orden. Instala la última versión en Aplicaciones y la abre. Vuelve a ejecutarla para actualizar.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/pabloseijo/tinteiro/main/install.sh | bash
+```
+
+Si descargas el `.dmg` con el navegador, macOS bloquea la primera apertura porque Apple no ha notarizado la app. Elige **Abrir igualmente** en Ajustes del Sistema → Privacidad y seguridad.
 
 ## Abrir una carpeta
 

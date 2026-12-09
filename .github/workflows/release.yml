@@ -64,6 +64,13 @@ jobs:
           git merge-base --is-ancestor HEAD origin/main
       - run: npm ci
       - run: npm run bundle -- --bundles dmg
+      # Apple Silicon refuses an app whose bundle signature does not match its contents ("damaged").
+      - name: Verify the ad-hoc bundle signature
+        run: |
+          mount=$(mktemp -d)
+          hdiutil attach -nobrowse -quiet -mountpoint "$mount" target/release/bundle/dmg/*.dmg
+          codesign --verify --deep --strict --verbose=2 "$mount/Tinteiro.app"
+          hdiutil detach -quiet "$mount"
       - name: Collect macOS installer
         run: |
           mkdir -p release-assets

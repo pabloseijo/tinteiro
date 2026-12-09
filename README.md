@@ -50,8 +50,16 @@ Pre-built installers are published on [GitHub Releases](https://github.com/pablo
 | Platform | Installers | Notes |
 | --- | --- | --- |
 | **Windows (x64)** | `-setup.exe`, `.msi` | Unsigned binaries may trigger a SmartScreen prompt; verify against `SHA256SUMS.txt`. |
-| **macOS (Apple Silicon)** | `.dmg` | Unsigned build; if Gatekeeper blocks first launch, right-click → **Open** or remove quarantine after verifying `SHA256SUMS.txt`. |
+| **macOS (Apple Silicon)** | `.dmg` | Install with the command below. The build is not notarized, so a `.dmg` downloaded in a browser is blocked until you choose **Open Anyway** in System Settings → Privacy & Security. |
 | **Linux (x64)** | `.deb`, `.AppImage` | Requires standard WebKitGTK runtime on desktop distributions. |
+
+On macOS, paste this into Terminal. It downloads the latest release, checks it against `SHA256SUMS.txt`, installs it in Applications and opens it:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/pabloseijo/tinteiro/main/install.sh | bash
+```
+
+Run the same command to update.
 
 > **Note:** On the very first Tectonic compile, Tectonic downloads the required TeX Live packages into your local cache; subsequent builds work completely offline.
 
