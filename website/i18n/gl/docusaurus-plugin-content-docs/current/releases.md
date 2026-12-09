@@ -2,6 +2,12 @@
 title: "Notas da versión"
 ---
 
+## 0.10.4
+
+Esta versión engade **Alternar comando binomial** (`\binom` → `\dbinom` → `\tbinom`) e **Envolver ou alternar anotación de chave/liña** (`\overbrace` → `\underbrace` → `\overline` → `\underline`), **Eliminar fila actual da táboa LaTeX** e **Alternar salto `\\` ao final da fila actual da táboa**, e **Eliminar campos url redundantes en BibTeX cando existe doi** xunto con **Alternar comentarios % no contorno LaTeX actual**.
+
+Consulta [Tinteiro 0.10.4 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.10.4) para obter os instaladores, as súas sumas de verificación e as notas da versión.
+
 ## 0.10.3
 
 Esta versión engade **Alternar `\limits` / `\nolimits` en operador matemático grande** e **Alternar comando de fracción** (`\frac` → `\dfrac` → `\tfrac` → `\cfrac`), **Baleirar cela actual da táboa LaTeX** e **Inserir fila baleira debaixo na táboa LaTeX**, e **Normalizar campos `month` de BibTeX a macros estándar** (`jan`..`dec`) xunto con **Alternar contorno de lista actual** (`itemize` → `enumerate` → `description`).

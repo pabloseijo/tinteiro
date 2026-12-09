@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.10.4]
+
+This release adds binomial command cycling (`\binom` → `\dbinom` → `\tbinom`), horizontal brace/line annotation wrapping and cycling (`\overbrace` → `\underbrace` → `\overline` → `\underline`), deleting the current LaTeX table row, toggling the trailing `\\` row break, removing redundant BibTeX `url` fields when a `doi` is present, and toggling `%` comments across the enclosing LaTeX environment in the Command Palette across Windows, macOS, and Linux.
+
+- **Cycle binomial commands & Wrap or cycle brace annotations:** Cycles `\binom` → `\dbinom` → `\tbinom` under or enclosing the cursor, and wraps selections in `\overbrace{…}` or cycles `\overbrace` → `\underbrace` → `\overline` → `\underline` → unwrapped.
+- **Delete table row & Toggle trailing row break:** Deletes the current row inside the enclosing LaTeX table, and toggles the trailing `\\` on the current row while preserving indentation and trailing `%` comments.
+- **Strip redundant BibTeX URLs & Toggle environment comments:** Removes `url` fields from BibTeX entries that already have a non-empty `doi`, and toggles `% ` line comments across the entire enclosing `\begin{…} … \end{…}` environment (never `document`).
+
+The desktop installers are unsigned. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.10.3]
 
 This release adds `\limits`/`\nolimits` cycling on big math operators, fraction command cycling (`\frac` → `\dfrac` → `\tfrac` → `\cfrac`), clearing the current LaTeX table cell, inserting an empty table row below, BibTeX `month` field normalization (`jan`..`dec`), and enclosing list environment cycling (`itemize` → `enumerate` → `description`) in the Command Palette across Windows, macOS, and Linux.
