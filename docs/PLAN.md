@@ -444,6 +444,33 @@ Phase 4 completed the offline workspace and reference library (`v0.4.0`). Phase 
 - Ask maintainer confirmation before merging `release/0.5.0` → `main`, tagging `v0.5.0`, verifying GitHub Release publication, and syncing `main` back into `develop`.
 - _Prepared: bumped version to `0.5.0`, updated `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`, `website/` release notes (`en`/`es`/`gl`) and offline docs indices, verified `npm run check:all`, `website` build, and Windows NSIS/MSI installers (`npm run bundle`). Ready for maintainer confirmation to merge into `main` and tag `v0.5.0`._
 
+## Phase 6: functional parity with Overleaf
+
+Baseline: Tinteiro v0.10.4 against the [Overleaf feature overview](https://www.overleaf.com/about/features-overview) and the official guides below. Match the user workflows, including advanced features, with Tinteiro's own interface and local-first storage. A feature listed as present still needs the acceptance checks before claiming parity.
+
+| Workflow | Tinteiro v0.10.4 | Gap | Acceptance |
+| --- | --- | --- | --- |
+| Projects and templates | Local workspace, tags, archive, trash, duplication, ZIP import/export and bundled templates | Test migration of real-world directory structures and broaden the template catalogue, including publisher submission workflows | Import, build, edit and export representative thesis, article and presentation projects; verify that paths and assets survive the round trip |
+| Source editor and PDF | Project search, outline, completion, spelling, logs, SyncTeX and PDF tools | Compare search, navigation, live [Code Check](https://docs.overleaf.com/troubleshooting-and-support/code-check), advanced citation insertion and keyboard modes on the same fixtures | Complete the same editing and cross-file navigation tasks on Windows, macOS and Linux |
+| [Compilation](https://docs.overleaf.com/troubleshooting-and-support/tex-live) | Bundled Tectonic, local latexmk and FastTeX preview | Pin a TeX Live release per project and show its availability; verify bibliography, auxiliary outputs and package compatibility | Two clean installations build a pinned project with the same toolchain and equivalent output; missing toolchains produce actionable feedback |
+| [History](https://docs.overleaf.com/writing-and-editing/history-and-versioning) | Local snapshots or Git commits, file restore and text/PDF comparison | Export an older version; add labels to existing versions, deleted-file recovery and whole-project restore | Export and reopen a historical version; compare two revisions and restore the whole project with a recoverable checkpoint |
+| [Collaboration and review](https://docs.overleaf.com/collaborating/track-changes) | Encrypted collaboration links, live cursors and inline comments | Reviewer permissions, suggestions with accept/reject, author-attributed shared history, project chat and named invitations | A viewer cannot edit, a reviewer can propose changes, and two editors converge after concurrent edits and offline reconnect |
+| Visual editing | Source-preserving visual rendering, math, insert tools and a table builder | Broader direct editing of tables, figures, lists and citations; exercise unknown commands and mixed content | Edit a sample document in Visual mode, switch to Source and compile; preserve source outside the edited ranges |
+| [Integrations](https://www.overleaf.com/about/features-overview) | Git-backed history, BibTeX library, DOI lookup and Zotero export refresh | Git remote and GitHub sync, managed bibliography refresh, Dropbox and other provider workflows | Round-trip a remote edit, surface conflicts without overwriting local work, and refresh a bibliography while preserving project overrides |
+| Browser access and managed service | Desktop app with an optional relay and encrypted Cloud Vault | Browser access for invited collaborators, account and team administration, managed hosting and institutional workflows | An invited user can open and review a project without an install; validate permissions and document deployment and isolation before enabling hosted compilation |
+| [Writing assistance](https://docs.overleaf.com/integrations-and-add-ons/ai-features) | Offline help search, spelling and source-aware writing tools | Optional grammar suggestions, compiler error explanations, LaTeX generation and project Q&A | Suggestions show the affected text and require explicit acceptance; test local operation and the boundaries of any opt-in external processing |
+
+### Order of work
+
+1. **M33 · History and project portability.** Start by exporting the selected historical snapshot or Git commit as a ZIP from History. Then add labels on existing versions, deleted-file recovery and whole-project restore with an undo checkpoint.
+2. **M34 · Reproducible compilation and migration.** Establish the cross-platform project fixture matrix, compare outputs against Overleaf and add per-project TeX Live pinning and auxiliary output export.
+3. **M35 · Review and shared history.** Specify permissions and suggestion semantics before wiring accept/reject, author attribution and chat into the existing encrypted sync.
+4. **M36 · Visual editing and reference workflows.** Extend direct manipulation in the visual editor and test that source round trips preserve unsupported constructs. Add reference-provider and template workflows against the same fixtures.
+5. **M37 · Remote integrations and browser collaboration.** Add Git and provider sync with explicit conflict handling. Design browser support and optional managed compilation as separate deliverables with their own deployment and authorization tests.
+6. **M38 · Writing assistance and service coverage.** Specify the local and optional connected writing flows, then evaluate them on LaTeX documents. Record which hosted, institutional and publisher workflows have functional equivalents and which still require an external service.
+
+Verification uses the same documents and tasks in both products. Record the platform, compiler, observed outcome and limitations for each task. Check migration with original fixtures in public CI and with private project copies kept outside the repository. Treat identical source bytes as the criterion for ZIP round trips and equivalent text, layout and references as the criterion for compiled PDFs.
+
 ## Screen-reference coverage
 
 | Reference area | Tinteiro delivery |
