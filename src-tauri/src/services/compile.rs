@@ -27,6 +27,7 @@ use crate::model::{
     CompileDiagnostics, CompileEngine, CompileEvent, CompileLog, CompileOptions, CompileState,
     CompileStateChanged,
 };
+use crate::services::archive;
 use crate::session::{Session, Sessions, lock};
 use crate::tree;
 
@@ -67,7 +68,7 @@ struct Output {
     id: u32,
     pdf: PathBuf,
     synctex: OnceLock<Option<SyncTex>>,
-    _dir: TempDir,
+    dir: TempDir,
 }
 
 impl Output {
@@ -260,7 +261,7 @@ impl CompileService {
                 id,
                 pdf,
                 synctex: OnceLock::new(),
-                _dir: dir,
+                dir,
             }),
         };
         let service = self.clone();
@@ -345,7 +346,7 @@ impl CompileService {
                         id,
                         pdf,
                         synctex: OnceLock::new(),
-                        _dir: dir,
+                        dir,
                     }),
                 );
                 CompileState::Succeeded
@@ -378,6 +379,19 @@ impl CompileService {
             AppError::new(ErrorCode::NotFound, "no PDF published for this compilation")
         })?;
         Ok(std::fs::read(&output.pdf)?)
+    }
+
+    /// Writes the PDF and the files compiled with it (`.aux`, `.bbl`, log, SyncTeX) to a ZIP.
+    pub fn export_outputs(
+        &self,
+        project: &str,
+        compile: u32,
+        destination: &std::path::Path,
+    ) -> AppResult<()> {
+        let output = self
+            .output(project, compile)
+            .ok_or_else(|| AppError::new(ErrorCode::NotFound, "this compilation is gone"))?;
+        archive::export_zip(output.dir.path(), destination)
     }
 
     fn output(&self, project: &str, compile: u32) -> Option<Arc<Output>> {
@@ -578,7 +592,21 @@ fn publish_pdf(run: &Run) -> bool {
     if std::fs::copy(&from, &run.output.pdf).is_err() {
         return false;
     }
-    for extension in ["synctex.gz", "synctex"] {
+    // The auxiliary files stay with the PDF so they can be exported.
+    for extension in [
+        "synctex.gz",
+        "synctex",
+        "aux",
+        "bbl",
+        "blg",
+        "log",
+        "toc",
+        "lof",
+        "lot",
+        "out",
+        "nav",
+        "snm",
+    ] {
         let map = from.with_extension(extension);
         if map.is_file() {
             let _ = std::fs::copy(map, run.output.pdf.with_extension(extension));

@@ -696,3 +696,35 @@ fn a_queued_scratch_request_keeps_the_latest_compile_options() {
     assert_ne!(calls[0].0, calls[1].0);
     assert!(!calls[1].1);
 }
+
+#[test]
+fn the_files_compiled_with_the_pdf_can_be_exported() {
+    struct Bibliography;
+    impl Compiler for Bibliography {
+        fn command(&self, job: &CompileJob) -> Command {
+            fs::write(job.out_dir.join("main.pdf"), b"pdf").unwrap();
+            fs::write(job.out_dir.join("main.bbl"), b"references").unwrap();
+            Waiter(0).command(job)
+        }
+        fn parse(&self, _line: &str) -> Option<Diagnostic> {
+            None
+        }
+    }
+
+    let fixture = Fixture::new(Some(&project("minimal")), Some(Arc::new(Bibliography)));
+    fixture
+        .service
+        .compile("p", CompileOptions::default())
+        .unwrap();
+    fixture.wait_for_states(2);
+
+    let destination = fixture._sandbox.path().join("output.zip");
+    fixture
+        .service
+        .export_outputs("p", 1, &destination)
+        .unwrap();
+
+    let mut archive = zip::ZipArchive::new(fs::File::open(&destination).unwrap()).unwrap();
+    assert!(archive.by_name("main.bbl").is_ok());
+    assert!(archive.by_name("main.pdf").is_ok());
+}

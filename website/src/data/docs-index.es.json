@@ -54,6 +54,15 @@
     "body": "Revisa los avisos sobre referencias sin resolver, sustituciones de fuentes y líneas que rebasan el margen. Una compilación con avisos puede generar un PDF."
   },
   {
+    "id": "compile#archivos-de-compilacion",
+    "slug": "compile",
+    "anchor": "archivos-de-compilacion",
+    "pageTitle": "Compilar y leer el registro",
+    "heading": "Archivos de compilación",
+    "excerpt": "Las revistas y arXiv suelen pedir el archivo .bbl. Después de una compilación correcta, Menú → Exportar archivos de compilación (.zip) guarda el PDF con sus .aux, .bbl, registro y SyncTeX.",
+    "body": "Las revistas y arXiv suelen pedir el archivo .bbl. Después de una compilación correcta, Menú → Exportar archivos de compilación (.zip) guarda el PDF con sus .aux, .bbl, registro y SyncTeX."
+  },
+  {
     "id": "first-project#instalar",
     "slug": "first-project",
     "anchor": "instalar",

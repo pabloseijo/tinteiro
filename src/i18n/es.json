@@ -206,6 +206,7 @@
   "projects.chooseLocation": "Elige una carpeta de destino",
   "projects.browse": "Examinar…",
   "archive.downloadPdf": "Descargar PDF",
+  "archive.downloadOutputs": "Exportar archivos de compilación (.zip)",
   "archive.exportZip": "Exportar código (.zip)",
   "archive.importZip": "Importar .zip",
   "comments.title": "Comentarios",

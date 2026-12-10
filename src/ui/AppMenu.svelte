@@ -3,7 +3,7 @@
   import { openUrl } from "@tauri-apps/plugin-opener";
   import { commands } from "../commands/registry";
   import { LANGUAGES, language, setLanguage, t } from "../i18n/index.svelte";
-  import { exportPdf, exportZip } from "../ipc/projects";
+  import { exportOutputs, exportPdf, exportZip } from "../ipc/projects";
   import { editorSettings, toggleAutosave } from "../state/editor.svelte";
   import { projectIndex } from "../state/index.svelte";
   import { pdf } from "../state/pdf.svelte";
@@ -49,6 +49,21 @@ Hello from Tinteiro!
         filters: [{ name: "PDF", extensions: ["pdf"] }],
       });
       if (dest) await exportPdf(proj.id, current.compile, dest);
+    } catch (error) {
+      showError(error);
+    }
+  }
+
+  async function downloadOutputs() {
+    const proj = session.project;
+    const current = pdf.current;
+    if (!proj || !current) return;
+    try {
+      const dest = await save({
+        defaultPath: `${proj.name}-output.zip`,
+        filters: [{ name: "ZIP", extensions: ["zip"] }],
+      });
+      if (dest) await exportOutputs(proj.id, current.compile, dest);
     } catch (error) {
       showError(error);
     }
@@ -111,6 +126,11 @@ Hello from Tinteiro!
                 label: t("archive.downloadPdf"),
                 icon: "file",
                 onclick: () => void downloadPdf(),
+              } as const,
+              {
+                label: t("archive.downloadOutputs"),
+                icon: "folder",
+                onclick: () => void downloadOutputs(),
               } as const,
             ]
           : []),

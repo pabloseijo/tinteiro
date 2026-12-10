@@ -25,3 +25,7 @@ Abre el botón de ajustes junto a **Recompilar**. Cada proyecto recuerda sus aju
 ## Avisos
 
 Revisa los avisos sobre referencias sin resolver, sustituciones de fuentes y líneas que rebasan el margen. Una compilación con avisos puede generar un PDF.
+
+## Archivos de compilación
+
+Las revistas y arXiv suelen pedir el archivo `.bbl`. Después de una compilación correcta, **Menú → Exportar archivos de compilación (.zip)** guarda el PDF con sus `.aux`, `.bbl`, registro y SyncTeX.

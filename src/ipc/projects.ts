@@ -59,6 +59,10 @@ export function exportPdf(id: string, compile: number, destination: string): Pro
   return invoke("export_pdf", { id, compile, destination });
 }
 
+export function exportOutputs(id: string, compile: number, destination: string): Promise<void> {
+  return invoke("export_outputs", { id, compile, destination });
+}
+
 export function exportZip(id: string, destination: string): Promise<void> {
   return invoke("export_zip", { id, destination });
 }

@@ -122,6 +122,7 @@ pub fn run() {
             commands::projects::import_template,
             commands::projects::create_from_template,
             commands::projects::export_pdf,
+            commands::projects::export_outputs,
             commands::projects::export_zip,
             commands::projects::import_zip,
             commands::projects::scan_for_projects,
