@@ -59,8 +59,8 @@
     "anchor": "install",
     "pageTitle": "Your first project",
     "heading": "Install",
-    "excerpt": "Check GitHub Releases for an installer for your system. While a packaged release is unavailable, see the build instructions.",
-    "body": "Check GitHub Releases for an installer for your system. While a packaged release is unavailable, see the build instructions."
+    "excerpt": "On Windows and Linux, download the installer for your system from GitHub Releases. On a Mac with Apple Silicon, open Terminal and paste this command. It installs the latest version in Applications and opens it. Run it again to update. curl -fsSL https://raw…",
+    "body": "On Windows and Linux, download the installer for your system from GitHub Releases. On a Mac with Apple Silicon, open Terminal and paste this command. It installs the latest version in Applications and opens it. Run it again to update. curl -fsSL https://raw.githubusercontent.com/pabloseijo/tinteiro/main/install.sh | bash If you download the .dmg in a browser instead, macOS blocks the first launch because the app is not notarized by Apple. Choose Open Anyway in System Settings → Privacy & Security."
   },
   {
     "id": "first-project#open-a-folder",

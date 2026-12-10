@@ -5,12 +5,18 @@
   import type { CompileEngine } from "../ipc/bindings/CompileEngine";
   import type { InstitutionPolicy } from "../ipc/bindings/InstitutionPolicy";
   import type { UpdateCheck } from "../ipc/bindings/UpdateCheck";
-  import { checkForUpdates } from "../ipc/app";
+  import {
+    checkUpdate,
+    checksAtStartup,
+    installUpdate,
+    setChecksAtStartup,
+    update,
+  } from "../state/update.svelte";
   import { policyGet, projectIdentityClear } from "../ipc/identity";
   import { compileEngines, readDefaultEngine, setDefaultEngine } from "../state/compile.svelte";
   import { readSyncServerUrl, setSyncServerUrl } from "../state/collabUtils";
   import { editorSettings, toggleAutosave } from "../state/editor.svelte";
-  import { showError } from "../state/feedback.svelte";
+  import { showError, showNotice } from "../state/feedback.svelte";
   import { projects, updateTrashRetention } from "../state/projects.svelte";
   import { readThemeSetting, setTheme, type ThemeSetting } from "../state/theme";
   import Badge from "./Badge.svelte";
@@ -35,9 +41,9 @@
   async function runUpdateCheck(): Promise<void> {
     checkingUpdates = true;
     try {
-      updateResult = await checkForUpdates();
-    } catch (error) {
-      showError(error);
+      updateResult = await checkUpdate();
+    } catch {
+      showNotice(t("update.failed"));
     } finally {
       checkingUpdates = false;
     }
@@ -184,8 +190,14 @@
       </span>
       <span class="update-actions">
         {#if updateResult?.update_available}
-          <Button variant="primary" onclick={() => void openUrl(updateResult!.release_url)}>
-            {t("prefs.downloadUpdate")}
+          <Button
+            variant="primary"
+            disabled={update.installing}
+            onclick={() => void installUpdate()}
+          >
+            {update.installing
+              ? t("update.installing")
+              : t("update.install", { version: updateResult.latest })}
           </Button>
         {/if}
         <Button disabled={checkingUpdates} onclick={() => void runUpdateCheck()}>
@@ -193,6 +205,15 @@
         </Button>
       </span>
     </div>
+
+    <label class="check">
+      <input
+        type="checkbox"
+        checked={checksAtStartup()}
+        onchange={(event) => setChecksAtStartup(event.currentTarget.checked)}
+      />
+      <span>{t("update.atStartup")}</span>
+    </label>
 
     <div class="help-links">
       <h3>{t("prefs.helpLinks")}</h3>

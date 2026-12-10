@@ -34,13 +34,20 @@
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "macOS": {
+      "signingIdentity": "-"
+    }
   },
   "plugins": {
     "deep-link": {
       "desktop": {
         "schemes": ["tinteiro"]
       }
+    },
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDI0Q0FGNEVGRjg0MDg3NjAKUldSZ2gwRDQ3L1RLSlBmaVBiMGw3aW1DOGIvdnpCcWRVTmNHazZlNlUxc21ZbG9LclRMT1h5Z08K",
+      "endpoints": ["https://github.com/pabloseijo/tinteiro/releases/latest/download/latest.json"]
     }
   }
 }

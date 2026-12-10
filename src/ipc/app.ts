@@ -11,6 +11,10 @@ export function checkForUpdates(): Promise<UpdateCheck> {
   return invoke<UpdateCheck>("check_for_updates");
 }
 
+export function installUpdate(): Promise<void> {
+  return invoke("install_update");
+}
+
 export function takePendingDeepLink(): Promise<string | null> {
   return invoke<string | null>("take_pending_deep_link");
 }

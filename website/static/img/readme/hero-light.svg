@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<title id="t">Tinteiro: a fast, local-first LaTeX studio for the desktop</title>
+<desc id="d">Animated banner with the Tinteiro name and floating LaTeX snippets.</desc>
+<rect x="0.5" y="0.5" width="899" height="299" rx="14" fill="#eff1f5" stroke="#ccd0da"/>
+<defs>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1e66f5"/><stop offset="1" stop-color="#8839ef"/></linearGradient>
+<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#1e66f5" stop-opacity="0.22"/><stop offset="1" stop-color="#1e66f5" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="450" cy="150" rx="380" ry="120" fill="url(#glow)"/><text x="60" y="70" font-family="'Cascadia Code', Consolas, Menlo, monospace" font-size="15" fill="#8c8fa1" opacity="0">\int_0^\infty e^{-x^2}\,dx
+<animate attributeName="opacity" values="0;0.75;0.75;0" keyTimes="0;0.2;0.8;1" dur="7s" begin="0s" repeatCount="indefinite"/>
+<animateTransform attributeName="transform" type="translate" values="0 8;0 -10" dur="7s" begin="0s" repeatCount="indefinite"/></text><text x="560" y="56" font-family="'Cascadia Code', Consolas, Menlo, monospace" font-size="15" fill="#8c8fa1" opacity="0">\sum_{n=1}^{\infty}\frac{1}{n^2}
+<animate attributeName="opacity" values="0;0.75;0.75;0" keyTimes="0;0.2;0.8;1" dur="7s" begin="1.4s" repeatCount="indefinite"/>
+<animateTransform attributeName="transform" type="translate" values="0 8;0 -10" dur="7s" begin="1.4s" repeatCount="indefinite"/></text><text x="640" y="250" font-family="'Cascadia Code', Consolas, Menlo, monospace" font-size="15" fill="#8c8fa1" opacity="0">\begin{theorem}
+<animate attributeName="opacity" values="0;0.75;0.75;0" keyTimes="0;0.2;0.8;1" dur="7s" begin="2.6s" repeatCount="indefinite"/>
+<animateTransform attributeName="transform" type="translate" values="0 8;0 -10" dur="7s" begin="2.6s" repeatCount="indefinite"/></text><text x="70" y="244" font-family="'Cascadia Code', Consolas, Menlo, monospace" font-size="15" fill="#8c8fa1" opacity="0">\cite{knuth1984}
+<animate attributeName="opacity" values="0;0.75;0.75;0" keyTimes="0;0.2;0.8;1" dur="7s" begin="3.8s" repeatCount="indefinite"/>
+<animateTransform attributeName="transform" type="translate" values="0 8;0 -10" dur="7s" begin="3.8s" repeatCount="indefinite"/></text><text x="380" y="40" font-family="'Cascadia Code', Consolas, Menlo, monospace" font-size="15" fill="#8c8fa1" opacity="0">\mathcal{L}(\theta)
+<animate attributeName="opacity" values="0;0.75;0.75;0" keyTimes="0;0.2;0.8;1" dur="7s" begin="0.8s" repeatCount="indefinite"/>
+<animateTransform attributeName="transform" type="translate" values="0 8;0 -10" dur="7s" begin="0.8s" repeatCount="indefinite"/></text><text x="400" y="270" font-family="'Cascadia Code', Consolas, Menlo, monospace" font-size="15" fill="#8c8fa1" opacity="0">\nabla \cdot \mathbf{E}
+<animate attributeName="opacity" values="0;0.75;0.75;0" keyTimes="0;0.2;0.8;1" dur="7s" begin="2s" repeatCount="indefinite"/>
+<animateTransform attributeName="transform" type="translate" values="0 8;0 -10" dur="7s" begin="2s" repeatCount="indefinite"/></text><text x="450" y="150" font-size="76" font-weight="800" text-anchor="middle" fill="url(#g)" letter-spacing="1">Tinteiro</text><rect x="330" y="166" width="240" height="5" rx="2.5" fill="url(#g)"><animate attributeName="width" values="0;240;240" keyTimes="0;0.4;1" dur="2.4s" fill="freeze"/><animate attributeName="x" values="450;330;330" keyTimes="0;0.4;1" dur="2.4s" fill="freeze"/></rect><text x="450" y="206" font-size="19" text-anchor="middle" fill="#4c4f69">A fast, local-first LaTeX studio for the desktop</text><text x="450" y="248" font-size="16" font-weight="700" text-anchor="middle" fill="#1e66f5" opacity="0">Source or Visual
+<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0;0.02;0.22;0.25;1" dur="10s" repeatCount="indefinite"/></text><text x="450" y="248" font-size="16" font-weight="700" text-anchor="middle" fill="#1e66f5" opacity="0">Instant preview
+<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.25;0.27;0.47;0.5;1" dur="10s" repeatCount="indefinite"/></text><text x="450" y="248" font-size="16" font-weight="700" text-anchor="middle" fill="#1e66f5" opacity="0">Encrypted collaboration
+<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.5;0.52;0.72;0.75;1" dur="10s" repeatCount="indefinite"/></text><text x="450" y="248" font-size="16" font-weight="700" text-anchor="middle" fill="#1e66f5" opacity="0">Local-first
+<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.75;0.77;0.97;1;1" dur="10s" repeatCount="indefinite"/></text>
+</svg>
