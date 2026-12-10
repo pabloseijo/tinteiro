@@ -94,7 +94,7 @@ Most LaTeX tooling forces a trade-off: a powerful but dated local setup, or a po
 - **Reference Library** — Manage BibTeX entries per project or globally, import citations directly from a **DOI**, and sync with **Zotero**.
 - **End-to-end encrypted Collaboration & Cloud Vault** — Invite co-authors via `tinteiro://` deep links for live CRDT multi-user editing, cursors, and inline comments, or back up projects to an encrypted Cloud Vault. All cryptography runs locally in Rust; the relay (`tinteiro-sync`) never sees plaintext.
 - **12 MIT-licensed templates** — Academic articles, IEEE papers, CVs, theses, Beamer slides, lab reports, posters, and more — with visual previews and one-click **Open in Tinteiro**.
-- **Local-first & zero telemetry** — Your `.tex` files stay as plain folders on disk with automatic recovery journaling, local version history snapshots, offline documentation Q&A, and optional on-demand update checks.
+- **Local-first & zero telemetry** — Your `.tex` files stay as plain folders on disk with automatic recovery journaling, local version history snapshots, offline documentation Q&A, and one-click updates.
 - **Polished native UX** — Catppuccin Latte (light) and Mocha (dark) themes meeting WCAG AA contrast, available in **English**, **Spanish**, and **Galician**.
 - **A large command palette** — Dozens of LaTeX-aware editing, table, math, BibTeX and document actions, all reachable with `Ctrl+Shift+P` / `⇧⌘P`.
 
@@ -256,7 +256,7 @@ Most palette actions have no default shortcut; open them from the command palett
 
 Tinteiro is designed so that privacy is the default rather than a setting.
 
-- **No telemetry.** The app does not phone home. Update checks are optional and only run on demand.
+- **No telemetry.** The only automatic request is the update check against GitHub at startup, which you can turn off in Preferences.
 - **Closed WebView network policy.** The WebView Content Security Policy allows no outbound connections (`connect-src ipc:`). All file I/O, TeX compilation and encryption happen in Rust, behind explicit IPC commands.
 - **Writes stay inside your project.** The app never writes outside the open project folder, except for its own configuration, cache and data directories.
 - **End-to-end encryption.** Collaboration and Cloud Vault encrypt on your device with keys that are never sent to the relay. The relay stores and forwards ciphertext only.

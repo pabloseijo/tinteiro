@@ -9,6 +9,7 @@
   import { filesChanged, stopEditor } from "./state/editor.svelte";
   import { refreshProjects } from "./state/projects.svelte";
   import { closeProject, reloadTree, session } from "./state/session.svelte";
+  import { checkUpdate, checksAtStartup } from "./state/update.svelte";
   import Feedback from "./ui/Feedback.svelte";
 
   const loadEditor = () => import("./screens/EditorScreen.svelte").then((module) => module.default);
@@ -24,6 +25,8 @@
   }
 
   onMount(() => {
+    // Offline or no release yet: stay quiet; Preferences reports the error on demand.
+    if (checksAtStartup()) void checkUpdate().catch(() => {});
     const stop = onFsChanged((event) => {
       filesChanged(event);
       if (event.project === session.project?.id) {
