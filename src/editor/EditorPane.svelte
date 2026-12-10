@@ -937,6 +937,7 @@
   }
 
   .bar {
+    flex-wrap: wrap;
     min-width: 0;
     background: var(--bg);
     border-bottom: 1px solid var(--border);
@@ -997,11 +998,11 @@
     width: 1px;
     height: 14px;
     background: var(--border);
-    margin: 0 4px;
+    margin: 0 1px;
   }
 
   .tabs {
-    flex: 1;
+    flex: 1 1 160px;
     overflow-x: auto;
   }
 
@@ -1112,10 +1113,11 @@
 
   .status-bar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    height: 24px;
+    gap: 0 12px;
+    min-height: 24px;
     padding: 0 10px;
     flex-shrink: 0;
     background: var(--bg);

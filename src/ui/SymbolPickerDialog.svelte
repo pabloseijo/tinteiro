@@ -125,7 +125,7 @@
   });
 </script>
 
-<Dialog title={t("symbolPicker.title")} {onclose}>
+<Dialog title={t("symbolPicker.title")} {onclose} wide>
   <div class="picker">
     <input type="search" class="search" placeholder={t("symbolPicker.search")} bind:value={query} />
     <div class="cats" role="tablist">
