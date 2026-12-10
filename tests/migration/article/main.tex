@@ -1,0 +1,49 @@
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\title{Measuring a small pendulum}
+\author{Tinteiro contributors}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\section{Method}
+\label{sec:method}
+The period of a pendulum of length $L$ follows~\eqref{eq:period}, as described by Huygens~\cite{huygens1673}.
+\begin{equation}
+  T = 2\pi\sqrt{\frac{L}{g}}
+  \label{eq:period}
+\end{equation}
+
+\section{Results}
+Figure~\ref{fig:bars} and Table~\ref{tab:periods} summarise the runs of Section~\ref{sec:method}.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.6\linewidth]{figures/bars}
+  \caption{Measured periods.}
+  \label{fig:bars}
+\end{figure}
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{lr}
+    \toprule
+    Length (m) & Period (s) \\
+    \midrule
+    0.25 & 1.00 \\
+    1.00 & 2.01 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Period by length.}
+  \label{tab:periods}
+\end{table}
+
+\bibliographystyle{plain}
+\bibliography{refs}
+\end{document}
