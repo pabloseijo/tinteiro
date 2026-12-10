@@ -16,7 +16,6 @@ use tinteiro_core::diagnostics::{
     Diagnostic, Severity, environment_origin, has_unclosed_environment,
 };
 use tinteiro_core::paths::RelPath;
-use tinteiro_core::preamble::analyse_structure;
 use tinteiro_core::project::{FileKind, classify};
 use tinteiro_core::synctex::{PdfRect, SourcePos, SyncTex};
 
@@ -54,8 +53,6 @@ struct Run {
     output: Arc<Output>,
     workspace: Option<Arc<TempDir>>,
     draft: bool,
-    fast_pass: bool,
-    options: CompileOptions,
 }
 
 struct Workspace {
@@ -63,8 +60,6 @@ struct Workspace {
     engine_path: Option<String>,
     halt_on_error: bool,
     main: RelPath,
-    structural_hash: String,
-    warm: bool,
     directory: Arc<TempDir>,
 }
 
@@ -183,15 +178,11 @@ impl CompileService {
         let dir = tempfile::Builder::new()
             .prefix("run-")
             .tempdir_in(&project_builds)?;
-        let main_source =
-            std::fs::read_to_string(tree::path_of(&session.root, &main)).unwrap_or_default();
-        let structural_hash = analyse_structure(&main_source, &[]).structural_hash;
-
         let mut workspaces = lock(&self.workspaces);
         if options.scratch {
             workspaces.remove(project);
         }
-        let (workspace, fast_pass) = if !options.draft {
+        let workspace = if !options.draft {
             let can_reuse = workspaces.get(project).is_some_and(|workspace| {
                 workspace.engine == options.engine
                     && workspace.main == main
@@ -209,20 +200,13 @@ impl CompileService {
                         engine_path: options.engine_path.clone(),
                         halt_on_error: options.halt_on_error,
                         main: main.clone(),
-                        structural_hash: structural_hash.clone(),
-                        warm: false,
                         directory: Arc::new(directory),
                     },
                 );
             }
-            let entry = workspaces.get_mut(project).unwrap();
-            let fast = options.engine == CompileEngine::Tectonic
-                && entry.warm
-                && entry.structural_hash == structural_hash;
-            entry.structural_hash = structural_hash;
-            (Some(entry.directory.clone()), fast)
+            workspaces.get(project).map(|entry| entry.directory.clone())
         } else {
-            (None, false)
+            None
         };
         drop(workspaces);
         let out_dir = workspace
@@ -236,7 +220,6 @@ impl CompileService {
             out_dir,
             draft: options.draft,
             halt_on_error: options.halt_on_error,
-            fast_pass,
         });
         command
             .stdin(Stdio::null())
@@ -273,8 +256,6 @@ impl CompileService {
             cancelled,
             workspace,
             draft: options.draft,
-            fast_pass,
-            options,
             output: Arc::new(Output {
                 id,
                 pdf,
@@ -287,21 +268,12 @@ impl CompileService {
             let state = service.watch(&run);
             let mut slots = lock(&service.slots);
             let project = run.project.clone();
-            let retry_full = run.fast_pass && state == CompileState::Failed;
-            let retry_options = run.options.clone();
-            if run.workspace.is_some() {
-                if state == CompileState::Succeeded {
-                    if let Some(ws) = lock(&service.workspaces).get_mut(&project) {
-                        ws.warm = true;
-                    }
-                } else {
-                    lock(&service.workspaces).remove(&project);
-                }
+            if run.workspace.is_some() && state != CompileState::Succeeded {
+                lock(&service.workspaces).remove(&project);
             }
             drop(run);
             let pending = slots.remove(&project).and_then(|slot| slot.pending);
-            let next = pending.or_else(|| retry_full.then_some(retry_options));
-            if let Some(options) = next
+            if let Some(options) = pending
                 && let Some(session) = service.sessions.find(&project)
                 && let Err(error) = service.start(session, options, &mut slots)
             {
