@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from "../i18n/index.svelte";
   import { dialog, notice } from "../state/feedback.svelte";
+  import { installUpdate, update } from "../state/update.svelte";
   import Button from "./Button.svelte";
   import Dialog from "./Dialog.svelte";
 
@@ -43,6 +44,14 @@
   </Dialog>
 {/if}
 
+{#if update.latest}
+  <div class="update">
+    <Button variant="primary" disabled={update.installing} onclick={() => void installUpdate()}>
+      {update.installing ? t("update.installing") : t("update.install", { version: update.latest })}
+    </Button>
+  </div>
+{/if}
+
 {#if notice.text}
   <div class="notice" role="alert">{notice.text}</div>
 {/if}
@@ -66,6 +75,13 @@
     background: var(--editor);
     color: var(--text);
     font: inherit;
+  }
+
+  .update {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    z-index: 40;
   }
 
   .notice {
