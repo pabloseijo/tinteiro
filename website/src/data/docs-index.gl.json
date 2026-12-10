@@ -54,6 +54,15 @@
     "body": "Revisa os avisos sobre referencias sen resolver, substitucións de fontes e liñas que pasan da marxe. Unha compilación con avisos pode xerar un PDF."
   },
   {
+    "id": "compile#ficheiros-de-compilacion",
+    "slug": "compile",
+    "anchor": "ficheiros-de-compilacion",
+    "pageTitle": "Compilar e ler o rexistro",
+    "heading": "Ficheiros de compilación",
+    "excerpt": "As revistas e arXiv adoitan pedir o ficheiro .bbl. Despois dunha compilación correcta, Menú → Exportar ficheiros de compilación (.zip) garda o PDF cos seus .aux, .bbl, rexistro e SyncTeX.",
+    "body": "As revistas e arXiv adoitan pedir o ficheiro .bbl. Despois dunha compilación correcta, Menú → Exportar ficheiros de compilación (.zip) garda o PDF cos seus .aux, .bbl, rexistro e SyncTeX."
+  },
+  {
     "id": "first-project#instalar",
     "slug": "first-project",
     "anchor": "instalar",

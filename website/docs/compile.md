@@ -25,3 +25,7 @@ Open the settings beside **Recompile**. Each project remembers its own settings.
 ## Warnings
 
 Check warnings about missing references, font substitutions and lines that extend into the margin. A PDF may still be available after a build that has warnings.
+
+## Compile files
+
+Journals and arXiv often ask for the `.bbl` file. After a successful compile, **Menu → Export compile files (.zip)** saves the PDF with its `.aux`, `.bbl`, log and SyncTeX files.

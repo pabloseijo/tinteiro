@@ -99,6 +99,18 @@ pub async fn export_pdf(
 }
 
 #[tauri::command]
+pub async fn export_outputs(
+    state: State<'_, AppState>,
+    id: String,
+    compile: u32,
+    destination: String,
+) -> AppResult<()> {
+    state
+        .compile
+        .export_outputs(&id, compile, Path::new(&destination))
+}
+
+#[tauri::command]
 pub async fn export_zip(
     state: State<'_, AppState>,
     id: String,

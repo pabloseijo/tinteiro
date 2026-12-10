@@ -206,6 +206,7 @@
   "projects.chooseLocation": "Choose a destination folder",
   "projects.browse": "Browse…",
   "archive.downloadPdf": "Download PDF",
+  "archive.downloadOutputs": "Export compile files (.zip)",
   "archive.exportZip": "Export source (.zip)",
   "archive.importZip": "Import .zip",
   "comments.title": "Comments",
