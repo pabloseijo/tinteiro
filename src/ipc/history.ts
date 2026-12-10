@@ -15,8 +15,13 @@ export function historyDiff(id: string, versionId: string): Promise<FileDiff[]> 
   return invoke("history_diff", { id, versionId });
 }
 
-export function historyRestore(id: string, versionId: string, rel: RelPath): Promise<void> {
-  return invoke("history_restore", { id, versionId, rel });
+export function historyRestore(
+  id: string,
+  versionId: string,
+  rel: RelPath,
+  onlyMissing: boolean,
+): Promise<void> {
+  return invoke("history_restore", { id, versionId, rel, onlyMissing });
 }
 
 export function historyCompare(
@@ -29,4 +34,33 @@ export function historyCompare(
 
 export function historyCompilePdf(id: string, versionId: string): Promise<ArrayBuffer> {
   return invoke<ArrayBuffer>("history_compile_pdf", { id, versionId });
+}
+
+export function historyExportZip(
+  id: string,
+  versionId: string,
+  destination: string,
+): Promise<void> {
+  return invoke("history_export_zip", { id, versionId, destination });
+}
+
+export function historySetLabel(
+  id: string,
+  versionId: string,
+  label: string,
+  add: boolean,
+): Promise<void> {
+  return invoke("history_set_label", { id, versionId, label, add });
+}
+
+export function historyHasRestorePoint(id: string): Promise<boolean> {
+  return invoke("history_has_restore_point", { id });
+}
+
+export function historyRestoreProject(
+  id: string,
+  versionId: string | null,
+  protectedFiles: RelPath[],
+): Promise<RelPath[]> {
+  return invoke("history_restore_project", { id, versionId, protectedFiles });
 }

@@ -29,6 +29,8 @@ pub struct HistoryVersion {
     pub timestamp: u64,
     pub summary: String,
     pub source: HistorySource,
+    #[serde(default)]
+    pub labels: Vec<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -96,11 +98,21 @@ pub fn changed_files(
 }
 
 /// Computes a contextual line diff between `old` and `new` text for `path`.
-pub fn line_diff(path: RelPath, old: Option<&str>, new: Option<&str>) -> FileDiff {
+pub fn line_diff(path: RelPath, old: Option<&[u8]>, new: Option<&[u8]>) -> FileDiff {
     let added = old.is_none() && new.is_some();
     let removed = old.is_some() && new.is_none();
-    let diff = TextDiff::from_lines(old.unwrap_or(""), new.unwrap_or(""));
     let mut lines = Vec::new();
+    let old_text = std::str::from_utf8(old.unwrap_or_default());
+    let new_text = std::str::from_utf8(new.unwrap_or_default());
+    let (Ok(old), Ok(new)) = (old_text, new_text) else {
+        return FileDiff {
+            path,
+            added,
+            removed,
+            lines,
+        };
+    };
+    let diff = TextDiff::from_lines(old, new);
     for group in diff.grouped_ops(CONTEXT_LINES) {
         for op in group {
             for change in diff.iter_changes(&op) {
@@ -156,7 +168,7 @@ mod tests {
     fn produces_contextual_line_diffs_for_changes_additions_and_removals() {
         let old = "l1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\n";
         let new = "l1\nl2\nl3\nl4\nl5-edit\nl6\nl7\nl8\nl9\nl10\n";
-        let diff = line_diff(rel("main.tex"), Some(old), Some(new));
+        let diff = line_diff(rel("main.tex"), Some(old.as_bytes()), Some(new.as_bytes()));
         assert!(!diff.added && !diff.removed);
         assert!(diff.lines.iter().any(|l| {
             l.kind == DiffLineKind::Removed && l.old_line == Some(5) && l.text == "l5"
@@ -167,12 +179,12 @@ mod tests {
         // Line 1 is outside the 3-line context window of line 5.
         assert!(!diff.lines.iter().any(|l| l.old_line == Some(1)));
 
-        let created = line_diff(rel("new.tex"), None, Some("hello\n"));
+        let created = line_diff(rel("new.tex"), None, Some(b"hello\n"));
         assert!(created.added && !created.removed);
         assert_eq!(created.lines.len(), 1);
         assert_eq!(created.lines[0].kind, DiffLineKind::Added);
 
-        let deleted = line_diff(rel("old.tex"), Some("bye\n"), None);
+        let deleted = line_diff(rel("old.tex"), Some(b"bye\n"), None);
         assert!(deleted.removed && !deleted.added);
         assert_eq!(deleted.lines.len(), 1);
         assert_eq!(deleted.lines[0].kind, DiffLineKind::Removed);

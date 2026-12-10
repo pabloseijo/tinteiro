@@ -1,7 +1,9 @@
 //! Project version history: reads commits through `git` when the project is in a repository,
 //! or stores content-addressed snapshots under `<project>/.tinteiro/history/` otherwise.
 
-use std::collections::BTreeMap;
+mod restore_project;
+
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -15,8 +17,8 @@ use tinteiro_core::history::{
 use tinteiro_core::paths::RelPath;
 use tinteiro_core::project::is_ignored;
 
-use super::now_seconds;
-use crate::adapters::atomic::write_atomic;
+use super::{archive, now_seconds};
+use crate::adapters::atomic::{write_atomic, write_atomic_new};
 use crate::engines::{CompileJob, Compiler, Tectonic, discover};
 use crate::error::{AppError, AppResult, ErrorCode};
 use crate::model::Revision;
@@ -25,6 +27,9 @@ use crate::session::{Session, Sessions, lock};
 /// Files larger than this are omitted from local snapshots so binaries do not bloat `.tinteiro/`.
 const MAX_SNAPSHOT_BYTES: u64 = 5 * 1024 * 1024;
 const GIT_LOG_LIMIT: &str = "50";
+const LABELS_PATH: &str = ".tinteiro/history/labels.json";
+
+type VersionLabels = BTreeMap<String, BTreeSet<String>>;
 
 pub struct HistoryService {
     sessions: Arc<Sessions>,
@@ -38,11 +43,44 @@ impl HistoryService {
 
     pub fn list(&self, project: &str) -> AppResult<Vec<HistoryVersion>> {
         let session = self.sessions.get(project)?;
-        if is_git_repo(&session.root) {
+        let mut versions = if is_git_repo(&session.root) {
             git_list(&session.root)
         } else {
             snapshot_list(&session.root)
+        }?;
+        let mut labels = read_labels(&session)?;
+        for version in &mut versions {
+            if let Some(version_labels) = labels.remove(&version.id) {
+                version.labels = version_labels.into_iter().collect();
+            }
         }
+        Ok(versions)
+    }
+
+    /// Updates a project-local label on a snapshot or Git commit.
+    pub fn set_label(&self, project: &str, version: &str, label: &str, add: bool) -> AppResult<()> {
+        let label = label.trim();
+        if label.is_empty() {
+            return Err(AppError::new(ErrorCode::InvalidPath, "empty history label"));
+        }
+        let session = self.sessions.get(project)?;
+        let _guard = lock(&session.write_lock);
+        let version = resolve_version_id(&session.root, version)?;
+        let mut labels = read_labels(&session)?;
+        let version_labels = labels.entry(version.clone()).or_default();
+        let changed = if add {
+            version_labels.insert(label.to_owned())
+        } else {
+            version_labels.remove(label)
+        };
+        if changed {
+            if version_labels.is_empty() {
+                labels.remove(&version);
+            }
+            let bytes = serde_json::to_vec_pretty(&labels).map_err(std::io::Error::other)?;
+            write_project_file(&session, &RelPath::new(LABELS_PATH)?, &bytes, write_atomic)?;
+        }
+        Ok(())
     }
 
     /// Saves a snapshot in non-git projects. Returns `None` in git projects or when nothing changed.
@@ -84,6 +122,15 @@ impl HistoryService {
         }
     }
 
+    /// Writes the selected historical sources to a ZIP without restoring the working tree.
+    pub fn export_zip(&self, project: &str, version_id: &str, destination: &Path) -> AppResult<()> {
+        let session = self.sessions.get(project)?;
+        fs::create_dir_all(&self.builds)?;
+        let scratch = tempfile::tempdir_in(&self.builds)?;
+        export_version(&session.root, version_id, scratch.path())?;
+        archive::export_zip(scratch.path(), destination)
+    }
+
     /// Compiles a historical version in an isolated temporary directory under the build cache
     /// without touching the project folder, returning the PDF bytes.
     pub fn compile_pdf(&self, project: &str, version_id: &str) -> AppResult<Vec<u8>> {
@@ -101,11 +148,7 @@ impl HistoryService {
         fs::create_dir_all(&src_dir)?;
         fs::create_dir_all(&out_dir)?;
 
-        if is_git_repo(&session.root) {
-            git_export_version(&session.root, version_id, &src_dir)?;
-        } else {
-            snapshot_export_version(&session.root, version_id, &src_dir)?;
-        }
+        export_version(&session.root, version_id, &src_dir)?;
 
         let pdf = out_dir.join(format!("{}.pdf", main.file_name().trim_end_matches(".tex")));
         let output = Tectonic { exe }
@@ -130,20 +173,73 @@ impl HistoryService {
     /// Restores `rel` from `version_id`, writing atomically inside the project. In snapshot mode,
     /// the current state is saved as a snapshot first so nothing is ever lost.
     pub fn restore(&self, project: &str, version_id: &str, rel: &RelPath) -> AppResult<()> {
+        self.restore_file(project, version_id, rel, true)
+    }
+
+    /// Recovers a historical file only while its destination is vacant.
+    pub fn recover(&self, project: &str, version_id: &str, rel: &RelPath) -> AppResult<()> {
+        self.restore_file(project, version_id, rel, false)
+    }
+
+    /// Reports whether the project has a durable point from a previous restore.
+    pub fn has_restore_point(&self, project: &str) -> AppResult<bool> {
+        let session = self.sessions.get(project)?;
+        restore_project::has_point(&session)
+    }
+
+    /// Restores the selected version, or reverses the last restore when no version is supplied.
+    pub fn restore_project(
+        &self,
+        project: &str,
+        version: Option<&str>,
+        protected: &[RelPath],
+    ) -> AppResult<Vec<RelPath>> {
+        let session = self.sessions.get(project)?;
+        let _guard = lock(&session.write_lock);
+        restore_project::run(&session, version, protected)
+    }
+
+    fn restore_file(
+        &self,
+        project: &str,
+        version_id: &str,
+        rel: &RelPath,
+        replace: bool,
+    ) -> AppResult<()> {
         let session = self.sessions.get(project)?;
         let _guard = lock(&session.write_lock);
         let bytes = if is_git_repo(&session.root) {
             git_read_file(&session.root, version_id, rel)?
         } else {
             let bytes = snapshot_read_file(&session.root, version_id, rel)?;
-            let _ = take_snapshot_locked(&session.root, "Before restore")?;
+            if replace {
+                let _ = take_snapshot_locked(&session.root, "Before restore")?;
+            }
             bytes
         };
-        write_restored(&session, rel, &bytes)
+        let write = if replace {
+            write_atomic
+        } else {
+            write_atomic_new
+        };
+        write_project_file(&session, rel, &bytes, write)
     }
 }
 
-fn write_restored(session: &Session, rel: &RelPath, bytes: &[u8]) -> AppResult<()> {
+fn export_version(root: &Path, version_id: &str, destination: &Path) -> AppResult<()> {
+    if is_git_repo(root) {
+        git_export_version(root, version_id, destination)
+    } else {
+        snapshot_export_version(root, version_id, destination)
+    }
+}
+
+fn write_project_file(
+    session: &Session,
+    rel: &RelPath,
+    bytes: &[u8],
+    write: impl FnOnce(&Path, &[u8]) -> std::io::Result<fs::Metadata>,
+) -> AppResult<()> {
     if let Some(parent) = rel.parent() {
         let mut cursor = session.root.clone();
         for component in parent.components() {
@@ -162,9 +258,42 @@ fn write_restored(session: &Session, rel: &RelPath, bytes: &[u8]) -> AppResult<(
         }
     }
     let target = session.resolve_entry(rel)?;
-    let written = write_atomic(&target, bytes)?;
+    let written = write(&target, bytes)?;
     session.note_own_write(rel, Revision::of(&written));
     Ok(())
+}
+
+fn read_labels(session: &Session) -> AppResult<VersionLabels> {
+    let path = match session.resolve_existing(&RelPath::new(LABELS_PATH)?) {
+        Ok(path) => path,
+        Err(error) if error.code == ErrorCode::NotFound => return Ok(VersionLabels::new()),
+        Err(error) => return Err(error),
+    };
+    let bytes = fs::read(path)?;
+    serde_json::from_slice(&bytes).map_err(|error| std::io::Error::other(error).into())
+}
+
+fn resolve_version_id(root: &Path, version: &str) -> AppResult<String> {
+    if is_git_repo(root) {
+        valid_git_id(version)?;
+        let output = run_git(
+            root,
+            &["rev-parse", "--verify", &format!("{version}^{{commit}}")],
+        )?;
+        if output.status.success() {
+            return Ok(String::from_utf8_lossy(&output.stdout).trim().to_owned());
+        }
+    } else if read_manifest(root)?
+        .snapshots
+        .iter()
+        .any(|record| record.id == version)
+    {
+        return Ok(version.to_owned());
+    }
+    Err(AppError::new(
+        ErrorCode::NotFound,
+        format!("unknown version `{version}`"),
+    ))
 }
 
 fn record_to_version(record: SnapshotRecord) -> HistoryVersion {
@@ -173,6 +302,7 @@ fn record_to_version(record: SnapshotRecord) -> HistoryVersion {
         timestamp: record.timestamp,
         summary: record.summary,
         source: HistorySource::Snapshots,
+        labels: Vec::new(),
     }
 }
 
@@ -301,13 +431,12 @@ fn valid_blob_hash(hash: &str) -> bool {
     hash.len() == 64 && hash.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
-fn read_blob_text(root: &Path, hash: Option<&String>) -> Option<String> {
+fn read_blob(root: &Path, hash: Option<&String>) -> Option<Vec<u8>> {
     let hash = hash?;
     if !valid_blob_hash(hash) {
         return None;
     }
-    let bytes = fs::read(blobs_dir(root).join(hash)).ok()?;
-    String::from_utf8(bytes).ok()
+    fs::read(blobs_dir(root).join(hash)).ok()
 }
 
 fn snapshot_diff(root: &Path, version_id: &str) -> AppResult<Vec<FileDiff>> {
@@ -330,8 +459,8 @@ fn snapshot_diff(root: &Path, version_id: &str) -> AppResult<Vec<FileDiff>> {
     let diffs = changed_files(previous, current)
         .into_iter()
         .map(|path| {
-            let old = read_blob_text(root, previous.get(&path));
-            let new = read_blob_text(root, current.get(&path));
+            let old = read_blob(root, previous.get(&path));
+            let new = read_blob(root, current.get(&path));
             line_diff(path, old.as_deref(), new.as_deref())
         })
         .collect();
@@ -428,6 +557,7 @@ fn git_list(root: &Path) -> AppResult<Vec<HistoryVersion>> {
                 timestamp,
                 summary,
                 source: HistorySource::Git,
+                labels: Vec::new(),
             })
         })
         .collect();
@@ -480,10 +610,8 @@ fn git_diff(root: &Path, version_id: &str) -> AppResult<Vec<FileDiff>> {
         }
         let old = parent
             .as_deref()
-            .and_then(|p| git_show_bytes(root, &format!("{p}:{git_path}")))
-            .and_then(|b| String::from_utf8(b).ok());
-        let new = git_show_bytes(root, &format!("{version_id}:{git_path}"))
-            .and_then(|b| String::from_utf8(b).ok());
+            .and_then(|p| git_show_bytes(root, &format!("{p}:{git_path}")));
+        let new = git_show_bytes(root, &format!("{version_id}:{git_path}"));
         diffs.push(line_diff(rel, old.as_deref(), new.as_deref()));
     }
     Ok(diffs)
@@ -572,8 +700,8 @@ fn snapshot_compare(
         return Ok(changed_files(from, to)
             .into_iter()
             .map(|path| {
-                let old = read_blob_text(root, from.get(&path));
-                let new = read_blob_text(root, to.get(&path));
+                let old = read_blob(root, from.get(&path));
+                let new = read_blob(root, to.get(&path));
                 line_diff(path, old.as_deref(), new.as_deref())
             })
             .collect());
@@ -584,12 +712,11 @@ fn snapshot_compare(
     Ok(changed_files(from, &working)
         .into_iter()
         .map(|path| {
-            let old = read_blob_text(root, from.get(&path));
+            let old = read_blob(root, from.get(&path));
             let new = working
                 .contains_key(&path)
                 .then(|| fs::read(crate::tree::path_of(root, &path)).ok())
-                .flatten()
-                .and_then(|b| String::from_utf8(b).ok());
+                .flatten();
             line_diff(path, old.as_deref(), new.as_deref())
         })
         .collect())
@@ -666,15 +793,14 @@ fn git_compare(
         if is_ignored(&rel) {
             continue;
         }
-        let old = git_show_bytes(root, &format!("{from_version}:{git_path}"))
-            .and_then(|b| String::from_utf8(b).ok());
+        let old = git_show_bytes(root, &format!("{from_version}:{git_path}"));
         let new = match to_version {
-            Some(to_id) => git_show_bytes(root, &format!("{to_id}:{git_path}"))
-                .and_then(|b| String::from_utf8(b).ok()),
-            None => fs::read(crate::tree::path_of(root, &rel))
-                .ok()
-                .and_then(|b| String::from_utf8(b).ok()),
+            Some(to_id) => git_show_bytes(root, &format!("{to_id}:{git_path}")),
+            None => fs::read(crate::tree::path_of(root, &rel)).ok(),
         };
+        if to_version.is_none() && old.is_some() && old == new {
+            continue;
+        }
         diffs.push(line_diff(rel, old.as_deref(), new.as_deref()));
     }
     Ok(diffs)

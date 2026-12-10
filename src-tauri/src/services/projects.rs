@@ -97,7 +97,15 @@ impl ProjectService {
         let entries = tree::list(&root)?;
 
         let session = match self.sessions.find(&id) {
-            Some(session) => session,
+            Some(session) => {
+                if session
+                    .main_file()
+                    .is_none_or(|main| !tree::path_of(&root, &main).is_file())
+                {
+                    session.set_main_file(detect_main(&root, &entries));
+                }
+                session
+            }
             None => {
                 let main_file = self
                     .remembered_main(&key, &root)

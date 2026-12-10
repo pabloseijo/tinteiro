@@ -11,6 +11,7 @@ export default defineConfig({
           groups: [
             { name: "codemirror", test: /node_modules\/(?:@codemirror|@lezer)\// },
             { name: "katex", test: /node_modules\/katex\// },
+            { name: "offline-guides", test: /[\\/]src[\\/]help[\\/]docs-index\.[^.]+\.json$/ },
           ],
         },
       },

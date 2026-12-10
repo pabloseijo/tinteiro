@@ -496,10 +496,11 @@
   .toolbar {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 4px;
-    height: 36px;
+    min-height: 36px;
     flex-shrink: 0;
-    padding: 0 8px;
+    padding: 3px 8px;
     background: var(--bg);
     border-bottom: 1px solid var(--border);
     color: var(--text-muted);

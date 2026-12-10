@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.10.5]
+
+This release lets Tinteiro update itself, fixes Tectonic recompiles and makes the macOS app open on Apple Silicon.
+
+- **One-click updates:** when a new version exists, an Install button downloads it, checks its signature, installs it and restarts. The startup check can be turned off in Preferences. Versions up to 0.10.4 need one last manual install.
+- **Recompile keeps the contents and references:** every Tectonic compile is now a full run. The quick pass lost the table of contents and turned references into `??`.
+- **macOS:** the app is no longer reported as damaged, and `install.sh` installs it with one command.
+- **Download progress:** the first compile shows how many TeX packages have been fetched.
+- **Interface:** opening a project shows its main file, and at small window sizes the toolbars, dialogs and project list no longer cut off their buttons.
+
+The desktop installers carry no paid developer signature. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
+
 ## [0.10.4]
 
 This release adds binomial command cycling (`\binom` → `\dbinom` → `\tbinom`), horizontal brace/line annotation wrapping and cycling (`\overbrace` → `\underbrace` → `\overline` → `\underline`), deleting the current LaTeX table row, toggling the trailing `\\` row break, removing redundant BibTeX `url` fields when a `doi` is present, and toggling `%` comments across the enclosing LaTeX environment in the Command Palette across Windows, macOS, and Linux.

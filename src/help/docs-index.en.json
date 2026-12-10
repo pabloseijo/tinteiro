@@ -153,6 +153,42 @@
     "body": "Tinteiro shows Document outline below the file tree. Select a heading to open its source file at that line. The outline starts from the main file and follows literal \\input and \\include paths in source order. It updates as you edit, including before you save. Includes computed by LaTeX macros are resolved by the compiler and are outside the static outline. If a file is included more than once, the outline lists it at its first occurrence."
   },
   {
+    "id": "projects#label-and-export-an-earlier-version",
+    "slug": "projects",
+    "anchor": "label-and-export-an-earlier-version",
+    "pageTitle": "Projects and files",
+    "heading": "Label and export an earlier version",
+    "excerpt": "Open History, select a saved snapshot or Git commit and choose Export this version as ZIP. Import the ZIP as a separate project to reopen the archived sources. The archive follows the same exclusions as a regular project ZIP, and local snapshots omit files…",
+    "body": "Open History, select a saved snapshot or Git commit and choose Export this version as ZIP. Import the ZIP as a separate project to reopen the archived sources. The archive follows the same exclusions as a regular project ZIP, and local snapshots omit files larger than 5 MiB. Use Add a version label to mark a revision you want to find again. You can apply several labels to a revision and remove any of them from the selected version. Labels stay with the local project history."
+  },
+  {
+    "id": "projects#recover-a-deleted-file",
+    "slug": "projects",
+    "anchor": "recover-a-deleted-file",
+    "pageTitle": "Projects and files",
+    "heading": "Recover a deleted file",
+    "excerpt": "Select a version that contains the file, then choose Working copy in the comparison menu. Click Recover next to the file. Tinteiro recreates missing parent folders and keeps any file already present at that path.",
+    "body": "Select a version that contains the file, then choose Working copy in the comparison menu. Click Recover next to the file. Tinteiro recreates missing parent folders and keeps any file already present at that path."
+  },
+  {
+    "id": "projects#restore-a-local-project",
+    "slug": "projects",
+    "anchor": "restore-a-local-project",
+    "pageTitle": "Projects and files",
+    "heading": "Restore a local project",
+    "excerpt": "Select a snapshot or Git commit and choose Restore project. Tinteiro saves the affected files in a recovery point before it replaces, adds or removes files. Undo project restore works after you reopen the project and checks for any edits made to those files…",
+    "body": "Select a snapshot or Git commit and choose Restore project. Tinteiro saves the affected files in a recovery point before it replaces, adds or removes files. Undo project restore works after you reopen the project and checks for any edits made to those files since the restore. Hidden files and project metadata are preserved. In Git mode the action uses the selected commit and files tracked by the index. Other untracked files and the Git branch and index stay in place. Local snapshots cover regular files up to 5 MiB. For shared projects or versions with incompatible paths or links, use the historical ZIP to recover the sources in a separate folder."
+  },
+  {
+    "id": "releases#0105",
+    "slug": "releases",
+    "anchor": "0105",
+    "pageTitle": "Release notes",
+    "heading": "0.10.5",
+    "excerpt": "This release adds one-click updates: when a new version exists, an Install button downloads and installs it (versions up to 0.10.4 need one last manual install). Recompile with Tectonic keeps the table of contents and references, the macOS app is no longer…",
+    "body": "This release adds one-click updates: when a new version exists, an Install button downloads and installs it (versions up to 0.10.4 need one last manual install). Recompile with Tectonic keeps the table of contents and references, the macOS app is no longer reported as damaged, and the first compile shows the TeX packages being downloaded. Opening a project shows its main file, and small windows no longer cut off buttons. See Tinteiro 0.10.5 on GitHub for installers, checksums and release notes."
+  },
+  {
     "id": "releases#0104",
     "slug": "releases",
     "anchor": "0104",

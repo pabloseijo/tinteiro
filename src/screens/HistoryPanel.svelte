@@ -1,19 +1,25 @@
 <script lang="ts">
+  import { save } from "@tauri-apps/plugin-dialog";
   import { language, t } from "../i18n/index.svelte";
   import type { FileDiff } from "../ipc/bindings/FileDiff";
   import type { HistoryVersion } from "../ipc/bindings/HistoryVersion";
+  import type { RelPath } from "../ipc/bindings/RelPath";
   import {
     historyCompare,
     historyCompilePdf,
     historyDiff,
+    historyExportZip,
+    historyHasRestorePoint,
     historyList,
     historyRestore,
+    historyRestoreProject,
+    historySetLabel,
     historySnapshot,
   } from "../ipc/history";
   import ComparePdfDialog from "../pdf/ComparePdfDialog.svelte";
-  import { closeForFileOperation } from "../state/editor.svelte";
-  import { confirmAction, promptText, showError } from "../state/feedback.svelte";
-  import { reloadTree } from "../state/session.svelte";
+  import { closeForFileOperation, editProjectFiles } from "../state/editor.svelte";
+  import { confirmAction, promptText, showError, showNotice } from "../state/feedback.svelte";
+  import { reloadTree, session } from "../state/session.svelte";
   import Button from "../ui/Button.svelte";
   import IconButton from "../ui/IconButton.svelte";
 
@@ -22,14 +28,18 @@
   let versions = $state<HistoryVersion[]>([]);
   let selectedId = $state<string | null>(null);
   let compareTarget = $state<string>("parent");
-  let diffs = $state<FileDiff[]>([]);
+  let diffs = $state<FileDiff[] | null>(null);
   let loading = $state(false);
   let compilingPdf = $state(false);
+  let exportingZip = false;
+  let hasRestorePoint = $state(false);
+  let restoringProject = $state(false);
   let comparePdf = $state<{ label: string; bytes: ArrayBuffer } | null>(null);
   let listToken = 0;
   let diffToken = 0;
 
   const isGit = $derived(versions[0]?.source === "git");
+  const selectedVersion = $derived(versions.find((version) => version.id === selectedId));
 
   function formatDate(seconds: number): string {
     return new Intl.DateTimeFormat(language.current, {
@@ -38,18 +48,36 @@
     }).format(new Date(seconds * 1000));
   }
 
-  async function refresh(): Promise<void> {
+  async function refresh(preferredId?: string): Promise<void> {
     const mine = ++listToken;
     loading = true;
     try {
-      const list = await historyList(project);
+      const [list, point] = await Promise.all([
+        historyList(project),
+        historyHasRestorePoint(project).catch((error) => {
+          showError(error);
+          return false;
+        }),
+      ]);
       if (mine !== listToken) return;
       versions = list;
-      if (selectedId && !list.some((v) => v.id === selectedId)) {
-        selectedId = null;
-        diffs = [];
+      hasRestorePoint = point;
+      if (
+        compareTarget !== "parent" &&
+        compareTarget !== "working" &&
+        !list.some((version) => version.id === compareTarget)
+      ) {
+        compareTarget = "parent";
       }
-      if (!selectedId && list[0]) void selectVersion(list[0].id);
+      const versionId = preferredId ?? selectedId;
+      const next = list.find((version) => version.id === versionId) ?? list[0];
+      if (next) {
+        await selectVersion(next.id);
+      } else {
+        selectedId = null;
+        diffToken += 1;
+        diffs = null;
+      }
     } catch (error) {
       if (mine === listToken) showError(error);
     } finally {
@@ -59,11 +87,13 @@
 
   async function selectVersion(versionId: string): Promise<void> {
     selectedId = versionId;
+    if (compareTarget === versionId) compareTarget = "parent";
     await loadDiff(versionId, compareTarget);
   }
 
   async function loadDiff(versionId: string, target: string): Promise<void> {
     const mine = ++diffToken;
+    diffs = null;
     try {
       const result =
         target === "parent"
@@ -100,28 +130,93 @@
     if (label === null) return;
     try {
       const created = await historySnapshot(project, label);
-      await refresh();
-      if (created) await selectVersion(created.id);
+      await refresh(created?.id);
     } catch (error) {
       showError(error);
     }
   }
 
-  async function restore(diff: FileDiff): Promise<void> {
+  async function exportVersion(): Promise<void> {
+    if (!selectedId || exportingZip) return;
+    const activeProject = project;
+    const versionId = selectedId;
+    exportingZip = true;
+    try {
+      const destination = await save({
+        defaultPath: `history-${versionId.slice(0, 12)}.zip`,
+        filters: [{ name: "ZIP", extensions: ["zip"] }],
+      });
+      if (destination) await historyExportZip(activeProject, versionId, destination);
+    } catch (error) {
+      showError(error);
+    } finally {
+      exportingZip = false;
+    }
+  }
+
+  async function addLabel(): Promise<void> {
     if (!selectedId) return;
     const versionId = selectedId;
-    const confirmed = await confirmAction(
-      t("history.restoreTitle"),
-      t("history.restoreMessage", { path: diff.path }),
-      t("history.restore"),
-    );
-    if (!confirmed || !closeForFileOperation(diff.path)) return;
+    const label = (await promptText(t("history.addLabel"), t("history.save")))?.trim();
+    if (label) await setLabel(versionId, label, true);
+  }
+
+  async function setLabel(versionId: string, label: string, add: boolean): Promise<void> {
     try {
-      await historyRestore(project, versionId, diff.path);
-      await reloadTree();
+      await historySetLabel(project, versionId, label, add);
       await refresh();
     } catch (error) {
       showError(error);
+    }
+  }
+
+  async function restore(versionId: string, path: RelPath, onlyMissing: boolean): Promise<void> {
+    const activeProject = project;
+    const action = t(onlyMissing ? "history.recover" : "history.restore");
+    const confirmed = await confirmAction(
+      t(onlyMissing ? "history.recoverTitle" : "history.restoreTitle"),
+      t(onlyMissing ? "history.recoverMessage" : "history.restoreMessage", { path }),
+      action,
+    );
+    if (!confirmed || session.project?.id !== activeProject || !closeForFileOperation(path)) return;
+    try {
+      await historyRestore(activeProject, versionId, path, onlyMissing);
+      if (session.project?.id === activeProject) {
+        await reloadTree();
+        await refresh();
+      }
+    } catch (error) {
+      showError(error);
+    }
+  }
+
+  async function restoreProject(version: HistoryVersion | null): Promise<void> {
+    if (restoringProject) return;
+    const activeProject = project;
+    const action = t(version ? "history.restoreProject" : "history.undoProjectRestore");
+    const message = version
+      ? t("history.restoreProjectMessage", { version: version.summary })
+      : t("history.undoProjectRestoreMessage");
+    if (!(await confirmAction(action, message, action)) || session.project?.id !== activeProject)
+      return;
+    restoringProject = true;
+    try {
+      const files = await editProjectFiles(activeProject, (protectedFiles) =>
+        historyRestoreProject(activeProject, version?.id ?? null, protectedFiles),
+      );
+      showNotice(
+        t(files.length ? "history.projectRestoreApplied" : "history.noChanges", {
+          count: files.length,
+        }),
+      );
+    } catch (error) {
+      showError(error);
+    } finally {
+      if (session.project?.id === activeProject) {
+        await reloadTree();
+        await refresh();
+      }
+      restoringProject = false;
     }
   }
 
@@ -133,10 +228,14 @@
 <div class="head">
   <span>{t("history.title")}</span>
   <span class="tools">
+    {#if selectedVersion}
+      <IconButton icon="tag" label={t("history.addLabel")} onclick={addLabel} />
+      <IconButton icon="download" label={t("history.exportZip")} onclick={exportVersion} />
+    {/if}
     {#if !isGit}
       <IconButton icon="plus" label={t("history.snapshot")} onclick={takeSnapshot} />
     {/if}
-    <IconButton icon="refresh" label={t("history.refresh")} onclick={refresh} />
+    <IconButton icon="refresh" label={t("history.refresh")} onclick={() => refresh()} />
   </span>
 </div>
 
@@ -159,12 +258,30 @@
           >
             <span class="summary">{version.summary}</span>
             <span class="meta">{formatDate(version.timestamp)}</span>
+            {#if version.id !== selectedId && version.labels.length}
+              <span class="meta version-labels">{version.labels.join(" · ")}</span>
+            {/if}
           </button>
         </li>
       {/each}
     </ul>
 
     {#if selectedId}
+      {@const versionId = selectedId}
+      {#if selectedVersion?.labels.length}
+        <ul class="labels">
+          {#each selectedVersion.labels as label (label)}
+            <li>
+              <span>{label}</span>
+              <IconButton
+                icon="x"
+                label={t("history.removeLabel", { label })}
+                onclick={() => setLabel(versionId, label, false)}
+              />
+            </li>
+          {/each}
+        </ul>
+      {/if}
       <div class="compare-bar">
         <select
           aria-label={t("history.compareWith")}
@@ -184,27 +301,49 @@
           {t("history.comparePdf")}
         </Button>
       </div>
-      <div class="diffs">
-        {#each diffs as diff (diff.path)}
-          <div class="file">
-            <div class="file-head">
-              <span class="path" title={diff.path}>{diff.path}</span>
-              {#if !diff.removed}
-                <Button onclick={() => restore(diff)}>{t("history.restore")}</Button>
+      {#if selectedVersion}
+        {@const version = selectedVersion}
+        <div class="restore-project-bar">
+          <Button disabled={restoringProject} onclick={() => restoreProject(version)}>
+            {t("history.restoreProject")}
+          </Button>
+          {#if hasRestorePoint}
+            <Button disabled={restoringProject} onclick={() => restoreProject(null)}>
+              {t("history.undoProjectRestore")}
+            </Button>
+          {/if}
+        </div>
+      {/if}
+      {#if diffs}
+        <div class="diffs">
+          {#each diffs as diff (diff.path)}
+            {@const onlyMissing = compareTarget === "working" && diff.removed}
+            <div class="file">
+              <div class="file-head">
+                <span class="path" title={diff.path}>{diff.path}</span>
+                {#if compareTarget === "parent" ? !diff.removed : !diff.added}
+                  <Button onclick={() => restore(versionId, diff.path, onlyMissing)}>
+                    {t(onlyMissing ? "history.recover" : "history.restore")}
+                  </Button>
+                {/if}
+              </div>
+              {#if diff.lines.length > 0}
+                <pre class="lines">{#each diff.lines as line, i (i)}<span class="line {line.kind}"
+                      >{line.kind === "added"
+                        ? "+"
+                        : line.kind === "removed"
+                          ? "-"
+                          : " "} {line.text}
+</span>{/each}</pre>
+              {:else}
+                <p class="binary">{t("history.binaryOrEmpty")}</p>
               {/if}
             </div>
-            {#if diff.lines.length > 0}
-              <pre class="lines">{#each diff.lines as line, i (i)}<span class="line {line.kind}"
-                    >{line.kind === "added" ? "+" : line.kind === "removed" ? "-" : " "} {line.text}
-</span>{/each}</pre>
-            {:else}
-              <p class="binary">{t("history.binaryOrEmpty")}</p>
-            {/if}
-          </div>
-        {:else}
-          <p class="empty">{t("history.noChanges")}</p>
-        {/each}
-      </div>
+          {:else}
+            <p class="empty">{t("history.noChanges")}</p>
+          {/each}
+        </div>
+      {/if}
     {/if}
   {/if}
 </div>
@@ -284,6 +423,34 @@
     color: var(--text-muted);
   }
 
+  .version-labels {
+    overflow-wrap: anywhere;
+  }
+
+  .labels {
+    display: flex;
+    flex-wrap: wrap;
+    flex: 0 1 auto;
+    gap: 4px;
+    max-height: 88px;
+    overflow: auto;
+    margin: 0;
+    padding: 4px 8px;
+    list-style: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .labels li {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    max-width: 100%;
+    padding-left: 6px;
+    border-radius: var(--radius-sm);
+    background: var(--selection);
+    overflow-wrap: anywhere;
+  }
+
   .compare-bar {
     display: flex;
     align-items: center;
@@ -303,6 +470,14 @@
     color: var(--text);
     font: inherit;
     font-size: 12px;
+  }
+
+  .restore-project-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border);
   }
 
   .diffs {

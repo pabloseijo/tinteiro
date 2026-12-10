@@ -153,6 +153,42 @@
     "body": "Tinteiro amosa o Esquema do documento baixo a árbore de ficheiros. Escolle un título para abrir o seu ficheiro na liña correspondente. O esquema parte do ficheiro principal, segue as rutas literais de \\input e \\include na orde en que aparecen e actualízase ao editar, mesmo antes de gardar. As inclusións que se calculan mediante macros de LaTeX resólvense durante a compilación e quedan fóra do esquema. Se un ficheiro se inclúe varias veces, o esquema amósao na primeira aparición."
   },
   {
+    "id": "projects#etiquetar-e-exportar-unha-version-anterior",
+    "slug": "projects",
+    "anchor": "etiquetar-e-exportar-unha-version-anterior",
+    "pageTitle": "Proxectos e ficheiros",
+    "heading": "Etiquetar e exportar unha versión anterior",
+    "excerpt": "Abre Historial, escolle unha instantánea ou un commit de Git e preme Exportar esta versión como ZIP. Importa o ZIP como proxecto independente para abrir os ficheiros desa versión. O ZIP aplica as mesmas exclusións ca unha exportación normal, e as instantáne…",
+    "body": "Abre Historial, escolle unha instantánea ou un commit de Git e preme Exportar esta versión como ZIP. Importa o ZIP como proxecto independente para abrir os ficheiros desa versión. O ZIP aplica as mesmas exclusións ca unha exportación normal, e as instantáneas locais omiten os ficheiros de máis de 5 MiB. Usa Engadir etiqueta á versión para marcar unha revisión que queiras atopar de novo. Podes engadir varias etiquetas a unha revisión e quitalas desde a versión seleccionada. As etiquetas gárdanse no historial local do proxecto."
+  },
+  {
+    "id": "projects#recuperar-un-ficheiro-borrado",
+    "slug": "projects",
+    "anchor": "recuperar-un-ficheiro-borrado",
+    "pageTitle": "Proxectos e ficheiros",
+    "heading": "Recuperar un ficheiro borrado",
+    "excerpt": "Escolle unha versión que conteña o ficheiro e selecciona Copia de traballo no menú de comparación. Preme Recuperar ao carón do ficheiro. Tinteiro volve crear os cartafoles que falten e conserva calquera ficheiro que xa exista nesa ruta.",
+    "body": "Escolle unha versión que conteña o ficheiro e selecciona Copia de traballo no menú de comparación. Preme Recuperar ao carón do ficheiro. Tinteiro volve crear os cartafoles que falten e conserva calquera ficheiro que xa exista nesa ruta."
+  },
+  {
+    "id": "projects#restaurar-un-proxecto-local",
+    "slug": "projects",
+    "anchor": "restaurar-un-proxecto-local",
+    "pageTitle": "Proxectos e ficheiros",
+    "heading": "Restaurar un proxecto local",
+    "excerpt": "Escolle unha instantánea ou un commit de Git e selecciona Restaurar proxecto. Tinteiro garda os ficheiros afectados nun punto de recuperación antes de substituílos, engadilos ou retiralos. Desfacer a restauración segue dispoñible ao volver abrir o proxecto…",
+    "body": "Escolle unha instantánea ou un commit de Git e selecciona Restaurar proxecto. Tinteiro garda os ficheiros afectados nun punto de recuperación antes de substituílos, engadilos ou retiralos. Desfacer a restauración segue dispoñible ao volver abrir o proxecto e comproba se eses ficheiros cambiaron desde a restauración. Os ficheiros ocultos e os metadatos do proxecto consérvanse. Con Git, a operación actúa sobre os ficheiros do commit escollido e os que segue o índice. Os demais ficheiros sen seguimento, a rama e o índice consérvanse. As instantáneas locais abranguen ficheiros regulares de ata 5 MiB. Para proxectos compartidos ou versións con rutas ou ligazóns incompatibles, usa o ZIP histórico para recuperar os ficheiros noutro cartafol."
+  },
+  {
+    "id": "releases#0105",
+    "slug": "releases",
+    "anchor": "0105",
+    "pageTitle": "Notas da versión",
+    "heading": "0.10.5",
+    "excerpt": "Esta versión trae actualizacións cun clic: cando hai unha versión nova, un botón Instalar descárgaa e instálaa (ata a 0.10.4 fai falta unha última instalación manual). Recompilar con Tectonic conserva o índice e as referencias, a app de macOS xa non aparece…",
+    "body": "Esta versión trae actualizacións cun clic: cando hai unha versión nova, un botón Instalar descárgaa e instálaa (ata a 0.10.4 fai falta unha última instalación manual). Recompilar con Tectonic conserva o índice e as referencias, a app de macOS xa non aparece como danada e a primeira compilación amosa os paquetes de TeX que vai descargando. Ao abrir un proxecto vese o seu ficheiro principal e as xanelas pequenas xa non cortan botóns. Consulta Tinteiro 0.10.5 en GitHub para os instaladores, as sumas de comprobación e as notas."
+  },
+  {
     "id": "releases#0104",
     "slug": "releases",
     "anchor": "0104",
