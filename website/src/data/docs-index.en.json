@@ -59,8 +59,8 @@
     "anchor": "install",
     "pageTitle": "Your first project",
     "heading": "Install",
-    "excerpt": "Check GitHub Releases for an installer for your system. While a packaged release is unavailable, see the build instructions.",
-    "body": "Check GitHub Releases for an installer for your system. While a packaged release is unavailable, see the build instructions."
+    "excerpt": "On Windows and Linux, download the installer for your system from GitHub Releases. On a Mac with Apple Silicon, open Terminal and paste this command. It installs the latest version in Applications and opens it. Run it again to update. curl -fsSL https://raw…",
+    "body": "On Windows and Linux, download the installer for your system from GitHub Releases. On a Mac with Apple Silicon, open Terminal and paste this command. It installs the latest version in Applications and opens it. Run it again to update. curl -fsSL https://raw.githubusercontent.com/pabloseijo/tinteiro/main/install.sh | bash If you download the .dmg in a browser instead, macOS blocks the first launch because the app is not notarized by Apple. Choose Open Anyway in System Settings → Privacy & Security."
   },
   {
     "id": "first-project#open-a-folder",
@@ -178,6 +178,15 @@
     "heading": "Restore a local project",
     "excerpt": "Select a snapshot or Git commit and choose Restore project. Tinteiro saves the affected files in a recovery point before it replaces, adds or removes files. Undo project restore works after you reopen the project and checks for any edits made to those files…",
     "body": "Select a snapshot or Git commit and choose Restore project. Tinteiro saves the affected files in a recovery point before it replaces, adds or removes files. Undo project restore works after you reopen the project and checks for any edits made to those files since the restore. Hidden files and project metadata are preserved. In Git mode the action uses the selected commit and files tracked by the index. Other untracked files and the Git branch and index stay in place. Local snapshots cover regular files up to 5 MiB. For shared projects or versions with incompatible paths or links, use the historical ZIP to recover the sources in a separate folder."
+  },
+  {
+    "id": "releases#0105",
+    "slug": "releases",
+    "anchor": "0105",
+    "pageTitle": "Release notes",
+    "heading": "0.10.5",
+    "excerpt": "This release adds one-click updates: when a new version exists, an Install button downloads and installs it (versions up to 0.10.4 need one last manual install). Recompile with Tectonic keeps the table of contents and references, the macOS app is no longer…",
+    "body": "This release adds one-click updates: when a new version exists, an Install button downloads and installs it (versions up to 0.10.4 need one last manual install). Recompile with Tectonic keeps the table of contents and references, the macOS app is no longer reported as damaged, and the first compile shows the TeX packages being downloaded. Opening a project shows its main file, and small windows no longer cut off buttons. See Tinteiro 0.10.5 on GitHub for installers, checksums and release notes."
   },
   {
     "id": "releases#0104",

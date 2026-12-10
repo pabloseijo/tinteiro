@@ -59,8 +59,8 @@
     "anchor": "instalar",
     "pageTitle": "O teu primeiro proxecto",
     "heading": "Instalar",
-    "excerpt": "Busca un instalador para o teu sistema en GitHub Releases. Mentres non haxa unha versión empaquetada, consulta as instrucións de compilación.",
-    "body": "Busca un instalador para o teu sistema en GitHub Releases. Mentres non haxa unha versión empaquetada, consulta as instrucións de compilación."
+    "excerpt": "En Windows e Linux, descarga o instalador do teu sistema en GitHub Releases. Nun Mac con chip Apple, abre Terminal e pega esta orde. Instala a última versión en Aplicacións e ábrea. Volve executala para actualizar. curl -fsSL https://raw.githubusercontent.c…",
+    "body": "En Windows e Linux, descarga o instalador do teu sistema en GitHub Releases. Nun Mac con chip Apple, abre Terminal e pega esta orde. Instala a última versión en Aplicacións e ábrea. Volve executala para actualizar. curl -fsSL https://raw.githubusercontent.com/pabloseijo/tinteiro/main/install.sh | bash Se descargas o .dmg co navegador, macOS bloquea a primeira apertura porque Apple non notarizou a app. Escolle Abrir igualmente en Axustes do Sistema → Privacidade e seguranza."
   },
   {
     "id": "first-project#abrir-un-cartafol",
@@ -178,6 +178,15 @@
     "heading": "Restaurar un proxecto local",
     "excerpt": "Escolle unha instantánea ou un commit de Git e selecciona Restaurar proxecto. Tinteiro garda os ficheiros afectados nun punto de recuperación antes de substituílos, engadilos ou retiralos. Desfacer a restauración segue dispoñible ao volver abrir o proxecto…",
     "body": "Escolle unha instantánea ou un commit de Git e selecciona Restaurar proxecto. Tinteiro garda os ficheiros afectados nun punto de recuperación antes de substituílos, engadilos ou retiralos. Desfacer a restauración segue dispoñible ao volver abrir o proxecto e comproba se eses ficheiros cambiaron desde a restauración. Os ficheiros ocultos e os metadatos do proxecto consérvanse. Con Git, a operación actúa sobre os ficheiros do commit escollido e os que segue o índice. Os demais ficheiros sen seguimento, a rama e o índice consérvanse. As instantáneas locais abranguen ficheiros regulares de ata 5 MiB. Para proxectos compartidos ou versións con rutas ou ligazóns incompatibles, usa o ZIP histórico para recuperar os ficheiros noutro cartafol."
+  },
+  {
+    "id": "releases#0105",
+    "slug": "releases",
+    "anchor": "0105",
+    "pageTitle": "Notas da versión",
+    "heading": "0.10.5",
+    "excerpt": "Esta versión trae actualizacións cun clic: cando hai unha versión nova, un botón Instalar descárgaa e instálaa (ata a 0.10.4 fai falta unha última instalación manual). Recompilar con Tectonic conserva o índice e as referencias, a app de macOS xa non aparece…",
+    "body": "Esta versión trae actualizacións cun clic: cando hai unha versión nova, un botón Instalar descárgaa e instálaa (ata a 0.10.4 fai falta unha última instalación manual). Recompilar con Tectonic conserva o índice e as referencias, a app de macOS xa non aparece como danada e a primeira compilación amosa os paquetes de TeX que vai descargando. Ao abrir un proxecto vese o seu ficheiro principal e as xanelas pequenas xa non cortan botóns. Consulta Tinteiro 0.10.5 en GitHub para os instaladores, as sumas de comprobación e as notas."
   },
   {
     "id": "releases#0104",

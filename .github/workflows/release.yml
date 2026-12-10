@@ -28,7 +28,10 @@ jobs:
           git merge-base --is-ancestor HEAD origin/main
           if ($LASTEXITCODE -ne 0) { throw "Release tag is not on main" }
       - run: npm ci
-      - run: npm run bundle -- --bundles nsis,msi
+      - run: npm run bundle -- --bundles nsis,msi --config src-tauri/tauri.updater.conf.json
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
       - name: Collect Windows installers
         shell: pwsh
         run: |
@@ -36,6 +39,8 @@ jobs:
           $files = @(
             "target/release/bundle/nsis/Tinteiro_${version}_x64-setup.exe"
             "target/release/bundle/msi/Tinteiro_${version}_x64_en-US.msi"
+            "target/release/bundle/nsis/Tinteiro_${version}_x64-setup.exe.sig"
+            "target/release/bundle/msi/Tinteiro_${version}_x64_en-US.msi.sig"
           )
           New-Item -ItemType Directory release-assets | Out-Null
           Copy-Item -LiteralPath $files -Destination release-assets -ErrorAction Stop
@@ -63,11 +68,22 @@ jobs:
           test "$GITHUB_REF_NAME" = "v$version"
           git merge-base --is-ancestor HEAD origin/main
       - run: npm ci
-      - run: npm run bundle -- --bundles dmg
+      - run: npm run bundle -- --bundles app,dmg --config src-tauri/tauri.updater.conf.json
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      # Apple Silicon refuses an app whose bundle signature does not match its contents ("damaged").
+      - name: Verify the ad-hoc bundle signature
+        run: |
+          mount=$(mktemp -d)
+          hdiutil attach -nobrowse -quiet -mountpoint "$mount" target/release/bundle/dmg/*.dmg
+          codesign --verify --deep --strict --verbose=2 "$mount/Tinteiro.app"
+          hdiutil detach -quiet "$mount"
       - name: Collect macOS installer
         run: |
           mkdir -p release-assets
           cp target/release/bundle/dmg/*.dmg release-assets/
+          cp target/release/bundle/macos/*.app.tar.gz target/release/bundle/macos/*.app.tar.gz.sig release-assets/
       - uses: actions/upload-artifact@v4
         with:
           name: macos-aarch64
@@ -100,12 +116,15 @@ jobs:
       - name: Build Linux bundles
         env:
           NO_STRIP: "true"
-        run: npm run bundle -- --bundles deb,appimage
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: npm run bundle -- --bundles deb,appimage --config src-tauri/tauri.updater.conf.json
       - name: Collect Linux installers
         run: |
           mkdir -p release-assets
           cp target/release/bundle/deb/*.deb release-assets/
           cp target/release/bundle/appimage/*.AppImage release-assets/
+          cp target/release/bundle/deb/*.sig target/release/bundle/appimage/*.sig release-assets/
       - uses: actions/upload-artifact@v4
         with:
           name: linux-x64
@@ -126,6 +145,8 @@ jobs:
         run: |
           mkdir -p release-assets
           find downloaded -type f -exec cp {} release-assets/ \;
+          node scripts/build-update-manifest.mjs release-assets "$GITHUB_REF_NAME"
+          rm release-assets/*.sig
           (cd release-assets && sha256sum * | sort -k2 > SHA256SUMS.txt)
       - name: Publish the release
         env:

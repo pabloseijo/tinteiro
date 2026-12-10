@@ -303,7 +303,7 @@ Rust types derive `ts_rs::TS`. `cargo test` exports them to `src/ipc/bindings/`,
 
 - **Builds:** the Tauri bundler produces an NSIS `.exe` and an `.msi` on Windows, a `.dmg` on macOS and an AppImage and `.deb` on Linux.
 - **Release CI:** `release.yml` builds all of them when a `vX.Y.Z` tag is pushed and attaches them to a draft GitHub release.
-- **Unsigned for now:** builds are not code-signed. The README explains the Windows SmartScreen prompt and the macOS `xattr -d com.apple.quarantine` step.
+- **Unsigned for now:** Windows builds are not code-signed, and the README explains the SmartScreen prompt. The macOS app is signed ad hoc, not notarized, and `release.yml` verifies that signature. `install.sh` installs it with `curl`, which sets no quarantine flag, so it opens without a Gatekeeper prompt.
 - **Versioning:** follows SemVer, and `CHANGELOG.md` follows Keep a Changelog.
 
 ## Cross-platform rules

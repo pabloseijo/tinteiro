@@ -4,7 +4,15 @@ title: "Your first project"
 
 ## Install
 
-Check [GitHub Releases](https://github.com/pabloseijo/tinteiro/releases) for an installer for your system. While a packaged release is unavailable, see the [build instructions](https://github.com/pabloseijo/tinteiro#development).
+On Windows and Linux, download the installer for your system from [GitHub Releases](https://github.com/pabloseijo/tinteiro/releases/latest).
+
+On a Mac with Apple Silicon, open Terminal and paste this command. It installs the latest version in Applications and opens it. Run it again to update.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/pabloseijo/tinteiro/main/install.sh | bash
+```
+
+If you download the `.dmg` in a browser instead, macOS blocks the first launch because the app is not notarized by Apple. Choose **Open Anyway** in System Settings → Privacy & Security.
 
 ## Open a folder
 

@@ -26,6 +26,7 @@ pub fn run() {
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             let dirs = AppDirs {
                 config: app.path().app_config_dir()?,
@@ -109,6 +110,7 @@ pub fn run() {
             commands::app::app_info,
             commands::app::take_pending_deep_link,
             commands::app::check_for_updates,
+            commands::app::install_update,
             commands::projects::list_projects,
             commands::projects::open_project,
             commands::projects::close_project,
