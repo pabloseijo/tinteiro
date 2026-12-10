@@ -35,3 +35,7 @@ jobs:
 
       - run: npm ci
       - run: npm run check:all
+
+      # Projects brought from another editor must survive the ZIP round trip and compile.
+      - run: node scripts/fetch-tectonic.mjs
+      - run: cargo test -p tinteiro --test migration -- --ignored

@@ -2,6 +2,12 @@
 title: "Notas de versión"
 ---
 
+## 0.10.5
+
+Esta versión trae **actualizaciones con un clic**: cuando hay una versión nueva, un botón Instalar la descarga y la instala (hasta la 0.10.4 hace falta una última instalación manual). **Recompilar** con Tectonic conserva el índice y las referencias, la app de macOS ya no aparece como dañada y la primera compilación muestra los paquetes de TeX que va descargando. Al abrir un proyecto se ve su archivo principal y las ventanas pequeñas ya no cortan botones.
+
+Consulta [Tinteiro 0.10.5 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.10.5) para los instaladores, las sumas de comprobación y las notas.
+
 ## 0.10.4
 
 Esta versión añade **Alternar comando binomial** (`\binom` → `\dbinom` → `\tbinom`) y **Envolver o alternar anotación de llave/línea** (`\overbrace` → `\underbrace` → `\overline` → `\underline`), **Eliminar fila actual de la tabla LaTeX** y **Alternar salto `\\` al final de la fila actual de la tabla**, y **Eliminar campos url redundantes en BibTeX cuando existe doi** junto con **Alternar comentarios % en el entorno LaTeX actual**.

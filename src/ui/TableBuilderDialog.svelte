@@ -58,7 +58,7 @@
   );
 </script>
 
-<Dialog title={t("tableBuilder.title")} {onclose}>
+<Dialog title={t("tableBuilder.title")} {onclose} wide>
   <div class="builder">
     <div class="controls">
       <div class="stepper">

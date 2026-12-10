@@ -153,6 +153,15 @@
     "body": "Tinteiro amosa o Esquema do documento baixo a árbore de ficheiros. Escolle un título para abrir o seu ficheiro na liña correspondente. O esquema parte do ficheiro principal, segue as rutas literais de \\input e \\include na orde en que aparecen e actualízase ao editar, mesmo antes de gardar. As inclusións que se calculan mediante macros de LaTeX resólvense durante a compilación e quedan fóra do esquema. Se un ficheiro se inclúe varias veces, o esquema amósao na primeira aparición."
   },
   {
+    "id": "releases#0105",
+    "slug": "releases",
+    "anchor": "0105",
+    "pageTitle": "Notas da versión",
+    "heading": "0.10.5",
+    "excerpt": "Esta versión trae actualizacións cun clic: cando hai unha versión nova, un botón Instalar descárgaa e instálaa (ata a 0.10.4 fai falta unha última instalación manual). Recompilar con Tectonic conserva o índice e as referencias, a app de macOS xa non aparece…",
+    "body": "Esta versión trae actualizacións cun clic: cando hai unha versión nova, un botón Instalar descárgaa e instálaa (ata a 0.10.4 fai falta unha última instalación manual). Recompilar con Tectonic conserva o índice e as referencias, a app de macOS xa non aparece como danada e a primeira compilación amosa os paquetes de TeX que vai descargando. Ao abrir un proxecto vese o seu ficheiro principal e as xanelas pequenas xa non cortan botóns. Consulta Tinteiro 0.10.5 en GitHub para os instaladores, as sumas de comprobación e as notas."
+  },
+  {
     "id": "releases#0104",
     "slug": "releases",
     "anchor": "0104",
