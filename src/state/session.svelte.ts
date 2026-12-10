@@ -6,7 +6,7 @@ import * as files from "../ipc/files";
 import * as projectsIpc from "../ipc/projects";
 import { t } from "../i18n/index.svelte";
 import { confirmAction, promptText, showError } from "./feedback.svelte";
-import { closeForFileOperation, startEditor, stopEditor } from "./editor.svelte";
+import { closeForFileOperation, openSource, startEditor, stopEditor } from "./editor.svelte";
 import { refreshProjects } from "./projects.svelte";
 
 /** The open project, its folders that are expanded, and the selected entry. */
@@ -27,7 +27,8 @@ export async function openProject(path: string): Promise<void> {
   try {
     const opened = await projectsIpc.openProject(path);
     if (mine !== latest) return;
-    if (session.project?.id !== opened.id) {
+    const fresh = session.project?.id !== opened.id;
+    if (fresh) {
       startEditor(opened.id);
       expanded.clear();
       session.selected = null;
@@ -36,6 +37,8 @@ export async function openProject(path: string): Promise<void> {
     // Renames, moves and outside changes can leave paths that no longer exist.
     for (const folder of expanded) if (!has(opened.tree, folder)) expanded.delete(folder);
     if (session.selected && !has(opened.tree, session.selected)) session.selected = null;
+    // An empty editor says nothing; start on the document that gets compiled.
+    if (fresh && opened.main_file) await openSource(opened.main_file);
   } catch (error) {
     showError(error);
   }

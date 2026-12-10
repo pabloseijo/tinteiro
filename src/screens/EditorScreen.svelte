@@ -1298,7 +1298,10 @@
               <span>{runningText}</span>
             </div>
           {/if}
-          {#if pdf.current}<PdfViewer bind:this={viewer} onsource={goToSource} />{:else}<p>
+          {#if pdf.current}<PdfViewer
+              bind:this={viewer}
+              onsource={goToSource}
+            />{:else if !running}<p>
               {t("pdf.empty")}
             </p>{/if}
         </div>
