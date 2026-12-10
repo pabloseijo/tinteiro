@@ -203,6 +203,11 @@ export async function stopCompile(): Promise<void> {
   }
 }
 
+/** Files Tectonic has fetched so far in this log; only the first compiles of a project download. */
+export function downloadCount(log: string): number {
+  return log.match(/^note: downloading /gm)?.length ?? 0;
+}
+
 /** `Ctrl/Cmd+S` saves everything and compiles; `Ctrl/Cmd+Enter` compiles. */
 export function compileShortcut(event: KeyboardEvent): void {
   if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
