@@ -8,6 +8,7 @@ This release lets Tinteiro update itself, fixes Tectonic recompiles and makes th
 - **Recompile keeps the contents and references:** every Tectonic compile is now a full run. The quick pass lost the table of contents and turned references into `??`.
 - **macOS:** the app is no longer reported as damaged, and `install.sh` installs it with one command.
 - **Download progress:** the first compile shows how many TeX packages have been fetched.
+- **Interface:** opening a project shows its main file, and at small window sizes the toolbars, dialogs and project list no longer cut off their buttons.
 
 The desktop installers carry no paid developer signature. The [user guide](https://pabloseijo.github.io/tinteiro/) covers installation, editing, compilation and troubleshooting.
 

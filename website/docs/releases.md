@@ -4,7 +4,7 @@ title: "Release notes"
 
 ## 0.10.5
 
-This release adds **one-click updates**: when a new version exists, an Install button downloads and installs it (versions up to 0.10.4 need one last manual install). **Recompile** with Tectonic keeps the table of contents and references, the macOS app is no longer reported as damaged, and the first compile shows the TeX packages being downloaded.
+This release adds **one-click updates**: when a new version exists, an Install button downloads and installs it (versions up to 0.10.4 need one last manual install). **Recompile** with Tectonic keeps the table of contents and references, the macOS app is no longer reported as damaged, and the first compile shows the TeX packages being downloaded. Opening a project shows its main file, and small windows no longer cut off buttons.
 
 See [Tinteiro 0.10.5 on GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.10.5) for installers, checksums and release notes.
 

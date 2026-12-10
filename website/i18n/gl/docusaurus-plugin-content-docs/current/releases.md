@@ -4,7 +4,7 @@ title: "Notas da versión"
 
 ## 0.10.5
 
-Esta versión trae **actualizacións cun clic**: cando hai unha versión nova, un botón Instalar descárgaa e instálaa (ata a 0.10.4 fai falta unha última instalación manual). **Recompilar** con Tectonic conserva o índice e as referencias, a app de macOS xa non aparece como danada e a primeira compilación amosa os paquetes de TeX que vai descargando.
+Esta versión trae **actualizacións cun clic**: cando hai unha versión nova, un botón Instalar descárgaa e instálaa (ata a 0.10.4 fai falta unha última instalación manual). **Recompilar** con Tectonic conserva o índice e as referencias, a app de macOS xa non aparece como danada e a primeira compilación amosa os paquetes de TeX que vai descargando. Ao abrir un proxecto vese o seu ficheiro principal e as xanelas pequenas xa non cortan botóns.
 
 Consulta [Tinteiro 0.10.5 en GitHub](https://github.com/pabloseijo/tinteiro/releases/tag/v0.10.5) para os instaladores, as sumas de comprobación e as notas.
 
