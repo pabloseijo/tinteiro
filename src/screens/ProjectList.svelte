@@ -694,7 +694,7 @@
                       {/each}
                     </div>
                   </td>
-                  <td class="muted">{project.path}</td>
+                  <td class="muted location" title={project.path}>{project.path}</td>
                   <td class="muted">{day(projectTimestamp(project))}</td>
                   <td class="actions">
                     <IconButton
@@ -1127,6 +1127,15 @@
   .muted {
     color: var(--text-muted);
     font-size: 12px;
+  }
+
+  /* The path takes what is left, so the row actions stay on screen. */
+  .location {
+    width: 100%;
+    max-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .actions {

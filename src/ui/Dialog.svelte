@@ -6,7 +6,14 @@
     onclose,
     children,
     actions,
-  }: { title: string; onclose: () => void; children: Snippet; actions: Snippet } = $props();
+    wide = false,
+  }: {
+    title: string;
+    onclose: () => void;
+    children: Snippet;
+    actions: Snippet;
+    wide?: boolean;
+  } = $props();
 
   let element: HTMLDialogElement;
 
@@ -14,7 +21,7 @@
   $effect(() => element.showModal());
 </script>
 
-<dialog bind:this={element} {onclose} aria-label={title}>
+<dialog bind:this={element} class:wide {onclose} aria-label={title}>
   <h2>{title}</h2>
   {@render children()}
   <div class="actions">{@render actions()}</div>
@@ -30,6 +37,10 @@
     color: var(--text);
     box-shadow: var(--shadow-lg);
     animation: dialog-in 150ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .wide {
+    width: min(620px, calc(100vw - 32px));
   }
 
   dialog::backdrop {

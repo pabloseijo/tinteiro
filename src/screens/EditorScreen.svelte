@@ -15,6 +15,7 @@
   } from "../state/layout.svelte";
   import {
     build,
+    downloadCount,
     recompile,
     saveCompileSettings,
     scheduleCompile,
@@ -136,6 +137,10 @@
   });
 
   const running = $derived(build.state === "running");
+  const downloads = $derived(running ? downloadCount(build.rawLog) : 0);
+  const runningText = $derived(
+    downloads ? t("compile.downloading", { count: downloads }) : t("compile.running"),
+  );
   const finished = $derived(
     build.state === "idle" || build.state === "running" ? null : build.state,
   );
@@ -1158,7 +1163,7 @@
     {#if running}
       <span class="compiling" role="status">
         <span class="spinner" aria-hidden="true"></span>
-        <span>{t("compile.running")}</span>
+        <span>{runningText}</span>
       </span>
     {:else if finished}
       <span class="result {build.state}">{t(`compile.${finished}`)} {seconds}</span>
@@ -1290,10 +1295,13 @@
           {#if running}
             <div class="pdf-compiling" role="status">
               <span class="spinner" aria-hidden="true"></span>
-              <span>{t("compile.running")}</span>
+              <span>{runningText}</span>
             </div>
           {/if}
-          {#if pdf.current}<PdfViewer bind:this={viewer} onsource={goToSource} />{:else}<p>
+          {#if pdf.current}<PdfViewer
+              bind:this={viewer}
+              onsource={goToSource}
+            />{:else if !running}<p>
               {t("pdf.empty")}
             </p>{/if}
         </div>

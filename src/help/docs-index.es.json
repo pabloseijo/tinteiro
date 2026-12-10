@@ -59,8 +59,8 @@
     "anchor": "instalar",
     "pageTitle": "Tu primer proyecto",
     "heading": "Instalar",
-    "excerpt": "Busca un instalador para tu sistema en GitHub Releases. Mientras no haya una versión empaquetada, consulta las instrucciones de compilación.",
-    "body": "Busca un instalador para tu sistema en GitHub Releases. Mientras no haya una versión empaquetada, consulta las instrucciones de compilación."
+    "excerpt": "En Windows y Linux, descarga el instalador de tu sistema en GitHub Releases. En un Mac con chip Apple, abre Terminal y pega esta orden. Instala la última versión en Aplicaciones y la abre. Vuelve a ejecutarla para actualizar. curl -fsSL https://raw.githubus…",
+    "body": "En Windows y Linux, descarga el instalador de tu sistema en GitHub Releases. En un Mac con chip Apple, abre Terminal y pega esta orden. Instala la última versión en Aplicaciones y la abre. Vuelve a ejecutarla para actualizar. curl -fsSL https://raw.githubusercontent.com/pabloseijo/tinteiro/main/install.sh | bash Si descargas el .dmg con el navegador, macOS bloquea la primera apertura porque Apple no ha notarizado la app. Elige Abrir igualmente en Ajustes del Sistema → Privacidad y seguridad."
   },
   {
     "id": "first-project#abrir-una-carpeta",
@@ -151,6 +151,15 @@
     "heading": "Navegar por el esquema del documento",
     "excerpt": "Tinteiro muestra el Esquema del documento bajo el árbol de archivos. Selecciona un título para abrir su archivo en la línea correspondiente. El esquema parte del archivo principal, sigue las rutas literales de \\input y \\include en el orden en que aparecen y…",
     "body": "Tinteiro muestra el Esquema del documento bajo el árbol de archivos. Selecciona un título para abrir su archivo en la línea correspondiente. El esquema parte del archivo principal, sigue las rutas literales de \\input y \\include en el orden en que aparecen y se actualiza al editar, incluso antes de guardar. Las inclusiones que se calculan mediante macros de LaTeX se resuelven durante la compilación y quedan fuera del esquema. Si un archivo se incluye varias veces, el esquema lo muestra en la primera aparición."
+  },
+  {
+    "id": "releases#0105",
+    "slug": "releases",
+    "anchor": "0105",
+    "pageTitle": "Notas de versión",
+    "heading": "0.10.5",
+    "excerpt": "Esta versión trae actualizaciones con un clic: cuando hay una versión nueva, un botón Instalar la descarga y la instala (hasta la 0.10.4 hace falta una última instalación manual). Recompilar con Tectonic conserva el índice y las referencias, la app de macOS…",
+    "body": "Esta versión trae actualizaciones con un clic: cuando hay una versión nueva, un botón Instalar la descarga y la instala (hasta la 0.10.4 hace falta una última instalación manual). Recompilar con Tectonic conserva el índice y las referencias, la app de macOS ya no aparece como dañada y la primera compilación muestra los paquetes de TeX que va descargando. Al abrir un proyecto se ve su archivo principal y las ventanas pequeñas ya no cortan botones. Consulta Tinteiro 0.10.5 en GitHub para los instaladores, las sumas de comprobación y las notas."
   },
   {
     "id": "releases#0104",

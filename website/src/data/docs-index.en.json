@@ -59,8 +59,8 @@
     "anchor": "install",
     "pageTitle": "Your first project",
     "heading": "Install",
-    "excerpt": "Check GitHub Releases for an installer for your system. While a packaged release is unavailable, see the build instructions.",
-    "body": "Check GitHub Releases for an installer for your system. While a packaged release is unavailable, see the build instructions."
+    "excerpt": "On Windows and Linux, download the installer for your system from GitHub Releases. On a Mac with Apple Silicon, open Terminal and paste this command. It installs the latest version in Applications and opens it. Run it again to update. curl -fsSL https://raw…",
+    "body": "On Windows and Linux, download the installer for your system from GitHub Releases. On a Mac with Apple Silicon, open Terminal and paste this command. It installs the latest version in Applications and opens it. Run it again to update. curl -fsSL https://raw.githubusercontent.com/pabloseijo/tinteiro/main/install.sh | bash If you download the .dmg in a browser instead, macOS blocks the first launch because the app is not notarized by Apple. Choose Open Anyway in System Settings → Privacy & Security."
   },
   {
     "id": "first-project#open-a-folder",
@@ -151,6 +151,15 @@
     "heading": "Navigate the document outline",
     "excerpt": "Tinteiro shows Document outline below the file tree. Select a heading to open its source file at that line. The outline starts from the main file and follows literal \\input and \\include paths in source order. It updates as you edit, including before you sav…",
     "body": "Tinteiro shows Document outline below the file tree. Select a heading to open its source file at that line. The outline starts from the main file and follows literal \\input and \\include paths in source order. It updates as you edit, including before you save. Includes computed by LaTeX macros are resolved by the compiler and are outside the static outline. If a file is included more than once, the outline lists it at its first occurrence."
+  },
+  {
+    "id": "releases#0105",
+    "slug": "releases",
+    "anchor": "0105",
+    "pageTitle": "Release notes",
+    "heading": "0.10.5",
+    "excerpt": "This release adds one-click updates: when a new version exists, an Install button downloads and installs it (versions up to 0.10.4 need one last manual install). Recompile with Tectonic keeps the table of contents and references, the macOS app is no longer…",
+    "body": "This release adds one-click updates: when a new version exists, an Install button downloads and installs it (versions up to 0.10.4 need one last manual install). Recompile with Tectonic keeps the table of contents and references, the macOS app is no longer reported as damaged, and the first compile shows the TeX packages being downloaded. Opening a project shows its main file, and small windows no longer cut off buttons. See Tinteiro 0.10.5 on GitHub for installers, checksums and release notes."
   },
   {
     "id": "releases#0104",
